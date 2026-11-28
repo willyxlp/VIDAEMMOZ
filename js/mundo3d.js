@@ -19,7 +19,7 @@
 
 import * as T from './vendor/three/three.min.js';
 import { MODELOS, predio, pessoaRig, QUALIDADE, animal3d } from './modelos3d.js';
-import { criarTransito } from './transito3d.js?v=550809d';
+import { criarTransito } from './transito3d.js?v=3129612';
 import { arredores } from './arredores3d.js?v=88df5ac';
 
 QUALIDADE.folhas = 0.1; QUALIDADE.seg = 0.35;   // leve para telemóveis
@@ -516,7 +516,7 @@ function construir(cena) {
       if (o.kind === 'edificio' || o.kind === 'casinha') {
         if (typeof predio === 'function') {
           // casinha: adicionar k:'casinha' para que predio() use estilo de casa baixa
-          const spec = o.kind === 'casinha' ? { ...o.b, k: 'casinha' } : o.b;
+          const b0 = o.b, spec = { k: o.kind === 'casinha' ? 'casinha' : (b0.k || ''), w: b0.w, d: b0.d, h: b0.h, cor: b0.cor, t: b0.t || b0.telhado || '', p: b0.p || b0.porta || 'y', to: b0.to || b0.toldo || '', an: !!(b0.an || b0.antena), ta: !!(b0.ta || b0.tanque), v: b0.v || '' };
           g = proto('predio|' + JSON.stringify(spec), () => predio(T, spec));
           if (g) {
             g.userData.obj = o;

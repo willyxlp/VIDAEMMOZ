@@ -342,8 +342,8 @@ const MENU_PARAGEM = {};
 
 function loteRect(s, w, d, n = 3) {
   const q = Math.floor(s / 2), lado = s % 2, [qi, qj] = blocoDe(q, n), bx = qi * 11, by = qj * 11;
-  if (lado === 0) { w = Math.min(w, 5); d = Math.min(d, 4); return { x: bx, y: by + 8 - d, w, d, porta: 'y', px: bx + Math.floor(w / 2), py: by + 8 }; }
-  w = Math.min(w, 3); d = Math.min(d, 5); return { x: bx + 8 - w, y: by, w, d, porta: 'x', px: bx + 8, py: by + Math.floor(d / 2) };
+  if (lado === 0) { w = Math.min(w, 4); d = Math.min(d, 4); return { x: bx + 1, y: by + 8 - d, w, d, porta: 'y', px: bx + 1 + Math.floor(w / 2), py: by + 8 }; }   // 29 nov: 1 quadrado de passeio à volta de cada quarteirão
+  w = Math.min(w, 3); d = Math.min(d, 5); return { x: bx + 8 - w, y: by + 1, w, d, porta: 'x', px: bx + 8, py: by + 1 + Math.floor(d / 2) };
 }
 
 function gerarBairro(id) {
@@ -364,7 +364,7 @@ function gerarBairro(id) {
   });
   for (let qi = 0; qi < NQ; qi++) for (let qj = 0; qj < NQ; qj++) {
     const bx = ORIG[qi], by = ORIG[qj];
-    for (let k = 0; k < 9; k++) { set(bx + 8, by + k, CH.passeio); set(bx + k, by + 8, CH.passeio); }
+    for (let k = 0; k < 9; k++) { set(bx + 8, by + k, CH.passeio); set(bx + k, by + 8, CH.passeio); set(bx, by + k, CH.passeio); set(bx + k, by, CH.passeio); }
   }
   // Ilha: praia e mar na coluna da esquerda
   if (spec.praia) {
@@ -379,7 +379,7 @@ function gerarBairro(id) {
   const specParagem = { nome: 'Paragem de chapas', emoji: '🚐', acao: [{ t: 'paragem' }, { t: 'comida', zunga: true, ids: MENU_PARAGEM[id] || menuDe('paragem', id, 'paragem') }] };
   objetos.push({ kind: 'paragem', x: P.x, y: P.y, w: 2, d: 2, h: 34, spec: specParagem, porta: [P.px, P.py] });
   marca(P.x, P.y, 2, 2);
-  objetos.push({ kind: 'carro', x: 20, y: 11, w: 1, d: 2, h: 26, cor: '#f2f2f2', tipo: 'candongueiro', rot: 0, spec: specParagem, porta: [P.px, P.py] }); marca(20, 11, 1, 2);
+  objetos.push({ kind: 'carro', x: P.x - 1, y: P.y, w: 1, d: 2, h: 26, cor: '#f2f2f2', tipo: 'candongueiro', rot: 0, spec: specParagem, porta: [P.px, P.py] }); marca(P.x - 1, P.y, 1, 2);   // a chapa fica junto à paragem, fora da faixa de rodagem
   portas.set(P.px + ',' + P.py, objetos[0]);
 
   // edifícios
@@ -418,25 +418,26 @@ function gerarBairro(id) {
       for (let y = by; y < by + 9; y++) if (r() < 0.25) { const x = 7 + (r() < 0.5 ? 0 : 1); if (!ocupado[y * W + x] && chao[y * W + x] === CH.areia) { objetos.push({ kind: 'palmeira', x, y, w: 1, d: 1, h: 70 }); marca(x, y, 1, 1); } }
       continue;
     }
-    for (let y = by; y < by + 8; y++) for (let x = bx; x < bx + 8; x++) {
+    for (let y = by + 1; y < by + 8; y++) for (let x = bx + 1; x < bx + 8; x++) {
       if (ocupado[y * W + x]) continue;
       const v = r();
       let acc = 0;
+      const faceDaPorta = (x0, y0, w0, d0) => (bx + 8 - (x0 + w0) <= by + 8 - (y0 + d0) ? 'x' : 'y');   // a porta olha para o passeio mais próximo
       const livre = (w, h) => { for (let i = x; i < x + w; i++) for (let j = y; j < y + h; j++) if (i >= bx + 8 || j >= by + 8 || ocupado[j * W + i]) return false; return true; };
       if (d.casinha && v < (acc += d.casinha) && livre(2, 2)) {
         const cores = ['#e8d9b8', '#d9a066', '#f2e3c2', '#c9d6c2', '#e0b6a8', '#b8cfe0', '#f3e1a0'];
-        const cc = { x, y, w: 2, d: 2, h: 22, cor: cores[Math.floor(r() * cores.length)], telhado: spec.telhadoCasinha || 'zinco', porta: r() < 0.5 ? 'x' : 'y' };
-        if (cc.telhado === 'zinco' && cc.cor === '#f2e3c2') cc.porta = 'x';   // esta combinação não tem fotografia 3D (tools/modelos/predios.py --novos)
+        const cc = { x, y, w: 2, d: 2, h: 22, cor: cores[Math.floor(r() * cores.length)], telhado: spec.telhadoCasinha || 'zinco', porta: faceDaPorta(x, y, 2, 2) };
+        if (cc.telhado === 'zinco' && cc.cor === '#f2e3c2') cc.cor = '#efe4c4';
         objetos.push({ kind: 'casinha', x, y, w: 2, d: 2, h: 20 + Math.floor(r() * 8), b: cc });
         objetos[objetos.length - 1].h = objetos[objetos.length - 1].b.h; marca(x, y, 2, 2); continue;
       }
       if (d.predio && v < (acc += d.predio) && livre(3, 3)) {
         const cores = ['#e9a3b4', '#f3d36b', '#9ccf9a', '#8fc4e8', '#f0b27a', '#c5a3e0'];
         const hp = 70 + Math.floor(r() * 90);   // 28 nov: prédios de alturas e fachadas diferentes
-        objetos.push({ kind: 'casinha', x, y, w: 3, d: 3, h: hp, b: { x, y, w: 3, d: 3, h: hp, cor: cores[Math.floor(r() * cores.length)], telhado: 'plano', porta: r() < 0.5 ? 'y' : 'x', v: r() < 0.3 ? 'vidro' : r() < 0.4 ? 'colonial' : '', ta: r() < 0.35, an: r() < 0.25 } }); marca(x, y, 3, 3); continue;
+        objetos.push({ kind: 'casinha', x, y, w: 3, d: 3, h: hp, b: { x, y, w: 3, d: 3, h: hp, cor: cores[Math.floor(r() * cores.length)], telhado: 'plano', porta: faceDaPorta(x, y, 3, 3), v: r() < 0.3 ? 'vidro' : r() < 0.4 ? 'colonial' : '', ta: r() < 0.35, an: r() < 0.25 } }); marca(x, y, 3, 3); continue;
       }
       if (d.torre && v < (acc += d.torre) && livre(2, 2)) {
-        objetos.push({ kind: 'casinha', x, y, w: 2, d: 2, h: 90 + Math.floor(r() * 60), b: { x, y, w: 2, d: 2, h: 100, cor: ['#5a7d94', '#7d8b99', '#3f5f73', '#a0b4c0'][Math.floor(r() * 4)], telhado: 'plano', porta: 'y', antena: r() < 0.5 } });
+        objetos.push({ kind: 'casinha', x, y, w: 2, d: 2, h: 90 + Math.floor(r() * 60), b: { x, y, w: 2, d: 2, h: 100, cor: ['#5a7d94', '#7d8b99', '#3f5f73', '#a0b4c0'][Math.floor(r() * 4)], telhado: 'plano', porta: faceDaPorta(x, y, 2, 2), antena: r() < 0.5 } });
         objetos[objetos.length - 1].b.h = objetos[objetos.length - 1].h; marca(x, y, 2, 2); continue;
       }
       if (d.palmeira && v < (acc += d.palmeira)) { objetos.push({ kind: 'palmeira', x, y, w: 1, d: 1, h: 70 }); marca(x, y, 1, 1); continue; }

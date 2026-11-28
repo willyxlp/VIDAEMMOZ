@@ -37,7 +37,7 @@ export function criarTransito(T, cena, criarModelo, opcoes = {}) {
   }
   const carros = [];
   for (const f of faixas) {
-    const len = f.max - f.min, n = Math.floor(len / espaco) + (rnd() < 0.4 ? 1 : 0);
+    const len = f.max - f.min, n = Math.floor(len / espaco) + (rnd() < 0.2 ? 1 : 0);
     for (let i = 0; i < n; i++) {
       const c = { f, s: (i + rnd() * 0.6) * (len / n), v: 0, vmax: 2.4 + rnd() * 1.3, m: Math.floor(rnd() * MODELOS_TRANSITO.length), x: 0, y: 0 };
       f.cars.push(c); carros.push(c);
