@@ -2097,7 +2097,7 @@ function sobreposicoes(t, ecraDe) {
   npcs.forEach(n => nomeP(n)); outros.forEach(o => nomeP(o, '#fff', ehVip(o.id))); nomeP(eu, '#ffcb00', ehVip(uid));
   floats.forEach(f => { const [sx, sy] = ecraDe(f.x, f.y, 70 + f.t * 30); ctx.globalAlpha = Math.max(0, 1 - f.t / 1.8); ctx.font = '800 16px Figtree, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.6)'; const ft = partirEmojis(tr(f.txt))[0]; ctx.strokeText(ft, sx, sy); ctx.fillStyle = f.cor; ctx.fillText(ft, sx, sy); ctx.globalAlpha = 1; });
 }
-const ESTACAO_IC = { comida: 'fome', lazer: 'musica', treino: 'forca', saude: 'saude', banco: 'banco', univ: 'capelo', itens: 'loja', moveis: 'sofa', emprego: 'vagas', grupos: 'igreja', policia: 'admin', governo: 'governo', aeroporto: 'aviao' };
+const ESTACAO_IC = { comida: 'fome', lazer: 'musica', treino: 'forca', zen: 'saude', saude: 'saude', banco: 'banco', univ: 'capelo', itens: 'loja', moveis: 'sofa', emprego: 'vagas', grupos: 'igreja', policia: 'admin', governo: 'governo', aeroporto: 'aviao' };
 const _caminhos = new Map();
 const caminhoIcone = n => { if (!_caminhos.has(n)) _caminhos.set(n, new Path2D(ICONES[n] || ICONES.ponto)); return _caminhos.get(n); };
 function etiqueta(sx, sy, txt, minha, ic = 'ponto') {
@@ -2445,8 +2445,9 @@ async function abrirLugar(o) {
     if (a.t === 'saude') h += `<div class="sec"><h4>Saúde</h4></div><p class="m">${esc(a.txt || '')}</p><div class="list"><div class="row">${arteListaHTML('acao', 'saude')}<div class="t"><b>Tratar-me aqui</b><small>${J.doenca ? 'Estás doente!' : 'Consulta, farmácia, seguro'}</small></div><button class="btn sm" data-abrir-saude>Abrir</button></div></div>`;
     if (a.t === 'lavras') h += `<div class="sec"><h4>Lavras</h4></div><div class="list"><div class="row">${arteListaHTML('acao', 'lavras')}<div class="t"><b>Plantar, regar e colher</b><small>Milho, feijão, mandioca e batata</small></div><button class="btn sm" data-abrir-lavras>Abrir</button></div></div>`;
     if (a.t === 'banco') h += `<div class="sec"><h4>Balcão</h4></div><div class="list"><div class="row">${arteListaHTML('acao', 'banco')}<div class="t"><b>Poupança e empréstimos</b><small>Os empréstimos só se pedem aqui, ao balcão</small></div><button class="btn sm" data-abrir-banco>Abrir</button></div></div>`;
+    if (a.t === 'zen') h += `<div class="sec"><h4>🧘 Bem-estar</h4><span>Stress ${Math.round(J.stress ?? 0)}</span></div><p class="m">Um oásis de silêncio em plena Sommerschield. Aqui o stress derrete.</p><div class="list">${[['meditar', '🧘', 'Meditação guiada', 'Respira com o círculo · stress −15 a −30 · −3 energia', 36], ['yoga', '🤸', 'Aula de yoga', 'Ao ritmo da respiração · stress −20 a −35 · forma +2', 110], ['sauna', '🧖', 'Sauna', 'Suar o dia inteiro · stress −30 · saúde +2', 210], ['massagem', '💆', 'Massagem de pedras quentes', 'Stress −45 · humor +10 · energia +10', 430]].map(([k, e, n, d, p]) => `<div class="row"><span class="e">${e}</span><div class="t"><b>${n}</b><small>${d}</small></div><button class="btn sm" data-a="relaxar" data-v="${k}">${fmtMt(p)}</button></div>`).join('')}</div>`;
     if (a.t === 'treino') h += a.onde === 'ginasio'
-      ? `<div class="sec"><h4>Treinar</h4><span>Forma ${Math.round(J.forma ?? 50)}</span></div><div class="list"><div class="row">${arteListaHTML('acao', 'ginasio')}<div class="t"><b>Sessão de ginásio</b><small>Forma +10 · stress −15 · −20 energia</small></div><button class="btn sm" data-a="treinar" data-v="ginasio">${fmtMt(110)}</button></div></div>`
+      ? `<div class="sec"><h4>Treinar</h4><span>Forma ${Math.round(J.forma ?? 50)}</span></div><div class="list"><div class="row">${arteListaHTML('acao', 'ginasio')}<div class="t"><b>Sessão de ginásio</b><small>Forma +10 · stress −15 · −20 energia</small></div><button class="btn sm" data-a="treinar" data-v="ginasio">${fmtMt(110)}</button></div><div class="row"><span class="e">🥊</span><div class="t"><b>Saco de boxe</b><small>Descarrega a raiva · forma +6 · stress −22 · −18 energia</small></div><button class="btn sm" data-a="treinar" data-v="boxe">${fmtMt(70)}</button></div></div>`
       : `<div class="sec"><h4>Correr</h4><span>Forma ${Math.round(J.forma ?? 50)}</span></div><div class="list"><div class="row">${arteListaHTML('acao', 'correr')}<div class="t"><b>Ir correr</b><small>Forma +7 · stress −10 · −15 energia</small></div><button class="btn sm" data-a="treinar" data-v="correr">Grátis</button></div></div>`;
     if (a.t === 'grupos' && a.tipo === 'igreja') h += `<div class="list"><div class="row"><span class="e">🙏</span><div class="t"><b>${tr('Ir ao culto')}</b><small>${tr('Rezar e cantar com o coro: tira stress e solidão. Uma vez a cada 6 horas.')}</small></div><button class="btn sm" data-rezar>${tr('Rezar')}</button></div></div>`;
     if (a.t === 'grupos') h += `<div class="sec"><h4>${{ igreja: 'Igrejas', clube: 'Equipas de futebol', associacao: 'Associações' }[a.tipo]} do bairro</h4></div><div class="list" data-grupos="${a.tipo}"><div class="empty">A procurar…</div></div>`;
@@ -2600,11 +2601,20 @@ function ligarBotoes(el, depois) {
       if (e && !e.bairro && (cena?.tipo === 'casa' || cena?.tipo === 'interior')) { toast(tr('Para trabalhar como {0} tens de sair à rua.').replace('{0}', tr(e.nome)), 'info'); return; }
     }
     // LL13: antes de treinar, o mini-jogo (as estrelas mexem um bocadinho na forma)
-    if (a === 'treinar') {
-      const est = v === 'ginasio' ? await jogoRitmo('segurar') : await jogoPassadeira();   // 0k-G: correr = passadeira com música
+    if (a === 'relaxar') {
+      const est = v === 'meditar' || v === 'yoga' ? await jogoRespirar(v) : 0;
       if (est === undefined) return;
       b.disabled = true;
-      const r = await acao('treinar2', { p_onde: v, p_estrelas: est });
+      const r = await acao('relaxar', { p_tipo: v, p_estrelas: est || 0 });
+      b.disabled = false;
+      if (r) depois && depois();
+      return;
+    }
+    if (a === 'treinar') {
+      const est = v === 'ginasio' ? await jogoRitmo('segurar') : v === 'boxe' ? await jogoBoxe() : await jogoPassadeira();   // 0k-G: correr = passadeira com música
+      if (est === undefined) return;
+      b.disabled = true;
+      const r = await acao('treinar2', { p_onde: v, p_estrelas: est || 0 });
       b.disabled = false;
       if (r) depois && depois();
       return;

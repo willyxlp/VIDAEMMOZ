@@ -4445,6 +4445,16 @@
       cursor: pointer
     }
 
+    .mj-saco { position: relative; height: 190px; border-radius: 14px; background: linear-gradient(180deg, #2a2420, #1f1a17); box-shadow: inset 0 2px 8px rgba(0,0,0,.5); overflow: hidden; touch-action: manipulation }
+    .mj-saco-corpo { position: absolute; left: 50%; top: 0; width: 96px; height: 100%; transform: translateX(-50%); border-radius: 0 0 40px 40px; background: linear-gradient(90deg, #7a1f1f, #b43a3a 45%, #7a1f1f); box-shadow: 0 0 0 3px rgba(0,0,0,.25) inset; transform-origin: 50% 0 }
+    .mj-saco.bate .mj-saco-corpo { animation: mjBate .18s ease-out }
+    @keyframes mjBate { 0% { transform: translateX(-50%) rotate(0) } 40% { transform: translateX(-50%) rotate(5deg) } 100% { transform: translateX(-50%) rotate(0) } }
+    .mj-alvo { position: absolute; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; border: 3px solid #fff; background: #f5b81c; font-size: 26px; line-height: 1; padding: 0; cursor: pointer; box-shadow: 0 0 14px rgba(245,184,28,.8) }
+    .mj-alvo.bom { background: #4ccf7a }
+    .mj-resp { position: relative; height: 190px; display: flex; align-items: center; justify-content: center }
+    .mj-resp-c { width: 170px; height: 170px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #a8e6cf, #2f8f5b); box-shadow: 0 0 30px rgba(76,207,122,.45); transform: scale(.45) }
+    .mj-resp-t { position: absolute; font-weight: 800; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.6) }
+
     .mj-pista {
       position: relative;
       height: 46px;
@@ -6998,8 +7008,8 @@
   <script src="js/arte.js?v=818d6929"></script>
   <script src="js/comida_fotos.js?v=72d3e87"></script>
   <script src="js/arte_listas.js?v=4bb77b02"></script>
-  <script src="js/cidade.js?v=c0ced3e"></script>
-  <script src="js/interiores.js?v=503d863"></script>
+  <script src="js/cidade.js?v=fc24582"></script>
+  <script src="js/interiores.js?v=630a55c"></script>
   <script src="js/viagem.js?v=37398cd"></script>
   <script src="js/jetski_ui.js?v=7fe99e2"></script>
   <script src="js/kart_ui.js?v=2e67630"></script>
@@ -7013,7 +7023,7 @@
   <script src="js/tempo_real.js?v=cc62d88"></script>
   <script src="js/salas.js?v=8ad8389d"></script>
   <script src="js/voz.js?v=ba6a093d"></script>
-  <script src="js/jogo.js?v=66afd7d"></script>
+  <script src="js/jogo.js?v=438f847"></script>
   <script src="js/vida.js?v=c24c75d"></script>
   <script src="js/janelas.js?v=df26d1ae"></script>
   <script src="js/dinheiro.js?v=1a63295"></script>
@@ -7027,7 +7037,7 @@
   <script src="js/moda.js?v=8bd6588"></script>
   <script src="js/objetivos.js?v=85a8ef7"></script>
   <script src="js/escolhas.js?v=9eee4932"></script>
-  <script src="js/minijogos.js?v=cc62d88"></script>
+  <script src="js/minijogos.js?v=6e23456"></script>
   <script src="js/mesa.js?v=56144c9"></script>
   <script src="js/ludo.js?v=46a8bce"></script>
   <script src="js/media.js?v=003b067"></script>

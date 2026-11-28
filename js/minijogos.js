@@ -514,3 +514,86 @@ function jogoPenaltis() {
     info.textContent = `${tr('Remate')} 1/5 · ${tr('Toca na baliza')}`; desenhar();
   });
 }
+
+/* 🥊 Saco de boxe: toca nos alvos que aparecem no saco antes de sumirem (10 alvos). */
+function jogoBoxe() {
+  return new Promise(res => {
+    const m = mjModal(`
+      <button class="mj-x" aria-label="${esc(tr('Fechar'))}">✕</button>
+      <h3>🥊 ${esc(tr('Saco de boxe'))}</h3>
+      <p class="m">${esc(tr('Toca nos alvos que aparecem no saco antes de sumirem. 10 alvos.'))}</p>
+      <div class="mj-saco"><div class="mj-saco-corpo"></div><button class="mj-alvo" hidden>💥</button></div>
+      <div class="mj-info"><span class="mj-tent"></span>${mjEstrelas(0)}</div>
+      <button class="btn ghost sm mj-saltar">${esc(tr('Saltar (sem bónus)'))}</button>`);
+    const saco = m.querySelector('.mj-saco'), alvo = m.querySelector('.mj-alvo'), tent = m.querySelector('.mj-tent');
+    let n = 0, acertos = 0, fim = false, tm = 0, vivo = false;
+    const acabar = v => { if (fim) return; fim = true; clearTimeout(tm); mjFechar(m); res(v); };
+    const est = () => acertos >= 8 ? 3 : acertos >= 6 ? 2 : acertos >= 3 ? 1 : 0;
+    const proximo = () => {
+      if (fim) return;
+      if (n >= 10) {
+        alvo.hidden = true; m.querySelector('.mj-est').outerHTML = mjEstrelas(est());
+        tent.textContent = `${acertos}/10 · ` + [tr('Hoje não foi o dia…'), tr('Razoável.'), tr('Boa pancada!'), tr('Campeão!')][est()];
+        tm = setTimeout(() => acabar(est()), 1000); return;
+      }
+      n++; vivo = true;
+      tent.textContent = `${tr('Alvo')} ${n}/10 · ${acertos} ✔`;
+      alvo.style.left = (8 + Math.random() * 74) + '%'; alvo.style.top = (6 + Math.random() * 66) + '%';
+      alvo.hidden = false; alvo.classList.remove('bom');
+      tm = setTimeout(() => { if (!vivo) return; vivo = false; alvo.hidden = true; tm = setTimeout(proximo, 250); }, Math.max(520, 950 - n * 40));
+    };
+    alvo.addEventListener('pointerdown', e => {
+      e.preventDefault(); if (!vivo || fim) return;
+      vivo = false; acertos++; clearTimeout(tm); alvo.classList.add('bom');
+      m.querySelector('.mj-est').outerHTML = mjEstrelas(est());
+      if (navigator.vibrate) try { navigator.vibrate(25); } catch { }
+      saco.classList.remove('bate'); void saco.offsetWidth; saco.classList.add('bate');
+      tm = setTimeout(() => { alvo.hidden = true; proximo(); }, 160);
+    });
+    m.querySelector('.mj-saltar').addEventListener('click', () => acabar(null));
+    m.querySelector('.mj-x').addEventListener('click', () => acabar(undefined));
+    tm = setTimeout(proximo, 600);
+  });
+}
+
+/* 🧘 Respiração: segura o botão enquanto o círculo cresce (inspirar) e larga quando encolhe (expirar). 3 ciclos. */
+function jogoRespirar(modo) {
+  return new Promise(res => {
+    const yoga = modo === 'yoga', T = yoga ? 3.4 : 3;   // segundos por fase
+    const m = mjModal(`
+      <button class="mj-x" aria-label="${esc(tr('Fechar'))}">✕</button>
+      <h3>${yoga ? '🤸 ' + esc(tr('Aula de yoga')) : '🧘 ' + esc(tr('Meditação guiada'))}</h3>
+      <p class="m">${esc(tr('Segura o botão enquanto o círculo cresce (inspira) e larga quando encolhe (expira). 3 respirações.'))}</p>
+      <div class="mj-resp"><div class="mj-resp-c"></div><div class="mj-resp-t"></div></div>
+      <div class="mj-info"><span class="mj-tent"></span>${mjEstrelas(0)}</div>
+      <button class="btn mj-acao">${esc(tr('Inspirar'))}</button>
+      <button class="btn ghost sm mj-saltar">${esc(tr('Saltar (sem bónus)'))}</button>`);
+    const c = m.querySelector('.mj-resp-c'), tx = m.querySelector('.mj-resp-t'), bt = m.querySelector('.mj-acao'), tent = m.querySelector('.mj-tent');
+    let t0 = 0, raf = 0, fim = false, segura = false, ok = 0, tot = 0, ultimo = 0;
+    const acabar = v => { if (fim) return; fim = true; cancelAnimationFrame(raf); mjFechar(m); res(v); };
+    const quadro = now => {
+      if (fim) return;
+      if (!t0) { t0 = now; ultimo = now; }
+      const dt = (now - ultimo) / 1000; ultimo = now;
+      const t = (now - t0) / 1000, ciclo = T * 2, total = ciclo * 3;
+      if (t >= total) {
+        const f = tot ? ok / tot : 0, e = f >= 0.8 ? 3 : f >= 0.65 ? 2 : f >= 0.45 ? 1 : 0;
+        m.querySelector('.mj-est').outerHTML = mjEstrelas(e);
+        tent.textContent = [tr('Ainda agitado/a…'), tr('Melhor.'), tr('Muito calmo/a.'), tr('Paz total.')][e];
+        bt.disabled = true; tx.textContent = '';
+        setTimeout(() => acabar(e), 1100); return;
+      }
+      const fase = t % ciclo, inspira = fase < T, p = inspira ? fase / T : 1 - (fase - T) / T;
+      c.style.transform = `scale(${0.45 + 0.55 * p})`; tx.textContent = tr(inspira ? 'Inspira' : 'Expira');
+      tent.textContent = `${tr('Respiração')} ${Math.floor(t / ciclo) + 1}/3`;
+      tot += dt; if (segura === inspira) ok += dt;
+      raf = requestAnimationFrame(quadro);
+    };
+    bt.addEventListener('pointerdown', e => { e.preventDefault(); segura = true; bt.textContent = tr('A inspirar…'); });
+    const larga = () => { segura = false; bt.textContent = tr('Inspirar'); };
+    bt.addEventListener('pointerup', larga); bt.addEventListener('pointerleave', larga); bt.addEventListener('pointercancel', larga);
+    m.querySelector('.mj-saltar').addEventListener('click', () => acabar(null));
+    m.querySelector('.mj-x').addEventListener('click', () => acabar(undefined));
+    raf = requestAnimationFrame(quadro);
+  });
+}

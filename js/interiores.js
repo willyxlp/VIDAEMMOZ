@@ -7,7 +7,7 @@
    ============================================================ */
 
 // ações dos edifícios que se fazem lá dentro (os outros abrem o painel normal)
-const TIPOS_DENTRO = ['comida', 'lazer', 'emprego', 'treino', 'saude', 'banco', 'univ', 'itens', 'moveis', 'policia', 'governo', 'grupos', 'aeroporto', 'crime', 'biscato', 'info', 'moda_loja'];
+const TIPOS_DENTRO = ['comida', 'lazer', 'emprego', 'treino', 'zen', 'saude', 'banco', 'univ', 'itens', 'moveis', 'policia', 'governo', 'grupos', 'aeroporto', 'crime', 'biscato', 'info', 'moda_loja'];
 
 function categoriaInterior(spec) {
   const ts = (spec.acao || []).map(a => a.t), id = a => (spec.acao || []).find(x => x.t === a);
@@ -19,6 +19,7 @@ function categoriaInterior(spec) {
   const FORA_EMPREGO = ['lavador', 'pescador', 'kupapata', 'cobrador', 'zungueira', 'pedreiro'];
   const util = (spec.acao || []).filter(a => !(a.t === 'lazer' && FORA_LAZER.includes(a.id)) && !(a.t === 'emprego' && FORA_EMPREGO.includes(a.id)) && a.t !== 'biscato' && a.t !== 'info');
   if (!util.some(a => TIPOS_DENTRO.includes(a.t)) && !/Hospital|Clínica/.test(spec.nome || '')) return null;
+  if (ts.includes('zen')) return 'spa';
   if (ts.includes('treino') && id('treino').onde === 'ginasio') return 'ginasio';
   if (ts.includes('treino')) return null;                     // correr: é lá fora
   if (ts.includes('lazer') && ['kizomba', 'discoteca'].includes(id('lazer').id)) return 'discoteca';
@@ -39,6 +40,7 @@ const ESTILO_INTERIOR = {
   restaurante: { chao: 'tijoleira', parede: '#f3d36b', nome: 'Sala de refeições' },
   discoteca: { chao: 'xadrez', parede: '#2a1f3a', nome: 'Pista' },
   ginasio: { chao: 'cimento', parede: '#e9eef2', nome: 'Treino' },
+  spa: { chao: 'madeira', parede: '#e3efe4', nome: 'Spa' },
   clinica: { chao: 'mosaico', parede: '#e9f4f7', nome: 'Receção' },
   banco: { chao: 'mosaico', parede: '#d9e6ef', nome: 'Balcões' },
   loja: { chao: 'mosaico', parede: '#f5f1e8', nome: 'Loja' },
@@ -122,6 +124,14 @@ function gerarInterior(o) {
     balcao(W - 4, 4, 2, 1, todas, 'Receção do ginásio');
     staffEm(W - 2.5, 5.5, { pele: 5, cabelo: 0, corCabelo: 0, camisa: '#e0313f', calca: '#141012' }, 'Personal trainer', ['Mais uma série!', 'Sem dor, sem ganho.', 'Bebe água, campeão!']);
     clientes.push([2, 3], [5, 3]);
+  } else if (cat === 'spa') {
+    balcao(1, 1, 3, 0, todas, 'Receção do spa');
+    staffEm(2.5, 0.5, { pele: 3, cabelo: 3, corCabelo: 0, camisa: '#f5f5f5', calca: '#f5f5f5' }, 'Terapeuta', ['Respire fundo.', 'Bem-vindo/a ao silêncio.', 'Hoje o stress fica à porta.']);
+    for (let k = 0; k < Math.min(3, Math.floor((W - 2) / 2)); k++) pon(mvInt('tapete_azul', 'tapete', 2, 1, '#8fcf9f', 'Tapete de yoga'), 1 + k * 3, Math.floor(H / 2), 0, ['zen'], 'Tapete — yoga e meditação');
+    pon(mvInt('cama_simples', 'cama', 1, 2, '#e7d9c4', 'Maca de massagem'), W - 2, H - 3, 0, ['zen'], 'Maca — massagem');
+    pon(mvInt('int_balcao', 'balcao', 2, 1, '#b07a4a', 'Cabine de sauna', '🧖'), W - 4, 1, 0, ['zen'], 'Sauna');
+    planta(0, H - 1); planta(W - 1, 0); planta(0, 3); planta(W - 1, H - 1);
+    clientes.push([2, H - 2]);
   } else if (cat === 'clinica') {
     balcao(1, 2, 3, 0, todas, 'Receção — ser atendido/a');
     staffEm(2.5, 1.5, { pele: 2, cabelo: 3, corCabelo: 0, camisa: '#f5f5f5', calca: '#f5f5f5' }, 'Enfermeira', ['O doutor já o atende.', 'Tem o cartão de saúde?', 'Sente-se, por favor.']);
