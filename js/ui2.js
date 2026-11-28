@@ -492,7 +492,7 @@ function ui2Justica(body) {
     <p class="m">${esc(tr(p >= 50 ? 'Há um mandado contra ti: a polícia pode bater-te à porta a qualquer momento. Podes entregar-te na esquadra.' : 'O «calor» da polícia baixa com o tempo. Se fores apanhado/a: gasosa, advogado ou defensor oficioso. Na cadeia, a oficina encurta a pena.'))}</p>
     <p class="m">${esc(tr('Tens 3 dias para fazer queixa de um crime; depois é arquivado.'))}</p>`;
   body.querySelectorAll('[data-decidir]').forEach(b => b.onclick = async () => { b.disabled = true; const r = await acao('decidir_detencao', { p_escolha: b.dataset.decidir }); b.disabled = false; if (r) abrirTelemovel('justica'); });
-  body.querySelectorAll('[data-queixa]').forEach(b => b.onclick = async () => { b.disabled = true; const r = await acao('queixar', { p_crime: +b.dataset.queixa }); if (r) renderJustica(body); else b.disabled = false; });
+  body.querySelectorAll('[data-queixa]').forEach(b => b.onclick = async () => { b.disabled = true; const r = await acao('queixar', { p_crime: b.dataset.queixa }); if (r) renderJustica(body); else b.disabled = false; });
   ui2Como(body, 'Polícia, cadeia e fiança');
 }
 

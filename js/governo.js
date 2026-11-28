@@ -22,7 +22,7 @@ setInterval(() => { if (J && !document.hidden) carregarGoverno(); }, 10 * 60 * 1
 
 const munDe = b => municipios.find(m => (m.bairros || []).includes(b));
 const fatorComb = () => Math.round(combustivel.hoje / 90 * 100) / 100;
-const semLuzAqui = () => !!munDe(J?.bairro)?.sem_luz;
+const semLuzAqui = () => !!munDe(J?.bairro)?.sem_luz && !(J?.luz_ate && new Date(J.luz_ate) > new Date());
 function residencia() { const c = J.casa ? casaDe(J.casa) : (donoLar() && casal?.casa ? casaDe(casal.casa) : null); return c?.bairro || J.bairro; }
 const hoje = () => new Date(Date.now() + 7200e3).toISOString().slice(0, 10);
 
@@ -68,6 +68,7 @@ async function renderGoverno(body) {
     <div class="sub2">Serviços públicos</div>
     <div class="rel" style="margin-top:0">${Object.keys(SERVICOS).map(k => barraServico(k, m[k])).join('')}</div>`;
 
+  if (m.corrupcao != null) { const c = Math.round(m.corrupcao); h += `<div class="sub2">🕵️ Corrupção</div><div class="rel" style="margin-top:0"><div class="lbl"><span>Índice de corrupção</span><span>${c}</span></div><div class="meter"><u style="left:0;width:${c}%;background:${c >= 60 ? 'var(--red)' : c >= 35 ? 'var(--gold)' : 'var(--green)'}"></u></div><small class="m" style="display:block;margin-top:6px">${c >= 60 ? 'Muita gasosa e desvios: os serviços pioram mais depressa e a polícia está mais «aberta».' : c >= 35 ? 'Há alguma gasosa por aí.' : 'Poucos desvios por aqui.'}</small>${m.admin && !souAdmin ? `<button class="btn sm red" id="bDenuncia" style="margin-top:8px">🕵️ Denunciar o administrador</button>` : ''}</div>`; }
   if (souAdmin) h += `<div class="sub2">🏢 O teu gabinete</div>
     <p class="m">Recebes 1.800 MT/dia. O Estado manda 11.000 MT/dia; a taxa municipal soma. Cada 710 MT investidos = +1 no serviço (que perde uns pontos por dia).</p>
     <div class="list">${Object.keys(SERVICOS).map(k => `<div class="row"><span class="e">${SERVICOS[k][0]}</span><div class="t"><b>Investir em ${SERVICOS[k][1].toLowerCase()}</b><small>Nível ${Math.round(m[k])}</small></div><button class="btn sm" data-gov="investir" data-s="${k}">Investir</button></div>`).join('')}
@@ -100,6 +101,8 @@ async function renderGoverno(body) {
   if (typeof ui2 === 'function' && ui2()) ui2Governo(body, m, e, hp);   // 8 nov: redesenho (teste)
   if (window._provFoco) { window._provFoco = false; body.querySelector('#provTopo')?.scrollIntoView({ block: 'start' }); }
   body.querySelector('#bAgua')?.addEventListener('click', async () => { if (await acao('comprar_agua')) depois(); });
+  body.querySelector('#bDenuncia')?.addEventListener('click', async () => { if (await perguntar('Denunciar o administrador por corrupção? Se não houver provas, perdes reputação.') && await acao('denunciar_administrador')) depois(); });
+  if (souAdmin && typeof sortearEvento === 'function') setTimeout(() => sortearEvento('governo'), 1500);
   body.querySelectorAll('[data-votar]').forEach(b => b.onclick = async () => {
     const id = b.dataset.votar || null, nome = id ? cands.find(c => c.jogador_id === id).nome : e.npc_nome;
     if (!await perguntar(`Votar em ${nome}? Não dá para mudar.`)) return;

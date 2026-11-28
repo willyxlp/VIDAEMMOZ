@@ -597,3 +597,44 @@ function jogoRespirar(modo) {
     raf = requestAnimationFrame(quadro);
   });
 }
+
+/* 🫳 Furtar: um cursor percorre a barra e tocas quando passa pela zona verde (a vítima distraída). 3 tentativas; cada acerto baixa o risco. */
+function jogoFurtar(tipo) {
+  return new Promise(res => {
+    const tit = tipo === 'assalto' ? '🔪 ' + tr('Assalto') : tipo === 'contrabando' ? '📦 ' + tr('Contrabando') : '👛 ' + tr('Tirar carteiras');
+    const m = mjModal(`
+      <button class="mj-x" aria-label="${esc(tr('Fechar'))}">✕</button>
+      <h3>${esc(tit)}</h3>
+      <p class="m">${esc(tr('Toca em «Agora!» quando o cursor passar pela zona verde. Cada acerto baixa o risco de seres apanhado.'))}</p>
+      <div class="mj-furt" style="position:relative;height:34px;border-radius:17px;background:#2a2a30;overflow:hidden;margin:14px 0;touch-action:manipulation">
+        <i class="zv" style="position:absolute;top:0;bottom:0;background:#2fa86a;border-radius:17px"></i>
+        <b class="cur" style="position:absolute;top:2px;bottom:2px;width:6px;border-radius:3px;background:#fff;left:0"></b></div>
+      <button class="btn red mj-ja" style="width:100%">${esc(tr('Agora!'))}</button>
+      <div class="mj-info"><span class="mj-tent"></span>${mjEstrelas(0)}</div>
+      <button class="btn ghost sm mj-saltar">${esc(tr('Saltar (sem bónus)'))}</button>`);
+    const zv = m.querySelector('.zv'), cur = m.querySelector('.cur'), tent = m.querySelector('.mj-tent'), ja = m.querySelector('.mj-ja');
+    let ronda = 0, acertos = 0, fim = false, p = 0, dir = 1, raf = 0, ult = 0, z0 = 0, zw = 0;
+    const acabar = v => { if (fim) return; fim = true; cancelAnimationFrame(raf); mjFechar(m); res(v); };
+    const nova = () => {
+      ronda++; zw = Math.max(0.12, 0.26 - ronda * 0.04); z0 = 0.1 + Math.random() * (0.8 - zw);
+      zv.style.left = z0 * 100 + '%'; zv.style.width = zw * 100 + '%';
+      tent.textContent = `${tr('Tentativa')} ${ronda}/3 · ${acertos} ✔`;
+    };
+    const passo = t => {
+      if (fim) return; const dt = Math.min(0.05, (t - (ult || t)) / 1000); ult = t;
+      p += dir * dt * (0.9 + ronda * 0.35); if (p >= 1) { p = 1; dir = -1; } else if (p <= 0) { p = 0; dir = 1; }
+      cur.style.left = `calc(${p * 100}% - 3px)`; raf = requestAnimationFrame(passo);
+    };
+    ja.addEventListener('pointerdown', e => {
+      e.preventDefault(); if (fim || ja.disabled) return;
+      const ok = p >= z0 && p <= z0 + zw; if (ok) acertos++;
+      m.querySelector('.mj-est').outerHTML = mjEstrelas(acertos);
+      zv.style.background = ok ? '#7dffb3' : '#b83b4a'; if (navigator.vibrate) try { navigator.vibrate(ok ? 20 : 60); } catch { }
+      if (ronda >= 3) { ja.disabled = true; cancelAnimationFrame(raf); tent.textContent = `${acertos}/3 · ` + [tr('Mãos trémulas…'), tr('Meio atrapalhado.'), tr('Boa mão!'), tr('Fantasma!')][acertos]; setTimeout(() => acabar(acertos), 900); return; }
+      setTimeout(() => { if (!fim) { zv.style.background = '#2fa86a'; nova(); } }, 350);
+    });
+    m.querySelector('.mj-saltar').addEventListener('click', () => acabar(null));
+    m.querySelector('.mj-x').addEventListener('click', () => acabar(undefined));
+    nova(); raf = requestAnimationFrame(passo);
+  });
+}

@@ -2895,6 +2895,7 @@ async function viajar(dest, meio, opts = {}) {   // opts.com: aparência de quem
   sairDoCanal();   // 27 nov: quem vai na chapa/carro desaparece logo do bairro para os outros (antes ficava lá «parado» na chapa)
   await fp.promessa;
   await irParaBairro(dest, true); toast(r.msg, 'info', 4500);
+  if (typeof sortearEvento === 'function') setTimeout(() => sortearEvento('viagem', meio), 2500);   // polícia de trânsito, cobrador do chapa…
   // LL5: às vezes há um encontro à chegada (vem como uma escolha)
   if (typeof carregarDilemas === 'function') setTimeout(carregarDilemas, 1800);
 }
@@ -3347,7 +3348,7 @@ async function abrirTelemovel(sub, extra) {
       const box = body.querySelector('#meusRoubos'); if (!box || !Array.isArray(data) || !data.length) return;
       const linha = r => `<div class="row"><span class="e">${r.resultado === 'roubado' ? '🦹' : r.resultado === 'apanhado' ? '🚓' : r.resultado === 'protegido' ? '🛡️' : '👀'}</span><div class="t"><b>${esc(r.ladrao)}${r.roubado ? ' · ' + fmtMt(r.roubado) : ''}</b><small>${esc(tr(r.resultado === 'roubado' ? (r.queixa === 'apanhado' ? 'A polícia apanhou-o e devolveu o dinheiro.' : r.queixa === 'fugiu' ? 'Fizeste queixa; a polícia não o apanhou.' : 'Roubou-te da carteira.') : r.resultado === 'apanhado' ? 'Tentou roubar-te e foi apanhado/a.' : r.resultado === 'protegido' ? 'A tua proteção travou o roubo.' : 'Tentou roubar-te sem sucesso.'))} · ${new Date(r.criado_em).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</small></div>${r.pode_queixa ? `<button class="btn sm" data-queixa="${r.id}">🚓 ${esc(tr('Fazer queixa'))}</button>` : ''}</div>`;
       box.innerHTML = `<div class="sec"><h4>🚓 ${esc(tr('Roubos contra ti'))}</h4></div><div class="list" style="margin-bottom:12px">${data.map(linha).join('')}</div>`;
-      box.querySelectorAll('[data-queixa]').forEach(b => b.onclick = async () => { b.disabled = true; if (await acao('queixa_roubo', { p_roubo: +b.dataset.queixa })) { memoRpc.limpar('roubos_eu'); abrirTelemovel('eu'); } else b.disabled = false; });
+      box.querySelectorAll('[data-queixa]').forEach(b => b.onclick = async () => { b.disabled = true; if (await acao('queixa_roubo', { p_roubo: b.dataset.queixa })) { memoRpc.limpar('roubos_eu'); abrirTelemovel('eu'); } else b.disabled = false; });
     }, () => { });
     body.querySelector('#bPais')?.addEventListener('click', async ev => { const bt = ev.currentTarget; bt.disabled = true; if (await acao('pedir_dinheiro_pais')) abrirTelemovel('eu'); else bt.disabled = false; });
     body.querySelector('#bFamilia')?.addEventListener('click', async ev => { ev.currentTarget.disabled = true; if (await acao('ligar_familia')) { eu.fala = { txt: '📞', ate: performance.now() + 2500 }; abrirTelemovel('eu'); } else ev.currentTarget.disabled = false; });

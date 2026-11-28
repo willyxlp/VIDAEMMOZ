@@ -52,7 +52,7 @@ function tempoFalta(iso) { const m = Math.max(0, Math.round((new Date(iso) - Dat
 /* ---------- ⚖️ app Justiça ---------- */
 async function renderJustica(body) {
   if (J.cadastro === undefined) { body.innerHTML = '<div class="empty">Esta parte ainda está a ser instalada no servidor. Tenta mais tarde!</div>'; return; }
-  const { data } = await sb.from('crimes').select('*').order('criado_em', { ascending: false }).limit(20);
+  const { data } = await sb.from('crimes').select('*').eq('vitima', uid).order('criado_em', { ascending: false }).limit(20);
   crimesContra = data || [];
   if (typeof ui2 === 'function' && ui2()) return ui2Justica(body);   // 8 nov: redesenho (teste)
   const p = Math.round(J.procurado || 0);
@@ -76,7 +76,7 @@ async function renderJustica(body) {
     if (r) abrirTelemovel('justica');
   });
   body.querySelectorAll('[data-queixa]').forEach(b => b.onclick = async () => {
-    b.disabled = true; const r = await acao('queixar', { p_crime: +b.dataset.queixa }); if (r) renderJustica(body); else b.disabled = false;
+    b.disabled = true; const r = await acao('queixar', { p_crime: b.dataset.queixa }); if (r) renderJustica(body); else b.disabled = false;
   });
 }
 
@@ -102,21 +102,24 @@ async function renderMensagens(body) {
 function crimeHTML(tipos) {
   return `<div class="sec"><h4>🕶️ Esquemas</h4><span>Risco ${Math.round(J.procurado || 0) ? '↑ (procurado/a)' : ''}</span></div>
     <p class="m">Dinheiro rápido… e a polícia anda por aí. Se fores apanhado/a: gasosa, advogado ou cadeia.</p>
-    <div class="list">${tipos.map(t => { const c = CRIMES[t]; return `<div class="row"><span class="e">${c.e}</span><div class="t"><b>${c.n}</b><small>${c.d} · risco ~${c.risco}% · −${c.en} energia</small></div><button class="btn sm red" data-crime="${t}">Fazer</button></div>`; }).join('')}</div>`;
+    <div class="list">${tipos.map(t => { const c = CRIMES[t]; return `<div class="row"><span class="e">${c.e}</span><div class="t"><b>${c.n}</b><small>${c.d} · risco ~<span data-risco="${t}">${c.risco}</span>% · −${c.en} energia</small></div><button class="btn sm red" data-crime="${t}">Fazer</button></div>`; }).join('')}</div>`;
 }
 async function escolherVitima() {
   const { data } = await sb.from('jogadores').select('id,nome,visto_em,criado_em').eq('bairro', J.bairro).neq('id', uid)
     .gt('visto_em', new Date(Date.now() - 15 * 60000).toISOString()).limit(20);
   const lista = (data || []).filter(p => !bloqueados.has(p.id) && Date.now() - new Date(p.criado_em) > 864e5);
   const el = sheet(`<h3>🔪 Assaltar quem?</h3><p class="m">Só quem está aqui no bairro agora.</p><div class="list">${lista.length ? lista.map(p => `<div class="row"><span class="e">👤</span><div class="t"><b>${esc(p.nome)}</b></div><button class="btn sm red" data-v="${p.id}">Assaltar</button></div>`).join('') : '<div class="empty">Não há ninguém por perto.</div>'}</div>`);
-  el.querySelectorAll('[data-v]').forEach(b => b.onclick = async () => { b.disabled = true; const r = await acao('crime', { p_tipo: 'assalto', p_alvo: b.dataset.v }); if (r) fecharSheets(); else b.disabled = false; });
+  el.querySelectorAll('[data-v]').forEach(b => b.onclick = async () => { const est = await jogoFurtar('assalto'); if (est === undefined) return; b.disabled = true; const r = await acao('crime', { p_tipo: 'assalto', p_alvo: b.dataset.v, p_estrelas: est || 0 }); if (r) fecharSheets(); else b.disabled = false; });
 }
 function ligarCrime(el, depois) {
+  // risco real: depende do bairro (polícia), da hora (de noite há menos olhos) e de estares procurado/a
+  if (el.querySelector('[data-risco]')) sb.rpc('risco_crimes').then(({ data }) => { if (data?.risco) el.querySelectorAll('[data-risco]').forEach(s => { const v = data.risco[s.dataset.risco]; if (v != null) s.textContent = v; }); }, () => { });
   el.querySelectorAll('[data-crime]').forEach(b => b.onclick = async () => {
     const t = b.dataset.crime;
     if (t === 'assalto') { fecharSheets(); return escolherVitima(); }
     if (t === 'contrabando' && !await perguntar('Investir 1.400 MT no carregamento?')) return;
-    b.disabled = true; const r = await acao('crime', { p_tipo: t }); b.disabled = false;
+    let est = 0; if (t === 'carteira' || t === 'contrabando') { const mj = await jogoFurtar(t); if (mj === undefined) return; est = mj || 0; }
+    b.disabled = true; const r = await acao('crime', { p_tipo: t, p_estrelas: est }); b.disabled = false;
     if (r) { eu.fala = { txt: '🤫', ate: performance.now() + 2000 }; depois && depois(); }
   });
   el.querySelectorAll('[data-policia]').forEach(b => b.onclick = async () => {
