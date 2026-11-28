@@ -109,9 +109,14 @@ export function arredores(T, cena) {
   for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(${150 + rnd() * 40},${120 + rnd() * 40},${70 + rnd() * 30},.06)`; g.fillRect(rnd() * cv.width, rnd() * cv.height, 2 + rnd() * 8, 2 + rnd() * 5); }
   const px = (x, y, w, h, cor) => { g.fillStyle = cor; g.fillRect((x - x0) * S, (y - y0) * S, w * S, h * S); };
   // passeios e asfalto
-  for (const e of ruas) {
-    px(e - 1, y0, LARG_RUA + 2, LY, COR_PASSEIO); px(x0, e - 1, LX, LARG_RUA + 2, COR_PASSEIO);
-    px(e, y0, LARG_RUA, LY, COR_RUA); px(x0, e, LX, LARG_RUA, COR_RUA);
+  for (const e of ruas) { px(e - 1, y0, LARG_RUA + 2, LY, COR_PASSEIO); px(x0, e - 1, LX, LARG_RUA + 2, COR_PASSEIO); }
+  for (const e of ruas) { px(e, y0, LARG_RUA, LY, COR_RUA); px(x0, e, LX, LARG_RUA, COR_RUA); }          // asfalto por cima de todos os passeios: cruzamentos limpos
+  if (!terra) {                                                       // passadeiras nos 4 braços de cada cruzamento
+    g.fillStyle = 'rgba(245,245,238,.88)';
+    for (const ex of ruas) for (const ey of ruas) for (const o of [-0.9, LARG_RUA + 0.1]) for (let k = 0; k < 5; k++) {
+      g.fillRect((ex + 0.15 + k * 0.4 - x0) * S, (ey + o - y0) * S, 0.22 * S, 0.8 * S);     // braço vertical
+      g.fillRect((ex + o - x0) * S, (ey + 0.15 + k * 0.4 - y0) * S, 0.8 * S, 0.22 * S);     // braço horizontal
+    }
   }
   g.fillStyle = terra ? 'rgba(0,0,0,0)' : 'rgba(255,255,255,.55)';
   const emRua = t => ruas.some(e => t > e - 1.5 && t < e + LARG_RUA + 0.5);

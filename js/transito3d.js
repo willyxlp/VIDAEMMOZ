@@ -37,7 +37,7 @@ export function criarTransito(T, cena, criarModelo, opcoes = {}) {
   }
   const carros = [];
   for (const f of faixas) {
-    const len = f.max - f.min, n = Math.floor(len / espaco + rnd() * 0.9);
+    const len = f.max - f.min, n = Math.floor(len / espaco) + (rnd() < 0.4 ? 1 : 0);
     for (let i = 0; i < n; i++) {
       const c = { f, s: (i + rnd() * 0.6) * (len / n), v: 0, vmax: 2.4 + rnd() * 1.3, m: Math.floor(rnd() * MODELOS_TRANSITO.length), x: 0, y: 0 };
       f.cars.push(c); carros.push(c);
@@ -88,7 +88,7 @@ export function criarTransito(T, cena, criarModelo, opcoes = {}) {
           if (!p || p.x == null) continue;
           const pu = f.eixo === 'h' ? p.x : p.y, pc = f.eixo === 'h' ? p.y : p.x;
           const a = (pu - frente) * f.dir;
-          if (a > -0.6 && a < 2.8 && Math.abs(pc - f.c) < 0.95) alvo = Math.min(alvo, a < 1.2 ? 0 : 0.8);
+          if (a > -0.6 && a < 2.8 && Math.abs(pc - f.c) < 1.0) alvo = Math.min(alvo, a < 1.2 ? 0 : 0.8);
         }
         c.v += Math.max(-6 * dt, Math.min(2.2 * dt, alvo - c.v));
         c.s += c.v * dt;

@@ -19,8 +19,8 @@
 
 import * as T from './vendor/three/three.min.js';
 import { MODELOS, predio, pessoaRig, QUALIDADE, animal3d } from './modelos3d.js';
-import { criarTransito } from './transito3d.js?v=154b2b6';
-import { arredores } from './arredores3d.js?v=aa7f40f';
+import { criarTransito } from './transito3d.js?v=550809d';
+import { arredores } from './arredores3d.js?v=88df5ac';
 
 QUALIDADE.folhas = 0.1; QUALIDADE.seg = 0.35;   // leve para telemóveis
 
@@ -337,6 +337,16 @@ function texturaChao(cena) {
         else if (e.eixo !== 'h' && x === e.p && chao[y * W + x] === CH_.asfalto)
           g.fillRect((x + 1) * S - 1.5, (y + 0.2) * S, 3, S * 0.5);
       }
+    }
+  }
+  // passadeiras (zebra) nos 4 braços de cada cruzamento asfaltado
+  if (cena.estradas && chao) {
+    const es = cena.estradas.filter(e => e.eixo === 'h' && e.tipo === CH_.asfalto).map(e => e.p);
+    const asf = (x, y) => x >= 0 && y >= 0 && x < W && y < H && chao[y * W + x] === CH_.asfalto;
+    g.fillStyle = 'rgba(245,245,238,.88)';
+    for (const ex of es) for (const ey of es) for (const o of [-1, 2]) {
+      if (asf(ex, ey + o) && asf(ex + 1, ey + o)) for (let k = 0; k < 5; k++) g.fillRect((ex + 0.15 + k * 0.4) * S, (ey + o + 0.1) * S, 0.22 * S, 0.8 * S);
+      if (asf(ex + o, ey) && asf(ex + o, ey + 1)) for (let k = 0; k < 5; k++) g.fillRect((ex + o + 0.1) * S, (ey + 0.15 + k * 0.4) * S, 0.8 * S, 0.22 * S);
     }
   }
   const tex = new T.CanvasTexture(c);

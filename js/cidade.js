@@ -376,9 +376,10 @@ function gerarBairro(id) {
 
   // paragem (lote 9) — igual em todos os bairros
   const P = loteRect(9, 2, 2);
-  objetos.push({ kind: 'paragem', x: P.x, y: P.y, w: 2, d: 2, h: 34, spec: { nome: 'Paragem de chapas', emoji: '🚐', acao: [{ t: 'paragem' }, { t: 'comida', zunga: true, ids: MENU_PARAGEM[id] || menuDe('paragem', id, 'paragem') }] }, porta: [P.px, P.py] });
+  const specParagem = { nome: 'Paragem de chapas', emoji: '🚐', acao: [{ t: 'paragem' }, { t: 'comida', zunga: true, ids: MENU_PARAGEM[id] || menuDe('paragem', id, 'paragem') }] };
+  objetos.push({ kind: 'paragem', x: P.x, y: P.y, w: 2, d: 2, h: 34, spec: specParagem, porta: [P.px, P.py] });
   marca(P.x, P.y, 2, 2);
-  objetos.push({ kind: 'carro', x: 20, y: 11, w: 1, d: 2, h: 26, cor: '#f2f2f2', tipo: 'candongueiro', rot: 0 }); marca(20, 11, 1, 2);
+  objetos.push({ kind: 'carro', x: 20, y: 11, w: 1, d: 2, h: 26, cor: '#f2f2f2', tipo: 'candongueiro', rot: 0, spec: specParagem, porta: [P.px, P.py] }); marca(20, 11, 1, 2);
   portas.set(P.px + ',' + P.py, objetos[0]);
 
   // edifícios
