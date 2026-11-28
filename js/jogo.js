@@ -123,6 +123,16 @@ function fecharSheets(viaHistorico) {
 const painelAberto = () => !!document.querySelector('.veil') || telAberto;
 const bairro = id => D.bairros.find(b => b.id === id);
 const emprego = id => D.empregos.find(e => e.id === id);
+// Cada vaga faz-se em todos os bairros que têm um edifício com essa vaga (igual ao servidor: empregos.bairros)
+const EMP_BAIRROS = {vendedor_mercado:['polana_canico','baixa','costa_do_sol','catembe','mussequene'],motorista_chapa:['polana_canico','maxaquene','magoanine'],cobrador_chapa:['polana_canico','maxaquene','mussequene'],funcionario_pub:['baixa','bairro_central','alto_mae'],medico:['baixa','sommerschield','bairro_central'],enfermeiro:['baixa','magoanine','alto_mae'],advogado:['baixa','alto_mae'],seguranca:['sommerschield','baixa'],rececionista:['bairro_central','costa_do_sol','sommerschield'],professor:['bairro_central','alto_mae'],cozinheiro:['costa_do_sol']};
+function ligarBairrosEmp() {
+  for (const e of D.empregos || []) {
+    const lista = EMP_BAIRROS[e.id] || e.bairros || (e.bairro ? [e.bairro] : null);
+    e.bairros = lista;
+    Object.defineProperty(e, 'bairro', { configurable: true, enumerable: true, get() { return this.bairros ? (this.bairros.includes(J?.bairro) ? J.bairro : this.bairros[0]) : null; }, set() { } });
+  }
+}
+const nomesBairrosEmp = e => (e.bairros || []).map(b => bairro(b)?.nome || b).join(' · ');
 const casaDe = id => D.casas.find(c => c.id === id);
 const tem = item => (J?.itens || []).includes(item);
 // 0cy (5)(6): os veículos e aviões da casa — os teus e os do cônjuge com quem moras (vida.js: carregarCasal → veiculos_do_lar)
@@ -653,7 +663,7 @@ async function carregarDados() {
       for (const n of ['bairros', 'empregos', 'casas', 'comidas', 'lazer', 'itens', 'moveis', 'pacotes', 'pacotesMt', 'colegios']) D[n] = c[n] || [];
       if (Array.isArray(c.outdoors)) D.outdoors = c.outdoors; if (Array.isArray(c.musicas)) D.musicas = c.musicas;   // 9 nov
       D.pagaKz = !!c.pagaKz;
-      D.bairros.sort((a, z) => a.ordem - z.ordem); D.empregos.sort((a, z) => a.ordem - z.ordem);
+      D.bairros.sort((a, z) => a.ordem - z.ordem); D.empregos.sort((a, z) => a.ordem - z.ordem); ligarBairrosEmp();
       D.comidas.sort((a, z) => a.preco - z.preco); D.moveis.sort((a, z) => a.ordem - z.ordem);
       return;
     }
@@ -678,7 +688,7 @@ async function carregarDados() {
   D.pacotesMt = pKz.data || [];   // 7 nov 22:33 (dono): «add the buy kz to the live site»   // 6 nov: 1,99 · 9,99 (melhor valor) · 29,99
   D.colegios = (cols.data || []).filter(c => c.propina > 0);   // 27 nov: só colégios de crianças (as universidades têm propina 0 aqui)
   D.pagaKz = !!pagaKz.data;
-  D.bairros.sort((a, z) => a.ordem - z.ordem); D.empregos.sort((a, z) => a.ordem - z.ordem);
+  D.bairros.sort((a, z) => a.ordem - z.ordem); D.empregos.sort((a, z) => a.ordem - z.ordem); ligarBairrosEmp();
   D.comidas.sort((a, z) => a.preco - z.preco); D.moveis.sort((a, z) => a.ordem - z.ordem);
 }
 // A língua fica guardada na conta: os emails (confirmar conta, senha nova) chegam na língua do jogador.
@@ -3234,7 +3244,7 @@ async function abrirTelemovel(sub, extra) {
     ui2Vagas(body); ui2VagasLigar(body);   // 8 nov: redesenho (teste)
   } else if (telSub === 'vagas') {
     body.innerHTML = (J.emprego ? `<div class="row mine" style="margin-bottom:10px"><div class="t"><b>${esc(emprego(J.emprego)?.nome || '')}</b><small>O teu emprego atual</small></div><button class="btn sm ghost" id="bDemitir">Despedir-me</button></div>` : '') + `<p class="m">Aceita uma vaga aqui e depois vai ao local de trabalho para fazer turnos. Estudo e reputação abrem vagas melhores.</p><div class="list">` +
-      D.empregos.map(e => blocoEmprego(e).replace('</small></div>', `</small><small>📍 ${e.bairro ? esc(bairro(e.bairro).nome) : 'Qualquer bairro'}</small></div>`)).join('') + `</div>`;
+      D.empregos.map(e => blocoEmprego(e).replace('</small></div>', `</small><small>📍 ${e.bairros ? esc(nomesBairrosEmp(e)) : 'Qualquer bairro'}</small></div>`)).join('') + `</div>`;
     // 6 nov (bug «employed players cannot work»): longe do posto, o botão desaparecia sem explicação (136 de 214 cobradores nunca trabalharam)
     body.querySelectorAll('[data-a=trabalhar]').forEach(b => { const e = emprego(J.emprego); if (e?.bairro && e.bairro !== J.bairro) b.outerHTML = `<button class="btn sm" data-irtrab>🚐 ${esc(tr('Ir para {0}').replace('{0}', bairro(e.bairro).nome))}</button>`; });
     body.querySelectorAll('[data-irtrab]').forEach(b => b.onclick = irTrabalhar);
