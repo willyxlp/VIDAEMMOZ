@@ -95,6 +95,7 @@ const BAIRROS_MAPA = {
       { s: 2, nome: 'Condomínio Sommerschield', emoji: '🏡', w: 5, d: 4, h: 34, cor: '#f5f1e8', telhado: 'telha', acao: [{ t: 'casa', id: 'vivenda_sommerschield' }, { t: 'casa', id: 'flat_sommerschield' }, { t: 'emprego', id: 'seguranca' }] },
       { s: 3, nome: 'Ginásio', emoji: '🏋️', w: 3, d: 4, h: 36, cor: '#1f1f1f', telhado: 'plano', toldo: '#e0313f', acao: [{ t: 'treino', onde: 'ginasio' }] },
       { s: 4, nome: 'Boutique Luxo', emoji: '👗', w: 4, d: 4, h: 34, cor: '#1f1f1f', telhado: 'plano', toldo: '#d4af37', acao: [{ t: 'itens', cats: ['moda', 'telemovel'] }, { t: 'moda' }] },
+      { s: 7, nome: 'Stand Automóvel', emoji: '🚘', w: 5, d: 4, h: 30, cor: '#eef1f5', telhado: 'plano', toldo: '#1f2e44', v: 'vidro', acao: [{ t: 'itens', cats: ['veiculo'] }] },
       { s: 6, nome: 'Spa Zen Sommerschield', emoji: '🧘', w: 4, d: 4, h: 30, cor: '#e8efe6', telhado: 'plano', toldo: '#2f8f5b', acao: [{ t: 'zen' }] },
       { s: 5, nome: 'Clínica Privada', emoji: '🩺', w: 3, d: 5, h: 40, cor: '#f5f8fa', telhado: 'plano', toldo: '#2c6fb0', acao: [{ t: 'saude', txt: 'Clínica privada: rápida, cara e discreta.' }, { t: 'emprego', id: 'medico' }] },
       { s: 10, nome: 'ISCTEM — Ciências e Tecnologia', emoji: '🎓', w: 4, d: 4, h: 44, cor: '#1d3c5e', telhado: 'plano', antena: true, v: 'vidro', acao: [{ t: 'univ', id: 'isptec' }] },

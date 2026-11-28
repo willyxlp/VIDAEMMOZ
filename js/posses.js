@@ -74,7 +74,7 @@ function renderLoja(body) {
   const tabs = Object.entries(CATS).map(([k, [e, n]]) => `<button class="${lojaCat === k ? 'on' : ''}" data-cat="${k}">${e}<br><small>${n}</small></button>`).join('');
   let h = `<div class="abas cats">${tabs}</div>` + ((typeof ui2 === 'function' && ui2()) ? ui2LojaTopo(lojaCat) : '');
   if (lojaCat === 'casa') {
-    const online = p => Math.ceil(p * 115 / 10000) * 100 + 500;   // (contas inteiras, como o servidor)
+    const online = p => Math.ceil(p * 115 / 100) + 36;   // (contas inteiras, como o servidor)
     const guardados = minhaMobilia.filter(m => m.x == null).length, lim = 60 + (J.armazem_extra || 0), custoArm = 50000 * (1 + Math.floor((J.armazem_extra || 0) / 20));
     h += `<div class="row" style="margin-bottom:10px"><span class="e">📦</span><div class="t"><b>Armazém: ${guardados}/${lim} móveis</b><small>Precisas de mais espaço? +20 lugares.</small></div><button class="btn sm ghost" id="bArmazem">${fmtMt(custoArm)}</button></div>`;
     h += `<p class="m">Móveis entregues no teu armazém (+15% e 36 MT de entrega). Mais baratos nos Móveis do Mercado Central ou no Casa & Design (Sommerschield).</p>

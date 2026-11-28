@@ -1132,11 +1132,32 @@ function portaDaCasa(casaId) {
 function garagemCarros(c) {
   if (c?.tipo !== 'casa' || c.andar || !c.ext?.garagem || !D.itens || !ehMeuLar(c.dono?.id)) return;
   const g = c.ext.garagem, larg = g.x1 - g.x0 + 1, alt = g.y1 - g.y0 + 1, cols = larg >= 6 ? 2 : 1, filas = Math.max(1, Math.floor((alt - 1) / 4));
-  const mods = ['suv_luxo', 'sedan', 'jipe', 'citadino'], cores = ['#1a1a1a', '#cc092f', '#2c6fb0', '#e8e8e8'];
-  veiculosLaFora().carros.slice(0, cols * filas).forEach((it, k) => {
+  veiculosLaFora().carros.filter(it => it.id !== 'bicicleta').slice(0, cols * filas).forEach((it, k) => {
     const col = k % cols, fila = Math.floor(k / cols), x = g.x0 + 1 + col * 3, y = g.y0 + 1 + fila * 4;
-    c.objetos.push({ kind: 'carro', x, y, w: 2, d: 4, h: 30, modelo: mods[k % 4], cor: cores[k % 4], garagem: true });
+    c.objetos.push({ kind: 'carro', x, y, w: 2, d: 4, h: 30, modelo: idVisual(it.id), item: it.id, garagem: true });
     for (let i = x; i < x + 2; i++) for (let j = y; j < y + 4; j++) if (j < c.H) { c.bloq[j * c.W + i] = 1; c.ocupado.add(i + ',' + j); }
+  });
+}
+// 28 nov: o teu carro na garagem — toca e viaja com ele
+function abrirMeuVeiculo(o) {
+  const it = D.itens.find(i => i.id === o.item); if (!it) return;
+  const meio = ['scooter', 'mota', 'superbike'].includes(it.id) ? 'mota' : 'carro', a = bairro(J.bairro);
+  const destinos = D.bairros.filter(b => b.id !== J.bairro && b.id !== 'cadeia' && provDe(b.id) === provDe(J.bairro) && b.x != null);
+  const linhas = destinos.map(b => { const x = ajustarViagem(meio, MEIOS[meio](Math.hypot(a.x - b.x, a.y - b.y)), b.id); return `<div class="row"><span class="e">${b.emoji}</span><div class="t"><b>${esc(b.nome)}</b><small>${fmtMt(x.p)} · −${x.en} ${tr('energia')}</small></div><button class="btn sm" data-vi="${b.id}">${tr('Ir')}</button></div>`; }).join('');
+  const el = sheet(`<h3>${it.emoji || '🚗'} ${esc(tr(it.nome))} ${diamantes(it.nivel)}</h3><p class="m">${esc(tr(it.descricao || ''))}</p>
+    <div class="sec"><h4>🗺️ ${tr('Viajar com ele')}</h4></div><div class="list">${linhas || `<div class="empty">${tr('Não há para onde ir.')}</div>`}</div>
+    <button class="btn full ghost" style="margin-top:10px" data-fechar>${tr('Fechar')}</button>`);
+  el.querySelectorAll('[data-vi]').forEach(b => b.onclick = () => viajar(b.dataset.vi, meio));
+}
+// 28 nov: a piscina da tua casa
+function abrirPiscina() {
+  const el = sheet(`<h3>🏊 ${tr('Piscina')}</h3><p class="m">${tr('Água a 26 graus e o resto do mundo lá fora. Stress ' + Math.round(J.stress ?? 0))}</p>
+    <div class="list">${[['nadar', '🏊', 'Nadar', 'Stress −20 · forma +3 · −12 energia'], ['boiar', '🛟', 'Boiar ao sol', 'Stress −12 · sem gastar energia'], ['mergulhar', '🤽', 'Mergulhar', 'Stress −10 · humor +10 · −5 energia']]
+      .map(([k, e, n, d]) => `<div class="row"><span class="e">${e}</span><div class="t"><b>${tr(n)}</b><small>${tr(d)}</small></div><button class="btn sm" data-pi="${k}" data-em="${e}">${tr('Ir')}</button></div>`).join('')}</div>
+    <button class="btn full ghost" style="margin-top:10px" data-fechar>${tr('Fechar')}</button>`);
+  el.querySelectorAll('[data-pi]').forEach(b => b.onclick = async () => {
+    b.disabled = true; const r = await acao('usar_piscina', { p_tipo: b.dataset.pi }); b.disabled = false;
+    if (r) eu.fala = { txt: b.dataset.em, ate: performance.now() + 2500 };
   });
 }
 function recarregarCasa() {
@@ -1929,7 +1950,7 @@ function carregar3D() {
   if (m3dPedido && !temWebGL()) { m3dPedido = false; m3dFalhou = 'Este aparelho/navegador não tem os gráficos 3D (WebGL) ligados.'; }
   if (!m3dPedido || window.M3D || carregar3D._a) return;
   carregar3D._a = true;
-  import('./mundo3d.js?v=2e2d8cd').catch(e => { console.warn('3D não carregou', e); m3dPedido = false; m3dFalhou = 'O mundo 3D não carregou neste aparelho.'; });
+  import('./mundo3d.js?v=d93f73b').catch(e => { console.warn('3D não carregou', e); m3dPedido = false; m3dFalhou = 'O mundo 3D não carregou neste aparelho.'; });
 }
 // interiores incluídos — mundo3d.js já sabe desenhar móveis (mesa, cadeira, balcão, etc.)
 const m3dAtivo = () => m3dPedido && !!window.M3D && !!cena && (cena.tipo === 'bairro' || cena.tipo === 'casa' || cena.tipo === 'interior') && !!eu;
@@ -2313,6 +2334,12 @@ function tocarObjeto(o) {
     };
     if (!adj) return usar();
     return andarPara(eu, adj[0], adj[1], usar) || usar();
+  }
+  if ((o.kind === 'carro' && o.garagem && o.item) || (o.kind === 'piscina' && cena.tipo === 'casa')) {
+    const abrir = () => o.kind === 'piscina' ? abrirPiscina(o) : abrirMeuVeiculo(o);
+    const adj = adjacenteLivre(o);
+    if (!adj) return abrir();
+    return andarPara(eu, adj[0], adj[1], abrir) || abrir();
   }
   if (!o.porta) return;
   const [px, py] = o.porta;

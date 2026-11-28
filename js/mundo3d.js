@@ -592,7 +592,7 @@ function construir(cena) {
         repetir('candeeiro', () => _makeCandeeiro(), o.x + 0.5, o.y + 0.5, 0);
       } else if (o.kind === 'carro') {
         g = _carroModelo(o) || _makeCarro(o);
-        if (g && o.garagem) { por(g.clone ? g.clone() : g, o.x + o.w / 2, o.y + o.d / 2, Math.PI / 2, null); g = null; }
+        if (g && o.garagem) { por(g.clone ? g.clone() : g, o.x + o.w / 2, o.y + o.d / 2, Math.PI / 2, o.item ? o : null); g = null; }
         else if (g) { g.userData.obj = o; }
       } else if (o.kind === 'outdoor') {
         g = _makeOutdoor(o);
@@ -604,7 +604,7 @@ function construir(cena) {
         g = _makePorta(o, cena.cor_div || cena.parede);
         if (g) { por(g, o.x + 0.5, o.y + 0.5, 0, null); g = null; }
       } else if (o.kind === 'piscina') {
-        g = _makePiscina(o); if (g) { por(g, o.x + o.w / 2, o.y + o.d / 2, 0, null); g = null; }
+        g = _makePiscina(o); if (g) { por(g, o.x + o.w / 2, o.y + o.d / 2, 0, o); g = null; }
       } else if (o.kind === 'cerca') {
         g = _makeCerca(o, cena.parede_ext || '#f5f1e8'); if (g) { por(g, o.x + 0.5, o.y + 0.5, 0, null); g = null; }
       } else if (o.kind === 'escada') {

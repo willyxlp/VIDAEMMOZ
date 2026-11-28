@@ -21,7 +21,7 @@ const UI2_SEC = {
   veiculo: ['img/modelos/suv_luxo_r0.webp', 1], aviao: ['img/modelos/jato_privado_r0.webp', 1],
 };
 const UI2_SEC_SUB = { moda: 'Roupa, sapatos e joias', veiculo: 'Carros, motas e carrinhas', aviao: 'Jatos e helicópteros' };
-const lojaOnline = p => Math.ceil(p * 115 / 10000) * 100 + 500;   // igual ao renderLoja (e ao servidor)
+const lojaOnline = p => Math.ceil(p * 115 / 100) + 36;   // igual ao renderLoja (e ao servidor)
 function ui2Desde(k) {
   const ps = k === 'casa' ? D.moveis.filter(m => m.preco > 0).map(m => lojaOnline(m.preco))
     : D.itens.filter(i => i.preco_ouro == null && (i.categoria || 'outros') === k).map(i => i.preco);
