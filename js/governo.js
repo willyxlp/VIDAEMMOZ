@@ -3,7 +3,7 @@
    Municípios, administradores, eleições, campanha, orçamento;
    cortes de luz, falta de água, estradas, segurança, gasolina.
    ============================================================ */
-let municipios = [], combustivel = { hoje: 300, ontem: 300 };
+let municipios = [], combustivel = { hoje: 90, ontem: 90 };
 const SERVICOS = { energia: ['💡', 'Energia', 'menos cortes de luz'], agua: ['🚰', 'Água', 'menos falta de água'], estradas: ['🛣️', 'Estradas', 'viagens menos cansativas, menos pneus furados'], seguranca: ['👮', 'Segurança', 'menos carteiristas e assaltos'] };
 // partidos 100% inventados (nada a ver com partidos reais)
 const PARTIDOS = { MKT: 'Movimento Kumbu para Todos', PLS: 'Partido da Luz Sempre', UBU: 'União dos Bairros Unidos', FDF: 'Frente do Funge' };
@@ -13,7 +13,7 @@ const MEIOS_GASOLINA = ['candongueiro', 'kupapata', 'taxi', 'mota', 'carro', 'au
 async function carregarGoverno() {
   const pm = typeof pre === 'function' ? pre('municipios') : null, pp = typeof pre === 'function' ? pre('pais') : null;
   const pb = pm && pp ? null : await publico();   // 9 nov: /api/publico
-  const [m, p] = pm && pp ? [{ data: pm.v }, { data: pp.v }] : pb?.municipios && pb?.pais ? [{ data: pb.municipios }, { data: pb.pais }] : await Promise.all([sb.from('municipios').select('*').order('nome'), sb.from('pais_dia').select('*').order('dia', { ascending: false }).limit(2)]);
+  const [m, p] = pm && pp ? [{ data: pm.v }, { data: pp.v }] : pb?.municipios && pb?.pais ? [{ data: pb.municipios }, { data: pb.pais }] : await Promise.all([sb.from('municipios').select('*').order('nome'), sb.from('pais_comb').select('*').order('dia', { ascending: false }).limit(2)]);
   if (m.error) return;
   municipios = m.data || [];
   if (p.data?.length) combustivel = { hoje: p.data[0].combustivel, ontem: (p.data[1] || p.data[0]).combustivel };
@@ -21,10 +21,10 @@ async function carregarGoverno() {
 setInterval(() => { if (J && !document.hidden) carregarGoverno(); }, 10 * 60 * 1000);
 
 const munDe = b => municipios.find(m => (m.bairros || []).includes(b));
-const fatorComb = () => Math.round(combustivel.hoje / 300 * 100) / 100;
+const fatorComb = () => Math.round(combustivel.hoje / 90 * 100) / 100;
 const semLuzAqui = () => !!munDe(J?.bairro)?.sem_luz;
 function residencia() { const c = J.casa ? casaDe(J.casa) : (donoLar() && casal?.casa ? casaDe(casal.casa) : null); return c?.bairro || J.bairro; }
-const hoje = () => new Date(Date.now() + 3600e3).toISOString().slice(0, 10);
+const hoje = () => new Date(Date.now() + 7200e3).toISOString().slice(0, 10);
 
 // preço e energia de uma viagem com a gasolina e as estradas de hoje (igual ao servidor)
 function ajustarViagem(m, x, destino) {
