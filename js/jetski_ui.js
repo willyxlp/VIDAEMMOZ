@@ -53,7 +53,7 @@ function resultadoJetski(res, f, escudo) {
   const el = sheet(`<h3>🌊 ${tr('Jet Ski na Costa do Sol')}</h3>
     <div style="text-align:center;margin:8px 0 14px"><div style="font:900 44px Inter,system-ui,sans-serif;color:#FFCB00">${res.pontos.toLocaleString()}</div><div class="m">${tr('pontos')}</div></div>
     ${valida ? `<div class="list">
-      <div class="row"><span class="e">🪙</span><div class="t"><b>${res.moedas} ${tr('moedas')}</b><small>${tr('10 MT cada (máx. 20.000 MT por dia)')}</small></div><b>+${fmtMt(f.kz || 0)}</b></div>
+      <div class="row"><span class="e">🪙</span><div class="t"><b>${res.moedas} ${tr('moedas')}</b><small>${tr('10 MT cada (máx. 1.400 MT por dia)')}</small></div><b>+${fmtMt(f.kz || 0)}</b></div>
       ${f.recorde ? `<div class="row mine"><span class="e">🏆</span><div class="t"><b>${tr('Novo recorde!')}</b><small>${f.ouro ? tr('+1 Ouro') : tr('Já ganhaste o Ouro de hoje (máx. 3)')}</small></div></div>` : `<div class="row"><span class="e">🏆</span><div class="t"><b>${tr('O teu recorde')}: ${Number(f.melhor || 0).toLocaleString()}</b></div></div>`}
       ${!f.recorde && f.melhor > 0 && res.pontos >= f.melhor * 0.6 ? `<div class="row"><span class="e">🎯</span><div class="t"><b>${tr('Faltaram')} ${(f.melhor - res.pontos + 1).toLocaleString()} ${tr('pontos para o teu recorde!')}</b><small>${tr('Estás quase. As moedas já são tuas.')}</small></div></div>` : ''}
       <div class="row"><span class="e">📊</span><div class="t"><b>${tr('Lugar no ranking da semana')}: ${f.posicao || '—'}</b></div></div>

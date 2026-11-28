@@ -128,7 +128,7 @@ function bbBoletimTela() {
     ${b.length ? `<section class="bb-valor">
       <div class="lin"><span>${esc(tr('Odds totais'))}</span><b class="grande">${bbOdd(tot)}</b></div>
       <label>${esc(tr('Valor a apostar (MT)'))}<input id="bbValor" type="text" inputmode="numeric" value="${bbN(BB.valor)}"></label>
-      <div class="chips">${[1000, 5000, 10000].map(v => `<button data-bb-v="${v}" class="${BB.valor === v ? 'on' : ''}">${bbN(v)}</button>`).join('')}<button data-bb-v="max">${esc(tr('Máx.'))}</button></div>
+      <div class="chips">${[100, 360, 700].map(v => `<button data-bb-v="${v}" class="${BB.valor === v ? 'on' : ''}">${bbN(v)}</button>`).join('')}<button data-bb-v="max">${esc(tr('Máx.'))}</button></div>
       <div class="lin"><span>${esc(tr('Ganho possível'))}</span><b class="verde" id="bbGanho">${bbKz(ganho)}</b></div>
       <button class="bb-apostar" data-bb-apostar>${esc(tr('Apostar {0}').replace('{0}', bbKz(BB.valor)))}</button>
       <p class="nota">${esc(tr('Dinheiro do jogo, sem valor real · 18+ · Joga com moderação'))}</p></section>` : ''}${bbNav()}`;
@@ -149,13 +149,13 @@ function bbApostasTela(lista) {
     <main class="bb-corpo">${lista ? (lista.map(cartao).join('') || `<p class="bb-vazio">${esc(tr(BB.aba ? 'Não tens apostas abertas.' : 'Ainda não tens apostas resolvidas.'))}</p>`) : `<p class="bb-vazio">${esc(tr('A carregar…'))}</p>`}</main>${bbNav()}`;
 }
 function bbPromos() {
-  const st = BB.est || {}, pct = Math.min(100, Math.round(100 * (st.hoje || 0) / (st.limite || 500000)));
+  const st = BB.est || {}, pct = Math.min(100, Math.round(100 * (st.hoje || 0) / (st.limite || 36000)));
   const P = [['+25%', 'Acumuladora turbo', 'Junta 5 ou mais jogos e ganhas até +25% em cima do prémio.'], ['GIRA', 'Odds aumentadas na Girabola', 'Todos os sábados, os jogos grandes do campeonato angolano com odds melhores.'],
-    ['1x', 'Aposta grátis da semana', 'Faz 3 apostas de 2.000 MT até domingo e recebes uma aposta grátis de 2.000 MT.'], ['TOP', 'Desafio do apostador', 'Quem acertar mais resultados da semana entra no ranking e ganha uma coroa.']];
+    ['1x', 'Aposta grátis da semana', 'Faz 3 apostas de 140 MT até domingo e recebes uma aposta grátis de 140 MT.'], ['TOP', 'Desafio do apostador', 'Quem acertar mais resultados da semana entra no ranking e ganha uma coroa.']];
   return `<header class="bb-topo"><h1 class="bb-h1">${esc(tr('Promoções'))}</h1><button class="bb-ic" data-bb-fechar aria-label="${esc(tr('Fechar'))}">${BB_IC.x}</button></header>
     <main class="bb-corpo">${P.map(([s, t, d]) => `<article class="bb-pr"><span class="selo">${esc(s)}</span><div><b>${esc(tr(t))}</b><small>${esc(tr(d))}</small></div><span class="breve">${esc(tr('Em breve'))}</span></article>`).join('')}
       <section class="bb-resp"><h2>${BB_IC.escudo}${esc(tr('Jogo responsável'))}</h2>
-        <div class="lin"><span>${esc(tr('Limite diário de apostas'))}</span><b>${bbKz(st.limite || 500000)}</b></div>
+        <div class="lin"><span>${esc(tr('Limite diário de apostas'))}</span><b>${bbKz(st.limite || 36000)}</b></div>
         <div class="lin"><span>${esc(tr('Já apostaste hoje'))}</span><b>${bbKz(st.hoje || 0)}</b></div>
         <div class="barra"><i style="width:${pct}%"></i></div>
         <p>${esc(tr('Aqui só se aposta dinheiro do jogo: não se compra com dinheiro real nem se levanta. Quem compra MT não pode apostar. 18+.'))}</p></section></main>${bbNav()}`;
@@ -164,7 +164,7 @@ function bbEntrada() {
   return `<div class="bb-entrada"><div class="cima"><span class="bb-marca grande">${BB_IC.logo}</span><b class="bb-nome">BANDA<i>BET</i></b>
       <p>${esc(tr('Apostas em jogos de verdade — futebol, basquetebol, ténis e combates — com o dinheiro do teu jogo.'))}</p></div>
     <section class="caixa"><h1>${esc(tr('Tens 18 anos ou mais?'))}</h1>
-      <ul><li>${esc(tr('Só se aposta dinheiro do jogo. Não tem valor real e não se levanta.'))}</li><li>${esc(tr('Quem compra MT (nesta conta ou noutra do mesmo aparelho) não pode apostar.'))}</li><li>${esc(tr('Limite de 500.000 MT em apostas por dia.'))}</li></ul>
+      <ul><li>${esc(tr('Só se aposta dinheiro do jogo. Não tem valor real e não se levanta.'))}</li><li>${esc(tr('Quem compra MT (nesta conta ou noutra do mesmo aparelho) não pode apostar.'))}</li><li>${esc(tr('Limite de 2.600 MT em apostas por dia.'))}</li></ul>
       <label><input type="checkbox" id="bb18"> ${esc(tr('Confirmo que tenho 18 anos ou mais'))}</label>
       <button class="bb-apostar" data-bb-18 disabled>${esc(tr('Entrar na BandaBet'))}</button>
       <button class="bb-nao" data-bb-fechar>${esc(tr('Agora não'))}</button></section></div>`;
@@ -194,7 +194,7 @@ function bbDesenhar(lista) {
   v.querySelector('[data-bb-limpar]')?.addEventListener('click', () => { bbGuardarBoletim([]); bbDesenhar(); });
   const inp = v.querySelector('#bbValor');
   if (inp) inp.oninput = () => { BB.valor = Math.max(0, parseInt(inp.value.replace(/\D/g, ''), 10) || 0); const tot = bbTotal(bbBoletim()); v.querySelector('#bbGanho').textContent = bbKz(Math.min(10000000, Math.floor(BB.valor * tot))); v.querySelector('[data-bb-apostar]').textContent = tr('Apostar {0}').replace('{0}', bbKz(BB.valor)); };
-  v.querySelectorAll('[data-bb-v]').forEach(b => b.onclick = () => { BB.valor = b.dataset.bbV === 'max' ? Math.max(100, Math.min(200000, J?.kumbu || 0, (BB.est?.limite || 500000) - (BB.est?.hoje || 0))) : +b.dataset.bbV; bbDesenhar(); });
+  v.querySelectorAll('[data-bb-v]').forEach(b => b.onclick = () => { BB.valor = b.dataset.bbV === 'max' ? Math.max(10, Math.min(14000, J?.kumbu || 0, (BB.est?.limite || 36000) - (BB.est?.hoje || 0))) : +b.dataset.bbV; bbDesenhar(); });
   v.querySelector('[data-bb-apostar]:not([data-bb-18])')?.addEventListener('click', async ev => {
     const bt = ev.currentTarget; bt.disabled = true;
     const sel = bbBoletim().map(({ evento, mercado, selecao }) => ({ evento, mercado, selecao }));

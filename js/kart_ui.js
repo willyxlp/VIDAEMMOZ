@@ -7,7 +7,7 @@ function kartHTML() {
   const ok = typeof temWebGL === 'function' && temWebGL();
   return `<div class="sec"><h4>🏎️ ${tr('Kart da Baixa')}</h4><span>${tr('3 voltas · tu contra 3')}</span></div>
     <p class="m">${tr('Corrida de karts pelas ruas da Baixa. Apanha as caixas «?»: turbo de gasosa ou cascas de manga para quem vem atrás.')}</p>
-    <p class="m">${tr('Prémios: 1.º 3.000 MT · 2.º 1.500 MT · 3.º 600 MT (até 15.000 MT por dia).')}</p>
+    <p class="m">${tr('Prémios: 1.º 210 MT · 2.º 110 MT · 3.º 43 MT (até 1.100 MT por dia).')}</p>
     ${ok ? `<div class="list"><div class="row"><span class="e">🏁</span><div class="t"><b>${tr('Uma corrida')}</b><small>${tr('−5 energia')}</small></div><button class="btn sm" data-kart>${fmtMt(KART_PRECO)}</button></div></div>`
       : `<p class="m">${tr('O kart precisa dos gráficos 3D (WebGL), que este aparelho não tem ligados.')}</p>`}
     ${ok ? `<div class="sec"><h4>🗺️ ${tr('Campeonato')}</h4><span data-kart-estrelas></span></div>

@@ -14,17 +14,17 @@ let larDono = null; // dono da casa onde moro, quando não é minha
 const LOCAIS = {
   praia: { e: '🏖️', nome: 'Tarde na Costa do Sol', bairro: 'costa_do_sol', preco: 0 },
   marginal: { e: '🌅', nome: 'Passeio na Baixa ao pôr do sol', bairro: 'baixa', preco: 0 },
-  kizomba: { e: '💃', nome: 'Noite de marrabenta', bairro: 'maxaquene', preco: 6000 },
-  cinema: { e: '🎬', nome: 'Cinema no Maputo Shopping', bairro: 'bairro_central', preco: 8000 },
-  restaurante: { e: '🍽️', nome: 'Jantar à beira-mar na Costa do Sol', bairro: 'costa_do_sol', preco: 20000 },
+  kizomba: { e: '💃', nome: 'Noite de marrabenta', bairro: 'maxaquene', preco: 430 },
+  cinema: { e: '🎬', nome: 'Cinema no Maputo Shopping', bairro: 'bairro_central', preco: 570 },
+  restaurante: { e: '🍽️', nome: 'Jantar à beira-mar na Costa do Sol', bairro: 'costa_do_sol', preco: 1400 },
 };
 // FILA 0dm-3 (dono, 5 nov): «Sair juntos» com amigos — a lista vai crescer (igual no servidor: _local_saida)
 const SAIDAS = {
-  s_karaoke: { e: '🎤', nome: 'Karaoke no Bar da Baixa', bairro: 'baixa', preco: 3000 },
+  s_karaoke: { e: '🎤', nome: 'Karaoke no Bar da Baixa', bairro: 'baixa', preco: 210 },
   s_futebol: { e: '⚽', nome: 'Futebolada no Campo do Maxaquene', bairro: 'maxaquene', preco: 0 },
-  s_relaxar: { e: '😎', nome: 'Relaxar na Costa do Sol', bairro: 'costa_do_sol', preco: 2000 },
+  s_relaxar: { e: '😎', nome: 'Relaxar na Costa do Sol', bairro: 'costa_do_sol', preco: 140 },
   s_shopping: { e: '🛍️', nome: 'Passeio no Shoprite Maputo', bairro: 'bairro_central', preco: 0 },
-  s_cinema: { e: '🎬', nome: 'Cinema no Maputo Shopping', bairro: 'bairro_central', preco: 8000 },
+  s_cinema: { e: '🎬', nome: 'Cinema no Maputo Shopping', bairro: 'bairro_central', preco: 570 },
 };
 const localSaida = id => LOCAIS[id] || SAIDAS[id];
 // Colunas de outros jogadores que o servidor deixa ler (migração 20261022001500_seguranca.sql). Os teus dados vêm do RPC estado().
@@ -498,7 +498,7 @@ async function tocarPessoa(p, el) {
     <div class="sub2">Conviver</div>
     <div class="grelha">
       ${botao('conversar', '💬', 'Conversar')}${botao('elogiar', '🌟', 'Elogiar')}${botao('piada', '😂', 'Contar piada')}
-      ${(data.maior !== false) === (J.maior !== false) ? botao('sair', '🎉', 'Sair juntos') : ''}${botao('presente', '🎁', 'Presente · 2.000 MT')}${botao('ola', '👋', 'Cumprimentar')}${botao('kumbu', '💸', 'Enviar kumbu')}
+      ${(data.maior !== false) === (J.maior !== false) ? botao('sair', '🎉', 'Sair juntos') : ''}${botao('presente', '🎁', 'Presente · 140 MT')}${botao('ola', '👋', 'Cumprimentar')}${botao('kumbu', '💸', 'Enviar kumbu')}
       ${c && c.bairro === J.bairro && cena.tipo === 'bairro' ? botao('visitar', '🏠', 'Visitar a casa') : ''}
       ${J.casa && (n >= 40 || r?.familia || rom === 'namoro' || rom === 'casados') ? botao('convidarCasa', '🏡', 'Convidar para a minha casa') : ''}
       ${J.casa && (r?.familia || rom === 'namoro' || rom === 'casados') ? botao('chamarMorar', '🏠', 'Chamar para morar comigo') : ''}
@@ -510,7 +510,7 @@ async function tocarPessoa(p, el) {
     <div class="grelha">
       ${botao('namoriscar', '😍', 'Namoriscar', 'romance')}${botao('encontro', '🌹', 'Convidar para sair', 'romance')}
       ${!['namoro', 'casados'].includes(rom) ? botao('namoro', '💌', 'Pedir em namoro', 'romance') : ''}
-      ${rom === 'namoro' && !r?.fase ? botao('noivado', '💍', 'Pedir em noivado · anel 45.000 MT', 'romance') : ''}
+      ${rom === 'namoro' && !r?.fase ? botao('noivado', '💍', 'Pedir em noivado · anel 3.200 MT', 'romance') : ''}
       ${rom === 'namoro' && r?.fase !== 'pausa' ? botao('casamento', '💍', 'Pedir em casamento', 'romance') : ''}
       ${['namoro', 'casados'].includes(rom) ? (r?.fase === 'pausa' ? botao('voltar', '💞', 'Voltar a estar juntos', 'romance') : botao('pausa', '⏸️', 'Dar um tempo')) : ''}
       ${['paquera', 'namoro', 'casados'].includes(rom) ? botao('distancia', '✈️', r?.distancia ? 'Já não é à distância' : 'Relação à distância') + botao('secreta', '🤫', r?.secreta ? 'Deixar de esconder' : 'Manter em segredo') : ''}
@@ -554,16 +554,16 @@ async function tocarPessoa(p, el) {
   de('kumbu')?.addEventListener('click', () => abrirTelemovel('kumbu', p.nome));
   de('maior')?.addEventListener('click', pedirMaioridade);
   de('namoro')?.addEventListener('click', async () => { if (await acao('pedir', { p_alvo: p.id, p_tipo: 'namoro' })) refaz(); });
-  de('casamento')?.addEventListener('click', () => confirmar(`Pedir ${esc(p.nome)} em casamento? 💍`, 'Se aceitar, pagas o alambamento de 100.000 MT à família.', 'Pedir em casamento',
+  de('casamento')?.addEventListener('click', () => confirmar(`Pedir ${esc(p.nome)} em casamento? 💍`, 'Se aceitar, pagas o alambamento de 7.100 MT à família.', 'Pedir em casamento',
     async () => { if (await acao('pedir', { p_alvo: p.id, p_tipo: 'casamento' })) fecharSheets(); }));
-  de('noivado')?.addEventListener('click', () => confirmar(`Pedir ${esc(p.nome)} em noivado? 💍`, 'Se aceitar, pagas o anel: 45.000 MT. Depois podem marcar o casamento.', 'Pedir em noivado',
+  de('noivado')?.addEventListener('click', () => confirmar(`Pedir ${esc(p.nome)} em noivado? 💍`, 'Se aceitar, pagas o anel: 3.200 MT. Depois podem marcar o casamento.', 'Pedir em noivado',
     async () => { if (await acao('pedir', { p_alvo: p.id, p_tipo: 'noivado' })) fecharSheets(); }));
   for (const ac of ['pausa', 'voltar', 'distancia', 'secreta']) de(ac)?.addEventListener('click', async () => {
     if (ac === 'pausa' && !await perguntar(`Dar um tempo com ${p.nome}? Podem voltar quando quiserem.`, 'Dar um tempo')) return;
     if (await acao('mudar_relacao', { p_alvo: p.id, p_acao: ac })) refaz();
   });
   de('terminar')?.addEventListener('click', () => confirmar(rom === 'casados' ? `Divorciar de ${esc(p.nome)}?` : `Acabar com ${esc(p.nome)}?`,
-    rom === 'casados' ? 'O advogado custa até 25.000 MT e toda a gente vai saber.' : 'Não há volta atrás (mas podem voltar a namoriscar).', rom === 'casados' ? 'Divorciar' : 'Acabar',
+    rom === 'casados' ? 'O advogado custa até 1.800 MT e toda a gente vai saber.' : 'Não há volta atrás (mas podem voltar a namoriscar).', rom === 'casados' ? 'Divorciar' : 'Acabar',
     async () => { if (await acao('terminar', { p_alvo: p.id })) { fecharSheets(); await depoisDoFim(); } }));
   // #6 assaltar um jogador real (mesmas regras do assalto no beco: risco, polícia, cadastro, vítima protegida)
   // 6 nov (dono): registo criminal no perfil
@@ -572,14 +572,14 @@ async function tocarPessoa(p, el) {
   // 6 nov (dono): «when you tap on someone you should be able to sue and it should ask you to input a reason»
   de('processar')?.addEventListener('click', () => {
     const el2 = sheet(`<h3>⚖️ ${esc(tr('Processar'))} ${esc(p.nome)}</h3>
-      <p class="m">${esc(tr('Escreve o motivo e quanto pedes. O advogado custa 50.000 MT. O juiz decide com as provas que existem (roubos contra ti, registo criminal). Sem provas, quase sempre perdes e pagas 25.000 MT à outra pessoa.'))}</p>
+      <p class="m">${esc(tr('Escreve o motivo e quanto pedes. O advogado custa 3.600 MT. O juiz decide com as provas que existem (roubos contra ti, registo criminal). Sem provas, quase sempre perdes e pagas 1.800 MT à outra pessoa.'))}</p>
       <textarea id="procMotivo" maxlength="200" rows="3" placeholder="${esc(tr('Motivo (escreve o teu)'))}" style="width:100%;box-sizing:border-box;border-radius:10px;padding:10px;font:inherit"></textarea>
       <input class="inp" id="procValor" type="number" inputmode="numeric" min="1000" step="1000" placeholder="${esc(tr('Quanto pedes (MT)'))}" style="width:100%;box-sizing:border-box;margin-top:8px">
-      <button class="btn full" id="procIr" style="margin-top:10px">⚖️ ${esc(tr('Ir a tribunal'))} · 50.000 MT</button>`);
+      <button class="btn full" id="procIr" style="margin-top:10px">⚖️ ${esc(tr('Ir a tribunal'))} · 3.600 MT</button>`);
     el2.querySelector('#procIr').onclick = async () => {
       const motivo = el2.querySelector('#procMotivo').value.trim(), v = Math.floor(+el2.querySelector('#procValor').value || 0);
       if (motivo.length < 5) return toast(tr('Escreve o motivo do processo (5 a 200 letras).'), 'info');
-      if (v < 1000) return toast(tr('Pede entre 1.000 e 50.000.000 MT.'), 'info');
+      if (v < 1000) return toast(tr('Pede entre 1.000 e 3.600.000 MT.'), 'info');
       if (await acao('processar', { p_reu: p.id, p_motivo: motivo, p_valor: v })) fecharSheets();
     };
   });
@@ -678,7 +678,7 @@ async function renderSocial(body) {
     if (r && !r.visita && !r.encontro) abrirTelemovel('social');
   });
   body.querySelectorAll('[data-fim]').forEach(b => b.onclick = () => confirmar(b.dataset.cas ? `Divorciar de ${b.dataset.nome}?` : `Acabar com ${b.dataset.nome}?`,
-    b.dataset.cas ? 'O advogado custa até 25.000 MT e toda a gente vai saber.' : 'Não há volta atrás (mas podem voltar a namoriscar).', b.dataset.cas ? 'Divorciar' : 'Acabar',
+    b.dataset.cas ? 'O advogado custa até 1.800 MT e toda a gente vai saber.' : 'Não há volta atrás (mas podem voltar a namoriscar).', b.dataset.cas ? 'Divorciar' : 'Acabar',
     async () => { if (await acao('terminar', { p_alvo: b.dataset.fim })) { await depoisDoFim(); abrirTelemovel('social'); } }));
 }
 
@@ -832,7 +832,7 @@ const TIPOS_ALERTA = {
    👶 FILHOS E GERAÇÕES
    ============================================================ */
 const TALENTOS = { futebol: '⚽ Futebol', musica: '🎤 Música', matematica: '🧮 Matemática', arte: '🎨 Arte', danca: '💃 Dança' };
-const ESCOLAS = { publica: 'Pública · grátis', privada: 'Privada · 2.500 MT/dia', internacional: 'Internacional · 10.000 MT/dia' };
+const ESCOLAS = { publica: 'Pública · grátis', privada: 'Privada · 180 MT/dia', internacional: 'Internacional · 710 MT/dia' };
 // nome da escola de um filho: escola pública, um colégio (tabela colegios) ou as antigas privada/internacional
 const nomeEscola = id => id === 'publica' ? 'Escola pública' : D.colegios?.find(c => c.id === id)?.nome || (ESCOLAS[id] || id).split(' · ')[0];
 function faseFilho(i) { return i < 3 ? ['👶', 'Bebé'] : i < 6 ? ['🧒', 'Criança pequena'] : i < 13 ? ['🧒', 'Criança'] : i < 18 ? ['🧑', 'Adolescente'] : ['🧑‍🎓', 'Adulto/a']; }
@@ -891,7 +891,7 @@ function ligarFilho(el, f, depois) {
     const s2 = sheet(`<h3>🚪 ${esc(tr('Entregar {0}?').replace('{0}', f.nome))}</h3>
       <div class="row" style="border-color:var(--red)"><span class="e">⚠️</span><div class="t"><b>${esc(tr('Depois disto, durante 90 dias não podes ter nem adotar filhos.'))}</b><small>${esc(tr('Não dá para voltar atrás: {0} sai da tua família.').replace('{0}', f.nome))}</small></div></div>
       <div class="list" style="margin-top:10px">
-        <button class="row" data-modo="adocao" style="text-align:left"><span class="e">📄</span><div class="t"><b>${esc(tr('Entregar para adoção'))}</b><small>${esc(tr('Uma nova família cuida dele/a. Papéis: 5.000 MT · reputação −3.'))}</small></div></button>
+        <button class="row" data-modo="adocao" style="text-align:left"><span class="e">📄</span><div class="t"><b>${esc(tr('Entregar para adoção'))}</b><small>${esc(tr('Uma nova família cuida dele/a. Papéis: 360 MT · reputação −3.'))}</small></div></button>
         <button class="row" data-modo="igreja" style="text-align:left"><span class="e">⛪</span><div class="t"><b>${esc(tr('Deixar na igreja'))}</b><small>${esc(tr('As freiras cuidam dele/a. De graça, mas o bairro fica a saber · reputação −10.'))}</small></div></button>
       </div><button class="btn full ghost" style="margin-top:10px" data-fechar>${esc(tr('Cancelar'))}</button>`);
     s2.querySelectorAll('[data-modo]').forEach(b => b.onclick = async () => {
@@ -1139,7 +1139,7 @@ function abrirRelacao(par) {
   const el = sheet(`<h3>${re} ${esc(par.nome)}</h3><p class="m" style="margin-top:0">${rt}</p>
     <div class="list">${ESCADA.map(([k, t], i) => `<div class="row" style="${i > at ? 'opacity:.5' : ''}"><span class="e">${i < at ? '✅' : i === at ? (r.fase === 'pausa' ? '⏸️' : '💛') : '·'}</span><div class="t"><b>${tr(t)}</b>${i === at && r.fase === 'pausa' ? `<small>${tr(r.romance === 'casados' ? 'Separados (ainda casados)' : 'Em pausa')}</small>` : ''}</div></div>`).join('')}</div>
     <div class="grelha" style="margin-top:12px">
-      ${r.romance === 'namoro' && !r.fase ? `<button data-r="noivado" class="romance"><span class="e">💍</span><span>${tr('Pedir em noivado · anel 45.000 MT')}</span></button>` : ''}
+      ${r.romance === 'namoro' && !r.fase ? `<button data-r="noivado" class="romance"><span class="e">💍</span><span>${tr('Pedir em noivado · anel 3.200 MT')}</span></button>` : ''}
       ${r.romance === 'namoro' && r.fase !== 'pausa' ? `<button data-r="casamento" class="romance"><span class="e">💍</span><span>${tr('Pedir em casamento')}</span></button>` : ''}
       ${r.romance !== 'paquera' ? (r.fase === 'pausa' ? `<button data-r="voltar" class="romance"><span class="e">💞</span><span>${tr('Voltar a estar juntos')}</span></button>` : `<button data-r="pausa"><span class="e">⏸️</span><span>${tr('Dar um tempo')}</span></button>`) : ''}
       <button data-r="distancia"><span class="e">✈️</span><span>${tr(r.distancia ? 'Já não é à distância' : 'Relação à distância')}</span></button>
@@ -1149,7 +1149,7 @@ function abrirRelacao(par) {
   el.querySelectorAll('[data-r]').forEach(b => b.onclick = async () => {
     const ac = b.dataset.r;
     if (ac === 'noivado' || ac === 'casamento') {
-      if (!await perguntar(ac === 'noivado' ? `${tr('Pedir em noivado?')} ${tr('Se aceitar, pagas o anel: 45.000 MT.')}` : `${tr('Pedir em casamento?')} ${tr('Se aceitar, pagas o alambamento de 100.000 MT à família.')}`)) return;
+      if (!await perguntar(ac === 'noivado' ? `${tr('Pedir em noivado?')} ${tr('Se aceitar, pagas o anel: 3.200 MT.')}` : `${tr('Pedir em casamento?')} ${tr('Se aceitar, pagas o alambamento de 7.100 MT à família.')}`)) return;
       if (await acao('pedir', { p_alvo: par.id, p_tipo: ac })) abrirTelemovel('familia');
       return;
     }
@@ -1220,7 +1220,7 @@ async function renderFamilia(body) {
     ${!meus.length ? `<div class="empty">${tr('Ainda não tens filhos.')}</div>` : ''}
     <div class="grelha">
       ${casal ? `<button id="bBebe" class="romance"><span class="e">👶</span><span>${tr('Ter um bebé com')} ${esc(casal.nome)}</span></button>` : ''}
-      <button id="bAdotar"><span class="e">🧸</span><span>${tr('Adotar')} · 30.000 MT</span></button>
+      <button id="bAdotar"><span class="e">🧸</span><span>${tr('Adotar')} · 2.100 MT</span></button>
       <button id="bArvore"><span class="e">🌳</span><span>${tr('Árvore da família')}</span></button>
     </div>
     <div class="grelha" style="margin-top:8px">
@@ -1269,7 +1269,7 @@ async function renderFamilia(body) {
   body.querySelectorAll('[data-prep]').forEach(b => b.onclick = () => abrirPrepararBebe(meus.find(f => f.id === +b.dataset.prep)));
   body.querySelectorAll('[data-par]').forEach(b => b.onclick = () => abrirRelacao(pares.find(p => p.id === b.dataset.par)));
   body.querySelector('#bArvore').onclick = () => abrirArvore(meus, pares);
-  body.querySelector('#bAdotar').onclick = () => pedirNome('Adotar uma criança 🧸', 'Vem uma criança de 0 a 10 anos de um lar em Maputo. Precisas de casa. Se fores casado/a, é filho/a dos dois.', 'Adotar (30.000 MT)',
+  body.querySelector('#bAdotar').onclick = () => pedirNome('Adotar uma criança 🧸', 'Vem uma criança de 0 a 10 anos de um lar em Maputo. Precisas de casa. Se fores casado/a, é filho/a dos dois.', 'Adotar (2.100 MT)',
     async nome => { if (await acao('adotar', { p_nome: nome })) volta(); });
   body.querySelector('#bBebe')?.addEventListener('click', () => pedirNome(`Ter um bebé com ${esc(casal.nome)}? 👶`, `${esc(casal.nome)} tem de aceitar. O bebé nasce 5 dias depois.`, 'Enviar pedido',
     async nome => { if (await acao('pedir', { p_alvo: casal.id, p_tipo: 'filho', p_grau: nome })) volta(); }));

@@ -16,7 +16,7 @@ async function renderBanco(body) {
   body.innerHTML = `
     <div class="rel" style="margin-top:0">
       <div class="lbl"><span>👛 Carteira</span><span class="price">${saldoMt()}</span></div>
-      <div class="lbl" style="margin-top:8px"><span>🐷 Poupança · 0,5%/dia até 1.000.000 MT</span><span class="price" style="color:var(--green)">${fmtMt(J.poupanca)}</span></div>
+      <div class="lbl" style="margin-top:8px"><span>🐷 Poupança · 0,5%/dia até 71.000 MT</span><span class="price" style="color:var(--green)">${fmtMt(J.poupanca)}</span></div>
       <div class="lbl" style="margin-top:8px"><span>💳 Dívida · 1,5%/dia</span><span class="price" style="color:${J.divida ? 'var(--red)' : 'var(--dim)'}">${fmtMt(J.divida)}</span></div>
       ${J.divida ? `<small style="display:block;margin-top:6px;color:${atraso ? '#ff9b9b' : 'var(--muted)'};font-size:12px">${atraso ? '📞 Em atraso! Os cobradores levam 30% da carteira por dia e, ao fim de 7 dias, penhoram um imóvel.' : `Prazo: ${prazo} dia${prazo === 1 ? '' : 's'}.`}</small>` : ''}
       ${irt ? `<div class="lbl" style="margin-top:8px"><span>🧾 IRPS desta semana · ${irt.taxa}%</span><span class="price" style="color:var(--dim)">${fmtMt(irt.imposto)}</span></div>

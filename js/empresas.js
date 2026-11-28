@@ -17,17 +17,17 @@ function listaPromocao(n, d, precisa, minimo) {
 // 0g-D (27 out): os negócios rendem menos (pagam-se em ~3 semanas, não numa); req = [estudo, reputação] para trabalhar lá
 const OURO_EMP_EXTRA = 900;   // 8 nov (dono): do 4.º negócio em diante, cada um custa 900 Ouro (igual a _emp_preco_ouro_extra no servidor)
 const TIPOS_EMP = {
-  cantina: { nome: 'Cantina', e: '🍲', custo: 150000, receita: 19000, req: [0, 0] },
-  salao: { nome: 'Salão de beleza', e: '💇', custo: 200000, receita: 25000, req: [0, 0] },
-  loja: { nome: 'Loja de bairro', e: '🛒', custo: 250000, receita: 29000, req: [0, 0] },
-  candongueiros: { nome: 'Frota de chapas', e: '🚐', custo: 500000, receita: 58000, req: [0, 10] },
-  discoteca: { nome: 'Discoteca', e: '💃', custo: 800000, receita: 87000, req: [0, 10] },
-  construtora: { nome: 'Construtora', e: '🏗️', custo: 1500000, receita: 150000, req: [1, 20] },
-  importadora: { nome: 'Importadora', e: '📦', custo: 3000000, receita: 290000, req: [2, 30] },
+  cantina: { nome: 'Cantina', e: '🍲', custo: 11000, receita: 1400, req: [0, 0] },
+  salao: { nome: 'Salão de beleza', e: '💇', custo: 14000, receita: 1800, req: [0, 0] },
+  loja: { nome: 'Loja de bairro', e: '🛒', custo: 18000, receita: 2100, req: [0, 0] },
+  candongueiros: { nome: 'Frota de chapas', e: '🚐', custo: 36000, receita: 4100, req: [0, 10] },
+  discoteca: { nome: 'Discoteca', e: '💃', custo: 57000, receita: 6200, req: [0, 10] },
+  construtora: { nome: 'Construtora', e: '🏗️', custo: 110000, receita: 11000, req: [1, 20] },
+  importadora: { nome: 'Importadora', e: '📦', custo: 210000, receita: 21000, req: [2, 30] },
   // economia C (2 nov): 3 negócios no topo, cada um pede o de baixo (igual ao servidor: _emp_pede)
-  petrolifera: { nome: 'Serviços petrolíferos', e: '🛢️', custo: 100000000, receita: 10000000, req: [3, 40], pede: 'importadora' },
-  porto: { nome: 'Porto privado e logística', e: '⚓', custo: 500000000, receita: 50000000, req: [3, 50], pede: 'petrolifera' },
-  telecom: { nome: 'Operadora de telecomunicações', e: '📡', custo: 2000000000, receita: 200000000, req: [4, 60], pede: 'porto' },
+  petrolifera: { nome: 'Serviços petrolíferos', e: '🛢️', custo: 7100000, receita: 710000, req: [3, 40], pede: 'importadora' },
+  porto: { nome: 'Porto privado e logística', e: '⚓', custo: 36000000, receita: 3600000, req: [3, 50], pede: 'petrolifera' },
+  telecom: { nome: 'Operadora de telecomunicações', e: '📡', custo: 140000000, receita: 14000000, req: [4, 60], pede: 'porto' },
 };
 
 /* ---------- carreira (📱 → Perfil) ---------- */
@@ -278,8 +278,8 @@ async function renderEmpresas(body) {
     <form id="fEmp"><label>Tipo</label><select class="inp" id="eTipo">${Object.entries(TIPOS_EMP).map(([k, t]) => { const falta = t.pede && !minhas.some(m => m.tipo === t.pede && !m.falida);
       return `<option value="${k}" ${falta ? 'disabled' : ''}>${t.e} ${t.nome} · ${fmtMt(t.custo)}${falta ? ` · ${tr('precisa de')} ${tr(TIPOS_EMP[t.pede].nome)}` : ''}</option>`; }).join('')}</select>
       <label>Nome</label><input class="inp" id="eNome" maxlength="40" required placeholder="ex: Cantina da Mãe Rosa">
-      <label class="maior"><input type="checkbox" id="eGasosa"> Gasosa de 50.000 MT: licença na hora (25% de risco de multa)</label>
-      <small style="display:block;color:var(--dim);font-size:12px;margin-top:6px">+30.000 MT de licença (demora 2 horas). Ajudantes incluídos.</small>
+      <label class="maior"><input type="checkbox" id="eGasosa"> Gasosa de 3.600 MT: licença na hora (25% de risco de multa)</label>
+      <small style="display:block;color:var(--dim);font-size:12px;margin-top:6px">+2.100 MT de licença (demora 2 horas). Ajudantes incluídos.</small>
       <button class="btn full" type="submit">Abrir</button>${minhas.length ? '' : `<p class="m credito-dica">🏦 ${tr('Sem dinheiro? O banco empresta para o teu 1.º negócio.')}</p>`}</form>`}
     <div class="sub2">Negócios de Maputo <small style="color:var(--dim);font-weight:600" data-sem-traducao>(${outras.length})</small></div>
     ${outras.length ? `<input class="inp" id="empBusca" type="search" autocomplete="off" placeholder="${esc(tr('Pesquisar por nome, tipo, dono ou bairro'))}" style="margin-bottom:6px">
@@ -338,7 +338,7 @@ async function renderEmpresas(body) {
     g('trabalhar')?.addEventListener('click', async () => { if (await acao('trabalhar_empresa', { p_id: e.id })) depois(); });
     g('injetar')?.addEventListener('click', () => pedirValor(`Pôr dinheiro em ${esc(e.nome)}`, 'Sai da tua carteira para a caixa da empresa (paga salários e evita a falência).', 10000, v => gerir('injetar', v)));
     g('levantar')?.addEventListener('click', () => levantarComIRT(e, v => gerir('levantar', v)));
-    g('vaga')?.addEventListener('click', () => pedirValor('Salário por turno para jogadores', 'Cada turno de um jogador fatura para a caixa e tu pagas-lhe isto. Entre 1.000 e 100.000 MT.', e.vaga_salario || Math.min(30000, Math.max(3000, Math.round((TIPOS_EMP[e.tipo]?.receita || 35000) * 0.12 / 100) * 100)), v => gerir('vaga', v)));
+    g('vaga')?.addEventListener('click', () => pedirValor('Salário por turno para jogadores', 'Cada turno de um jogador fatura para a caixa e tu pagas-lhe isto. Entre 1.000 e 7.100 MT.', e.vaga_salario || Math.min(30000, Math.max(3000, Math.round((TIPOS_EMP[e.tipo]?.receita || 35000) * 0.12 / 100) * 100)), v => gerir('vaga', v)));
     g('fecharvaga')?.addEventListener('click', () => gerir('vaga', null));
     g('expandir')?.addEventListener('click', () => confirmar(`${e.tamanho === 'loja' ? 'Passar a plaza' : 'Passar a loja'}: ${esc(e.nome)}?`, `Custa ${fmtMt(Math.floor((TIPOS_EMP[e.tipo]?.custo || 0) * (e.tamanho === 'loja' ? 5 : 2) * 1.6))}. Mais clientes todos os dias, mas a renda e os ajudantes também sobem.`, 'Crescer', () => gerir('expandir')));
     mostrarContasEmp(e, el.querySelector(`[data-contas="${e.id}"]`));

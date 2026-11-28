@@ -92,14 +92,14 @@ async function renderSorte(body) {
   const s = { jogos, proxima, ultima, meusBil, aberto, nomeJogo, dataCurta, desvio, aps: aps.data || [] };
   agendarAtualizacaoSorte(body, s);
   if (typeof ui2 === 'function' && ui2()) return ui2Sorte(body, s);   // 8 nov: redesenho (teste)
-  body.innerHTML = (J?.comprou_kz ? `<div class="row lock sem-jogos"><span class="e">🚫</span><div class="t"><b>${tr('Os jogos a dinheiro estão fechados para ti')}</b><small>${tr('Compraste MT (nesta conta ou noutra do mesmo aparelho). Quem compra MT não pode jogar a dinheiro.')}</small></div></div>` : '') + `<p class="m">🎲 Joga com moderação: a casa ganha sempre a longo prazo. Limite de 500.000 MT em apostas por dia.</p>
-    <div class="sub2" style="margin-top:6px">🎟️ Raspadinha · 500 MT</div>
-    <div class="row"><span class="e">🎟️</span><div class="t"><b>Raspa e vê na hora</b><small>Prémios até 100.000 MT</small></div><button class="btn sm" id="bRaspa">Raspar</button></div>
+  body.innerHTML = (J?.comprou_kz ? `<div class="row lock sem-jogos"><span class="e">🚫</span><div class="t"><b>${tr('Os jogos a dinheiro estão fechados para ti')}</b><small>${tr('Compraste MT (nesta conta ou noutra do mesmo aparelho). Quem compra MT não pode jogar a dinheiro.')}</small></div></div>` : '') + `<p class="m">🎲 Joga com moderação: a casa ganha sempre a longo prazo. Limite de 36.000 MT em apostas por dia.</p>
+    <div class="sub2" style="margin-top:6px">🎟️ Raspadinha · 36 MT</div>
+    <div class="row"><span class="e">🎟️</span><div class="t"><b>Raspa e vê na hora</b><small>Prémios até 7.100 MT</small></div><button class="btn sm" id="bRaspa">Raspar</button></div>
     <div class="sub2">🎰 Lotaria · sorteio todos os dias às 20h</div>
     <div class="rel" style="margin-top:0">
       <div class="lbl"><span>💰 Pote${proxima ? ' de ' + dataCurta(proxima.dia) : ''}</span><span class="price">${fmtMt(proxima?.pote ?? 1000000)}</span></div>
-      <small style="display:block;color:var(--muted);font-size:12px;margin-top:4px">Sorteio às 20h · falta <b data-conta>--</b>. Cada bilhete comprado soma 1.000 MT ao pote.</small>
-      <small style="display:block;color:var(--muted);font-size:12px;margin-top:4px">Bilhete: 1.000 MT (máx. 10 por sorteio). Acerta os 3 números para levar o pote (se ninguém acertar, acumula). Acertar os 2 últimos dá 10.000 MT.${ultima ? ` Último número: <b>${String(ultima.numero).padStart(3, '0')}</b>${ultima.vencedores ? ` (${ultima.vencedores} vencedor${ultima.vencedores > 1 ? 'es' : ''})` : ' — ninguém acertou, o pote acumulou'}.${ultima.meu_premio > 0 ? ` Ganhaste <b>${fmtMt(ultima.meu_premio)}</b>!` : ''}` : ''}</small>
+      <small style="display:block;color:var(--muted);font-size:12px;margin-top:4px">Sorteio às 20h · falta <b data-conta>--</b>. Cada bilhete comprado soma 71 MT ao pote.</small>
+      <small style="display:block;color:var(--muted);font-size:12px;margin-top:4px">Bilhete: 71 MT (máx. 10 por sorteio). Acerta os 3 números para levar o pote (se ninguém acertar, acumula). Acertar os 2 últimos dá 710 MT.${ultima ? ` Último número: <b>${String(ultima.numero).padStart(3, '0')}</b>${ultima.vencedores ? ` (${ultima.vencedores} vencedor${ultima.vencedores > 1 ? 'es' : ''})` : ' — ninguém acertou, o pote acumulou'}.${ultima.meu_premio > 0 ? ` Ganhaste <b>${fmtMt(ultima.meu_premio)}</b>!` : ''}` : ''}</small>
       ${meusBil.length ? `<div class="chips" style="margin-top:8px">${meusBil.map(b => `<span class="chip">🎫 ${String(b.numero).padStart(3, '0')}${b.premio ? ' · ' + fmtMt(b.premio) : ''}</span>`).join('')}</div>` : ''}
       <div style="display:flex;gap:6px;margin-top:10px"><input class="inp" id="iNum" type="number" min="0" max="999" placeholder="Nº (000–999) ou vazio = sorte" style="flex:1;padding:8px 10px"><button class="btn sm" id="bBilhete">Comprar</button></div>
     </div>
@@ -129,7 +129,7 @@ function raspar(premio, msg) {
     <div style="position:relative;width:260px;height:120px;margin:14px auto;border-radius:14px;overflow:hidden;background:${premio > 500 ? 'linear-gradient(135deg,#f5b81c,#e0313f)' : 'var(--card2)'};display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque';font-weight:800;font-size:26px;color:#fff;text-align:center">
       ${premio ? fmtMt(premio) : 'Nada 😕'}<canvas id="cvRaspa" width="260" height="120" style="position:absolute;inset:0;touch-action:none;cursor:pointer"></canvas></div>
     <p class="m" id="msgRaspa" style="text-align:center;visibility:hidden">${esc(msg)}</p>
-    <button class="btn full" id="maisRaspa">Outra (500 MT)</button>`);
+    <button class="btn full" id="maisRaspa">Outra (36 MT)</button>`);
   const cv = el.querySelector('#cvRaspa'), g = cv.getContext('2d');
   g.fillStyle = '#9a9a9a'; g.fillRect(0, 0, 260, 120); g.fillStyle = '#7a7a7a'; g.font = 'bold 18px sans-serif'; g.textAlign = 'center'; g.fillText(tr('RASPA AQUI'), 130, 66);
   let raspado = 0, ativo = false; const mostrar = () => { el.querySelector('#msgRaspa').style.visibility = 'visible'; hud(); };

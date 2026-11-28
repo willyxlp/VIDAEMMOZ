@@ -77,7 +77,7 @@ function renderLoja(body) {
     const online = p => Math.ceil(p * 115 / 10000) * 100 + 500;   // (contas inteiras, como o servidor)
     const guardados = minhaMobilia.filter(m => m.x == null).length, lim = 60 + (J.armazem_extra || 0), custoArm = 50000 * (1 + Math.floor((J.armazem_extra || 0) / 20));
     h += `<div class="row" style="margin-bottom:10px"><span class="e">📦</span><div class="t"><b>Armazém: ${guardados}/${lim} móveis</b><small>Precisas de mais espaço? +20 lugares.</small></div><button class="btn sm ghost" id="bArmazem">${fmtMt(custoArm)}</button></div>`;
-    h += `<p class="m">Móveis entregues no teu armazém (+15% e 500 MT de entrega). Mais baratos nos Móveis do Mercado Central ou no Casa & Design (Sommerschield).</p>
+    h += `<p class="m">Móveis entregues no teu armazém (+15% e 36 MT de entrega). Mais baratos nos Móveis do Mercado Central ou no Casa & Design (Sommerschield).</p>
       ${J.casa ? `<div class="row mine" style="margin-bottom:10px"><span class="e">🔨</span><div class="t"><b>Como pôr na casa</b><small>Vai a casa (🏠 Casa), carrega em 🔨 Decorar, escolhe o móvel e toca no chão.${guardados ? ` Tens ${guardados} no armazém.` : ''}</small></div></div>` : ''}
       ${gruposMoveis(D.moveis.filter(m => m.preco > 0 && (!(typeof ui2 === 'function' && ui2()) || !lojaSala || catMovel(m.tipo) === lojaSala)).sort((a, z) => a.preco - z.preco), ms => `<div class="list">${ms.map(m => `<div class="row">${miniaturaHTML('movel', m.id)}<div class="t"><b>${esc(m.nome)} ${m.preco >= 90000 ? '💎' : ''}</b><small>${esc(m.efeito)} · na loja ${fmtMt(m.preco)}</small></div><button class="btn sm" data-a="comprar_online" data-v="${m.id}">${fmtMt(online(m.preco))}</button></div>`).join('')}</div>`)}`;
   } else {
@@ -114,7 +114,7 @@ function blocoPosses() {
   return `<div class="rel"><div class="lbl"><span>💎 Estilo</span><span>${e}</span></div><small class="m">Sobe com carros, telemóveis, moda e luxo.</small>
     ${animais.length ? `<div class="list" style="margin-top:8px">
       ${['cao', 'gato', 'papagaio', 'cavalo_branco'].some(tem) ? `<div class="row"><span class="e">${tem('cavalo_branco') ? '🐎' : tem('cao') ? '🐕' : tem('gato') ? '🐈' : '🦜'}</span><div class="t"><b>Dar mimos</b><small>Humor +8, menos solidão · de 3 em 3 horas</small></div><button class="btn sm" data-animal-acao="mimar" ${pode ? 'disabled' : ''}>${pode ? 'Daqui a pouco' : 'Mimar'}</button></div>` : ''}
-      ${tem('galinhas') ? `<div class="row"><span class="e">🥚</span><div class="t"><b>Apanhar os ovos</b><small>2.000–4.000 MT por dia</small></div><button class="btn sm" data-animal-acao="ovos" ${ovos ? 'disabled' : ''}>${ovos ? 'Amanhã' : 'Apanhar'}</button></div>` : ''}
+      ${tem('galinhas') ? `<div class="row"><span class="e">🥚</span><div class="t"><b>Apanhar os ovos</b><small>140–290 MT por dia</small></div><button class="btn sm" data-animal-acao="ovos" ${ovos ? 'disabled' : ''}>${ovos ? 'Amanhã' : 'Apanhar'}</button></div>` : ''}
     </div>` : ''}</div>`;
 }
 function ligarPosses(el, depois) {
@@ -128,7 +128,7 @@ function ligarPosses(el, depois) {
 }
 function corridaHTML() {
   if (!tem('carrinha')) return '';
-  return `<div class="sec"><h4>🚐 A tua carrinha</h4></div><div class="list"><div class="row"><span class="e">🚐</span><div class="t"><b>Fazer uma corrida de candongueiro</b><small>5.000–9.000 MT (mais quando a gasolina sobe) · −20 energia · de 30 em 30 min</small></div><button class="btn sm" data-corrida>Fazer</button></div></div>`;
+  return `<div class="sec"><h4>🚐 A tua carrinha</h4></div><div class="list"><div class="row"><span class="e">🚐</span><div class="t"><b>Fazer uma corrida de candongueiro</b><small>360–640 MT (mais quando a gasolina sobe) · −20 energia · de 30 em 30 min</small></div><button class="btn sm" data-corrida>Fazer</button></div></div>`;
 }
 
 

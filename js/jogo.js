@@ -2399,8 +2399,8 @@ async function abrirLugar(o) {
     if (a.t === 'outdoor') h += outdoorHTML(a.slot);
     if (a.t === 'lazer' && (a.id === 'kizomba' || a.id === 'bola') && !h.includes('A tocar agora')) h += musicaLugarHTML();
     if (a.t === 'estacao') h += estacaoHTML();
-    if (a.t === 'grupos' && a.tipo === 'clube') h += `<div class="sec"><h4>⚽ ${tr('Penáltis')}</h4><span>${tr('até 5 por dia')}</span></div><div class="list"><div class="row"><span class="e">🥅</span><div class="t"><b>${tr('Bater penáltis')}</b><small>${tr('5 remates contra o guarda-redes do bairro. Até 900 MT.')}</small></div><button class="btn sm" data-penaltis>${tr('Jogar')}</button></div></div>`;
-    if (a.t === 'moda') h += `<div class="sec"><h4>💃 ${tr('Desafio de estilo')}</h4><span>${tr('até 5 por dia')}</span></div><div class="list"><div class="row"><span class="e">👗</span><div class="t"><b>${tr('Vestir uma cliente')}</b><small>${tr('Ela diz o tema; tu escolhes roupa, cores, penteado e acessórios. Até 1.200 MT.')}</small></div><button class="btn sm" data-moda>${tr('Jogar')}</button></div></div>`;
+    if (a.t === 'grupos' && a.tipo === 'clube') h += `<div class="sec"><h4>⚽ ${tr('Penáltis')}</h4><span>${tr('até 5 por dia')}</span></div><div class="list"><div class="row"><span class="e">🥅</span><div class="t"><b>${tr('Bater penáltis')}</b><small>${tr('5 remates contra o guarda-redes do bairro. Até 64 MT.')}</small></div><button class="btn sm" data-penaltis>${tr('Jogar')}</button></div></div>`;
+    if (a.t === 'moda') h += `<div class="sec"><h4>💃 ${tr('Desafio de estilo')}</h4><span>${tr('até 5 por dia')}</span></div><div class="list"><div class="row"><span class="e">👗</span><div class="t"><b>${tr('Vestir uma cliente')}</b><small>${tr('Ela diz o tema; tu escolhes roupa, cores, penteado e acessórios. Até 86 MT.')}</small></div><button class="btn sm" data-moda>${tr('Jogar')}</button></div></div>`;
     if (a.t === 'barco') h += barcoHTML();
     if (a.t === 'moda_loja') h +=   /* 9 nov: lojas de roupa no jogo a sério */ `<div class="sec"><h4>👗 ${esc(tr('Loja de moda'))}</h4><span>${esc(tr('coleção da semana'))}</span></div><div class="list"><div class="row"><span class="e">🛍️</span><div class="t"><b>${esc(tr('Ver a coleção e experimentar'))}</b><small>${esc(tr('Peças em MT e edições limitadas em Ouro.'))}</small></div><button class="btn sm" data-loja-moda>${esc(tr('Entrar'))}</button></div>
       <div class="row"><span class="e">👗</span><div class="t"><b>${esc(tr('O meu guarda-roupa'))}</b><small>${esc(tr('Experimenta e veste o que já compraste.'))}</small></div><button class="btn sm ghost" data-guarda-roupa>${esc(tr('Abrir'))}</button></div></div>`;
@@ -2739,7 +2739,7 @@ async function garagem(meio) {
   }
   const entHTML = !ent ? '' : ent.destino
     ? `<div class="row entrega"><span class="e">📦</span><div class="t"><b>${tr('Embrulho para')} ${esc(bairro(ent.destino)?.nome || '')}</b><small>${tr('Paga quando chegares lá de carro ou mota. Vale 2 horas.')}</small></div><span class="price">+${fmtMt(ent.pago)}</span></div>`
-    : `<button class="row entrega" id="bEntrega" ${ent.hoje >= ent.max ? 'disabled' : ''}><span class="e">📦</span><div class="t"><b>${tr('Fazer uma entrega pelo caminho')}</b><small>1.500–4.000 MT · ${ent.hoje}/${ent.max} ${tr('hoje')}</small></div><span class="price">›</span></button>`;
+    : `<button class="row entrega" id="bEntrega" ${ent.hoje >= ent.max ? 'disabled' : ''}><span class="e">📦</span><div class="t"><b>${tr('Fazer uma entrega pelo caminho')}</b><small>110–290 MT · ${ent.hoje}/${ent.max} ${tr('hoje')}</small></div><span class="price">›</span></button>`;
   // 0k-B: levar contigo quem está em tua casa (convite; cada um aceita no seu telemóvel)
   const naCasa = cena?.tipo === 'casa' && meio !== 'mota' ? [...outros.entries()].filter(([id]) => !bloqueados.has(id)) : [];
   const maxi = meio === 'privado' ? 8 : 4, levar = new Set();
@@ -2945,10 +2945,10 @@ function desenhaFantasma(t) {
 function abrirPintura() {
   let parede = cena.dono.parede || '#e9dcc4', chao = cena.dono.chao || 'cimento';
   const render = () => {
-    const el = sheet(`<h3>🎨 Paredes e chão</h3><p class="m">Cada mudança custa 500 MT de tinta e material.</p>
+    const el = sheet(`<h3>🎨 Paredes e chão</h3><p class="m">Cada mudança custa 36 MT de tinta e material.</p>
       <div class="sec"><h4>Cor das paredes</h4></div><div class="cores">${CORES_PAREDE.map(c => `<button data-p="${c}" class="${c === parede ? 'on' : ''}" style="background:${c}"></button>`).join('')}</div>
       <div class="sec"><h4>Chão</h4></div><div class="tabs" style="flex-wrap:wrap">${Object.keys(CHAOS).map(k => `<button data-c="${k}" class="${k === chao ? 'on' : ''}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>
-      <button class="btn full" id="aplicar">Aplicar · 500 MT</button>`);
+      <button class="btn full" id="aplicar">Aplicar · 36 MT</button>`);
     el.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { parede = b.dataset.p; preview(); render(); });
     el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { chao = b.dataset.c; preview(); render(); });
     el.querySelector('#aplicar').onclick = async () => {
@@ -3027,7 +3027,7 @@ async function folhaLonge(destCasa) {
     <div class="sec"><h4>🚏 ${tr(meus.length ? 'Ou transporte público' : 'Transporte público')}</h4>${r.nota ? `<span>${esc(r.nota)}</span>` : ''}</div>
     ${grelhaDestinos(publico)}
     <div class="sec"><h4>🛏️ ${tr('Dormir aqui')}</h4></div>
-    <button class="btn full ghost" id="bPensao">${pobre ? '🪑 ' + tr('Dormir no banco da paragem') : '🛏️ ' + tr('Dormir na pensão') + ' · 2.500 MT'}</button>`);
+    <button class="btn full ghost" id="bPensao">${pobre ? '🪑 ' + tr('Dormir no banco da paragem') : '🛏️ ' + tr('Dormir na pensão') + ' · 180 MT'}</button>`);
   el.querySelectorAll('[data-viajar]').forEach(bt => bt.onclick = () => viajar(bt.dataset.viajar, bt.dataset.meio));
   el.querySelector('#bPensao').onclick = async () => { fecharSheets(); await acao('dormir'); };
 }
@@ -3280,7 +3280,7 @@ async function abrirTelemovel(sub, extra) {
       <div data-tr-html class="ev">🛋️ Móveis compram-se no 📱 <b>Telemóvel → 🛒 Loja</b> (com entrega), ou mais baratos nos <b>Móveis do Mercado Central</b>. Cama boa = sono melhor; fogão = comida barata.</div>
       <div data-tr-html class="ev bom">📈 Trabalha para ganhar reputação, estuda na Universidade (Baixa) e sobe de categoria — cada nível de cargo paga +25%.</div>
       <div data-tr-html class="ev">👥 Toca noutros jogadores para conversar, elogiar, dar presentes, enviar kumbu ou visitar a casa deles. A amizade sobe com cada conversa.</div>
-      <div data-tr-html class="ev">💞 Podes <b>namoriscar</b> e pedir em <b>namoro</b> quem quiseres — quanto mais se conhecem, mais fácil é. Para <b>casar</b> têm de namorar primeiro; o alambamento custa 100.000 MT. Pedidos e fofocas ficam em 📱 → Social.</div>
+      <div data-tr-html class="ev">💞 Podes <b>namoriscar</b> e pedir em <b>namoro</b> quem quiseres — quanto mais se conhecem, mais fácil é. Para <b>casar</b> têm de namorar primeiro; o alambamento custa 7.100 MT. Pedidos e fofocas ficam em 📱 → Social.</div>
       <div data-tr-html class="ev">🌹 Toca em alguém → <b>Convidar para sair</b>: praia, Marginal, kizomba, cinema ou jantar. Quem convida paga.</div>
       <div data-tr-html class="ev renda">💍 Casados podem <b>morar juntos</b> (📱 → Perfil → Mudar para a casa…), decorar a mesma casa e ter uma <b>conta do casal</b>. No divórcio, a conta é dividida ao meio e quem se mudou volta a ficar sem casa.</div>
       <div data-tr-html class="ev bom">👶 Casais podem <b>ter um bebé</b> (toca no teu par → Ter um bebé) e qualquer pessoa com casa pode <b>adotar</b>. Os filhos crescem 1 ano por semana: brinca com eles, ajuda nos trabalhos de casa e paga a escola.</div>

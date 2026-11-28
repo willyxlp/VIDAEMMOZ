@@ -106,7 +106,7 @@ function ui2Banco(body, cr, irt, atraso, prazo) {
       ${J.divida ? `<small class="ui2-aviso${atraso ? ' mau' : ''}">${esc(atraso ? tr('📞 Em atraso! Os cobradores levam 30% da carteira por dia e, ao fim de 7 dias, penhoram um imóvel.') : tr('Prazo: {0} dias.').replace('{0}', prazo))}</small>` : ''}</div>
     <p class="ui2-q">${esc(tr('O que queres fazer?'))}</p>
     <div class="ui2-grid">
-      ${card('depositar', '🐷', 'Pôr na poupança', esc(tr('Rende 0,5% por dia, até 1.000.000 MT')))}
+      ${card('depositar', '🐷', 'Pôr na poupança', esc(tr('Rende 0,5% por dia, até 71.000 MT')))}
       ${card('levantar', '🏧', 'Levantar', esc(tr('Volta para a carteira')))}
       ${J.divida ? card('pagar', '💳', 'Pagar dívida', fmtMt(J.divida)) : ''}
       ${card('emprestar', '🏦', 'Pedir empréstimo', esc(tr('Até {0}').replace('{0}', podePedir)) + (J.bairro !== 'baixa' ? ' · ' + esc(tr('só ao balcão, na Baixa')) : ''), J.bairro !== 'baixa')}
@@ -463,7 +463,7 @@ function ui2Saude(body) {
       <button class="ui2-peq" data-tratar="farmacia_online" ${pode.farmacia_online ? '' : 'disabled'}><span>🛵</span><b>${esc(tr('Com entrega'))}<small>${fmtMt(preco.farmacia + 2000)}</small></b></button>
       <button class="ui2-peq" data-tratar="curandeiro" ${pode.curandeiro ? '' : 'disabled'}><span>🌿</span><b>${esc(tr('Curandeiro'))}<small>${pode.curandeiro ? fmtMt(2000) : esc(tr('Em {0}').replace('{0}', onde('curandeiro')))}</small></b></button>
     </div>
-    <button class="ui2-eu ui2-ouro-l" id="bSeguro"><span class="ui2-pos">🛡️</span><span class="t"><b>${esc(tr('Seguro de saúde · 7 dias'))}</b><small>${esc(tr('Clínica grátis, hospital a 2.000 MT'))}${seguro ? ' · ' + esc(tr('renova por mais 7 dias')) : ''}</small></span><b class="ui2-val">${fmtMt(15000)} ›</b></button>
+    <button class="ui2-eu ui2-ouro-l" id="bSeguro"><span class="ui2-pos">🛡️</span><span class="t"><b>${esc(tr('Seguro de saúde · 7 dias'))}</b><small>${esc(tr('Clínica grátis, hospital a 140 MT'))}${seguro ? ' · ' + esc(tr('renova por mais 7 dias')) : ''}</small></span><b class="ui2-val">${fmtMt(15000)} ›</b></button>
     <p class="m">${esc(tr(climaHoje?.epoca === 'chuvas' ? '🦟 Época das chuvas: muita malária. Casas melhores (conforto 3+) protegem.' : '🤧 Cacimbo: gripes. Manter a forma ajuda.'))} ${esc(tr('Casas muito fracas apanham febre tifoide.'))}</p>
     <p class="m">${esc(tr('Centro de saúde: grátis, mas a fila é longa e às vezes não há médico. O curandeiro dá chá de raízes: às vezes resulta… O seguro dura 7 dias.'))}</p>`;
   body.querySelectorAll('[data-tratar]').forEach(b => b.onclick = async () => { if (await acao('tratar', { p_onde: b.dataset.tratar })) abrirTelemovel('saude'); });
@@ -741,7 +741,7 @@ function ui2Sorte(body, s) {
     const hojeAbertos = jogos.filter(aberto).length;
     body.innerHTML = fechado + `<div class="ui2-lotaria"><span class="ui2-l"><i class="ui2-tag">${esc(tr('Lotaria de hoje'))}</i><small>${meusBil.length ? esc(tr('Os teus bilhetes')) + ': ' + meusBil.map(b => String(b.numero).padStart(3, '0')).join(' · ') : ''}</small></span>
         <small>${esc(tr('Pote'))} · ${esc(tr('sorteio às 20h, falta'))} <span data-conta style="font-weight:700;color:var(--ink)">--</span></small><b>${fmtMt(proxima?.pote ?? 1000000)}</b>
-        <small>${esc(tr('Acerta os 3 números para levar o pote; os 2 últimos dão 10.000 MT. Cada bilhete soma ao pote.'))}${ultima ? ' ' + esc(tr('Último número: {0}').replace('{0}', String(ultima.numero ?? '').padStart(3, '0'))) + (ultima.vencedores ? '' : ' ' + esc(tr('(ninguém acertou, o pote acumulou)'))) + (ultima.meu_premio > 0 ? ' ' + esc(tr('Ganhaste {0}!').replace('{0}', fmtMt(ultima.meu_premio))) : '') : ''}</small>
+        <small>${esc(tr('Acerta os 3 números para levar o pote; os 2 últimos dão 710 MT. Cada bilhete soma ao pote.'))}${ultima ? ' ' + esc(tr('Último número: {0}').replace('{0}', String(ultima.numero ?? '').padStart(3, '0'))) + (ultima.vencedores ? '' : ' ' + esc(tr('(ninguém acertou, o pote acumulou)'))) + (ultima.meu_premio > 0 ? ' ' + esc(tr('Ganhaste {0}!').replace('{0}', fmtMt(ultima.meu_premio))) : '') : ''}</small>
         <span class="ui2-l"><input class="inp" id="iNum" type="number" min="0" max="999" placeholder="${esc(tr('Nº ou vazio = sorte'))}" aria-label="${esc(tr('Número do bilhete'))}"><button class="btn" id="bBilhete">${esc(tr('Comprar bilhete'))} · ${fmtMt(1000)}</button></span></div>
       <p class="ui2-q">${esc(tr('Ou tenta outra coisa'))}</p>
       <div class="dest-grelha">
@@ -749,7 +749,7 @@ function ui2Sorte(body, s) {
         ${ui2Card('data-ss="liga"', '', '⚽', '#4cc38a', tr('Liga de Moçambique'), tr('Aposta 1 X 2'), esc(hojeAbertos ? tr('{0} jogos').replace('{0}', hojeAbertos) : tr('Resultados')) + ' ›')}
       </div>
       ${aps.length ? `<div class="ui2-rot">${esc(tr('As tuas apostas'))}</div><div class="ui2-caixa">${aps.slice(0, 6).map(a => `<div class="ui2-nota"><span class="t"><b>${esc(nomeJogo(a.jogo_id))} · ${esc(a.escolha)}</b><small>${fmtMt(a.valor)} @ ${fmtTaxa(a.odd)}${(g => g ? ' · ' + (g.golos_casa != null ? g.golos_casa + '-' + g.golos_fora : dataCurta(g.dia) + ' ' + g.hora.slice(0, 5)) : '')(jogos.find(x => x.id === a.jogo_id))}</small></span><b class="ui2-val" style="color:${a.premio == null ? 'var(--muted)' : a.premio > 0 ? 'var(--green)' : 'var(--red)'}">${a.premio == null ? esc(tr('A decorrer')) : a.premio > 0 ? '+' + fmtMt(a.premio) : esc(tr('Perdeste'))}</b></div>`).join('')}</div>` : ''}
-      <p class="m">${esc(tr('Raspadinha: 500 MT, prémios até 100.000 MT. Lotaria: bilhete de 1.000 MT, sorteio todos os dias às 20h; se ninguém acertar, o pote acumula. Liga de Moçambique: aposta no vencedor ou no empate; se acertares, recebes o valor vezes a odd. Joga só o que podes perder.'))}</p>`;
+      <p class="m">${esc(tr('Raspadinha: 36 MT, prémios até 7.100 MT. Lotaria: bilhete de 71 MT, sorteio todos os dias às 20h; se ninguém acertar, o pote acumula. Liga de Moçambique: aposta no vencedor ou no empate; se acertares, recebes o valor vezes a odd. Joga só o que podes perder.'))}</p>`;
     body.querySelector('[data-ss]').onclick = () => { sorteSec = 'liga'; ui2Sorte(body, s); body.scrollTop = 0; };
     body.querySelector('#bRaspa').onclick = async () => { const r = await acao('raspadinha', {}, { silencio: true }); if (r) raspar(r.premio, r.msg); };
     body.querySelector('#bBilhete').onclick = async () => { const v = body.querySelector('#iNum').value; if (await acao('comprar_bilhete', { p_numero: v === '' ? null : parseInt(v, 10) })) abrirTelemovel('sorte'); };

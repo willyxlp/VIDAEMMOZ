@@ -5,10 +5,10 @@
    · App 💰 «Ganhar dinheiro» no telemóvel (sempre a um toque): a escada emprego → estudo → 1.º negócio → crescer,
      com os números verdadeiros do jogo, botões para cada passo e o guia completo no site (partilhável no WhatsApp).
    · Cartão único no início (depois do tutorial) a apontar para o guia.
-   · «Estou sem dinheiro»: com menos de 23.000 MT (carteira + banco), 1× por dia, as 3 melhores coisas a fazer agora,
+   · «Estou sem dinheiro»: com menos de 110 MT (carteira + banco), 1× por dia, as 3 melhores coisas a fazer agora,
      quanto paga cada uma, e abrir uma Cantina já: com Ouro (o que falta) ou com o crédito do banco.
    ============================================================ */
-const SEM_DINHEIRO_KZ = 23000;
+const SEM_DINHEIRO_KZ = 1600;
 const GUIA_DINHEIRO = { pt: 'https://www.vidanabanda.com/guia/dinheiro.html', en: 'https://www.vidanabanda.com/guia/en/dinheiro.html', fr: 'https://www.vidanabanda.com/guia/fr/dinheiro.html' };
 const guiaDinheiroUrl = () => GUIA_DINHEIRO[typeof lingua !== 'undefined' && GUIA_DINHEIRO[lingua] ? lingua : 'pt'];
 const milhar = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, typeof lingua !== 'undefined' && lingua === 'en' ? ',' : '.');
@@ -26,7 +26,7 @@ function empregosParaMim() {
   return { melhor: posso[0], proximo, semEstudo: lista.filter(e => aqui(e) && !(e.estudo_min || 0)).sort((a, b) => b.salario - a.salario)[0] };
 }
 const custoModulo = () => 5000 * ((J?.estudo || 0) + 1);   // universidade normal (as caras multiplicam)
-const custoCantina = () => (typeof TIPOS_EMP !== 'undefined' && TIPOS_EMP.cantina?.custo || 150000) + 25000;   // + licença
+const custoCantina = () => (typeof TIPOS_EMP !== 'undefined' && TIPOS_EMP.cantina?.custo || 11000) + 1800;   // + licença
 const ouroParaCantina = () => Math.max(0, Math.ceil((custoCantina() - Math.max(0, J?.kumbu || 0)) / 100));
 const podeCredito = () => J && J.criado_em && Date.now() - Date.parse(J.criado_em) >= 864e5;
 
