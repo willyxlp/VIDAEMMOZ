@@ -205,6 +205,11 @@ function instanciarRepetidos() {
   repetidos = new Map();
 }
 
+const TEX_EXTRA = {
+  relva: ['#5b9a45', '#548f3f', 'relva'], pedra: ['#c9c2b4', '#bbb4a6', 'pedra'], areia: ['#e6d3a3', '#dcc896', 'granulado'], terra: ['#a8764a', '#9c6c42', 'granulado'],
+  marmore: ['#f1eeea', '#dcd8d2', 'xadrez'], madeira_escura: ['#5a3a22', '#4e311d', 'tabuas'], ardosia: ['#58606a', '#4d555e', 'laje'], azulejo_azul: ['#cfe3f2', '#2c6fb0', 'xadrez'],
+  bambu: ['#d6bf85', '#c9b076', 'tabuas'], borracha: ['#3a3d42', '#34373b', 'granulado'],
+};
 /* ── chão interior com textura canvas (tipo string) ──────────────── */
 function texturaChaoInterior(W, H, tipo) {
   const S = 32;
@@ -274,6 +279,22 @@ function texturaChaoInterior(W, H, tipo) {
     // juntas de dilatação
     for (let y = 1; y < H; y++) { g.strokeStyle = 'rgba(0,0,0,0.12)'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, y * S); g.lineTo(c.width, y * S); g.stroke(); }
     for (let x = 1; x < W; x++) { g.beginPath(); g.moveTo(x * S, 0); g.lineTo(x * S, c.height); g.stroke(); }
+  } else if (TEX_EXTRA[tipo]) {
+    const [c1, c2, modo] = TEX_EXTRA[tipo];
+    g.fillStyle = c1; g.fillRect(0, 0, c.width, c.height);
+    if (modo === 'relva') {
+      for (let i = 0; i < W * H * 160; i++) { const l = 0.75 + r() * 0.5; g.fillStyle = `rgba(${Math.round(60 * l)},${Math.round(130 * l)},${Math.round(50 * l)},0.55)`; g.fillRect(r() * c.width, r() * c.height, 1.5, 3 + r() * 3); }
+    } else if (modo === 'pedra') {
+      for (let y = 0; y < H * 2; y++) for (let x = 0; x < W * 2; x++) { const l = 0.9 + r() * 0.18; g.fillStyle = `rgb(${Math.round(201 * l)},${Math.round(194 * l)},${Math.round(180 * l)})`; g.fillRect(x * S / 2 + 1, y * S / 2 + 1, S / 2 - 2, S / 2 - 2); }
+    } else if (modo === 'granulado') {
+      for (let i = 0; i < W * H * 120; i++) { g.fillStyle = `rgba(0,0,0,${0.04 + r() * 0.07})`; g.fillRect(r() * c.width, r() * c.height, 1.5, 1.5); }
+    } else if (modo === 'tabuas') {
+      for (let y = 0; y < H * 2; y++) { g.fillStyle = r() < 0.5 ? c1 : c2; g.fillRect(0, y * S / 2, c.width, S / 2 - 1); }
+    } else if (modo === 'xadrez') {
+      for (let y = 0; y < H * 2; y++) for (let x = 0; x < W * 2; x++) { g.fillStyle = (x + y) % 2 ? c1 : c2; g.fillRect(x * S / 2, y * S / 2, S / 2 - 1, S / 2 - 1); }
+    } else if (modo === 'laje') {
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const l = 0.9 + r() * 0.2; g.fillStyle = (x + y) % 2 ? c1 : c2; g.globalAlpha = l > 1 ? 1 : l; g.fillRect(x * S + 1, y * S + 1, S - 2, S - 2); g.globalAlpha = 1; }
+    }
   } else {
     // fallback neutro
     g.fillStyle = '#c8bfb0';
@@ -401,6 +422,16 @@ function construir(cena) {
     raiz.add(chaoMesh); estaticos.push(chaoMesh);
   }
 
+  // chão por divisão (cozinha, casa de banho, garagem, quintal…): cada uma pode ter o seu piso
+  if (cena.tipo === 'casa' && cena.zonas) {
+    for (const z of cena.zonas) {
+      const tipo = (cena.chaos_salas && cena.chaos_salas[z.k]) || (z.ext && !z.fixo ? (cena.chao_ext || z.chao) : z.chao);
+      if (!tipo) continue;
+      const zw = z.x1 - z.x0 + 1, zh = z.y1 - z.y0 + 1;
+      const mz = new T.Mesh(new T.PlaneGeometry(zw, zh), new T.MeshStandardMaterial({ map: texturaChaoInterior(zw, zh, tipo), roughness: 1 }));
+      mz.position.set(z.x0 + zw / 2, z.y0 + zh / 2, z.ext ? 0.012 : 0.01); mz.receiveShadow = true; raiz.add(mz); estaticos.push(mz);
+    }
+  }
   // paredes de interior com dado (wainscot) + janelas + identidade moçambicana
   if (cena.tipo === 'interior' || cena.tipo === 'casa') {
     const pCor = cena.parede || '#f3d36b';
@@ -473,14 +504,27 @@ function construir(cena) {
       m.position.set(W/2, 0, altParede - 0.04); m.castShadow = true; raiz.add(m); estaticos.push(m); }
 
     // --- Parede OESTE (game x=0, parede lateral esquerda visível) ---
-    { const m = new T.Mesh(new T.BoxGeometry(espessura, H, hSup), matSup(pCor));
-      m.receiveShadow = true; m.position.set(0, H/2, altDado + hSup/2); raiz.add(m); estaticos.push(m); }
-    { const m = new T.Mesh(new T.BoxGeometry(espessura, H, altDado), matDado(_texCapulana(H)));
-      m.receiveShadow = true; m.position.set(0, H/2, altDado/2); raiz.add(m); estaticos.push(m); }
-    { const m = new T.Mesh(new T.BoxGeometry(espessura, H, 0.06), matFriso(trim));
-      m.position.set(0, H/2, altDado + 0.03); m.castShadow = true; raiz.add(m); estaticos.push(m); }
-    { const m = new T.Mesh(new T.BoxGeometry(espessura, H, 0.08), matFriso('#f5f2ee'));
-      m.position.set(0, H/2, altParede - 0.04); m.castShadow = true; raiz.add(m); estaticos.push(m); }
+    const Hb = cena.ext && cena.ext.y0 < H && cena.ext.y0 > 0 ? cena.ext.y0 : H;   // com quintal, a parede alta só cobre o edifício
+    { const m = new T.Mesh(new T.BoxGeometry(espessura, Hb, hSup), matSup(pCor));
+      m.receiveShadow = true; m.position.set(0, Hb/2, altDado + hSup/2); raiz.add(m); estaticos.push(m); }
+    { const m = new T.Mesh(new T.BoxGeometry(espessura, Hb, altDado), matDado(_texCapulana(Hb)));
+      m.receiveShadow = true; m.position.set(0, Hb/2, altDado/2); raiz.add(m); estaticos.push(m); }
+    { const m = new T.Mesh(new T.BoxGeometry(espessura, Hb, 0.06), matFriso(trim));
+      m.position.set(0, Hb/2, altDado + 0.03); m.castShadow = true; raiz.add(m); estaticos.push(m); }
+    { const m = new T.Mesh(new T.BoxGeometry(espessura, Hb, 0.08), matFriso('#f5f2ee'));
+      m.position.set(0, Hb/2, altParede - 0.04); m.castShadow = true; raiz.add(m); estaticos.push(m); }
+    if (Hb < H) {   // muro do quintal (lado oeste) com remate
+      const cm = cena.parede_ext || '#e9dcc4', lm = H - Hb;
+      { const mm = new T.Mesh(new T.BoxGeometry(0.2, lm, 1.7), matSup(cm)); mm.position.set(0, Hb + lm/2, 0.85); mm.castShadow = true; mm.receiveShadow = true; raiz.add(mm); estaticos.push(mm); }
+      { const mm = new T.Mesh(new T.BoxGeometry(0.32, lm, 0.1), matFriso(_shade(cm, -0.25))); mm.position.set(0, Hb + lm/2, 1.75); raiz.add(mm); estaticos.push(mm); }
+    }
+    // garagem: portão basculante no muro da frente
+    if (cena.ext && cena.ext.garagem) {
+      const gg = cena.ext.garagem, gw = gg.x1 - gg.x0 + 1 - 0.6;
+      const mp = new T.Mesh(new T.BoxGeometry(gw, espessura + 0.05, 2.1), new T.MeshStandardMaterial({ color: '#8c949c', roughness: 0.6, metalness: 0.3 }));
+      mp.position.set(0.3 + gw / 2, 0, 1.05); mp.castShadow = true; raiz.add(mp); estaticos.push(mp);
+      for (let k = 1; k < 7; k++) { const nv = new T.Mesh(new T.BoxGeometry(gw, espessura + 0.08, 0.03), new T.MeshStandardMaterial({ color: '#6b727a' })); nv.position.set(0.3 + gw / 2, 0, k * 0.3); raiz.add(nv); estaticos.push(nv); }
+    }
 
     // Norte (y=H) e Este (x=W) omitidas — são as paredes frontais que bloqueariam a câmara isométrica
 
@@ -492,6 +536,7 @@ function construir(cena) {
       const passo = W / (nJan + 1);
       for (let j = 0; j < nJan; j++) {
         const jx = passo * (j + 1);
+        if (cena.ext && cena.ext.garagem && jx < cena.ext.garagem.x1 + 1.2) continue;
         { const mv = new T.Mesh(new T.BoxGeometry(janW, espessura, janH), matVidro);
           mv.position.set(jx, 0, janZ + janH/2); raiz.add(mv); estaticos.push(mv); }
         { const mc = new T.Mesh(new T.BoxGeometry(janW + 0.08, espessura, 0.05), matCaixilho);
@@ -547,13 +592,23 @@ function construir(cena) {
         repetir('candeeiro', () => _makeCandeeiro(), o.x + 0.5, o.y + 0.5, 0);
       } else if (o.kind === 'carro') {
         g = _carroModelo(o) || _makeCarro(o);
-        if (g) { g.userData.obj = o; }
+        if (g && o.garagem) { por(g.clone ? g.clone() : g, o.x + o.w / 2, o.y + o.d / 2, Math.PI / 2, null); g = null; }
+        else if (g) { g.userData.obj = o; }
       } else if (o.kind === 'outdoor') {
         g = _makeOutdoor(o);
         if (g) { g.userData.obj = o; }
       } else if (o.kind === 'parede') {
-        g = _makeParede(o, cena.parede);
+        g = _makeParede(o, cena.cor_div || cena.parede);
         if (g) { por(g, o.x + 0.5, o.y + 0.5, 0, null); g = null; }
+      } else if (o.kind === 'porta') {
+        g = _makePorta(o, cena.cor_div || cena.parede);
+        if (g) { por(g, o.x + 0.5, o.y + 0.5, 0, null); g = null; }
+      } else if (o.kind === 'piscina') {
+        g = _makePiscina(o); if (g) { por(g, o.x + o.w / 2, o.y + o.d / 2, 0, null); g = null; }
+      } else if (o.kind === 'cerca') {
+        g = _makeCerca(o, cena.parede_ext || '#f5f1e8'); if (g) { por(g, o.x + 0.5, o.y + 0.5, 0, null); g = null; }
+      } else if (o.kind === 'escada') {
+        g = _makeEscada(o, cena.parede); if (g) { g.userData.obj = o; por(g, o.x + o.w / 2, o.y + o.d / 2, 0, o); g = null; }
       } else if (o.kind === 'movel') {
         g = _makeMovel(o);
         if (g) {
@@ -571,6 +626,11 @@ function construir(cena) {
     }
   }
 
+  // casas com quintal: relva à volta, passeio, rua com palmeiras e as casas dos vizinhos (em vez de preto)
+  cena3.background = null;
+  if (cena.tipo === 'casa' && cena.ext && cena.ext.y0 < H) {
+    try { _arredoresCasa(cena, W, H); cena3.background = new T.Color('#9cc7e0'); } catch (e) { console.warn('[mundo3d] arredores da casa falharam:', e); }
+  }
   // arredores: a cidade continua para lá do mapa (sem zona azul vazia)
   let corFundo = 0x9db8c4;
   if (!dentroAgora && cena.chao && cena.estradas) {
@@ -646,7 +706,7 @@ function _makeAbrigo(o, cor) {
 // carro parado com os modelos detalhados (citadino, sedan, pickup, jipe, carrinha…), na cor do objeto
 const CARROS_PARADOS = ['citadino', 'sedan', 'carro', 'pickup', 'jipe', 'carrinha', 'suv_luxo'];
 function _carroModelo(o) {
-  const id = o.tipo === 'candongueiro' ? 'carrinha' : CARROS_PARADOS[Math.abs(o.x * 5 + o.y * 11) % CARROS_PARADOS.length];
+  const id = o.modelo && MODELOS[o.modelo] ? o.modelo : o.tipo === 'candongueiro' ? 'carrinha' : CARROS_PARADOS[Math.abs(o.x * 5 + o.y * 11) % CARROS_PARADOS.length];
   if (!MODELOS[id]) return null;
   const cor = o.tipo === 'candongueiro' || id === 'carrinha' ? '' : (o.cor || '');
   return proto('carro|' + id + '|' + cor, () => { const m = MODELOS[id].criar(T); const u = m.userData.carro; if (cor && u?.pintura?.color) u.pintura.color.set(cor); return m; });
@@ -752,14 +812,84 @@ function _atualizarOutdoors(noite) {
 }
 let _fr = 0;
 
-/* ── divisórias das casas: meia-altura, com rodapé e remate, como as paredes interiores de uma planta ── */
+function _arredoresCasa(cena, W, H) {
+  const R = 26, add = (o) => { raiz.add(o); estaticos.push(o); return o; };
+  const plano = (x0, y0, x1, y1, cor, z = -0.03, rug = 1) => { const mm = new T.Mesh(new T.PlaneGeometry(x1 - x0, y1 - y0), new T.MeshStandardMaterial({ color: cor, roughness: rug })); mm.position.set((x0 + x1) / 2, (y0 + y1) / 2, z); mm.receiveShadow = true; return add(mm); };
+  plano(-R, -R, W + R, H + R, '#7da45a');                                             // relva à volta
+  // passeio + rua ao longo do lado norte (y = H) e do lado este (x = W)
+  plano(-R, H, W + R, H + 2, '#cfc9bd', -0.02); plano(-R, H + 2, W + R, H + 8, '#4a4d52', -0.02, 0.9);
+  plano(W, -R, W + 2, H, '#cfc9bd', -0.02); plano(W + 2, -R, W + 8, H, '#4a4d52', -0.02, 0.9);
+  for (let x = -R; x < W + R; x += 2) plano(x, H + 4.9, x + 1, H + 5.1, '#e8e2c8', -0.015);
+  for (let y = -R; y < H; y += 2) plano(W + 4.9, y, W + 5.1, y + 1, '#e8e2c8', -0.015);
+  // palmeiras no passeio
+  const palmas = []; for (let x = -R + 3; x < W + R - 2; x += 6) palmas.push([x, H + 1.1]); for (let y = -R + 3; y < H; y += 6) palmas.push([W + 1.1, y]);
+  for (const [px, py] of palmas) repetir('palmeira', () => MODELOS.palmeira?.criar(T) || _makeArvore('palmeira'), px, py, 0, true);
+  // casas dos vizinhos do outro lado da rua
+  const cores = ['#e8d7b5', '#d9b8a0', '#c9d8c0', '#e6c9c9', '#d8d2bd'];
+  const casinha = (x, y, w, d, cor, k) => {
+    const g = new T.Group(); _caixaM(g, 0, 0, 1.4, w, d, 2.8, cor);
+    _caixaM(g, 0, 0, 2.95, w + 0.5, d + 0.5, 0.3, '#8b4a32'); _caixaM(g, 0, 0, 3.3, w * 0.7, d * 0.7, 0.5, '#9c5538');
+    _caixaM(g, w / 2 * 0.0, -d / 2 - 0.02, 1.0, 0.7, 0.05, 2.0, '#5a3a22'); _caixaM(g, w * 0.28, -d / 2 - 0.02, 1.6, 0.8, 0.05, 0.7, '#9fd0e8', 0.2);
+    g.position.set(x, y, 0); add(g);
+  };
+  let k = 0; for (let x = -R + 4; x < W + R - 6; x += 9, k++) casinha(x + 3, H + 15, 6, 5, cores[k % cores.length], k);
+  k = 2; for (let y = -R + 4; y < H - 4; y += 9, k++) casinha(W + 15, y + 3, 5, 6, cores[k % cores.length], k);
+}
+
+/* ── divisórias das casas: meia-altura (corte, como numa planta de Sims), com rodapé e remate ── */
+const ALT_DIV = 1.35;
+function _caixaM(g, cx, cy, cz, bw, bd, bh, c, rug = 0.85) { const m = new T.Mesh(new T.BoxGeometry(bw, bd, bh), new T.MeshStandardMaterial({ color: c, roughness: rug })); m.position.set(cx, cy, cz); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; }
 function _makeParede(o, corParede) {
-  const g = new T.Group(), dr = o.dir || 'p', cor = _shade(corParede || '#e9dcc4', -0.08), AL = 1.5, E = 0.16;
-  const box = (cx, cy, cz, bw, bd, bh, c) => { const m = new T.Mesh(new T.BoxGeometry(bw, bd, bh), new T.MeshStandardMaterial({ color: c, roughness: 0.85 })); m.position.set(cx, cy, cz); m.castShadow = true; m.receiveShadow = true; g.add(m); };
+  const g = new T.Group(), dr = o.dir || 'p', cor = corParede || '#e9dcc4', E = 0.14, AL = ALT_DIV;
   const h = dr.includes('h'), v = dr.includes('v');
-  if (h) { box(0, 0, AL / 2, 1.0, E, AL, cor); box(0, 0, AL + 0.04, 1.04, E + 0.06, 0.08, '#7a6248'); box(0, 0, 0.06, 1.0, E + 0.04, 0.12, _shade(cor, -0.3)); }
-  if (v) { box(0, 0, AL / 2, E, 1.0, AL, cor); box(0, 0, AL + 0.04, E + 0.06, 1.04, 0.08, '#7a6248'); box(0, 0, 0.06, E + 0.04, 1.0, 0.12, _shade(cor, -0.3)); }
-  if (!h && !v) { box(0, 0, AL / 2, E, E, AL, cor); box(0, 0, AL + 0.04, E + 0.06, E + 0.06, 0.08, '#7a6248'); }
+  const seg = (lx, ly) => {   // lx × ly: dimensões em planta (a menor é a espessura)
+    _caixaM(g, 0, 0, AL / 2, lx, ly, AL, cor);
+    _caixaM(g, 0, 0, 0.07, lx + 0.02, ly + 0.02, 0.14, _shade(cor, -0.35));       // rodapé
+    _caixaM(g, 0, 0, AL + 0.035, lx + 0.03, ly + 0.03, 0.07, _shade(cor, -0.5), 0.5);   // remate escuro
+  };
+  if (h) seg(1.0, E);
+  if (v) seg(E, 1.0);
+  if (!h && !v) seg(E, E);
+  if (h && v) _caixaM(g, 0, 0, AL / 2, E, E, AL, cor);
+  return g;
+}
+// aro da porta: dois batentes e a padieira mais alta que as divisórias, para se ver onde se passa
+function _makePorta(o, corParede) {
+  const g = new T.Group(), v = o.dir === 'v', cor = _shade(corParede || '#e9dcc4', -0.55), E = 0.2, A = 2.05;
+  const poste = (dx, dy) => _caixaM(g, dx, dy, A / 2, E, E, A, cor, 0.6);
+  if (v) { poste(0, -0.5 + E / 2); poste(0, 0.5 - E / 2); _caixaM(g, 0, 0, A + 0.04, E, 1, 0.08, cor, 0.6); }
+  else { poste(-0.5 + E / 2, 0); poste(0.5 - E / 2, 0); _caixaM(g, 0, 0, A + 0.04, 1, E, 0.08, cor, 0.6); }
+  _caixaM(g, 0, 0, 0.015, v ? 0.3 : 0.96, v ? 0.96 : 0.3, 0.03, '#a89270', 0.7);   // soleira
+  return g;
+}
+function _makeCerca(o, cor) {
+  const g = new T.Group(), h = o.dir === 'h', off = 0.46;
+  const px = h ? 0 : off, py = h ? off : 0;
+  _caixaM(g, px, py, 0.55, h ? 1 : 0.06, h ? 0.06 : 1, 0.06, cor, 0.7);          // travessa de cima
+  _caixaM(g, px, py, 0.25, h ? 1 : 0.06, h ? 0.06 : 1, 0.05, cor, 0.7);          // travessa de baixo
+  for (let k = 0; k < 4; k++) { const t = -0.4 + k * 0.27; _caixaM(g, h ? t : px, h ? py : t, 0.4, 0.07, 0.07, 0.8, cor, 0.7); }
+  return g;
+}
+function _makePiscina(o) {
+  const g = new T.Group(), w = o.w, d = o.d;
+  const agua = new T.Mesh(new T.BoxGeometry(w, d, 0.04), new T.MeshStandardMaterial({ color: '#36b5e0', roughness: 0.08, metalness: 0.15, transparent: true, opacity: 0.88, emissive: '#0b6f94', emissiveIntensity: 0.35 }));
+  agua.position.set(0, 0, 0.05); agua.receiveShadow = true; g.add(agua);
+  _caixaM(g, 0, 0, 0.03, w - 0.6, d - 0.6, 0.02, '#1f8fb8', 0.2);                    // fundo mais fundo (mais escuro)
+  const C = 0.22, cor = '#f2efe8';
+  _caixaM(g, 0, -d / 2 - C / 2 + 0.01, 0.07, w + C * 2, C, 0.14, cor); _caixaM(g, 0, d / 2 + C / 2 - 0.01, 0.07, w + C * 2, C, 0.14, cor);
+  _caixaM(g, -w / 2 - C / 2 + 0.01, 0, 0.07, C, d, 0.14, cor); _caixaM(g, w / 2 + C / 2 - 0.01, 0, 0.07, C, d, 0.14, cor);
+  // escada de inox no canto
+  for (const s of [-0.18, 0.18]) _caixaM(g, w / 2 - 0.1, d / 2 - 0.6 + s, 0.4, 0.04, 0.04, 0.7, '#c9d1d6', 0.2);
+  return g;
+}
+// escada: degraus que sobem ao longo do eixo y; no 1.º andar vê-se a descida com guarda
+function _makeEscada(o, corParede) {
+  const g = new T.Group(), n = 8, w = o.w, d = o.d, madeira = '#8a5a32', sobe = (o.andar || 0) === 0;
+  for (let k = 0; k < n; k++) {
+    const t = (k + 0.5) / n, alt = 0.32 * (sobe ? (k + 1) : (n - k)), zc = alt / 2;
+    _caixaM(g, 0, -d / 2 + t * d, zc, w - 0.1, d / n, alt, k % 2 ? madeira : _shade(madeira, 0.08), 0.7);
+  }
+  for (const s of [-1, 1]) { _caixaM(g, s * (w / 2 - 0.04), 0, 0.45, 0.05, d, 0.05, '#4b3320', 0.6); for (let k = 0; k <= 4; k++) _caixaM(g, s * (w / 2 - 0.04), -d / 2 + k * d / 4, 0.25, 0.05, 0.05, 0.5, '#4b3320', 0.6); }
   return g;
 }
 
@@ -767,7 +897,7 @@ function _makeParede(o, corParede) {
 function _makeMovel(o) {
   const mv = o.mv || {};
   const tipo = mv.tipo || 'caixa';
-  const cor = mv.cor || '#8a5a32';
+  const cor = o.mb?.cor || mv.cor || '#8a5a32';   // a cor que o jogador escolheu manda
   const w = o.w || 1, d = o.d || 1;
   const g = new T.Group();
   const mat = c => new T.MeshStandardMaterial({ color: c, roughness: 0.75 });
@@ -1045,6 +1175,35 @@ function _makeMovel(o) {
         const f = folhaLat.clone(); f.position.set(fx, fy, fz); g.add(f);
       });
       break;
+    }
+    case 'sanita': {
+      caixa(0, 0.12, 0.22, 0.34, 0.3, 0.44, cor); caixa(0, -0.1, 0.35, 0.4, 0.4, 0.2, cor);
+      caixa(0, 0.3, 0.52, 0.4, 0.14, 0.5, cor); break;
+    }
+    case 'lavatorio': {
+      caixa(0, 0, 0.42, 0.5, 0.4, 0.84, '#e9eaec'); caixa(0, 0, 0.88, 0.56, 0.46, 0.1, cor); caixa(0, 0.2, 1.02, 0.06, 0.06, 0.22, '#c9d1d6');
+      caixa(0, 0.38, 1.25, 0.5, 0.03, 0.55, '#b9d8e8'); break;
+    }
+    case 'chuveiro': {
+      caixa(0, 0, 0.03, 0.9, 0.9, 0.06, '#d6dee2'); caixa(0.4, 0, 1.05, 0.05, 0.05, 2.1, '#c9d1d6');
+      caixa(0, 0.4, 1.05, 0.9, 0.03, 2.1, '#cfe9f5').material.transparent = true;
+      caixa(0.28, 0, 2.05, 0.3, 0.3, 0.06, '#c9d1d6'); break;
+    }
+    case 'banheira': {
+      caixa(0, 0, 0.3, w - 0.1, d - 0.1, 0.6, cor);
+      caixa(0, 0, 0.62, w - 0.3, d - 0.3, 0.04, '#9fd6ee'); caixa(0, -(d / 2) + 0.12, 0.8, 0.06, 0.06, 0.4, '#c9d1d6'); break;
+    }
+    case 'espreguicadeira': {
+      caixa(0, 0.15, 0.22, w - 0.2, d - 0.3, 0.12, cor); caixa(0, -0.55, 0.45, w - 0.2, 0.6, 0.1, cor).rotation.x = -0.6;
+      caixa(-0.3, 0.7, 0.1, 0.05, 0.05, 0.2, '#999'); caixa(0.3, 0.7, 0.1, 0.05, 0.05, 0.2, '#999'); break;
+    }
+    case 'churrasqueira': {
+      caixa(0, 0, 0.35, 0.8, 0.6, 0.7, '#3a3a3d'); caixa(0, 0, 0.74, 0.74, 0.54, 0.08, '#1a1a1a');
+      caixa(0, 0, 0.8, 0.7, 0.5, 0.02, '#c25a2a'); caixa(0, 0.35, 1.2, 0.8, 0.04, 0.6, '#555'); break;
+    }
+    case 'bicicleta': {
+      caixa(0, 0, 0.5, 0.2, 0.9, 0.08, cor); caixa(0, 0.3, 0.9, 0.06, 0.06, 0.8, '#444'); caixa(0, 0.3, 1.3, 0.5, 0.06, 0.06, '#444');
+      caixa(0, -0.3, 0.8, 0.28, 0.2, 0.08, '#222'); caixa(0, -0.15, 0.25, 0.4, 0.5, 0.5, '#555'); break;
     }
     default: {
       // fallback: caixa genérica na cor do móvel

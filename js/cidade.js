@@ -497,30 +497,142 @@ function desenhaChaoBairro(ctx, cena) {
 /* ---------- interior da casa ---------- */
 const CHAOS = {
   cimento: ['#b9b4ac', '#aea9a1'], madeira: ['#b07a46', '#a06c3b'], mosaico: ['#e8e4dc', '#d0ccc4'],
-  xadrez: ['#f2f2f2', '#2a2a2a'], tijoleira: ['#c8704a', '#b8623e'], alcatifa: ['#7a4b8c', '#70437f']
+  xadrez: ['#f2f2f2', '#2a2a2a'], tijoleira: ['#c8704a', '#b8623e'], alcatifa: ['#7a4b8c', '#70437f'],
+  marmore: ['#f1eeea', '#dcd8d2'], madeira_escura: ['#5a3a22', '#4e311d'], ardosia: ['#58606a', '#4d555e'], azulejo_azul: ['#cfe3f2', '#2c6fb0'], bambu: ['#d6bf85', '#c9b076'],
+  relva: ['#5b9a45', '#548f3f'], pedra: ['#c9c2b4', '#bbb4a6'], areia: ['#e6d3a3', '#dcc896'], terra: ['#a8764a', '#9c6c42'], borracha: ['#3a3d42', '#34373b']
 };
+const CHAOS_INT = ['cimento', 'madeira', 'mosaico', 'xadrez', 'tijoleira', 'alcatifa', 'marmore', 'madeira_escura', 'ardosia', 'azulejo_azul', 'bambu'];
+const CHAOS_EXT = ['relva', 'pedra', 'areia', 'terra', 'cimento'];
 const CORES_PAREDE = ['#e9dcc4', '#f5f1e8', '#f3d36b', '#e9a3b4', '#9ccf9a', '#8fc4e8', '#f0b27a', '#c5a3e0', '#e0313f', '#2a3b55', '#16a3a3', '#5a3a22'];
 
-// planta (divisões) de cada casa, desenhada à mão por tamanho: casa de banho no canto, quartos, cozinha e sala.
-// A porta da rua fica em (W-2, 0): essa zona nunca leva paredes. Cada segmento {a,b,p}: p = quadrados que ficam abertos (portas).
+// ── plantas das casas ─────────────────────────────────────────────────────────
+// Cada casa tem o seu plano (preço/zona mandam): pequenas = quarto + casa de banho + sala; vivendas = hall, quartos, cozinha, sala,
+// garagem, 1.º andar, ginásio; luxo = quintal com piscina. O lote (largura × fundo) vem da base de dados; bh = profundidade do edifício
+// (o que sobra é quintal). Linha da frente (y 0..2) = F, linha de trás = R, parede entre as duas em y = fd.
+// Segmento de parede {a,b,p}: p = quadrados abertos (portas). A porta da rua fica em (W-2, 0).
+const PLANOS = {
+  quintal_polana:         { bh: 6, F: ['Quarto', 'Hall'], R: ['Casa de banho', 'Sala e cozinha'], ext: 'terra', arv: 3 },
+  casa_magoanine:         { bh: 6, F: ['Quarto', 'Hall'], R: ['Casa de banho', 'Sala e cozinha'], ext: 'terra', arv: 3 },
+  casa_bloco_maxaquene:   { bh: 6, F: ['Quarto', 'Hall'], R: ['Casa de banho', 'Sala e cozinha'], ext: 'terra', arv: 2 },
+  casa_mussequene:        { bh: 6, F: ['Quarto', 'Quarto', 'Hall'], R: ['Casa de banho', 'Sala e cozinha'], ext: 'relva', arv: 3 },
+  casa_catembe:           { bh: 6, F: ['Quarto', 'Quarto', 'Hall'], R: ['Casa de banho', 'Sala e cozinha'], ext: 'areia', arv: 3 },
+  apart_alto_mae:         { bh: 7, apt: true, F: ['Cozinha', 'Sala'], R: ['Quarto', 'Casa de banho', 'Quarto'] },
+  apartamento_baixa:      { bh: 8, apt: true, F: ['Cozinha', 'Sala'], R: ['Quarto', 'Casa de banho', 'Quarto'] },
+  casa_praia_costa_do_sol:{ bh: 8, F: ['Quarto', 'Casa de banho', 'Quarto', 'Hall'], R: ['Sala', 'Cozinha'], ext: 'areia', piscina: true, arv: 4 },
+  vivenda_central:        { bh: 9, gar: 4, andares: 2, F: ['Quarto', 'Casa de banho', 'Hall'], R: ['Sala', 'Cozinha'],
+                            F1: ['Suite', 'Casa de banho', 'Quarto', 'Patamar'], R1: ['Quarto', 'Escritório', 'Sala de estar'], ext: 'relva', arv: 4 },
+  vivenda_sommerschield:  { bh: 10, gar: 5, andares: 2, F: ['Quarto', 'Casa de banho', 'Hall'], R: ['Sala', 'Ginásio', 'Cozinha'],
+                            F1: ['Suite', 'Casa de banho', 'Quarto', 'Patamar'], R1: ['Quarto', 'Escritório', 'Sala de estar'], ext: 'relva', piscina: true, arv: 5 },
+  vivenda_vip_costa_do_sol:{ bh: 11, gar: 6, andares: 2, F: ['Quarto', 'Casa de banho', 'Quarto', 'Hall'], R: ['Sala', 'Ginásio', 'Cozinha'],
+                            F1: ['Suite', 'Casa de banho', 'Suite', 'Quarto', 'Patamar'], R1: ['Quarto', 'Escritório', 'Sala de estar', 'Casa de banho'], ext: 'relva', piscina: true, arv: 6 },
+  penthouse_marginal:     { bh: 12, andares: 2, nobackyard: true, F: ['Cozinha', 'Casa de banho', 'Hall'], R: ['Sala', 'Ginásio', 'Escritório'],
+                            F1: ['Suite', 'Casa de banho', 'Quarto', 'Patamar'], R1: ['Quarto', 'Sala de estar', 'Quarto'] },
+  flat_sommerschield:     { bh: 10, apt: true, F: ['Cozinha', 'Sala'], R: ['Quarto', 'Casa de banho', 'Quarto', 'Ginásio'] },
+};
+const SALA_MIN = { 'Casa de banho': 2, Hall: 3, Patamar: 4, Cozinha: 3, Quarto: 3, Suite: 4, Sala: 5, 'Sala e cozinha': 5, 'Sala de estar': 4, 'Ginásio': 4, 'Escritório': 3 };
+const SALA_PESO = { 'Casa de banho': 0, Hall: 0, Patamar: 0, Cozinha: 0.7, Quarto: 1, Suite: 1.3, Sala: 2, 'Sala e cozinha': 2, 'Sala de estar': 1.4, 'Ginásio': 1.2, 'Escritório': 0.8 };
+const SALA_CHAO = { 'Casa de banho': 'mosaico', Cozinha: 'tijoleira', 'Ginásio': 'borracha', Garagem: 'cimento', Hall: 'mosaico', Patamar: 'mosaico' };
+
+// reparte as divisões [x0..x1] com paredes entre elas; devolve [{n, x0, x1}] ou null se não cabe
+function filaDeSalas(x0, x1, nomes, wHall) {
+  const larg = x1 - x0 + 1 - (nomes.length - 1);
+  const min = nomes.map(n => (n === 'Hall' || n === 'Patamar') ? wHall : SALA_MIN[n] || 3);
+  let sobra = larg - min.reduce((a, b) => a + b, 0);
+  if (sobra < 0) return null;
+  const peso = nomes.map(n => (n === 'Hall' || n === 'Patamar') ? 0 : SALA_PESO[n] ?? 1), pt = peso.reduce((a, b) => a + b, 0) || 1;
+  const w = min.slice(); let dado = 0;
+  peso.forEach((p, i) => { const e = Math.floor(sobra * p / pt); w[i] += e; dado += e; });
+  for (let i = 0; dado < sobra; i = (i + 1) % w.length) if (peso[i] > 0) { w[i]++; dado++; }
+  const out = []; let x = x0;
+  nomes.forEach((n, i) => { out.push({ n, x0: x, x1: x + w[i] - 1 }); x += w[i] + 1; });
+  return out;
+}
+
 function plantaDeCasa(casa) {
-  const W = casa.largura, H = casa.fundo, S = (a, b, p) => ({ a, b, p: p || [] });
-  const par = [], sal = [];
-  if (W < 6 || H < 5) return { andares: 1, paredes: [[]], salas: [[]], escada: null };
-  par.push(S([2, 0], [2, 1], [[2, 1]]), S([0, 2], [2, 2]));            // casa de banho (canto sul-oeste)
-  sal.push({ x: 1, y: 1, n: 'Casa de banho' });
-  if (W >= 10 && H >= 8) {
-    const xw = Math.floor(W * 0.45), yh = Math.floor(H / 2) + 1, ym = Math.floor(H / 2) - 1;
-    par.push(S([xw, 0], [xw, H - 1], [[xw, ym], [xw, ym + 1]]));       // parede mestra: esquerda = cozinha/quarto, direita = sala
-    par.push(S([0, yh], [xw - 1, yh], [[Math.floor(xw / 2), yh]]));     // cozinha | quarto
-    par.push(S([xw + 1, H - 4], [W - 1, H - 4], [[xw + 2, H - 4]]));   // sala | segundo quarto
-    sal.push({ x: xw - 2, y: 1, n: 'Cozinha' }, { x: 1, y: H - 2, n: 'Quarto' }, { x: W - 3, y: 2, n: 'Sala' }, { x: W - 3, y: H - 2, n: 'Quarto 2' });
-  } else if (W >= 8) {
-    const xw = W - 4;
-    par.push(S([xw, 0], [xw, H - 1], [[xw, Math.floor(H / 2)]]));      // quarto | sala e cozinha
-    sal.push({ x: 1, y: H - 2, n: 'Quarto' }, { x: W - 3, y: 3, n: 'Sala e cozinha' });
+  const W = casa.largura, H = casa.fundo, id = casa.id, P = PLANOS[id];
+  const vazia = { andares: 1, paredes: [[]], portas: [[]], salas: [[]], zonas: [], escada: null, hSup: H, ext: null };
+  if (!P || W < 6 || H < 5) {
+    if (W >= 6 && H >= 5 && !P) return plantaGenerica(casa);
+    return vazia;
   }
-  return { andares: 1, paredes: [par], salas: [sal], escada: null };
+  const seg = (a, b, p) => ({ a, b, p: p || [] });
+  const andares = P.andares || 1, bh = Math.min(P.bh, H), temQuintal = H > bh && !P.nobackyard;
+  const yb = temQuintal ? bh - 1 : null;              // parede de trás (porta do quintal)
+  const yTop = temQuintal ? bh - 2 : bh - 1;
+  const fd = bh <= 7 ? 2 : 3;                         // a parede entre a fila da frente e a de trás
+  const wHall = andares > 1 ? 4 : 3;
+  const g = P.gar || 0;                               // garagem: colunas 0..g-1, parede em x = g
+  const xa = g ? g + 1 : 0;
+  const par = [[], []], portas = [[], []], sal = [[], []], zonas = [];
+  const rects = [[], []];
+  const salaPos = (r, a) => ({ x: Math.floor((r.x0 + r.x1) / 2), y: Math.floor((r.y0 + r.y1) / 2), n: r.n });
+  let escada = null;
+
+  const andar = (k, F, R, x0, yTopA, comGaragem, comTras) => {
+    const fila = (nomes, y0, y1) => { const f = filaDeSalas(x0, W - 1, nomes, wHall); if (!f) { console.warn('[plantas] não cabe', id, nomes); return []; } return f.map(r => ({ ...r, y0, y1 })); };
+    const frente = fila(F, 0, fd - 1), tras = fila(R, fd + 1, yTopA);
+    const A = k;                                       // andar
+    const abrir = (x, y, dir) => { portas[A].push({ x, y, dir }); };
+    // paredes verticais entre salas da mesma fila
+    for (const fl of [frente, tras]) for (let i = 0; i < fl.length - 1; i++) {
+      const c = fl[i].x1 + 1, y0 = fl[i].y0, y1 = fl[i].y1, gy = fl === frente ? 0 : y0;
+      par[A].push(seg([c, y0], [c, y1], [[c, gy]])); abrir(c, gy, 'v');
+    }
+    // escada no hall/patamar (último da fila da frente)
+    const hall = frente[frente.length - 1];
+    if (andares > 1 && hall && (hall.n === 'Hall' || hall.n === 'Patamar')) escada = [hall.x0, fd - 2, 2, 2];
+    // parede entre as duas filas, com uma porta por sala de trás
+    const abertos = [], livreX = x => !(escada && x >= escada[0] && x < escada[0] + 2) && frente.some(r => x >= r.x0 && x <= r.x1);
+    for (const r of tras) {
+      const cx = (r.x0 + r.x1) / 2, cand = []; for (let x = r.x0; x <= r.x1; x++) if (livreX(x)) cand.push(x);
+      cand.sort((a, b) => Math.abs(a - cx) - Math.abs(b - cx));
+      if (cand.length) { abertos.push([cand[0], fd]); abrir(cand[0], fd, 'h'); }
+    }
+    par[A].push(seg([x0, fd], [W - 1, fd], abertos));
+    // garagem
+    if (comGaragem) {
+      par[A].push(seg([g, 0], [g, yTopA], [[g, fd + 1]])); abrir(g, fd + 1, 'v');
+      const r = { n: 'Garagem', x0: 0, x1: g - 1, y0: 0, y1: yTopA }; rects[A].push(r);
+    }
+    // parede de trás com porta para o quintal
+    if (comTras) {
+      const ab = [];
+      for (const r of tras) if (/^Sala|^Cozinha/.test(r.n) && r.n !== 'Sala de estar') { const n = r.n === 'Cozinha' ? 1 : 2, cx = Math.floor((r.x0 + r.x1) / 2); for (let i = 0; i < n; i++) ab.push([cx + i - (n - 1 === 1 ? 0 : 0), yb]); }
+      par[A].push(seg([0, yb], [W - 1, yb], ab)); ab.forEach(([x, y]) => abrir(x, y, 'h'));
+    }
+    frente.forEach(r => rects[A].push(r)); tras.forEach(r => rects[A].push(r));
+  };
+  andar(0, P.F, P.R, xa, yTop, !!g, temQuintal);
+  const escada0 = escada;
+  if (andares > 1) andar(1, P.F1, P.R1, 0, yTop, false, false);
+  escada = escada0 || escada;
+  const naEscada = (x, y) => escada && x >= escada[0] && x < escada[0] + 2 && y >= escada[1] && y < escada[1] + 2;
+  for (let A = 0; A < andares; A++) {
+    const cont = {};
+    for (const r of rects[A]) { const sp = salaPos(r); if (naEscada(sp.x, sp.y)) { sp.x = r.x1; sp.y = r.y0; } sal[A].push(sp); cont[r.n] = (cont[r.n] || 0) + 1; zonas.push({ andar: A, x0: r.x0, y0: r.y0, x1: r.x1, y1: r.y1, chao: SALA_CHAO[r.n] || null, nome: r.n, k: A + '-' + r.n + '-' + cont[r.n] }); }
+  }
+  // quintal, piscina, árvores
+  let ext = null;
+  if (temQuintal) {
+    const y0 = bh, y1 = H - 1, cr = P.ext || 'relva';
+    ext = { y0, chao: cr, arvores: [], garagem: g ? { x0: 0, y0: 0, x1: g - 1, y1: yTop, vagas: g >= 6 ? 3 : 2 } : null };
+    zonas.push({ andar: 0, x0: 0, y0, x1: W - 1, y1, chao: cr, nome: 'Quintal', k: '0-Quintal-1', ext: true });
+    if (P.piscina) {
+      const pw = Math.min(7, W - 6), pd = Math.min(4, y1 - y0 - 1), px = 2, py = y0 + 1;
+      ext.piscina = { x: px, y: py, w: pw, d: pd };
+      zonas.push({ andar: 0, x0: px - 1, y0: py - 1, x1: px + pw, y1: py + pd, chao: 'pedra', nome: 'Deck', k: '0-Deck-1', ext: true, fixo: true });
+    }
+    const cant = [[W - 1, y1], [W - 1, y0 + 1], [0, y1], [W - 3, y1], [Math.floor(W / 2), y1], [1, y0], [W - 1, Math.floor((y0 + y1) / 2)]];
+    for (const [ax, ay] of cant) { if (ext.arvores.length >= (P.arv || 0)) break; if (ext.piscina && ax >= ext.piscina.x - 1 && ax <= ext.piscina.x + ext.piscina.w && ay >= ext.piscina.y - 1 && ay <= ext.piscina.y + ext.piscina.d) continue; ext.arvores.push([ax, ay]); }
+  } else if (g) ext = { y0: H, chao: 'cimento', arvores: [], garagem: { x0: 0, y0: 0, x1: g - 1, y1: yTop, vagas: 2 } };
+  return { andares, paredes: par, portas, salas: sal, zonas, escada, hSup: yTop + 1, ext, bh };
+}
+// casas sem plano próprio (futuras): casa de banho no canto, quarto e sala
+function plantaGenerica(casa) {
+  const W = casa.largura, H = casa.fundo, S = (a, b, p) => ({ a, b, p: p || [] });
+  const par = [S([2, 0], [2, 1], [[2, 1]]), S([0, 2], [2, 2])], sal = [{ x: 1, y: 1, n: 'Casa de banho' }];
+  if (W >= 8) { const xw = W - 4; par.push(S([xw, 0], [xw, H - 1], [[xw, Math.floor(H / 2)]])); sal.push({ x: 1, y: H - 2, n: 'Quarto' }, { x: W - 3, y: 3, n: 'Sala e cozinha' }); }
+  return { andares: 1, paredes: [par], portas: [[]], salas: [sal], zonas: [], escada: null, hSup: H, ext: null };
 }
 // paredes interiores (planta da casa): devolve os quadrados ocupados por paredes num andar
 function tilesParede(planta, andar) {
@@ -533,14 +645,22 @@ function tilesParede(planta, andar) {
   return out;
 }
 function gerarCasa(casa, mobilia, moveis, dono, andar = 0) {
-  const W = casa.largura, H = casa.fundo, bloq = new Uint8Array(W * H);
   const planta = casa.planta || (casa.planta = plantaDeCasa(casa)), andares = planta?.andares || 1;
   andar = Math.min(andar, andares - 1);
+  const W = casa.largura, H = andar ? planta.hSup : casa.fundo, bloq = new Uint8Array(W * H);
   const objetos = [], ocupado = new Set();
   const dirs = new Map();
   const comMovel = new Set(); mobilia.filter(m => m.x != null && (m.andar || 0) === andar).forEach(m => { const mv = moveis.find(v => v.id === m.movel); if (!mv) return; const ww = m.rot % 2 ? mv.d : mv.w, dd = m.rot % 2 ? mv.w : mv.d; for (let i = m.x; i < m.x + ww; i++) for (let j = m.y; j < m.y + dd; j++) comMovel.add(i + ',' + j); });
   for (const [x, y, dr] of tilesParede(planta, andar)) { const k = x + ',' + y; if (comMovel.has(k)) continue; dirs.set(k, (dirs.get(k) || '') + dr); }
   for (const [k, dr] of dirs) { const [x, y] = k.split(',').map(Number); if (x < W && y < H) { bloq[y * W + x] = 1; ocupado.add(k); objetos.push({ kind: 'parede', x, y, w: 1, d: 1, h: 34, dir: dr }); } }
+  for (const pt of planta?.portas?.[andar] || []) objetos.push({ kind: 'porta', x: pt.x, y: pt.y, w: 1, d: 1, dir: pt.dir });
+  const ext = andar ? null : planta?.ext;
+  if (ext) {
+    const tomar = (x0, y0, w, d) => { for (let x = x0; x < x0 + w; x++) for (let y = y0; y < y0 + d; y++) if (x >= 0 && y >= 0 && x < W && y < H) { bloq[y * W + x] = 1; ocupado.add(x + ',' + y); } };
+    if (ext.piscina) { const pi = ext.piscina; tomar(pi.x, pi.y, pi.w, pi.d); objetos.push({ kind: 'piscina', x: pi.x, y: pi.y, w: pi.w, d: pi.d, h: 0 }); }
+    for (const [ax, ay] of ext.arvores || []) { if (ay >= H || bloq[ay * W + ax]) continue; tomar(ax, ay, 1, 1); objetos.push({ kind: 'arvore', x: ax, y: ay, w: 1, d: 1, h: 60, deco: true }); }
+    if (ext.y0 < H && ext.chao !== 'cimento') { for (let x = 0; x < W; x++) objetos.push({ kind: 'cerca', x, y: H - 1, w: 1, d: 1, dir: 'h' }); for (let y = ext.y0; y < H - 1; y++) objetos.push({ kind: 'cerca', x: W - 1, y, w: 1, d: 1, dir: 'v' }); }
+  }
   if (planta?.escada) {
     const [ex, ey, ew, ed] = planta.escada;
     for (let x = ex; x < ex + ew; x++) for (let y = ey; y < ey + ed; y++) { bloq[y * W + x] = 1; ocupado.add(x + ',' + y); }
@@ -552,7 +672,7 @@ function gerarCasa(casa, mobilia, moveis, dono, andar = 0) {
     objetos.push({ kind: 'movel', x: m.x, y: m.y, w, d, h: alturaMovel(mv.tipo), mv, mb: m, pisavel: mv.pisavel });
     if (!mv.pisavel) for (let i = m.x; i < m.x + w; i++) for (let j = m.y; j < m.y + d; j++) if (i < W && j < H) bloq[j * W + i] = 1;
   });
-  return { tipo: 'casa', id: 'casa:' + dono.id, dono, casa, W, H, bloq, objetos, portas: new Map(), spawn: [W - 2, 0], saida: andar ? null : [W - 2, 0], parede: dono.parede || '#e9dcc4', chao: dono.chao || 'cimento', andar, andares, ocupado, salas: planta?.salas?.[andar] || [] };
+  return { tipo: 'casa', id: 'casa:' + dono.id, dono, casa, W, H, bloq, objetos, portas: new Map(), spawn: [W - 2, 0], saida: andar ? null : [W - 2, 0], parede: dono.parede || '#e9dcc4', chao: dono.chao || 'cimento', andar, andares, ocupado, salas: planta?.salas?.[andar] || [], zonas: (planta?.zonas || []).filter(z => z.andar === andar), ext, parede_ext: dono.parede_ext || null, chao_ext: dono.chao_ext || null, cor_div: dono.cor_div || null, chaos_salas: dono.chaos_salas || null };
 }
 function alturaMovel(tipo) { return ({ cama: 26, sofa: 26, tv: 40, som: 30, mesa: 20, cadeira: 26, fogao: 24, frigorifico: 52, chuveiro: 60, banheira: 22, jacuzzi: 20, balcao: 24, expositor: 30, passadeira: 22, halteres: 20, multibanco: 44, sanita: 30, lavatorio: 30, microondas: 26, bancada: 22, maquina: 30, estante: 52, ventoinha: 50, ac: 44, planta: 26, palmeira: 40, candeeiro: 46, tapete: 1, quadro: 38 })[tipo] || 20; }
 

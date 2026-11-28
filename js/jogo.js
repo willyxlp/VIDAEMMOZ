@@ -1080,7 +1080,14 @@ async function donoEmCasa(id) {
   if (r.includes(true)) return true;
   return r.every(v => v === null) ? null : false;
 }
+// cores e pisos novos (fachada, divisórias, quintal, piso de cada divisão) vêm da conta do dono da casa
+const EXTRAS_CASA = ['parede_ext', 'chao_ext', 'cor_div', 'chaos_salas'];
+async function completarDonoCasa(dono, op = {}) {
+  const src = dono.id === uid || op.prop ? J : (await sb.from('jogadores').select(EXTRAS_CASA.join(',')).eq('id', dono.id).maybeSingle()).data;
+  for (const k of EXTRAS_CASA) dono[k] = src?.[k] ?? null;
+}
 async function irParaCasa(dono, op = {}) {
+  await completarDonoCasa(dono, op);
   // dono: {id, nome, casa, parede, chao} · op.vazia: casa tua onde não moras (sem móveis, não se decora)
   const casa = casaDe(dono.casa); if (!casa) return;
   if (!op.prop && !op.convite && !ehMeuLar(dono.id) && dono.id !== casal?.id) {
@@ -1100,7 +1107,7 @@ async function irParaCasa(dono, op = {}) {
   if (op.prop || ehMeuLar(dono.id) || dono.id === casal?.id) await carregarMinhaMobilia(dono.id === casal?.id ? casal.id : donoLar() || uid);
   const mob = await mobiliaDaCena(fonte);
   sairDoCanal();
-  cena = gerarCasa(casa, mob, D.moveis, dono); cena._mob = mob; cena.fonte = fonte; cena.prop = op.prop || null; cena.propMinha = !!op.prop;
+  cena = gerarCasa(casa, mob, D.moveis, dono); cena._mob = mob; garagemCarros(cena); cena.fonte = fonte; cena.prop = op.prop || null; cena.propMinha = !!op.prop;
   cena.voltar = { bairro: J.bairro, porta: portaDaCasa(dono.casa) };
   construirChao();
   let ent = [cena.spawn[0], cena.spawn[1] + 1];
@@ -1121,10 +1128,21 @@ function portaDaCasa(casaId) {
   const o = g.objetos.find(o => o.spec?.acao?.some(a => a.t === 'casa' && a.id === casaId));
   return o ? o.porta : g.spawn;
 }
+// carros na garagem (casas com garagem): os teus veículos, do mais caro ao mais barato
+function garagemCarros(c) {
+  if (c?.tipo !== 'casa' || c.andar || !c.ext?.garagem || !D.itens || !ehMeuLar(c.dono?.id)) return;
+  const g = c.ext.garagem, larg = g.x1 - g.x0 + 1, alt = g.y1 - g.y0 + 1, cols = larg >= 6 ? 2 : 1, filas = Math.max(1, Math.floor((alt - 1) / 4));
+  const mods = ['suv_luxo', 'sedan', 'jipe', 'citadino'], cores = ['#1a1a1a', '#cc092f', '#2c6fb0', '#e8e8e8'];
+  veiculosLaFora().carros.slice(0, cols * filas).forEach((it, k) => {
+    const col = k % cols, fila = Math.floor(k / cols), x = g.x0 + 1 + col * 3, y = g.y0 + 1 + fila * 4;
+    c.objetos.push({ kind: 'carro', x, y, w: 2, d: 4, h: 30, modelo: mods[k % 4], cor: cores[k % 4], garagem: true });
+    for (let i = x; i < x + 2; i++) for (let j = y; j < y + 4; j++) if (j < c.H) { c.bloq[j * c.W + i] = 1; c.ocupado.add(i + ',' + j); }
+  });
+}
 function recarregarCasa() {
   if (!cena || cena.tipo !== 'casa') return;
   const pos = [eu.x, eu.y], dono = cena.dono, voltar = cena.voltar, mob = cena._mob, fonte = cena.fonte, prop = cena.prop, propMinha = cena.propMinha;
-  cena = gerarCasa(cena.casa, mob, D.moveis, dono, cena.andar || 0); Object.assign(cena, { voltar, _mob: mob, fonte, prop, propMinha });
+  cena = gerarCasa(cena.casa, mob, D.moveis, dono, cena.andar || 0); Object.assign(cena, { voltar, _mob: mob, fonte, prop, propMinha }); garagemCarros(cena);
   construirChao(); eu.x = pos[0]; eu.y = pos[1];
   if (cena.bloq[Math.floor(eu.y) * cena.W + Math.floor(eu.x)]) { const l = livreProximo(cena.bloq, cena.W, cena.H, Math.floor(eu.x), Math.floor(eu.y)); if (l) { eu.x = l[0] + 0.5; eu.y = l[1] + 0.5; } }
 }
@@ -1132,7 +1150,7 @@ function recarregarCasa() {
 function mudarAndar(n) {
   const dono = cena.dono, voltar = cena.voltar, mob = cena._mob, casa = cena.casa, fonte = cena.fonte, prop = cena.prop, propMinha = cena.propMinha;
   sairDoCanal(); if (deco) sairDeco();
-  cena = gerarCasa(casa, mob, D.moveis, dono, n); Object.assign(cena, { voltar, _mob: mob, fonte, prop, propMinha });
+  cena = gerarCasa(casa, mob, D.moveis, dono, n); Object.assign(cena, { voltar, _mob: mob, fonte, prop, propMinha }); garagemCarros(cena);
   construirChao();
   const [ex, ey] = casa.planta.escada;
   const l = livreProximo(cena.bloq, cena.W, cena.H, Math.max(0, ex - 1), ey) || [Math.max(0, ex - 1), ey];
@@ -1275,7 +1293,7 @@ function entrarNoCanal(nome) {
       if (cena?.tipo === 'casa' && cena.dono.id === payload.dono) {
         cena._mob = await mobiliaDaCena(cena.fonte);
         if (podeMexer(payload.dono)) await carregarMinhaMobilia();
-        if (payload.parede) { cena.dono.parede = payload.parede; cena.dono.chao = payload.chao; }
+        if (payload.parede) { cena.dono.parede = payload.parede; cena.dono.chao = payload.chao; await completarDonoCasa(cena.dono); }
         recarregarCasa();
       }
     })
@@ -1911,7 +1929,7 @@ function carregar3D() {
   if (m3dPedido && !temWebGL()) { m3dPedido = false; m3dFalhou = 'Este aparelho/navegador não tem os gráficos 3D (WebGL) ligados.'; }
   if (!m3dPedido || window.M3D || carregar3D._a) return;
   carregar3D._a = true;
-  import('./mundo3d.js?v=6a6a69f').catch(e => { console.warn('3D não carregou', e); m3dPedido = false; m3dFalhou = 'O mundo 3D não carregou neste aparelho.'; });
+  import('./mundo3d.js?v=2e2d8cd').catch(e => { console.warn('3D não carregou', e); m3dPedido = false; m3dFalhou = 'O mundo 3D não carregou neste aparelho.'; });
 }
 // interiores incluídos — mundo3d.js já sabe desenhar móveis (mesa, cadeira, balcão, etc.)
 const m3dAtivo = () => m3dPedido && !!window.M3D && !!cena && (cena.tipo === 'bairro' || cena.tipo === 'casa' || cena.tipo === 'interior') && !!eu;
@@ -2877,7 +2895,9 @@ function renderDeco() {
       const cx = document.createElement('div'); cx.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center';
       const aSel = c => (deco.sel.cor || '') === c;
       cx.innerHTML = `<small style="color:var(--muted)">Cor:</small>` + CORES.map(c => `<button data-cor="${c}" aria-label="${c}" style="width:26px;height:26px;border-radius:50%;border:${aSel(c) ? '3px solid var(--gold)' : '2px solid #fff3'};background:${c}"></button>`).join('') + `<button class="btn sm ${aSel('') ? '' : 'ghost'}" data-cor="">Original</button>`;
+      cx.insertAdjacentHTML('beforeend', `<input type="color" data-livre-mv value="${/^#[0-9a-f]{6}$/i.test(deco.sel.cor || '') ? deco.sel.cor : (mv.cor || '#8a5a32')}" style="width:30px;height:26px;padding:0;border-radius:8px;border:2px solid rgba(255,255,255,.3);background:none" aria-label="Outra cor">`);
       el.appendChild(cx);
+      cx.querySelector('[data-livre-mv]').onchange = e => { const s = deco?.sel; if (!s) return; s.cor = e.target.value; renderDeco(); };
       // #28: muda logo no ecrã; grava-se ao carregar em "Pôr aqui" (ou Guardar); ✕ desfaz
       // 27 out (0g-B): a cor escolhida também se grava ao carregar em «Feito» ou ao escolher outro móvel (antes voltava à cor antiga)
       cx.querySelectorAll('[data-cor]').forEach(b => b.onclick = () => { const s = deco?.sel; if (!s) return; s.cor = b.dataset.cor || null; renderDeco(); });
@@ -2976,20 +2996,59 @@ function desenhaFantasma(t) {
   ctx.globalAlpha = 0.85; desenhaMovelId(ctx, mv.id, mv.tipo, s.x, s.y, w, d, s.rot, s.cor || mv.cor, t, s.cor); ctx.globalAlpha = 1;
 }
 function abrirPintura() {
-  let parede = cena.dono.parede || '#e9dcc4', chao = cena.dono.chao || 'cimento';
+  const d = cena.dono, pl = cena.casa.planta, tabAntes = abrirPintura.tab || 'paredes';
+  const orig = { parede: d.parede, chao: d.chao, parede_ext: d.parede_ext, chao_ext: d.chao_ext, cor_div: d.cor_div, chaos_salas: d.chaos_salas };
+  const st = { parede: d.parede || '#e9dcc4', chao: d.chao || 'cimento', parede_ext: d.parede_ext || '#e9dcc4', chao_ext: d.chao_ext || '', cor_div: d.cor_div || '', salas: { ...(d.chaos_salas || {}) } };
+  const quintal = (pl?.zonas || []).some(z => z.k === '0-Quintal-1');
+  const salas = (pl?.zonas || []).filter(z => !z.ext).map(z => ({ k: z.k, nome: z.nome, andar: z.andar, n: (pl.zonas || []).filter(o => !o.ext && o.nome === z.nome && o.andar === z.andar).length > 1 || (pl.zonas || []).filter(o => !o.ext && o.nome === z.nome).length > 1 }));
+  const nomeSala = s => tr(s.nome) + (pl.andares > 1 ? ' · ' + (s.andar ? tr('1.º andar') : tr('Rés-do-chão')) : '') + (s.n ? ' ' + s.k.split('-').pop() : '');
+  let tab = tabAntes, adiar = 0;
+  const sw = c => `style="background:${c}"`;
+  const preview = () => {
+    clearTimeout(adiar);
+    adiar = setTimeout(() => { Object.assign(d, { parede: st.parede, chao: st.chao, parede_ext: st.parede_ext, chao_ext: st.chao_ext || null, cor_div: st.cor_div || null, chaos_salas: { ...st.salas } }); recarregarCasa(); }, 160);
+  };
+  const reverter = () => { clearTimeout(adiar); Object.assign(d, orig); recarregarCasa(); };
+  const corLivre = (id, valor, rot) => `<label class="outraCor"><span>🎨 ${tr(rot)}</span><input type="color" data-livre="${id}" value="${/^#[0-9a-f]{6}$/i.test(valor) ? valor : '#e9dcc4'}"></label>`;
+  const pisoBtns = (lista, atual, attr, extra = '') => `<div class="tabs" style="flex-wrap:wrap">${extra}${lista.map(k => `<button ${attr}="${k}" class="${k === atual ? 'on' : ''}"><i class="amostraChao" style="background:linear-gradient(135deg,${CHAOS[k][0]} 50%,${CHAOS[k][1]} 50%)"></i>${tr(k.replace('_', ' ').replace(/^./, c => c.toUpperCase()))}</button>`).join('')}</div>`;
   const render = () => {
-    const el = sheet(`<h3>🎨 Paredes e chão</h3><p class="m">Cada mudança custa 36 MT de tinta e material.</p>
-      <div class="sec"><h4>Cor das paredes</h4></div><div class="cores">${CORES_PAREDE.map(c => `<button data-p="${c}" class="${c === parede ? 'on' : ''}" style="background:${c}"></button>`).join('')}</div>
-      <div class="sec"><h4>Chão</h4></div><div class="tabs" style="flex-wrap:wrap">${Object.keys(CHAOS).map(k => `<button data-c="${k}" class="${k === chao ? 'on' : ''}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>
-      <button class="btn full" id="aplicar">Aplicar · 36 MT</button>`);
-    el.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { parede = b.dataset.p; preview(); render(); });
-    el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { chao = b.dataset.c; preview(); render(); });
+    abrirPintura.tab = tab;
+    const abas = [['paredes', '🎨 ' + tr('Paredes')], ['chao', '🟫 ' + tr('Chão')]].concat(salas.length > 1 ? [['salas', '🚪 ' + tr('Divisões')]] : []).concat(quintal ? [['quintal', '🌳 ' + tr('Quintal')]] : []);
+    let corpo = '';
+    if (tab === 'paredes') {
+      corpo = `<div class="sec"><h4>${tr('Paredes por dentro')}</h4></div><div class="cores">${CORES_PAREDE.map(c => `<button data-p="${c}" class="${c === st.parede ? 'on' : ''}" ${sw(c)}></button>`).join('')}</div>${corLivre('parede', st.parede, 'Outra cor')}
+        ${pl?.paredes?.[0]?.length ? `<div class="sec"><h4>${tr('Divisórias')}</h4></div><div class="cores"><button data-dv="" class="${!st.cor_div ? 'on' : ''}" ${sw(st.parede)} title="${tr('Igual às paredes')}">=</button>${CORES_PAREDE.map(c => `<button data-dv="${c}" class="${c === st.cor_div ? 'on' : ''}" ${sw(c)}></button>`).join('')}</div>${corLivre('dv', st.cor_div || st.parede, 'Outra cor')}` : ''}
+        ${quintal ? `<div class="sec"><h4>${tr('Muro e cerca do quintal')}</h4></div><div class="cores">${CORES_PAREDE.map(c => `<button data-pe="${c}" class="${c === st.parede_ext ? 'on' : ''}" ${sw(c)}></button>`).join('')}</div>${corLivre('pe', st.parede_ext, 'Outra cor')}` : ''}`;
+    } else if (tab === 'chao') {
+      corpo = `<div class="sec"><h4>${tr('Chão da casa')}</h4></div><p class="m">${tr('Vale para todas as divisões que não tenham um piso próprio.')}</p>${pisoBtns(CHAOS_INT, st.chao, 'data-c')}`;
+    } else if (tab === 'salas') {
+      corpo = `<div class="sec"><h4>${tr('Piso de cada divisão')}</h4></div>` + salas.map(s => {
+        const atual = st.salas[s.k] || ''; const padrao = (pl.zonas.find(z => z.k === s.k) || {}).chao || '';
+        return `<div class="linhaSala"><b>${nomeSala(s)}</b><select data-sala="${s.k}"><option value="">${tr('Padrão')}${padrao ? ' (' + tr(padrao) + ')' : ''}</option>${[...CHAOS_INT, 'borracha'].map(k => `<option value="${k}" ${k === atual ? 'selected' : ''}>${tr(k.replace('_', ' ').replace(/^./, c => c.toUpperCase()))}</option>`).join('')}</select></div>`;
+      }).join('');
+    } else {
+      corpo = `<div class="sec"><h4>${tr('Piso do quintal')}</h4></div>${pisoBtns(CHAOS_EXT, st.chao_ext || (pl.ext?.chao || 'relva'), 'data-ce')}`;
+    }
+    const el = sheet(`<h3>🎨 ${tr('Decorar a casa')}</h3><p class="m">${tr('Cada mudança custa 36 MT de tinta e material. Vês o resultado já na casa.')}</p>
+      <div class="tabs" style="flex-wrap:wrap">${abas.map(([k, n]) => `<button data-aba="${k}" class="${k === tab ? 'on' : ''}">${n}</button>`).join('')}</div>${corpo}
+      <button class="btn full" id="aplicar">${tr('Aplicar')} · 36 MT</button><button class="btn ghost full" id="cancelarPint" style="margin-top:6px">${tr('Cancelar')}</button>`, reverter);
+    const mudou = () => { preview(); render(); };
+    el.querySelectorAll('[data-aba]').forEach(b => b.onclick = () => { tab = b.dataset.aba; render(); });
+    el.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { st.parede = b.dataset.p; mudou(); });
+    el.querySelectorAll('[data-dv]').forEach(b => b.onclick = () => { st.cor_div = b.dataset.dv; mudou(); });
+    el.querySelectorAll('[data-pe]').forEach(b => b.onclick = () => { st.parede_ext = b.dataset.pe; mudou(); });
+    el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { st.chao = b.dataset.c; mudou(); });
+    el.querySelectorAll('[data-ce]').forEach(b => b.onclick = () => { st.chao_ext = b.dataset.ce; mudou(); });
+    el.querySelectorAll('[data-sala]').forEach(sl => sl.onchange = () => { st.salas[sl.dataset.sala] = sl.value; if (!sl.value) delete st.salas[sl.dataset.sala]; preview(); });
+    el.querySelectorAll('[data-livre]').forEach(inp => inp.onchange = () => { const id = inp.dataset.livre; if (id === 'parede') st.parede = inp.value; else if (id === 'dv') st.cor_div = inp.value; else st.parede_ext = inp.value; mudou(); });
+    el.querySelector('#cancelarPint').onclick = () => { reverter(); fecharSheets(); };
     el.querySelector('#aplicar').onclick = async () => {
-      const r = await acao('decorar', { p_parede: parede, p_chao: chao });
-      if (r) { fecharSheets(); cena.dono.parede = parede; cena.dono.chao = chao; recarregarCasa(); canal?.send({ type: 'broadcast', event: 'mobilia', payload: { dono: cena.dono.id, parede, chao } }); if (casal && cena.dono.id === casal.id) { casal.parede = parede; casal.chao = chao; } }
+      const salasEnv = {}; for (const k of new Set([...Object.keys(orig.chaos_salas || {}), ...Object.keys(st.salas)])) salasEnv[k] = st.salas[k] || '';
+      const r = await acao('decorar', { p_parede: st.parede, p_chao: st.chao, p_parede_ext: quintal ? st.parede_ext : null, p_chao_ext: quintal && st.chao_ext ? st.chao_ext : null, p_cor_div: st.cor_div || null, p_salas: salasEnv });
+      if (r) { fecharSheets(); Object.assign(d, { parede: st.parede, chao: st.chao, parede_ext: st.parede_ext, chao_ext: st.chao_ext || null, cor_div: st.cor_div || null, chaos_salas: { ...st.salas } }); recarregarCasa(); canal?.send({ type: 'broadcast', event: 'mobilia', payload: { dono: d.id, parede: st.parede, chao: st.chao } }); }
+      else reverter();
     };
   };
-  const preview = () => { cena.parede = parede; cena.chao = chao; construirChao(); };
   render();
 }
 
