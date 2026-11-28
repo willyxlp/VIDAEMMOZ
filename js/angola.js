@@ -111,7 +111,7 @@ async function renderSaude(body) {
   const d = J.doenca ? DOENCAS[J.doenca] : null, s = Math.round(J.saude);
   const seguro = J.seguro_ate && new Date(J.seguro_ate) > new Date();
   const aqui = k => SAUDE_LUGARES[k].includes(J.bairro);
-  const preco = { farmacia: J.doenca === 'malaria' ? 7500 : 2000, centro: 0, clinica: seguro ? 0 : 30000, hospital: seguro ? 2500 : 15000, curandeiro: 2500 };
+  const preco = { farmacia: J.doenca === 'malaria' ? 430 : 110, centro: 0, clinica: seguro ? 0 : 1800, hospital: seguro ? 140 : 860, curandeiro: 140 };
   const op = (k, e, nome, desc, ok, p) => `<div class="row"><span class="e">${e}</span><div class="t"><b>${nome}</b><small>${desc}</small></div><button class="btn sm ${ok ? '' : 'ghost'}" data-tratar="${k}" ${ok ? '' : 'disabled'}>${p === 0 ? 'Grátis' : fmtMt(p)}</button></div>`;
   const ondeTxt = k => 'Em: ' + SAUDE_LUGARES[k].map(b => bairro(b)?.nome || b).join(', ');
   body.innerHTML = `<div class="rel" style="margin-top:0">
@@ -124,14 +124,14 @@ async function renderSaude(body) {
     <div class="sub2">Tratar-me</div>
     <div class="list">
       ${op('farmacia', '💊', 'Farmácia', J.doenca === 'tifoide' ? 'Precisa de receita para a tifoide' : aqui('farmacia') ? 'Aqui perto' : 'Não há aqui', aqui('farmacia') && J.doenca && J.doenca !== 'tifoide', preco.farmacia)}
-      ${op('farmacia_online', '🛵', 'Farmácia com entrega', 'Chega onde estiveres (+180 MT)', J.doenca && J.doenca !== 'tifoide', preco.farmacia + 2500)}
+      ${op('farmacia_online', '🛵', 'Farmácia com entrega', 'Chega onde estiveres (+140 MT)', J.doenca && J.doenca !== 'tifoide', preco.farmacia + 140)}
       ${op('centro', '🏥', 'Centro de Saúde do bairro', `Grátis, mas a fila é longa e às vezes não há médico. ${aqui('centro') ? 'Aqui perto.' : ondeTxt('centro')}`, aqui('centro') && (J.doenca || s < 80), 0)}
       ${op('clinica', '🩺', 'Clínica Sommerschield', `Trata tudo, +35 saúde. ${aqui('clinica') ? 'Aqui perto.' : ondeTxt('clinica')}`, aqui('clinica'), preco.clinica)}
       ${op('hospital', '🚑', 'Hospital Central de Maputo', `Uma noite internado e saúde 80+. ${aqui('hospital') ? 'Aqui perto.' : 'No Alto Maé.'}`, aqui('hospital') && (J.doenca || s < 80), preco.hospital)}
-      ${op('curandeiro', '🌿', 'Curandeiro tradicional', `Chá de raízes. Às vezes resulta… ${aqui('curandeiro') ? 'Aqui perto.' : ondeTxt('curandeiro')}`, aqui('curandeiro') && J.doenca, 2000)}
+      ${op('curandeiro', '🌿', 'Curandeiro tradicional', `Chá de raízes. Às vezes resulta… ${aqui('curandeiro') ? 'Aqui perto.' : ondeTxt('curandeiro')}`, aqui('curandeiro') && J.doenca, 140)}
     </div>
     <div class="sub2">Seguro de saúde</div>
-    <div class="row"><span class="e">🛡️</span><div class="t"><b>7 dias de seguro</b><small>Clínica grátis, hospital por 180 MT${seguro ? ' · renova por mais 7 dias' : ''}</small></div><button class="btn sm" id="bSeguro">${fmtMt(1300)}</button></div>`;
+    <div class="row"><span class="e">🛡️</span><div class="t"><b>7 dias de seguro</b><small>Clínica grátis, hospital por 140 MT${seguro ? ' · renova por mais 7 dias' : ''}</small></div><button class="btn sm" id="bSeguro">${fmtMt(1100)}</button></div>`;
   body.querySelectorAll('[data-tratar]').forEach(b => b.onclick = async () => { if (await acao('tratar', { p_onde: b.dataset.tratar })) abrirTelemovel('saude'); });
   body.querySelector('#bSeguro').onclick = async () => { if (await acao('comprar_seguro')) abrirTelemovel('saude'); };
 }

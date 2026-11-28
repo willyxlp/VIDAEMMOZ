@@ -2517,10 +2517,10 @@ function verSessao(sessao) {
 
 /* ---------- 🧹 empregados de casa ---------- */
 const EMPREGADOS = {
-  empregada: ['🧹', 'Empregada doméstica', 6000, 'Casa limpa todos os dias: humor +5, saúde +3.'],
-  cozinheiro: ['🍲', 'Cozinheiro/a', 8000, 'Comida feita todos os dias: barriga +40.'],
-  seguranca: ['🛡️', 'Segurança', 12000, 'Guarda a casa: reputação +1 por dia, mais tranquilidade.'],
-  motorista: ['🚘', 'Motorista', 15000, 'Leva-te a todo o lado: energia +15 por dia.'],
+  empregada: ['🧹', 'Empregada doméstica', 430, 'Casa limpa todos os dias: humor +5, saúde +3.'],
+  cozinheiro: ['🍲', 'Cozinheiro/a', 570, 'Comida feita todos os dias: barriga +40.'],
+  seguranca: ['🛡️', 'Segurança', 860, 'Guarda a casa: reputação +1 por dia, mais tranquilidade.'],
+  motorista: ['🚘', 'Motorista', 1100, 'Leva-te a todo o lado: energia +15 por dia.'],
 };
 async function diaDosEmpregados() { const pd = pre('dia_emp'); const { data } = pd ? { data: pd.v } : await sb.rpc('dia_dos_empregados'); if (data?.msg) { if (data.jogador) setJogador(data.jogador); toast(data.msg, data.tipo || 'info', 6000); } }
 // 0aq: custos diários dos aviões e carros caros; 7 dias sem pagar → o banco fica com eles (aviso grande)

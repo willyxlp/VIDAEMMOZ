@@ -445,7 +445,7 @@ function ui2Saude(body) {
   const d = J.doenca ? DOENCAS[J.doenca] : null, s = Math.round(J.saude);
   const seguro = J.seguro_ate && new Date(J.seguro_ate) > new Date();
   const aqui = k => SAUDE_LUGARES[k].includes(J.bairro), onde = k => SAUDE_LUGARES[k].map(b => bairro(b)?.nome || b)[0];
-  const preco = { farmacia: J.doenca === 'malaria' ? 6000 : 1500, centro: 0, clinica: seguro ? 0 : 25000, hospital: seguro ? 2000 : 12000, curandeiro: 2000 };
+  const preco = { farmacia: J.doenca === 'malaria' ? 430 : 110, centro: 0, clinica: seguro ? 0 : 1800, hospital: seguro ? 140 : 860, curandeiro: 140 };
   const pode = { farmacia: aqui('farmacia') && J.doenca && J.doenca !== 'tifoide', farmacia_online: J.doenca && J.doenca !== 'tifoide', centro: aqui('centro') && (J.doenca || s < 80), clinica: aqui('clinica'), hospital: aqui('hospital') && (J.doenca || s < 80), curandeiro: aqui('curandeiro') && J.doenca };
   const pr = (k, v) => !pode[k] ? (SAUDE_LUGARES[k] && !aqui(k) ? esc(tr('Em {0}').replace('{0}', onde(k))) : '—') : v === 0 ? esc(tr('Grátis')) + ' ›' : fmtMt(v) + ' ›';
   const cor = s < 30 ? 'var(--red)' : s < 60 ? 'var(--gold)' : 'var(--green)';
