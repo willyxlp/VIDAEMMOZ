@@ -555,7 +555,8 @@ function mostrarNascimento(n, depois) {
     const txt = el.querySelector('#nascTxt');
     txt.innerHTML = `<p class="nascS">${esc(fim.s)}</p>
       <p>Nasceste filho/a de <b>${esc(nomePais)}</b>.${origem} Cresceste em <b>${esc(bairroNome)}</b>.</p>
-      <p>Começas com <b>${fmtMt(n.kumbu)}</b> e um colchão.</p>`;
+      <p>Começas com <b>${fmtMt(n.kumbu || 0)}</b> e um colchão.</p>
+      ${n.chance ? `<p class="m">${esc(tr('Só {0}% dos jogadores nascem assim.').replace('{0}', n.chance))}</p>` : ''}`;
     setTimeout(() => { txt.classList.remove('hide'); el.querySelector('#bNasc').classList.remove('hide'); }, calmo ? 0 : 450);
   };
   el.querySelector('#bNasc').onclick = () => {
@@ -3174,6 +3175,7 @@ async function abrirTelemovel(sub, extra) {
         <label class="row" style="text-align:left;cursor:pointer"><span class="e">🙈</span><div class="t"><b>${esc(tr('Esconder-me da lista dos mais ricos'))}</b><small>${esc(tr('Ninguém te vê no ranking nem no jornal dos mais ricos'))}</small></div><input type="checkbox" id="bEsconderRicos" ${J.esconder_ricos ? 'checked' : ''} style="width:22px;height:22px"></label>
         <button class="row" id="bNome" style="text-align:left"><span class="e">🪪</span><div class="t"><b>Mudar o nome</b><small>Uma vez por semana</small></div></button>
         <button class="row" id="bSair" style="text-align:left"><span class="e">🚪</span><div class="t"><b>Sair da conta</b></div></button>
+        <button class="row" id="bApagar" style="text-align:left"><span class="e">🗑️</span><div class="t"><b style="color:#e0564a">${esc(tr('Apagar conta'))}</b><small>${esc(tr('Apaga a tua personagem e todos os teus dados. Não dá para desfazer.'))}</small></div></button>
       </div>`;
     if (typeof ui2Perfil === 'function') ui2Perfil(body);   // 8 nov: redesenho (teste)
     registarPreview('pvEu', apVisivel(minhaAparencia(), idadeDe(J))); if (!previewAnim) animarPreview();
@@ -3201,6 +3203,21 @@ async function abrirTelemovel(sub, extra) {
     body.querySelector('#b3d')?.addEventListener('click', () => { const ligar = !m3dPedido; try { localStorage.setItem('vel_3d', ligar ? '1' : '0'); localStorage.removeItem('vel_3d_auto'); } catch { } vigia.nivel = 0; vigia.t0 = null; m3dFalhou = ''; carregar3D(); abrirTelemovel('eu'); });
     mostrarBotoesInstalar();
     body.querySelector('#bSair').onclick = () => sb.auth.signOut();
+    body.querySelector('#bApagar').onclick = () => {
+      const el = sheet(`<h3>🗑️ ${esc(tr('Apagar conta'))}</h3><p class="m">${esc(tr('Vais perder a personagem, o dinheiro, as casas, as empresas e tudo o resto. Isto não dá para desfazer.'))}</p>
+        <p class="m">${esc(tr('Para confirmar, escreve o teu nome de jogador:'))} <b data-sem-traducao>${esc(J.nome)}</b></p>
+        <input class="inp" id="aNome" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn full" id="aOk" style="margin-top:8px;background:#c0392b;color:#fff" disabled>${esc(tr('Apagar para sempre'))}</button>`);
+      const inp = el.querySelector('#aNome'), ok = el.querySelector('#aOk');
+      inp.oninput = () => { ok.disabled = inp.value.trim().toLowerCase() !== String(J.nome).toLowerCase(); };
+      ok.onclick = async () => {
+        if (ok.disabled) return; ok.disabled = true;
+        const { error } = await sb.rpc('apagar_conta', { p_nome: inp.value.trim() });
+        if (error) { toast(limparErro(error.message), 'mau'); ok.disabled = false; return; }
+        try { await sb.auth.signOut(); } catch { }
+        try { localStorage.clear(); } catch { }
+        location.reload();
+      };
+    };
     // dono 5 nov: «a toggle in profile where you can take yourself off the richlist»
     body.querySelector('#bEsconderRicos')?.addEventListener('change', async ev => {
       const cx = ev.currentTarget, q = cx.checked; cx.disabled = true;
