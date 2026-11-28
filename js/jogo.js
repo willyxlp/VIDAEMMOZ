@@ -559,13 +559,15 @@ function mostrarNascimento(n, depois) {
       el.appendChild(p); setTimeout(() => p.remove(), 1400);
     }
     const bairroNome = (D.bairros || []).find(b => b.id === n.bairro)?.nome || n.bairro;
-    const origem = n.provincia && n.provincia !== 'maputo' ? ` A tua família veio de <b>${esc(n.provincia)}</b>.` : '';
+    const origem = n.provincia && n.provincia !== 'maputo' ? ` A tua família veio de <b>${esc(n.provincia.replace(/(^|\s)\S/g, c => c.toUpperCase()))}</b>.` : '';
+    const bens = (n.itens || []).map(id => (D.itens || []).find(x => x.id === id)?.nome || id).map(x => x.toLowerCase());
+    const listaBens = bens.length ? bens.slice(0, -1).join(', ') + (bens.length > 1 ? ' e ' : '') + bens[bens.length - 1] : 'um colchão';
     // Gera nome dos pais moçambicano se o servidor não devolveu
     const nomePais = n.pais || `${nomePaiMz()} & ${nomeMaeMz()}`;
     const txt = el.querySelector('#nascTxt');
     txt.innerHTML = `<p class="nascS">${esc(fim.s)}</p>
       <p>Nasceste filho/a de <b>${esc(nomePais)}</b>.${origem} Cresceste em <b>${esc(bairroNome)}</b>.</p>
-      <p>Começas com <b>${fmtMt(n.kumbu || 0)}</b> e um colchão.</p>
+      <p>Começas com <b>${fmtMt(n.kumbu || 0)}</b>, ${esc(listaBens)}.</p>
       ${n.chance ? `<p class="m">${esc(tr('Só {0}% dos jogadores nascem assim.').replace('{0}', n.chance))}</p>` : ''}`;
     setTimeout(() => { txt.classList.remove('hide'); el.querySelector('#bNasc').classList.remove('hide'); }, calmo ? 0 : 450);
   };
