@@ -25,7 +25,7 @@ function empregosParaMim() {
     || lista.filter(e => aqui(e) && (e.estudo_min || 0) > est).sort((a, b) => a.estudo_min - b.estudo_min || b.salario - a.salario)[0];
   return { melhor: posso[0], proximo, semEstudo: lista.filter(e => aqui(e) && !(e.estudo_min || 0)).sort((a, b) => b.salario - a.salario)[0] };
 }
-const custoModulo = () => 5000 * ((J?.estudo || 0) + 1);   // universidade normal (as caras multiplicam)
+const custoModulo = () => 360 * ((J?.estudo || 0) + 1);   // universidade normal (as caras multiplicam)
 const custoCantina = () => (typeof TIPOS_EMP !== 'undefined' && TIPOS_EMP.cantina?.custo || 11000) + 1800;   // + licença
 const ouroParaCantina = () => Math.max(0, Math.ceil((custoCantina() - Math.max(0, J?.kumbu || 0)) / 100));
 const podeCredito = () => J && J.criado_em && Date.now() - Date.parse(J.criado_em) >= 864e5;
@@ -37,7 +37,7 @@ function renderGuiaDinheiro(body) {
   const passos = [
     ['💼', tr('1. Arranja um emprego'),
       melhor ? tr('O melhor que podes ter agora: {0}, {1} por turno.').replace('{0}', nm(melhor)).replace('{1}', fmtMt(melhor.salario))
-             : tr('Sem estudos já há trabalho: até {0} por turno.').replace('{0}', fmtMt(semEstudo?.salario || 9500)),
+             : tr('Sem estudos já há trabalho: até {0} por turno.').replace('{0}', fmtMt(semEstudo?.salario || 680)),
       tr('Os 2 primeiros turnos do dia pagam tudo; a partir do 3.º pagam menos.'), 'vagas', tr('Ver vagas')],
     ['🎓', tr('2. Estuda para ganhar mais'),
       proximo ? tr('Com estudo nível {0}: {1}, {2} por turno.').replace('{0}', proximo.estudo_min).replace('{1}', nm(proximo)).replace('{2}', fmtMt(proximo.salario)) : tr('Já tens o estudo máximo. Doutor!'),

@@ -83,7 +83,7 @@ async function provHTML() {
           <small>${esc(partidoDe(e.npc.nome) || '')}</small>${e.posso_votar && !e.votei ? `<button class="btn sm ghost" data-pvotar="${e.id}:">${esc(tr('Votar'))}</button>` : ''}</div></div>
       </div>
       <p class="m" style="margin-top:6px">${e.votei ? '☑️ ' + esc(tr('Já votaste.')) : e.posso_votar ? esc(tr('Votas onde nasceste e onde vives. Um voto por pessoa.')) : esc(tr('Só maiores de 18 anos votam.'))}</p>
-      ${!P.candidato_em && !P.proibido && !c ? `<button class="btn sm" data-pcand="${e.provincia}">✋ ${esc(tr('Candidatar-me ({0})').replace('{0}', fmtMt(50000)))}</button>` : ''}
+      ${!P.candidato_em && !P.proibido && !c ? `<button class="btn sm" data-pcand="${e.provincia}">✋ ${esc(tr('Candidatar-me ({0})').replace('{0}', fmtMt(3600)))}</button>` : ''}
     </div>`;
   }
   h += `<div class="list" style="margin-top:8px">${P.provincias.map(pr => `<div class="row"><span class="e">${pr.id === P.vivo ? '🏠' : '🏛️'}</span><div class="t"><b>${esc(pr.nome)}</b>
@@ -168,7 +168,7 @@ function janelaProv(html, aoAbrir) {
 }
 function pedirMensagemCampanha(prov, depois) {
   janelaProv(`<p><b>✋ ${esc(tr('Candidatura a governador/a de {0}').replace('{0}', provNome(prov)))}</b></p>
-    <p class="m">${esc(tr('Escreve a mensagem que todos os eleitores vão ver (10 a 200 letras). Custa {0}.').replace('{0}', fmtMt(50000)))}</p>
+    <p class="m">${esc(tr('Escreve a mensagem que todos os eleitores vão ver (10 a 200 letras). Custa {0}.').replace('{0}', fmtMt(3600)))}</p>
     <textarea class="inp" id="pcMsg" maxlength="200" rows="4" style="width:100%;box-sizing:border-box"></textarea><small class="m" id="pcN">0/200</small>
     <div class="pergBot"><button class="btn ghost" data-x>${esc(tr('Cancelar'))}</button><button class="btn" data-ok>${esc(tr('Candidatar'))}</button></div>`, v => {
     const t = v.querySelector('#pcMsg'); t.focus();
@@ -181,7 +181,7 @@ function pedirMensagemCampanha(prov, depois) {
 }
 function pedirNomeacao(cargo, depois) {
   janelaProv(`<p><b>${esc(tr('Nomear'))}: ${esc(tr(PROV_CARGOS[cargo]))}</b></p>
-    <p class="m">${esc(tr('Nome exato do jogador. Salário mínimo {0} por dia (podes dar mais). Deixa o nome vazio para deixar o cargo vago.').replace('{0}', fmtMt(150000)))}</p>
+    <p class="m">${esc(tr('Nome exato do jogador. Salário mínimo {0} por dia (podes dar mais). Deixa o nome vazio para deixar o cargo vago.').replace('{0}', fmtMt(11000)))}</p>
     <input class="inp" id="pnNome" placeholder="${esc(tr('Nome do jogador'))}" style="width:100%;box-sizing:border-box;margin-bottom:6px">
     <input class="inp" id="pnSal" type="number" min="150000" max="500000" step="10000" value="150000" style="width:100%;box-sizing:border-box">
     <div class="pergBot"><button class="btn ghost" data-x>${esc(tr('Cancelar'))}</button><button class="btn" data-ok>${esc(tr('Nomear'))}</button></div>`, v => {

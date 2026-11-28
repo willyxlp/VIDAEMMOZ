@@ -112,13 +112,13 @@ function blocoMelhorias(e, todas = []) {
     <small style="display:block;color:var(--muted);font-size:12px">Os ladrões só aparecem a quem já tem 50 milhões de MT ou mais.</small>
     <div class="grelha">
       <button data-m="${e.seguranca ? 'sem_seguranca' : 'seguranca'}"><span class="e">💂</span><span>${e.seguranca ? 'Dispensar o segurança' : 'Contratar segurança'}<small style="display:block;font-weight:600;color:var(--dim);font-size:11px">${e.seguranca ? '' : tr('3% das vendas da semana')}</small></span></button>
-      ${e.cao ? '' : `<button data-m="cao"><span class="e">🐕</span><span>Cão de guarda<small style="display:block;font-weight:600;color:var(--dim);font-size:11px" data-sem-traducao>${fmtMt(30000)}</small></span></button>`}
+      ${e.cao ? '' : `<button data-m="cao"><span class="e">🐕</span><span>Cão de guarda<small style="display:block;font-weight:600;color:var(--dim);font-size:11px" data-sem-traducao>${fmtMt(2100)}</small></span></button>`}
       ${e.cameras ? '' : `<button data-m="cameras"><span class="e">📹</span><span>Câmaras<small style="display:block;font-weight:600;color:var(--dim);font-size:11px" data-sem-traducao>${fmtMt(custoCameras(e))}</small></span></button>`}
     </div>
     ${e.matriz ? '' : (() => { const fil = todas.filter(x => x.matriz === e.id), aqui = [e, ...fil].some(x => x.bairro === J.bairro);
       return `<div class="sub2" style="margin-top:12px">Filiais <span data-sem-traducao>${fil.length}/4</span></div><div id="filPronto"></div>
       ${fil.length ? `<small style="display:block;color:var(--muted);font-size:12px" data-sem-traducao>${fil.map(x => esc(bairro(x.bairro)?.nome || x.bairro)).join(' · ')}</small>` : ''}
-      ${fil.length < 4 ? `<div class="grelha"><button data-m="filial" ${aqui ? 'disabled' : ''}><span class="e">🏪</span><span>${aqui ? tr('Vai a outro bairro para abrir uma filial') : `${tr('Abrir filial em')} ${esc(bairro(J.bairro)?.nome || '')}`}<small style="display:block;font-weight:600;color:var(--dim);font-size:11px" data-sem-traducao>${fmtMt((TIPOS_EMP[e.tipo]?.custo || 0) + 25000)}</small></span></button></div>` : ''}`; })()}`;
+      ${fil.length < 4 ? `<div class="grelha"><button data-m="filial" ${aqui ? 'disabled' : ''}><span class="e">🏪</span><span>${aqui ? tr('Vai a outro bairro para abrir uma filial') : `${tr('Abrir filial em')} ${esc(bairro(J.bairro)?.nome || '')}`}<small style="display:block;font-weight:600;color:var(--dim);font-size:11px" data-sem-traducao>${fmtMt((TIPOS_EMP[e.tipo]?.custo || 0) + 1800)}</small></span></button></div>` : ''}`; })()}`;
 }
 // 9 nov (dono: «Let's do 1»): antes de levantar, mostra o IRPC — o que é capital teu (sem imposto), o lucro, o imposto e o que recebes
 // cartões de dicas com setas (‹ ›) e deslizar — um ponto de cada vez
@@ -169,9 +169,9 @@ function ligarMelhorias(e, el, depois) {
     const m = b.dataset.m;
     if (m === 'seguranca') return confirmar(`Contratar um segurança para ${esc(e.nome)}?`, 'Fica com 3% das vendas da semana. Os assaltos ficam muito mais raros (−70%).', 'Contratar', () => fazer('seguranca'));
     if (m === 'sem_seguranca') return confirmar('Dispensar o segurança?', 'Os assaltos voltam a ser mais prováveis.', 'Dispensar', () => fazer('sem_seguranca'));
-    if (m === 'cao') return confirmar(`Comprar um cão de guarda para ${esc(e.nome)}?`, `Custa ${fmtMt(30000)}, uma vez. Os ladrões pensam duas vezes (−40%).`, 'Comprar', () => fazer('cao'));
+    if (m === 'cao') return confirmar(`Comprar um cão de guarda para ${esc(e.nome)}?`, `Custa ${fmtMt(2100)}, uma vez. Os ladrões pensam duas vezes (−40%).`, 'Comprar', () => fazer('cao'));
     if (m === 'cameras') return confirmar(`Pôr câmaras em ${esc(e.nome)}?`, `Custa ${fmtMt(custoCameras(e))}, uma vez. Menos assaltos (−30%) e, se houver um, a polícia recupera metade.`, 'Comprar', () => fazer('cameras'));
-    if (m === 'filial') return confirmar(`Abrir uma filial de ${esc(e.nome)} em ${esc(bairro(J.bairro)?.nome || '')}?`, `Custa ${fmtMt((TIPOS_EMP[e.tipo]?.custo || 0) + 25000)} (investimento + licença). Começa como quiosque e tem as suas próprias vendas e contas.`, 'Abrir', async () => { if (await acao('empresa_filial', { p_id: e.id })) { fecharSheets(); depois(); } });
+    if (m === 'filial') return confirmar(`Abrir uma filial de ${esc(e.nome)} em ${esc(bairro(J.bairro)?.nome || '')}?`, `Custa ${fmtMt((TIPOS_EMP[e.tipo]?.custo || 0) + 1800)} (investimento + licença). Começa como quiosque e tem as suas próprias vendas e contas.`, 'Abrir', async () => { if (await acao('empresa_filial', { p_id: e.id })) { fecharSheets(); depois(); } });
     if (m === 'gerente') return confirmar(`Contratar um gerente para ${esc(e.nome)}?`, 'Fica com 15% das vendas da semana (sai nas contas de sábado). Com gerente, a empresa vende tudo mesmo nos dias em que não jogas.', 'Contratar', () => fazer('gerente'));
     if (m === 'sem_gerente') return confirmar('Despedir o gerente?', 'Nos dias em que não jogas, a empresa só vende metade.', 'Despedir', () => fazer('sem_gerente'));
     if (m === 'gerador') return confirmar(`Comprar um gerador para ${esc(e.nome)}?`, `Custa ${fmtMt(custoGerador(e))}. Nos cortes de luz continua a vender (sem gerador perde 40%). O combustível (2% das vendas da semana) sai nas contas de sábado.`, 'Comprar', () => fazer('gerador'));
@@ -367,7 +367,7 @@ async function renderEmpresas(body) {
         .replace('{0}', fmtMt(falta)).replace('{1}', fmtMt(Math.ceil(falta * 1.15))).replace('{2}', pct), tr('Pedir crédito e abrir'),
         async () => { if (await acao('criar_empresa_credito', { p_tipo: tipo, p_nome: nome, p_gasosa: gas })) { empAcabada = { tipo, nome: nome.trim() }; if (typeof empSec !== 'undefined') empSec = null; depois(); } }) : null);
     }
-    confirmar(`Abrir ${esc(nome)}?`, `${t.e} ${t.nome} em ${esc(bairro(J.bairro)?.nome || '')}: ${fmtMt(t.custo + 25000 + (gas ? 40000 : 0))} no total${gas ? ', com gasosa' : ''}${extra ? ` + ${OURO_EMP_EXTRA} Ouro` : ''}.`, 'Abrir',
+    confirmar(`Abrir ${esc(nome)}?`, `${t.e} ${t.nome} em ${esc(bairro(J.bairro)?.nome || '')}: ${fmtMt(t.custo + 1800 + (gas ? 2900 : 0))} no total${gas ? ', com gasosa' : ''}${extra ? ` + ${OURO_EMP_EXTRA} Ouro` : ''}.`, 'Abrir',
       async () => { if (await acao('criar_empresa', { p_tipo: tipo, p_nome: nome, p_gasosa: gas })) { empAcabada = { tipo, nome: nome.trim() }; if (typeof empSec !== 'undefined') empSec = null; depois(); } });
   });
   if (typeof ui2 === 'function' && ui2()) ui2Empresas(body, minhas, outras.length);   // 8 nov: redesenho (teste)

@@ -144,7 +144,7 @@ function ui2Corpo() {
   const dica = J.stress >= 80 ? 'Precisas de descansar: praia, ginásio, igreja ou uma festa.' : J.solidao >= 70 ? 'Sentes-te sozinho/a. Conversa com alguém ou entra num grupo.' : '';
   return `<div class="ui2-grid ui2-stats">${tile('Humor', J.felicidade ?? 50, `${e} ${esc(tr(t))}`, true)}${tile('Forma física', J.forma, Math.round(J.forma), true)}${tile('Stress', J.stress, Math.round(J.stress), false)}${tile('Solidão', J.solidao, Math.round(J.solidao), false)}</div>
     ${dica ? `<small class="ui2-dica">${esc(tr(dica))}</small>` : ''}
-    ${meuLar() ? `<button class="btn full" id="bFesta" style="margin-top:10px">🎉 ${esc(tr('Dar uma festa em casa'))} · ${fmtMt(15000)}</button>` : ''}`;
+    ${meuLar() ? `<button class="btn full" id="bFesta" style="margin-top:10px">🎉 ${esc(tr('Dar uma festa em casa'))} · ${fmtMt(1100)}</button>` : ''}`;
 }
 function ui2Perfil(body) {
   if (!ui2()) return;
@@ -233,10 +233,10 @@ function ui2Grupos(body, gs, fundou, formHTML, aoFundar) {
     <div class="ui2-tres ui2-tipos">${[['', '✨', 'Todos'], ['clube', '⚽', 'Futebol'], ['igreja', '⛪', 'Igrejas'], ['associacao', '🤝', 'Associações']].map(([k, e, n]) => `<button class="ui2-mini${grupoTipo === k ? ' on' : ''}" data-gt="${k}"><span class="e">${e}</span><b>${esc(tr(n))}</b></button>`).join('')}</div>
     ${meus.length ? `<div class="sub2">${esc(tr('Os teus grupos'))}</div><div class="dest-grelha">${meus.map(cartao).join('')}</div>` : ''}
     <div class="sub2">${esc(tr('Outros grupos'))}</div>${outros.length ? `<div class="dest-grelha">${outros.map(cartao).join('')}</div>` : `<div class="empty">${esc(tr('Nenhum grupo aqui.'))}</div>`}
-    ${fundou ? '' : `<button class="row ui2-fundar" id="ui2Fundar"><span class="ui2-ic">＋</span><div class="t"><b>${esc(tr('Fundar o teu grupo'))}</b><small>${esc(tr('No bairro onde estás agora'))}</small></div><span class="dest-preco">${fmtMt(50000)}</span></button>`}
+    ${fundou ? '' : `<button class="row ui2-fundar" id="ui2Fundar"><span class="ui2-ic">＋</span><div class="t"><b>${esc(tr('Fundar o teu grupo'))}</b><small>${esc(tr('No bairro onde estás agora'))}</small></div><span class="dest-preco">${fmtMt(3600)}</span></button>`}
     <p class="m">${esc(tr('Igrejas, equipas e associações: participar tira stress e solidão, e ficas amigo/a de quem lá estiver. Para participar tens de estar no bairro do grupo.'))}</p>`;
   body.querySelectorAll('[data-gt]').forEach(b => b.onclick = () => { grupoTipo = b.dataset.gt; ui2Grupos(body, gs, fundou, formHTML, aoFundar); });
-  body.querySelector('#ui2Fundar')?.addEventListener('click', () => { const el = sheet(`<h3>${esc(tr('Fundar um grupo'))} · ${fmtMt(50000)}</h3>${formHTML}`); el.querySelector('#fGrupo')?.addEventListener('submit', e => { e.preventDefault(); aoFundar(el); }); });
+  body.querySelector('#ui2Fundar')?.addEventListener('click', () => { const el = sheet(`<h3>${esc(tr('Fundar um grupo'))} · ${fmtMt(3600)}</h3>${formHTML}`); el.querySelector('#fGrupo')?.addEventListener('submit', e => { e.preventDefault(); aoFundar(el); }); });
   ligarGrupos(body, () => abrirTelemovel('grupos'));
   ui2Como(body, 'Como funcionam os grupos');
 }
@@ -268,7 +268,7 @@ function ui2Objetivos(body, contar) {
     <p class="ui2-q">${esc(tr('O que queres ver?'))}</p>
     <div class="ui2-grid">
       ${card('diario', '🎁', 'Diário', esc(tr('Baú e roda')), dia && (dia.bau || dia.roda) ? esc(tr('Por abrir')) : '')}
-      ${card('hoje', '⭐', 'Hoje', esc(tr('{0} de {1} tarefas').replace('{0}', feitas).replace('{1}', h.lista.length)), h.bonus ? '✓' : '+' + fmtMt(5000))}
+      ${card('hoje', '⭐', 'Hoje', esc(tr('{0} de {1} tarefas').replace('{0}', feitas).replace('{1}', h.lista.length)), h.bonus ? '✓' : '+' + fmtMt(360))}
       ${card('ambicao', a ? a.e : '✨', 'Ambição', a ? `${esc(a.nome)} · ${marcos.filter(m => m.feito).length} ${esc(tr('de'))} 4` : esc(tr('Escolhe a tua ambição')))}
       ${card('conquistas', '🏆', 'Conquistas', esc(tr('{0} de {1}').replace('{0}', tem).replace('{1}', cs.length)))}
     </div>
@@ -460,10 +460,10 @@ function ui2Saude(body) {
       ${ui2Card(`data-tratar="centro" ${pode.centro ? '' : 'disabled'}`, '', '🏥', '#c9c3cc', tr('Centro de saúde'), tr('Grátis · fila longa'), pr('centro', 0))}
     </div>
     <div class="ui2-dois">
-      <button class="ui2-peq" data-tratar="farmacia_online" ${pode.farmacia_online ? '' : 'disabled'}><span>🛵</span><b>${esc(tr('Com entrega'))}<small>${fmtMt(preco.farmacia + 2000)}</small></b></button>
-      <button class="ui2-peq" data-tratar="curandeiro" ${pode.curandeiro ? '' : 'disabled'}><span>🌿</span><b>${esc(tr('Curandeiro'))}<small>${pode.curandeiro ? fmtMt(2000) : esc(tr('Em {0}').replace('{0}', onde('curandeiro')))}</small></b></button>
+      <button class="ui2-peq" data-tratar="farmacia_online" ${pode.farmacia_online ? '' : 'disabled'}><span>🛵</span><b>${esc(tr('Com entrega'))}<small>${fmtMt(preco.farmacia + 140)}</small></b></button>
+      <button class="ui2-peq" data-tratar="curandeiro" ${pode.curandeiro ? '' : 'disabled'}><span>🌿</span><b>${esc(tr('Curandeiro'))}<small>${pode.curandeiro ? fmtMt(140) : esc(tr('Em {0}').replace('{0}', onde('curandeiro')))}</small></b></button>
     </div>
-    <button class="ui2-eu ui2-ouro-l" id="bSeguro"><span class="ui2-pos">🛡️</span><span class="t"><b>${esc(tr('Seguro de saúde · 7 dias'))}</b><small>${esc(tr('Clínica grátis, hospital a 140 MT'))}${seguro ? ' · ' + esc(tr('renova por mais 7 dias')) : ''}</small></span><b class="ui2-val">${fmtMt(15000)} ›</b></button>
+    <button class="ui2-eu ui2-ouro-l" id="bSeguro"><span class="ui2-pos">🛡️</span><span class="t"><b>${esc(tr('Seguro de saúde · 7 dias'))}</b><small>${esc(tr('Clínica grátis, hospital a 140 MT'))}${seguro ? ' · ' + esc(tr('renova por mais 7 dias')) : ''}</small></span><b class="ui2-val">${fmtMt(1100)} ›</b></button>
     <p class="m">${esc(tr(climaHoje?.epoca === 'chuvas' ? '🦟 Época das chuvas: muita malária. Casas melhores (conforto 3+) protegem.' : '🤧 Cacimbo: gripes. Manter a forma ajuda.'))} ${esc(tr('Casas muito fracas apanham febre tifoide.'))}</p>
     <p class="m">${esc(tr('Centro de saúde: grátis, mas a fila é longa e às vezes não há médico. O curandeiro dá chá de raízes: às vezes resulta… O seguro dura 7 dias.'))}</p>`;
   body.querySelectorAll('[data-tratar]').forEach(b => b.onclick = async () => { if (await acao('tratar', { p_onde: b.dataset.tratar })) abrirTelemovel('saude'); });
@@ -481,7 +481,7 @@ function ui2Justica(body) {
   const linha = (c, grande) => { const t = TIPO_CRIME[c.tipo] || ['⚠️', c.tipo];
     return `<div class="ui2-nota${grande ? ' grande' : ''}"><span class="ui2-ic" style="--c:${c.queixa ? '#4cc38a' : '#ff8fa0'}">${t[0]}</span><span class="t"><b>${esc(tr(t[1]))}${c.valor ? ' · ' + fmtMt(c.valor) : ''}</b><small>${esc(bairro(c.bairro)?.nome || '')} · ${tempoRel(c.criado_em)}</small></span>
       ${c.queixa ? `<span class="dest-preco" style="color:var(--green)">${esc(tr('Queixa feita'))}</span>` : velho(c) ? `<small class="m">${esc(tr('Arquivado'))}</small>` : `<button class="btn sm" data-queixa="${c.id}">${esc(tr('Fazer queixa'))}</button>`}</div>`; };
-  body.innerHTML = (J.detencao ? blocoDetencao() : preso() ? `<div class="ui2-estado mau"><span class="ui2-ic" style="--c:#ff8fa0">⛓️</span><div><b>${esc(tr('Na Cadeia da Machava'))}</b><small>${esc(tr('Faltam {0}. Na oficina sai-se mais cedo; a fiança é {1}.').replace('{0}', tempoFalta(J.preso_ate)).replace('{1}', fmtMt(Math.ceil((new Date(J.preso_ate) - Date.now()) / 3600e3) * 15000)))}</small></div></div>` : '')
+  body.innerHTML = (J.detencao ? blocoDetencao() : preso() ? `<div class="ui2-estado mau"><span class="ui2-ic" style="--c:#ff8fa0">⛓️</span><div><b>${esc(tr('Na Cadeia da Machava'))}</b><small>${esc(tr('Faltam {0}. Na oficina sai-se mais cedo; a fiança é {1}.').replace('{0}', tempoFalta(J.preso_ate)).replace('{1}', fmtMt(Math.ceil((new Date(J.preso_ate) - Date.now()) / 3600e3) * 1100)))}</small></div></div>` : '')
     + `<div class="ui2-grid">
       <div class="ui2-stat"><span><span>🚨 ${esc(tr('Procurado/a'))}</span><b style="color:${cor}">${p}</b></span><i><u style="width:${p}%;background:${cor}"></u></i><small class="m">${esc(tr(p >= 50 ? 'Há um mandado contra ti' : p > 0 ? 'A polícia anda de olho em ti' : 'Ninguém te procura'))}</small></div>
       <div class="ui2-stat"><span><span>📁 ${esc(tr('Cadastro'))}</span><b style="color:${cad ? 'var(--red)' : 'var(--green)'}">${cad}</b></span><i></i><small class="m">${esc(tr(cad ? 'Condenações no registo' : 'Nenhuma condenação'))}</small></div></div>
@@ -524,7 +524,7 @@ function ui2Governo(body, m, e, hp) {
   casa.innerHTML = `<div class="ui2-rot" style="margin-top:0">${esc(tr('Hoje onde moras'))}</div>
     <div class="ui2-tres3">
       ${tile(m.sem_luz ? '🕯️' : '💡', m.sem_luz ? 'Sem luz' : 'Há luz', esc(tr(m.sem_luz ? (tem('gerador') ? 'O gerador aguenta' : 'Dorme-se mal') : 'Aproveita')), m.sem_luz)}
-      ${tile(m.sem_agua ? '🚱' : '🚰', m.sem_agua ? 'Sem água' : 'Há água', semAgua ? '' : esc(tr(m.sem_agua ? 'Bidões cheios' : 'Corre a água')), m.sem_agua, semAgua ? `<button class="ui2-mini-b" id="bAgua2">${esc(tr('Bidões'))} ${fmtMt(2500)}</button>` : '')}
+      ${tile(m.sem_agua ? '🚱' : '🚰', m.sem_agua ? 'Sem água' : 'Há água', semAgua ? '' : esc(tr(m.sem_agua ? 'Bidões cheios' : 'Corre a água')), m.sem_agua, semAgua ? `<button class="ui2-mini-b" id="bAgua2">${esc(tr('Bidões'))} ${fmtMt(180)}</button>` : '')}
       ${tile('⛽', fmtMt(combustivel.hoje) + '/l', esc(subiu > 0 ? tr('Subiu {0}').replace('{0}', subiu) : subiu < 0 ? tr('Desceu {0}').replace('{0}', -subiu) : tr('Igual a ontem')))}
     </div>
     ${el}
@@ -549,12 +549,12 @@ function ui2Universidade(body) {
     body.querySelector('[data-ui2v]').onclick = () => { univSel = null; ui2Universidade(body); };
     ligarUniv(body, () => ui2Universidade(body)); return;
   }
-  const custo = (id, online) => Math.round(5000 * (J.estudo + 1) * UNIVS[id].mult * (online ? 1.5 : 1));
+  const custo = (id, online) => Math.round(360 * (J.estudo + 1) * UNIVS[id].mult * (online ? 1.5 : 1));
   const minha = J.universidade && UNIVS[J.universidade] ? J.universidade : null;
   const FOTO = { uan: 'mutamba', isaf: 'maianga', uor: 'talatona', isptec: 'talatona' };
   body.innerHTML = `<div class="ui2-estado"><span class="ui2-ic" style="--c:#8fa8ff">🎓</span><div><b>${minha ? `${esc(CURSOS[J.curso] || '')} · ${esc(UNIVS[minha].nome)}` : esc(tr('Ainda não estudas'))}</b>
-      <span class="ui2-passos">${Array.from({ length: 10 }, (_, i) => `<i class="${i < J.estudo ? 'on' : ''}"></i>`).join('')}</span><small>${esc(tr(J.estudo >= 10 ? 'Estudo completo!' : 'Cada módulo abre vagas melhores'))}</small></div></div>
-    ${minha && J.estudo < 10 ? `<button class="btn full ui2-grande" data-estudar="${minha}" data-online="1">${esc(tr('Estudar o módulo {0} · à distância').replace('{0}', J.estudo + 1))}<span>${fmtMt(custo(minha, true))}</span></button>` : ''}
+      <span class="ui2-passos">${Array.from({ length: 10 }, (_, i) => `<i class="${i < J.estudo ? 'on' : ''}"></i>`).join('')}</span><small>${esc(tr(J.estudo >= 10 ? 'Estudo completo!' : 'Cada módulo abre vagas melhores'))} · ${esc(tr('hoje {0}/{1}').replace('{0}', estudoHoje()).replace('{1}', LIMITE_ESTUDO_DIA))}</small></div></div>
+    ${minha && J.estudo < 10 ? `<button class="btn full ui2-grande" data-estudar="${minha}" data-online="1" ${estudoHoje() >= LIMITE_ESTUDO_DIA ? 'disabled' : ''}>${esc(tr('Estudar o módulo {0} · à distância').replace('{0}', J.estudo + 1))}<span>${fmtMt(custo(minha, true))}</span></button>` : ''}
     <p class="ui2-q">${esc(tr(minha ? 'Ou escolhe outra universidade' : 'Escolhe a universidade'))}</p>
     <div class="dest-grelha">${Object.entries(UNIVS).map(([id, u]) => ui2Card(`data-univ-sel="${id}"`, `img/bairros/${FOTO[id] || 'mutamba'}.webp`, '🎓', '', u.nome.replace('Universidade ', ''), tr(u.txt.split('.')[0]), `${esc(tr('desde'))} ${fmtMt(custo(id, false))} ›`, id === minha ? ' data-minha' : '')).join('')}</div>
     <p class="m">${esc(tr('Estuda à distância em qualquer universidade (+50% nas propinas), ou vai lá pessoalmente e paga o preço normal. Mais estudo abre vagas melhores. Mudar de curso não apaga o teu nível de estudo.'))}</p>`;
@@ -740,9 +740,9 @@ function ui2Sorte(body, s) {
   } else {
     const hojeAbertos = jogos.filter(aberto).length;
     body.innerHTML = fechado + `<div class="ui2-lotaria"><span class="ui2-l"><i class="ui2-tag">${esc(tr('Lotaria de hoje'))}</i><small>${meusBil.length ? esc(tr('Os teus bilhetes')) + ': ' + meusBil.map(b => String(b.numero).padStart(3, '0')).join(' · ') : ''}</small></span>
-        <small>${esc(tr('Pote'))} · ${esc(tr('sorteio às 20h, falta'))} <span data-conta style="font-weight:700;color:var(--ink)">--</span></small><b>${fmtMt(proxima?.pote ?? 1000000)}</b>
+        <small>${esc(tr('Pote'))} · ${esc(tr('sorteio às 20h, falta'))} <span data-conta style="font-weight:700;color:var(--ink)">--</span></small><b>${fmtMt(proxima?.pote ?? 71000)}</b>
         <small>${esc(tr('Acerta os 3 números para levar o pote; os 2 últimos dão 710 MT. Cada bilhete soma ao pote.'))}${ultima ? ' ' + esc(tr('Último número: {0}').replace('{0}', String(ultima.numero ?? '').padStart(3, '0'))) + (ultima.vencedores ? '' : ' ' + esc(tr('(ninguém acertou, o pote acumulou)'))) + (ultima.meu_premio > 0 ? ' ' + esc(tr('Ganhaste {0}!').replace('{0}', fmtMt(ultima.meu_premio))) : '') : ''}</small>
-        <span class="ui2-l"><input class="inp" id="iNum" type="number" min="0" max="999" placeholder="${esc(tr('Nº ou vazio = sorte'))}" aria-label="${esc(tr('Número do bilhete'))}"><button class="btn" id="bBilhete">${esc(tr('Comprar bilhete'))} · ${fmtMt(1000)}</button></span></div>
+        <span class="ui2-l"><input class="inp" id="iNum" type="number" min="0" max="999" placeholder="${esc(tr('Nº ou vazio = sorte'))}" aria-label="${esc(tr('Número do bilhete'))}"><button class="btn" id="bBilhete">${esc(tr('Comprar bilhete'))} · ${fmtMt(71)}</button></span></div>
       <p class="ui2-q">${esc(tr('Ou tenta outra coisa'))}</p>
       <div class="dest-grelha">
         ${ui2Card('id="bRaspa"', '', '🎟️', '#ffcb00', tr('Raspadinha'), tr('Vês na hora · até 100.000'), fmtMt(500) + ' ›')}

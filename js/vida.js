@@ -1129,7 +1129,7 @@ function cartaoBebe(f, n, itens, pares) {
       <button class="btn sm ${n && n[k] < 40 ? '' : 'ghost'}" data-cuidar="${ac}" style="width:100%;margin-top:6px">${tr(bt)}</button></div>`).join('')}</div>
     <div class="grelha" style="margin-top:8px">
       ${itens.includes('carrinho') ? `<button data-cuidar="passear"><span class="e">🌅</span><span>${tr('Passear')}</span></button>` : ''}
-      <button data-ama="${f.id}"><span class="e">🤝</span><span>${tr(i >= 1 ? 'Creche' : 'Ama')} · ${fmtMt(4000)}/${tr('dia')}</span></button>
+      <button data-ama="${f.id}"><span class="e">🤝</span><span>${tr(i >= 1 ? 'Creche' : 'Ama')} · ${fmtMt(290)}/${tr('dia')}</span></button>
       <button data-f="brincar"><span class="e">🧸</span><span>${tr('Brincar')}</span></button>
     </div>
   </div>`;
@@ -1261,7 +1261,7 @@ async function renderFamilia(body) {
     el.querySelectorAll('[data-cuidar]').forEach(b => b.onclick = async () => { if (await acao('cuidar_bebe', { p_id: f.id, p_acao: b.dataset.cuidar })) volta(); });
     el.querySelector('[data-ama]')?.addEventListener('click', () => {
       const s2 = sheet(`<h3>🤝 ${tr(idadeDe(f) >= 1 ? 'Creche' : 'Ama')} · ${esc(f.nome)}</h3><p class="m">${tr('Enquanto trabalhas, a Tia Rosa cuida do bebé: as necessidades não descem abaixo de 70.')}</p>
-        <div class="grelha">${[1, 3, 7].map(d => `<button data-d="${d}"><span class="e">📅</span><span>${d} ${tr(d === 1 ? 'dia' : 'dias')} · ${fmtMt(4000 * d)}</span></button>`).join('')}</div>`);
+        <div class="grelha">${[1, 3, 7].map(d => `<button data-d="${d}"><span class="e">📅</span><span>${d} ${tr(d === 1 ? 'dia' : 'dias')} · ${fmtMt(290 * d)}</span></button>`).join('')}</div>`);
       s2.querySelectorAll('[data-d]').forEach(b => b.onclick = async () => { if (await acao('contratar_ama', { p_id: f.id, p_dias: +b.dataset.d })) { fecharSheets(); volta(); } });
     });
   }
@@ -1314,7 +1314,7 @@ function blocoCorpo() {
   return `<div class="rel"><div class="lbl"><span>${e} ${t}</span></div>
     ${barra('💪 Forma física', J.forma, true)}${barra('😰 Stress', J.stress, false)}${barra('🥀 Solidão', J.solidao, false)}
     ${dica ? `<small style="display:block;color:var(--muted);font-size:12px;margin-top:8px">${dica}</small>` : ''}
-    ${meuLar() ? `<button class="btn sm" id="bFesta" style="margin-top:10px">🎉 Dar uma festa em casa · ${fmtMt(15000)}</button>` : ''}
+    ${meuLar() ? `<button class="btn sm" id="bFesta" style="margin-top:10px">🎉 Dar uma festa em casa · ${fmtMt(1100)}</button>` : ''}
   </div>`;
 }
 document.addEventListener('click', async e => {
@@ -1381,7 +1381,7 @@ async function renderGrupos(body) {
     <div class="list">${meus.length ? meus.map(linhaGrupo).join('') : '<div class="empty">Ainda não estás em nenhum grupo.</div>'}</div>
     <div class="sub2">Todos os grupos</div>
     <div class="list">${outros.map(linhaGrupo).join('') || '<div class="empty">Já estás em todos!</div>'}</div>
-    ${fundou ? '' : `<div class="sub2">Fundar um grupo · ${fmtMt(50000)}</div>
+    ${fundou ? '' : `<div class="sub2">Fundar um grupo · ${fmtMt(3600)}</div>
     <form id="fGrupo"><label>Tipo</label><select class="inp" id="gTipo"><option value="clube">⚽ Equipa de futebol</option><option value="igreja">⛪ Igreja</option><option value="associacao">🤝 Associação</option></select>
       <label>Nome</label><input class="inp" id="gNome" maxlength="40" required placeholder="ex: Maxaquene Leões">
       <label>Descrição (opcional)</label><input class="inp" id="gDesc" maxlength="140">

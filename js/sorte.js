@@ -97,7 +97,7 @@ async function renderSorte(body) {
     <div class="row"><span class="e">🎟️</span><div class="t"><b>Raspa e vê na hora</b><small>Prémios até 7.100 MT</small></div><button class="btn sm" id="bRaspa">Raspar</button></div>
     <div class="sub2">🎰 Lotaria · sorteio todos os dias às 20h</div>
     <div class="rel" style="margin-top:0">
-      <div class="lbl"><span>💰 Pote${proxima ? ' de ' + dataCurta(proxima.dia) : ''}</span><span class="price">${fmtMt(proxima?.pote ?? 1000000)}</span></div>
+      <div class="lbl"><span>💰 Pote${proxima ? ' de ' + dataCurta(proxima.dia) : ''}</span><span class="price">${fmtMt(proxima?.pote ?? 71000)}</span></div>
       <small style="display:block;color:var(--muted);font-size:12px;margin-top:4px">Sorteio às 20h · falta <b data-conta>--</b>. Cada bilhete comprado soma 71 MT ao pote.</small>
       <small style="display:block;color:var(--muted);font-size:12px;margin-top:4px">Bilhete: 71 MT (máx. 10 por sorteio). Acerta os 3 números para levar o pote (se ninguém acertar, acumula). Acertar os 2 últimos dá 710 MT.${ultima ? ` Último número: <b>${String(ultima.numero).padStart(3, '0')}</b>${ultima.vencedores ? ` (${ultima.vencedores} vencedor${ultima.vencedores > 1 ? 'es' : ''})` : ' — ninguém acertou, o pote acumulou'}.${ultima.meu_premio > 0 ? ` Ganhaste <b>${fmtMt(ultima.meu_premio)}</b>!` : ''}` : ''}</small>
       ${meusBil.length ? `<div class="chips" style="margin-top:8px">${meusBil.map(b => `<span class="chip">🎫 ${String(b.numero).padStart(3, '0')}${b.premio ? ' · ' + fmtMt(b.premio) : ''}</span>`).join('')}</div>` : ''}
