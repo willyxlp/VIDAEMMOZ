@@ -6,14 +6,12 @@
   <ellipse cx="256" cy="452" rx="120" ry="14" fill="#000" opacity=".18"/>
   <circle cx="256" cy="305" r="142" fill="url(#casca)"/>
   <g stroke="#4d2e16" stroke-width="3" stroke-linecap="round" opacity=".35" fill="none">
-    <path d="M150 300 Q165 340 160 380"/><path d="M190 255 Q205 330 200 420"/><path d="M322 255 Q310 330 318 420"/><path d="M362 300 Q350 345 356 385"/><path d="M256 240 Q262 330 256 440"/>
+    <path d="M150 300 Q165 340 160 380"/><path d="M190 255 Q205 330 200 420"/><path d="M322 255 Q310 330 318 420"/><path d="M362 300 Q350 345 356 385"/><path d="M256 240 Q262 330 256 440"/><path d="M175 330 Q205 390 232 430"/><path d="M337 330 Q307 390 280 430"/><path d="M225 245 Q232 330 238 436"/><path d="M290 245 Q282 330 276 436"/>
   </g>
   <ellipse cx="256" cy="198" rx="92" ry="28" fill="#f6eedb"/>
   <ellipse cx="256" cy="198" rx="92" ry="28" fill="none" stroke="#d9ccaa" stroke-width="4"/>
   <ellipse cx="256" cy="201" rx="76" ry="19" fill="url(#agua)"/>
   <ellipse cx="236" cy="197" rx="26" ry="5" fill="#fff" opacity=".55"/>
-  <circle cx="218" cy="318" r="14" fill="#2f1b0c"/><circle cx="294" cy="318" r="14" fill="#2f1b0c"/><circle cx="256" cy="362" r="14" fill="#2f1b0c"/>
-  <circle cx="214" cy="313" r="4" fill="#fff" opacity=".35"/><circle cx="290" cy="313" r="4" fill="#fff" opacity=".35"/><circle cx="252" cy="357" r="4" fill="#fff" opacity=".35"/>
   <path d="M168 270 Q175 232 214 214" stroke="#fff" stroke-width="10" stroke-linecap="round" fill="none" opacity=".22"/>
   <g fill="none" stroke-linecap="round" stroke-linejoin="round">
     <path d="M286 204 L346 92 L404 112" stroke="#000" stroke-opacity=".18" stroke-width="22" transform="translate(4 5)"/>
