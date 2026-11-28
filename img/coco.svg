@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="60 40 400 430">
+  <defs>
+    <radialGradient id="casca" cx="38%" cy="32%" r="80%"><stop offset="0" stop-color="#a8692f"/><stop offset=".6" stop-color="#7a4a26"/><stop offset="1" stop-color="#4d2e16"/></radialGradient>
+    <linearGradient id="agua" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6f1ee"/><stop offset="1" stop-color="#8fd3d0"/></linearGradient>
+  </defs>
+  <ellipse cx="256" cy="452" rx="120" ry="14" fill="#000" opacity=".18"/>
+  <circle cx="256" cy="305" r="142" fill="url(#casca)"/>
+  <g stroke="#4d2e16" stroke-width="3" stroke-linecap="round" opacity=".35" fill="none">
+    <path d="M150 300 Q165 340 160 380"/><path d="M190 255 Q205 330 200 420"/><path d="M322 255 Q310 330 318 420"/><path d="M362 300 Q350 345 356 385"/><path d="M256 240 Q262 330 256 440"/>
+  </g>
+  <ellipse cx="256" cy="198" rx="92" ry="28" fill="#f6eedb"/>
+  <ellipse cx="256" cy="198" rx="92" ry="28" fill="none" stroke="#d9ccaa" stroke-width="4"/>
+  <ellipse cx="256" cy="201" rx="76" ry="19" fill="url(#agua)"/>
+  <ellipse cx="236" cy="197" rx="26" ry="5" fill="#fff" opacity=".55"/>
+  <circle cx="218" cy="318" r="14" fill="#2f1b0c"/><circle cx="294" cy="318" r="14" fill="#2f1b0c"/><circle cx="256" cy="362" r="14" fill="#2f1b0c"/>
+  <circle cx="214" cy="313" r="4" fill="#fff" opacity=".35"/><circle cx="290" cy="313" r="4" fill="#fff" opacity=".35"/><circle cx="252" cy="357" r="4" fill="#fff" opacity=".35"/>
+  <path d="M168 270 Q175 232 214 214" stroke="#fff" stroke-width="10" stroke-linecap="round" fill="none" opacity=".22"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M286 204 L346 92 L404 112" stroke="#000" stroke-opacity=".18" stroke-width="22" transform="translate(4 5)"/>
+    <path d="M286 204 L346 92 L404 112" stroke="#fff" stroke-width="20"/>
+    <path d="M286 204 L346 92 L404 112" stroke="#ffcb00" stroke-width="20" stroke-dasharray="14 22" stroke-linecap="butt"/>
+  </g>
+</svg>
