@@ -1196,7 +1196,7 @@ function criarNpcs() {
   const r = rng(Date.now() & 0xffff);
   for (let i = 0; i < 7; i++) {
     let x, y, k = 0;
-    do { x = Math.floor(r() * cena.W); y = Math.floor(r() * cena.H); k++; } while ((cena.bloq[y * cena.W + x] || ![CH.passeio, CH.asfalto, CH.praca, CH.areia, CH.terraEstrada].includes(cena.chao[y * cena.W + x])) && k < 200);
+    do { x = Math.floor(r() * cena.W); y = Math.floor(r() * cena.H); k++; } while ((cena.bloq[y * cena.W + x] || ![CH.passeio, CH.praca, CH.areia].includes(cena.chao[y * cena.W + x])) && k < 400);
     npcs.push(novoPersonagem('npc' + i, null, aparenciaAleatoria(r), x, y, { npc: true, espera: r() * 4 }));
   }
 }
@@ -1208,6 +1208,25 @@ function rotaFora(n, p) {
   const yc = n.cruzes.reduce((m, y) => Math.abs(y - (cy + p[1]) / 2) < Math.abs(m - (cy + p[1]) / 2) ? y : m, n.cruzes[0]);
   const lado = perto(cx, fa) || perto(cx, fb) ? cx : (Math.abs(cx - fa) < Math.abs(cx - fb) ? fa : fb);
   return [[lado, yc], [p[0], yc], p];
+}
+// peões (NPCs): andam pelos passeios, fazem pausas só fora da estrada e só atravessam o asfalto pelas passadeiras (mesmas do 3D)
+function mapaPeoes() {
+  if (cena.npcMapa && cena.npcMapa.chao === cena.chao) return cena.npcMapa;
+  const { W, H, chao } = cena, zebra = new Uint8Array(W * H), custo = new Float32Array(W * H).fill(1);
+  const asf = (x, y) => x >= 0 && y >= 0 && x < W && y < H && chao[y * W + x] === CH.asfalto;
+  const es = (cena.estradas || []).filter(e => e.eixo === 'h' && e.tipo === CH.asfalto).map(e => e.p);
+  for (const ex of es) for (const ey of es) for (const o of [-1, 2]) {
+    if (asf(ex, ey + o) && asf(ex + 1, ey + o)) { zebra[(ey + o) * W + ex] = 1; zebra[(ey + o) * W + ex + 1] = 1; }
+    if (asf(ex + o, ey) && asf(ex + o, ey + 1)) { zebra[ey * W + ex + o] = 1; zebra[(ey + 1) * W + ex + o] = 1; }
+  }
+  for (let i = 0; i < W * H; i++) if ((chao[i] === CH.asfalto || chao[i] === CH.terraEstrada) && !zebra[i]) custo[i] = 40;
+  const livre = (x, y) => x >= 0 && y >= 0 && x < W && y < H && !cena.bloq[y * W + x] && [CH.passeio, CH.praca, CH.areia].includes(chao[y * W + x]);
+  const cantos = [];
+  for (let i = 0; i < W * H; i++) if (zebra[i]) {
+    const x = i % W, y = (i / W) | 0;
+    for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++) if (livre(x + dx, y + dy)) cantos.push([x + dx, y + dy]);
+  }
+  return cena.npcMapa = { chao, custo, zebra, cantos, livre };
 }
 function moverNpc(n, dt) {
   if (n.path.length) return;
@@ -1224,11 +1243,13 @@ function moverNpc(n, dt) {
     }
     return;
   }
-  for (let k = 0; k < 10; k++) {
-    const tx = Math.floor(n.x + (Math.random() - 0.5) * 14), ty = Math.floor(n.y + (Math.random() - 0.5) * 14);
-    if (tx < 0 || ty < 0 || tx >= cena.W || ty >= cena.H) continue;
-    if (cena.bloq[ty * cena.W + tx]) continue;
-    const p = caminho(cena.bloq, cena.W, cena.H, Math.floor(n.x), Math.floor(n.y), tx, ty);
+  const mp = mapaPeoes();
+  for (let k = 0; k < 12; k++) {
+    let tx, ty;
+    if (mp.cantos.length && Math.random() < 0.6) [tx, ty] = mp.cantos[Math.floor(Math.random() * mp.cantos.length)];   // junto às passadeiras
+    else { tx = Math.floor(n.x + (Math.random() - 0.5) * 14); ty = Math.floor(n.y + (Math.random() - 0.5) * 14); }
+    if (!mp.livre(tx, ty) || (tx === Math.floor(n.x) && ty === Math.floor(n.y))) continue;
+    const p = caminho(cena.bloq, cena.W, cena.H, Math.floor(n.x), Math.floor(n.y), tx, ty, mp.custo);
     if (p && p.length > 1) { n.path = p.slice(1); n.vel = 1.6 + Math.random() * 0.8; return; }
   }
 }
