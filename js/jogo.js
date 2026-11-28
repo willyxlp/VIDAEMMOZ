@@ -129,7 +129,7 @@ function ligarBairrosEmp() {
   for (const e of D.empregos || []) {
     const lista = EMP_BAIRROS[e.id] || e.bairros || (e.bairro ? [e.bairro] : null);
     e.bairros = lista;
-    Object.defineProperty(e, 'bairro', { configurable: true, enumerable: true, get() { return this.bairros ? (this.bairros.includes(J?.bairro) ? J.bairro : this.bairros[0]) : null; }, set() { } });
+    Object.defineProperty(e, 'bairro', { configurable: true, enumerable: true, get() { if (!this.bairros) return null; if (J?.emprego === this.id && J.emprego_bairro) return J.emprego_bairro; return this.bairros.includes(J?.bairro) ? J.bairro : this.bairros[0]; }, set() { } });
   }
 }
 const nomesBairrosEmp = e => (e.bairros || []).map(b => bairro(b)?.nome || b).join(' · ');
@@ -2354,6 +2354,7 @@ function turnosFeitosHTML() {
   return `<small style="color:var(--gold)">🔁 ${esc(tr('Turnos feitos: {0} · neste cargo: {1}').replace('{0}', t.toLocaleString('pt-PT')).replace('{1}', J.turnos || 0))}</small>`;
 }
 function blocoEmprego(e) {
+  if (J.emprego === e.id && e.bairros && J.emprego_bairro && J.bairro !== J.emprego_bairro) return `<div class="row">${arteListaHTML('emprego', e.id, e.emoji)}<div class="t"><b>${esc(tr('O teu trabalho'))}: ${esc(e.nome)}</b><small>${esc(tr('O teu posto fica em {0}.').replace('{0}', bairro(J.emprego_bairro)?.nome || J.emprego_bairro))}</small></div><button class="btn sm" data-irtrab>🚐 ${esc(tr('Ir para {0}').replace('{0}', bairro(J.emprego_bairro)?.nome || ''))}</button></div>`;
   if (J.emprego === e.id) return `<div class="row mine">${arteListaHTML('emprego', e.id, e.emoji)}<div class="t"><b>Trabalhas aqui: ${esc(e.nome)}</b><small>+${fmtMt(e.salario)} por turno · −${e.energia} energia</small>${turnosFeitosHTML()}</div><button class="btn sm red" data-a="trabalhar">Trabalhar</button></div>`;
   const f = requisitos(e), atual = J.emprego ? emprego(J.emprego) : null, mesma = atual && atual.pericia && atual.pericia === e.pericia && (J.cargo_nivel || 1) > 1;
   return `<div class="row ${f.length ? 'lock' : ''}">${arteListaHTML('emprego', e.id, e.emoji)}<div class="t"><b>Vaga: ${esc(e.nome)} · <span style="color:var(--gold)">${fmtMt(e.salario)}</span>/turno</b><small>${esc(e.descricao)}</small>${mesma ? `<small style="color:var(--green)">✨ ${tr('Mesma perícia: entras como')} ${tr(CARGOS[(J.cargo_nivel || 1) - 1])}</small>` : ''}${f.length ? `<small style="color:#ff9b9b">Precisas: ${f.join(', ')}</small>` : ''}</div><button class="btn sm" data-a="escolher_emprego" data-v="${e.id}" ${f.length ? 'disabled' : ''}>Aceitar</button></div>`;
@@ -2557,6 +2558,7 @@ function renderUniversidade(body) {
 
 function ligarBotoes(el, depois) {
   ligarUniv(el, depois);
+  el.querySelectorAll('[data-irtrab]').forEach(b => b.onclick = irTrabalhar);
   el.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => {
     const a = b.dataset.a, v = b.dataset.v;
     const args = { comer: { p_comida: v }, divertir: { p_lazer: v }, arrendar: { p_casa: v }, escolher_emprego: { p_emprego: v }, comprar: { p_item: v }, comprar_movel: { p_movel: v }, comprar_online: { p_movel: v, p_online: true }, treinar: { p_onde: v } }[a] || {};
