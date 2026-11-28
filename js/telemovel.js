@@ -82,9 +82,9 @@ function iconeApp(a) {
 }
 // LL43 · quantas pessoas jogaram hoje (o servidor só dá o número; atualiza a cada 5 min)
 let jogamHoje = null, jogamHojeEm = 0;
-function textoJogamHoje() { return jogamHoje == null ? '' : `${jogamHoje.toLocaleString(lingua === 'pt' ? 'pt-PT' : lingua)} ${tr(jogamHoje === 1 ? 'pessoa a jogar hoje' : 'pessoas a jogar hoje')}`; }
+function textoJogamHoje() { return jogamHoje == null ? '' : `${jogamHoje.toLocaleString(lingua === 'pt' ? 'pt-PT' : lingua)} ${tr(jogamHoje === 1 ? 'pessoa a jogar agora' : 'pessoas a jogar agora')}`; }
 async function carregarJogamHoje() {
-  if (Date.now() - jogamHojeEm < 5 * 60e3 && jogamHoje != null) return jogamHoje;
+  if (Date.now() - jogamHojeEm < 60e3 && jogamHoje != null) return jogamHoje;
   const ph = typeof pre === 'function' ? pre('jogam_hoje') : null;   // 9 nov: vem no arranque()
   const pb = ph?.v != null ? null : await publico();   // 9 nov: /api/publico (guardado na Vercel)
   const { data, error } = ph?.v != null ? { data: ph.v, error: null } : pb?.hoje != null ? { data: pb.hoje, error: null } : await sb.rpc('jogadores_hoje'); if (error) return null;
