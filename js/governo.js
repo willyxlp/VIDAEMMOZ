@@ -30,7 +30,7 @@ const hoje = () => new Date(Date.now() + 3600e3).toISOString().slice(0, 10);
 function ajustarViagem(m, x, destino) {
   if (m === 'carro' && tem4x4() && provDe(destino) !== provDe(J.bairro)) x = { ...x, en: 15, n: 'O teu 4x4' };
   if (!municipios.length || !MEIOS_GASOLINA.includes(m)) return x;
-  const y = { ...x, p: Math.round(x.p * fatorComb() / 50) * 50 };
+  const y = { ...x, p: Math.max(1, Math.round(x.p * fatorComb())) };
   if (provDe(destino) === provDe(J.bairro)) y.en += Math.round((100 - (munDe(destino)?.estradas ?? 50)) / 25);
   return y;
 }

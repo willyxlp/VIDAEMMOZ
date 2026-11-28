@@ -2594,15 +2594,15 @@ function ligarBotoes(el, depois) {
 
 /* ---------- viagens ---------- */
 const MEIOS = {
-  candongueiro: d => ({ p: 150 + Math.round(d * 60 / 50) * 50, en: 8 + Math.round(d * 2), n: 'Chapa', e: '🚐' }),
-  kupapata: d => ({ p: 300 + Math.round(d * 180 / 50) * 50, en: 5 + Math.round(d), n: 'Kupapata', e: '🏍️' }),
-  taxi: d => ({ p: 1000 + Math.round(d * 600 / 100) * 100, en: 3, n: 'Táxi', e: '🚕' }),
-  mota: d => ({ p: 100 + Math.round(d * 40 / 50) * 50, en: 4 + Math.round(d), n: 'A tua mota', e: '🛵' }),
-  carro: d => d > 30 ? { p: Math.round(d * 30 / 100) * 100, en: 35, n: 'O teu carro', e: '🚗' } : { p: Math.max(300 + Math.round(d * 100 / 50) * 50, gasolinaCarro()), en: 2, n: 'O teu carro', e: '🚗' },
-  autocarro: d => ({ p: 2000 + Math.round(d * 30 / 100) * 100, en: 40, n: 'Autocarro interprovincial', e: '🚌' }),
-  aviao: d => ({ p: 15000 + Math.round(d * 150 / 1000) * 1000, en: 10, n: 'Avião', e: '✈️' }),
-  comboio: () => ({ p: 4000, en: 25, n: 'Comboio', e: '🚂' }),
-  barco: () => ({ p: 3000, en: 5, n: 'Barco', e: '🛥️' }),
+  candongueiro: d => ({ p: 7 + Math.round(d * 60 / 50) * 3, en: 8 + Math.round(d * 2), n: 'Chapa', e: '🚐' }),
+  kupapata: d => ({ p: 14 + Math.round(d * 180 / 50) * 4, en: 5 + Math.round(d), n: 'Kupapata', e: '🏍️' }),
+  taxi: d => ({ p: 71 + Math.round(d * 6) * 7, en: 3, n: 'Táxi', e: '🚕' }),
+  mota: d => ({ p: 7 + Math.round(d * 40 / 50) * 3, en: 4 + Math.round(d), n: 'A tua mota', e: '🛵' }),
+  carro: d => d > 30 ? { p: Math.round(d * 30 / 100) * 7, en: 35, n: 'O teu carro', e: '🚗' } : { p: Math.max(21 + Math.round(d * 100 / 50) * 4, gasolinaCarro()), en: 2, n: 'O teu carro', e: '🚗' },
+  autocarro: d => ({ p: 140 + Math.round(d * 30 / 100) * 7, en: 40, n: 'Autocarro interprovincial', e: '🚌' }),
+  aviao: d => ({ p: 1100 + Math.round(d * 150 / 1000) * 70, en: 10, n: 'Avião', e: '✈️' }),
+  comboio: () => ({ p: 290, en: 25, n: 'Comboio', e: '🚂' }),
+  barco: () => ({ p: 210, en: 5, n: 'Barco', e: '🛥️' }),
   privado: () => ({ p: custoVoo(), en: 2, n: 'O teu avião', e: '🛩️' }),
   fretado: () => ({ p: 2500000, en: 2, n: 'Jato fretado', e: '✈️' }),   // economia C (2 nov): igual ao servidor (viajar 'fretado')   // 0aq: 0,01% do preço do avião (igual ao servidor: _custo_voo)
   boleia: d => d > 30 ? { p: 0, en: 45, n: 'Boleia de camionista', e: '👍' } : { p: 0, en: 12 + Math.round(d * 2), n: 'Boleia', e: '👍' },   // 27 out: só para quem não tem dinheiro nem para o mais barato
@@ -2653,8 +2653,8 @@ document.addEventListener('click', e => { const c = e.target.closest?.('[data-de
 const grelhaDestinos = lista => `<div class="dest-grelha${lista.length === 1 ? ' um' : ''}">${lista.join('')}</div>`;
 // 0aq: o avião mais barato que tens voa (0,01% do preço por viagem); o carro mais caro gasta mais gasolina (0,005%)
 const meusItensCat = c => itensLar().map(id => D.itens?.find(i => i.id === id)).filter(i => i && i.categoria === c);
-const custoVoo = () => { const a = meusItensCat('aviao').sort((x, y) => x.preco - y.preco)[0]; return a ? Math.max(1000, Math.round(a.preco * 0.0001 / 1000) * 1000) : 0; };
-const gasolinaCarro = () => Math.max(0, ...meusItensCat('veiculo').filter(i => !['mota', 'scooter', 'superbike', 'candongueiro_ouro'].includes(i.id)).map(i => Math.round(i.preco * 0.00005 / 500) * 500));
+const custoVoo = () => { const a = meusItensCat('aviao').sort((x, y) => x.preco - y.preco)[0]; return a ? Math.max(71, Math.round(a.preco * 0.0014 / 70) * 70) : 0; };
+const gasolinaCarro = () => Math.max(0, ...meusItensCat('veiculo').filter(i => !['mota', 'scooter', 'superbike', 'candongueiro_ouro'].includes(i.id)).map(i => Math.round(i.preco * 0.0007 / 35) * 35));
 const temAviaoProprio = () => itensLar().some(id => D.itens?.find(i => i.id === id)?.categoria === 'aviao');
 // dono 6 nov: na paragem vêem-se só as cidades (cada uma uma vez); só depois de tocar numa aparecem os transportes
 function meiosParaDestino(dest) {
