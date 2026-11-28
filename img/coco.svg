@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="60 40 400 430">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 10 440 460">
   <defs>
     <radialGradient id="casca" cx="38%" cy="32%" r="80%"><stop offset="0" stop-color="#a8692f"/><stop offset=".6" stop-color="#7a4a26"/><stop offset="1" stop-color="#4d2e16"/></radialGradient>
     <linearGradient id="agua" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6f1ee"/><stop offset="1" stop-color="#8fd3d0"/></linearGradient>
   </defs>
+
+  
   <ellipse cx="256" cy="452" rx="120" ry="14" fill="#000" opacity=".18"/>
   <circle cx="256" cy="305" r="142" fill="url(#casca)"/>
   <g stroke="#4d2e16" stroke-width="3" stroke-linecap="round" opacity=".35" fill="none">
@@ -13,6 +15,13 @@
   <ellipse cx="256" cy="201" rx="76" ry="19" fill="url(#agua)"/>
   <ellipse cx="236" cy="197" rx="26" ry="5" fill="#fff" opacity=".55"/>
   <path d="M168 270 Q175 232 214 214" stroke="#fff" stroke-width="10" stroke-linecap="round" fill="none" opacity=".22"/>
+  <g transform="rotate(-16 226 208)">
+    <line x1="226" y1="208" x2="226" y2="92" stroke="#c89a5a" stroke-width="6" stroke-linecap="round"/>
+    <clipPath id="dome"><path d="M160 104 Q160 40 222 32 Q284 40 284 104 Q268 118 253 104 Q238 118 222 104 Q206 118 191 104 Q176 118 160 104 Z"/></clipPath>
+    <g clip-path="url(#dome)"><polygon points="222,30 104.2,170 163.1,170" fill="#007168"/><polygon points="222,30 163.1,170 222.0,170" fill="#fce100"/><polygon points="222,30 222.0,170 280.9,170" fill="#d21034"/><polygon points="222,30 280.9,170 339.8,170" fill="#ffffff"/></g>
+    <path d="M160 104 Q160 40 222 32 Q284 40 284 104 Q268 118 253 104 Q238 118 222 104 Q206 118 191 104 Q176 118 160 104 Z" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="2"/>
+    <circle cx="222" cy="30" r="5" fill="#c89a5a"/>
+  </g>
   <g fill="none" stroke-linecap="round" stroke-linejoin="round">
     <path d="M286 204 L346 92 L404 112" stroke="#000" stroke-opacity=".18" stroke-width="22" transform="translate(4 5)"/>
     <path d="M286 204 L346 92 L404 112" stroke="#fff" stroke-width="20"/>

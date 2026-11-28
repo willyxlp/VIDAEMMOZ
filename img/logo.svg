@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#000"/><polygon points="48.0,0 100.0,0 74.0,46" fill="#007168"/><polygon points="48.0,512 100.0,512 74.0,466" fill="#d21034"/><polygon points="0,48.0 0,100.0 46,74.0" fill="#fce100"/><polygon points="512,48.0 512,100.0 466,74.0" fill="#ffffff"/><polygon points="100.0,0 152.0,0 126.0,46" fill="#fce100"/><polygon points="100.0,512 152.0,512 126.0,466" fill="#ffffff"/><polygon points="0,100.0 0,152.0 46,126.0" fill="#d21034"/><polygon points="512,100.0 512,152.0 466,126.0" fill="#007168"/><polygon points="152.0,0 204.0,0 178.0,46" fill="#d21034"/><polygon points="152.0,512 204.0,512 178.0,466" fill="#007168"/><polygon points="0,152.0 0,204.0 46,178.0" fill="#ffffff"/><polygon points="512,152.0 512,204.0 466,178.0" fill="#fce100"/><polygon points="204.0,0 256.0,0 230.0,46" fill="#ffffff"/><polygon points="204.0,512 256.0,512 230.0,466" fill="#fce100"/><polygon points="0,204.0 0,256.0 46,230.0" fill="#007168"/><polygon points="512,204.0 512,256.0 466,230.0" fill="#d21034"/><polygon points="256.0,0 308.0,0 282.0,46" fill="#007168"/><polygon points="256.0,512 308.0,512 282.0,466" fill="#d21034"/><polygon points="0,256.0 0,308.0 46,282.0" fill="#fce100"/><polygon points="512,256.0 512,308.0 466,282.0" fill="#ffffff"/><polygon points="308.0,0 360.0,0 334.0,46" fill="#fce100"/><polygon points="308.0,512 360.0,512 334.0,466" fill="#ffffff"/><polygon points="0,308.0 0,360.0 46,334.0" fill="#d21034"/><polygon points="512,308.0 512,360.0 466,334.0" fill="#007168"/><polygon points="360.0,0 412.0,0 386.0,46" fill="#d21034"/><polygon points="360.0,512 412.0,512 386.0,466" fill="#007168"/><polygon points="0,360.0 0,412.0 46,386.0" fill="#ffffff"/><polygon points="512,360.0 512,412.0 466,386.0" fill="#fce100"/><polygon points="412.0,0 464.0,0 438.0,46" fill="#ffffff"/><polygon points="412.0,512 464.0,512 438.0,466" fill="#fce100"/><polygon points="0,412.0 0,464.0 46,438.0" fill="#007168"/><polygon points="512,412.0 512,464.0 466,438.0" fill="#d21034"/><rect x="0" y="0" width="48" height="48" fill="#fce100"/><rect x="0" y="464" width="48" height="48" fill="#fce100"/><rect x="464" y="0" width="48" height="48" fill="#fce100"/><rect x="464" y="464" width="48" height="48" fill="#fce100"/><rect x="14" y="14" width="20" height="20" fill="#000"/><rect x="14" y="478" width="20" height="20" fill="#000"/><rect x="478" y="14" width="20" height="20" fill="#000"/><rect x="478" y="478" width="20" height="20" fill="#000"/><rect x="58" y="58" width="396" height="396" fill="none" stroke="#fce100" stroke-width="3" opacity=".7"/><svg x="78" y="70" width="356" height="372" viewBox="40 10 440 460">
+  <defs>
+    <radialGradient id="casca" cx="38%" cy="32%" r="80%"><stop offset="0" stop-color="#a8692f"/><stop offset=".6" stop-color="#7a4a26"/><stop offset="1" stop-color="#4d2e16"/></radialGradient>
+    <linearGradient id="agua" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6f1ee"/><stop offset="1" stop-color="#8fd3d0"/></linearGradient>
+  </defs>
+
+  
+  <ellipse cx="256" cy="452" rx="120" ry="14" fill="#000" opacity=".18"/>
+  <circle cx="256" cy="305" r="142" fill="url(#casca)"/>
+  <g stroke="#4d2e16" stroke-width="3" stroke-linecap="round" opacity=".35" fill="none">
+    <path d="M150 300 Q165 340 160 380"/><path d="M190 255 Q205 330 200 420"/><path d="M322 255 Q310 330 318 420"/><path d="M362 300 Q350 345 356 385"/><path d="M256 240 Q262 330 256 440"/><path d="M175 330 Q205 390 232 430"/><path d="M337 330 Q307 390 280 430"/><path d="M225 245 Q232 330 238 436"/><path d="M290 245 Q282 330 276 436"/>
+  </g>
+  <ellipse cx="256" cy="198" rx="92" ry="28" fill="#f6eedb"/>
+  <ellipse cx="256" cy="198" rx="92" ry="28" fill="none" stroke="#d9ccaa" stroke-width="4"/>
+  <ellipse cx="256" cy="201" rx="76" ry="19" fill="url(#agua)"/>
+  <ellipse cx="236" cy="197" rx="26" ry="5" fill="#fff" opacity=".55"/>
+  <path d="M168 270 Q175 232 214 214" stroke="#fff" stroke-width="10" stroke-linecap="round" fill="none" opacity=".22"/>
+  <g transform="rotate(-16 226 208)">
+    <line x1="226" y1="208" x2="226" y2="92" stroke="#c89a5a" stroke-width="6" stroke-linecap="round"/>
+    <clipPath id="dome"><path d="M160 104 Q160 40 222 32 Q284 40 284 104 Q268 118 253 104 Q238 118 222 104 Q206 118 191 104 Q176 118 160 104 Z"/></clipPath>
+    <g clip-path="url(#dome)"><polygon points="222,30 104.2,170 163.1,170" fill="#007168"/><polygon points="222,30 163.1,170 222.0,170" fill="#fce100"/><polygon points="222,30 222.0,170 280.9,170" fill="#d21034"/><polygon points="222,30 280.9,170 339.8,170" fill="#ffffff"/></g>
+    <path d="M160 104 Q160 40 222 32 Q284 40 284 104 Q268 118 253 104 Q238 118 222 104 Q206 118 191 104 Q176 118 160 104 Z" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="2"/>
+    <circle cx="222" cy="30" r="5" fill="#c89a5a"/>
+  </g>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M286 204 L346 92 L404 112" stroke="#000" stroke-opacity=".18" stroke-width="22" transform="translate(4 5)"/>
+    <path d="M286 204 L346 92 L404 112" stroke="#fff" stroke-width="20"/>
+    <path d="M286 204 L346 92 L404 112" stroke="#ffcb00" stroke-width="20" stroke-dasharray="14 22" stroke-linecap="butt"/>
+  </g>
+</svg></svg>
