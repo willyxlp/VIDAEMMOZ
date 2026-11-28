@@ -551,6 +551,9 @@ function construir(cena) {
       } else if (o.kind === 'outdoor') {
         g = _makeOutdoor(o);
         if (g) { g.userData.obj = o; }
+      } else if (o.kind === 'parede') {
+        g = _makeParede(o, cena.parede);
+        if (g) { por(g, o.x + 0.5, o.y + 0.5, 0, null); g = null; }
       } else if (o.kind === 'movel') {
         g = _makeMovel(o);
         if (g) {
@@ -749,6 +752,17 @@ function _atualizarOutdoors(noite) {
 }
 let _fr = 0;
 
+/* ── divisórias das casas: meia-altura, com rodapé e remate, como as paredes interiores de uma planta ── */
+function _makeParede(o, corParede) {
+  const g = new T.Group(), dr = o.dir || 'p', cor = _shade(corParede || '#e9dcc4', -0.08), AL = 1.5, E = 0.16;
+  const box = (cx, cy, cz, bw, bd, bh, c) => { const m = new T.Mesh(new T.BoxGeometry(bw, bd, bh), new T.MeshStandardMaterial({ color: c, roughness: 0.85 })); m.position.set(cx, cy, cz); m.castShadow = true; m.receiveShadow = true; g.add(m); };
+  const h = dr.includes('h'), v = dr.includes('v');
+  if (h) { box(0, 0, AL / 2, 1.0, E, AL, cor); box(0, 0, AL + 0.04, 1.04, E + 0.06, 0.08, '#7a6248'); box(0, 0, 0.06, 1.0, E + 0.04, 0.12, _shade(cor, -0.3)); }
+  if (v) { box(0, 0, AL / 2, E, 1.0, AL, cor); box(0, 0, AL + 0.04, E + 0.06, 1.04, 0.08, '#7a6248'); box(0, 0, 0.06, E + 0.04, 1.0, 0.12, _shade(cor, -0.3)); }
+  if (!h && !v) { box(0, 0, AL / 2, E, E, AL, cor); box(0, 0, AL + 0.04, E + 0.06, E + 0.06, 0.08, '#7a6248'); }
+  return g;
+}
+
 /* ── móveis de interior ──────────────────────────────────────── */
 function _makeMovel(o) {
   const mv = o.mv || {};
@@ -940,9 +954,11 @@ function _makeMovel(o) {
       break;
     }
     case 'multibanco': {
-      caixa(0, 0, 0.9, 0.5, 0.35, 1.8, '#cc092f');
-      caixa(0, -0.19, 1.1, 0.4, 0.04, 0.4, '#111');  // ecrã
-      caixa(0, -0.19, 0.78, 0.3, 0.04, 0.12, '#888');  // teclado
+      caixa(0, 0, 0.7, 0.62, 0.4, 1.4, '#3b4350');
+      caixa(0, 0, 1.45, 0.66, 0.44, 0.12, '#cc092f');  // friso vermelho
+      caixa(0, -0.21, 1.05, 0.44, 0.04, 0.34, '#10202c');  // ecrã
+      caixa(0, -0.23, 0.72, 0.36, 0.06, 0.1, '#9aa0a8');  // teclado
+      caixa(0, -0.21, 0.5, 0.2, 0.03, 0.04, '#111');  // ranhura
       break;
     }
     case 'passadeira': {

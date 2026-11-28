@@ -197,6 +197,21 @@ function gerarInterior(o) {
     staffEm(2.5, 1.5, aparenciaAleatoria(r), 'Funcionário/a', ['Bem-vindo/a!', 'Em que posso ajudar?']);
     pon(mvInt('sofa', 'sofa', 2, 1, '#2a3b55', 'Sofá'), 2, H - 2, 0, null); planta(W - 1, H - 1);
   }
+  // divisões: gabinete no canto do fundo (bancos, escritórios, repartições) e enfermaria (clínica). Só ocupa quadrados livres; as portas ficam abertas.
+  const divisoria = (x1, y1, x2, y2, abertos = []) => {
+    for (let x = x1; x <= x2; x++) for (let y = y1; y <= y2; y++) {
+      if (abertos.some(([ax, ay]) => ax === x && ay === y) || !livre(x, y, 1, 1)) continue;
+      bloq[y * W + x] = 1; objetos.push({ kind: 'parede', x, y, w: 1, d: 1, h: 34, dir: x1 === x2 ? 'v' : 'h' });
+    }
+  };
+  if (cat === 'banco' || cat === 'escritorio' || cat === 'reparticao') {
+    divisoria(W - 5, H - 4, W - 1, H - 4, [[W - 3, H - 4]]);
+    divisoria(W - 5, H - 3, W - 5, H - 1);
+    pon(mvInt('int_secretaria', 'mesa', 2, 1, '#6b4a2f', 'Secretária do gabinete'), W - 3, H - 2, 0, null);
+    pon(mvInt('poltrona', 'sofa', 1, 1, '#2a3b55', 'Cadeira'), W - 2, H - 3, 0, null);
+  } else if (cat === 'clinica') {
+    divisoria(W - 7, H - 4, W - 1, H - 4, [[W - 3, H - 4], [W - 5, H - 4]]);
+  }
   // dono 5 nov (bug do banco: «only button to ask for loan»): o que o edifício tem e não ficou em nenhum móvel ganha uma secretária
   const comEstacao = new Set(objetos.flatMap(ob => ob.estacao || []));
   const faltam = todas.filter(t => !comEstacao.has(t));

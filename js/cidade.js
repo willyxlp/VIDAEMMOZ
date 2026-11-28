@@ -501,6 +501,27 @@ const CHAOS = {
 };
 const CORES_PAREDE = ['#e9dcc4', '#f5f1e8', '#f3d36b', '#e9a3b4', '#9ccf9a', '#8fc4e8', '#f0b27a', '#c5a3e0', '#e0313f', '#2a3b55', '#16a3a3', '#5a3a22'];
 
+// planta (divisões) de cada casa, desenhada à mão por tamanho: casa de banho no canto, quartos, cozinha e sala.
+// A porta da rua fica em (W-2, 0): essa zona nunca leva paredes. Cada segmento {a,b,p}: p = quadrados que ficam abertos (portas).
+function plantaDeCasa(casa) {
+  const W = casa.largura, H = casa.fundo, S = (a, b, p) => ({ a, b, p: p || [] });
+  const par = [], sal = [];
+  if (W < 6 || H < 5) return { andares: 1, paredes: [[]], salas: [[]], escada: null };
+  par.push(S([2, 0], [2, 1], [[2, 1]]), S([0, 2], [2, 2]));            // casa de banho (canto sul-oeste)
+  sal.push({ x: 1, y: 1, n: 'Casa de banho' });
+  if (W >= 10 && H >= 8) {
+    const xw = Math.floor(W * 0.45), yh = Math.floor(H / 2) + 1, ym = Math.floor(H / 2) - 1;
+    par.push(S([xw, 0], [xw, H - 1], [[xw, ym], [xw, ym + 1]]));       // parede mestra: esquerda = cozinha/quarto, direita = sala
+    par.push(S([0, yh], [xw - 1, yh], [[Math.floor(xw / 2), yh]]));     // cozinha | quarto
+    par.push(S([xw + 1, H - 4], [W - 1, H - 4], [[xw + 2, H - 4]]));   // sala | segundo quarto
+    sal.push({ x: xw - 2, y: 1, n: 'Cozinha' }, { x: 1, y: H - 2, n: 'Quarto' }, { x: W - 3, y: 2, n: 'Sala' }, { x: W - 3, y: H - 2, n: 'Quarto 2' });
+  } else if (W >= 8) {
+    const xw = W - 4;
+    par.push(S([xw, 0], [xw, H - 1], [[xw, Math.floor(H / 2)]]));      // quarto | sala e cozinha
+    sal.push({ x: 1, y: H - 2, n: 'Quarto' }, { x: W - 3, y: 3, n: 'Sala e cozinha' });
+  }
+  return { andares: 1, paredes: [par], salas: [sal], escada: null };
+}
 // paredes interiores (planta da casa): devolve os quadrados ocupados por paredes num andar
 function tilesParede(planta, andar) {
   const out = [];
@@ -513,11 +534,12 @@ function tilesParede(planta, andar) {
 }
 function gerarCasa(casa, mobilia, moveis, dono, andar = 0) {
   const W = casa.largura, H = casa.fundo, bloq = new Uint8Array(W * H);
-  const planta = casa.planta || null, andares = planta?.andares || 1;
+  const planta = casa.planta || (casa.planta = plantaDeCasa(casa)), andares = planta?.andares || 1;
   andar = Math.min(andar, andares - 1);
   const objetos = [], ocupado = new Set();
   const dirs = new Map();
-  for (const [x, y, dr] of tilesParede(planta, andar)) { const k = x + ',' + y; dirs.set(k, (dirs.get(k) || '') + dr); }
+  const comMovel = new Set(); mobilia.filter(m => m.x != null && (m.andar || 0) === andar).forEach(m => { const mv = moveis.find(v => v.id === m.movel); if (!mv) return; const ww = m.rot % 2 ? mv.d : mv.w, dd = m.rot % 2 ? mv.w : mv.d; for (let i = m.x; i < m.x + ww; i++) for (let j = m.y; j < m.y + dd; j++) comMovel.add(i + ',' + j); });
+  for (const [x, y, dr] of tilesParede(planta, andar)) { const k = x + ',' + y; if (comMovel.has(k)) continue; dirs.set(k, (dirs.get(k) || '') + dr); }
   for (const [k, dr] of dirs) { const [x, y] = k.split(',').map(Number); if (x < W && y < H) { bloq[y * W + x] = 1; ocupado.add(k); objetos.push({ kind: 'parede', x, y, w: 1, d: 1, h: 34, dir: dr }); } }
   if (planta?.escada) {
     const [ex, ey, ew, ed] = planta.escada;
