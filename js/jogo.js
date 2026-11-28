@@ -1597,6 +1597,7 @@ function anuncioPara(lugar) {
 }
 window.anuncioPara = anuncioPara;
 const imagensOutdoor = new Map();    // url -> Image
+window.adOutdoor = slot => { const ad = adDe(slot); return ad ? { id: ad.id, marca: ad.marca, texto: ad.texto, img: ad.imagem ? imagensOutdoor.get(ad.imagem) : null } : null; };   // o 3D pinta aqui os anúncios
 // 9 nov: outdoors e músicas vêm do catálogo do site (/api/catalogo, guardado na Vercel) — sem pedidos à base; se falhar, lê da base
 async function catalogoSite(campo) {
   if (D[campo]) { const v = D[campo]; delete D[campo]; return v; }   // o do arranque, uma vez
@@ -1896,7 +1897,7 @@ function carregar3D() {
   if (m3dPedido && !temWebGL()) { m3dPedido = false; m3dFalhou = 'Este aparelho/navegador não tem os gráficos 3D (WebGL) ligados.'; }
   if (!m3dPedido || window.M3D || carregar3D._a) return;
   carregar3D._a = true;
-  import('./mundo3d.js?v=f0273b4').catch(e => { console.warn('3D não carregou', e); m3dPedido = false; m3dFalhou = 'O mundo 3D não carregou neste aparelho.'; });
+  import('./mundo3d.js?v=c3f6f1b').catch(e => { console.warn('3D não carregou', e); m3dPedido = false; m3dFalhou = 'O mundo 3D não carregou neste aparelho.'; });
 }
 // interiores incluídos — mundo3d.js já sabe desenhar móveis (mesa, cadeira, balcão, etc.)
 const m3dAtivo = () => m3dPedido && !!window.M3D && !!cena && (cena.tipo === 'bairro' || cena.tipo === 'casa' || cena.tipo === 'interior') && !!eu;

@@ -19,7 +19,7 @@
 
 import * as T from './vendor/three/three.min.js';
 import { MODELOS, predio, pessoaRig, QUALIDADE, animal3d } from './modelos3d.js';
-import { criarTransito } from './transito3d.js?v=3129612';
+import { criarTransito } from './transito3d.js?v=aed73f0';
 import { arredores } from './arredores3d.js?v=88df5ac';
 
 QUALIDADE.folhas = 0.1; QUALIDADE.seg = 0.35;   // leve para telemóveis
@@ -365,7 +365,7 @@ function por(o, x, y, rot = 0, obj = null) {
 function limpar() {
   if (transito) { raiz.remove(transito.grupo); transito.grupo.children.forEach(im => im.dispose?.()); transito = null; }
   for (const o of estaticos) { raiz.remove(o); if (!o.userData.proto) deitarFora(o); }
-  estaticos.length = 0; pickaveis.length = 0;
+  estaticos.length = 0; pickaveis.length = 0; outdoors3d.length = 0;
   lampadas.length = 0; vidros.length = 0;
   for (const [p, e] of pessoas) { raiz.remove(e.g); deitarFora(e.g); pessoas.delete(p); }
 }
@@ -682,24 +682,72 @@ function _makeCarro(o) {
   return g;
 }
 
+/* ── outdoors: painel de duas faces com o anúncio do jogo (imagem ou marca) ─ 28 nov ── */
+const outdoors3d = [];
+const PW = 1024, PH = 398;                                        // mesma proporção do painel 2D (360×140)
+function _hashTxt(t) { let h = 7; for (const c of String(t)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
+function _pintarAnuncio(c, ad) {
+  const g = c.getContext('2d'); g.clearRect(0, 0, PW, PH);
+  const cabe = (txt, peso, tam, y, cor, max = PW - 120) => { do { g.font = `${peso} ${tam}px Figtree, Inter, sans-serif`; tam -= 3; } while (g.measureText(txt).width > max && tam > 14); g.fillStyle = cor; g.fillText(txt, PW / 2, y); };
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  const img = ad?.img;
+  if (img && img.complete && img.naturalWidth) {                  // imagem do anunciante: cobre o painel todo
+    const k = Math.max(PW / img.naturalWidth, PH / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k;
+    try { g.drawImage(img, (PW - w) / 2, (PH - h) / 2, w, h); } catch { }
+  } else if (ad) {                                                // só a marca: cartaz com cores da marca
+    const h = _hashTxt(ad.marca) % 360, gr = g.createLinearGradient(0, 0, PW, PH);
+    gr.addColorStop(0, `hsl(${h},78%,46%)`); gr.addColorStop(1, `hsl(${(h + 38) % 360},82%,30%)`);
+    g.fillStyle = gr; g.fillRect(0, 0, PW, PH);
+    g.fillStyle = 'rgba(255,255,255,.10)'; for (let i = -2; i < 9; i++) { g.beginPath(); g.moveTo(i * 150, PH); g.lineTo(i * 150 + 90, PH); g.lineTo(i * 150 + 330, 0); g.lineTo(i * 150 + 240, 0); g.fill(); }
+    g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(60, 292, PW - 120, 4);
+    cabe(ad.marca, 900, ad.texto ? 150 : 190, ad.texto ? 175 : 235, '#ffffff');
+    if (ad.texto) cabe(ad.texto, 600, 62, 275, 'rgba(255,255,255,.95)');
+  } else {                                                        // livre: convite a anunciar
+    g.fillStyle = '#ffcb00'; g.fillRect(0, 0, PW, PH);
+    g.fillStyle = '#1c1405'; for (let i = 0; i < 14; i++) { g.beginPath(); g.moveTo(i * 78, 0); g.lineTo(i * 78 + 38, 0); g.lineTo(i * 78 - 20, 34); g.lineTo(i * 78 - 58, 34); g.fill(); g.beginPath(); g.moveTo(i * 78 + 38, PH); g.lineTo(i * 78 + 76, PH); g.lineTo(i * 78 + 18, PH - 34); g.lineTo(i * 78 - 20, PH - 34); g.fill(); }
+    cabe('ANUNCIA AQUI', 900, 150, 188, '#1c1405');
+    cabe('A tua marca vista por toda a cidade', 700, 52, 262, '#3a2a05');
+    cabe('vidaemmoz · /anunciar', 600, 34, 332, 'rgba(28,20,5,.75)');
+  }
+  g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(PW - 188, PH - 40, 188, 40); g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '600 22px Figtree, Inter, sans-serif'; g.textAlign = 'center'; g.fillText('PUBLICIDADE', PW - 94, PH - 13);
+}
 function _makeOutdoor(o) {
-  const g = new T.Group();
-  const w = o.w || 2, d = o.d || 0.3;
-  const corFundo = o.cor || '#1a3a6a';
-  const matPoste = new T.MeshStandardMaterial({ color: '#777', metalness: 0.5, roughness: 0.5 });
-  const matPainel = new T.MeshStandardMaterial({ color: corFundo, roughness: 0.5 });
-  const matPainelFace = new T.MeshStandardMaterial({ color: '#ffe9a0', roughness: 0.4, emissive: 0xffe9a0, emissiveIntensity: 0.05 });
-  // poste vertical
-  const poste = new T.Mesh(new T.CylinderGeometry(0.055, 0.07, 3.2, 8), matPoste);
-  poste.rotation.x = Math.PI / 2; poste.position.set(w / 2, d / 2, 1.6); g.add(poste);
-  // painel
-  const painel = new T.Mesh(new T.BoxGeometry(w, 0.1, w * 0.55), matPainel);
-  painel.position.set(w / 2, d / 2, 2.9); painel.castShadow = true; g.add(painel);
-  // face do outdoor (ligeiramente em frente)
-  const face = new T.Mesh(new T.BoxGeometry(w - 0.1, 0.02, (w - 0.1) * 0.55), matPainelFace);
-  face.position.set(w / 2, d / 2 - 0.06, 2.9); g.add(face);
+  const g = new T.Group(), w = o.w || 2, d = o.d || 1, cx = w / 2, cy = d / 2;
+  const aco = new T.MeshStandardMaterial({ color: 0x8b9096, metalness: 0.7, roughness: 0.38 });
+  const escuro = new T.MeshStandardMaterial({ color: 0x1b1c20, roughness: 0.5, metalness: 0.3 });
+  const betao = new T.MeshStandardMaterial({ color: 0xb7b2a8, roughness: 0.95 });
+  const caixa = (bw, bd, bh, mat, x, y, z) => { const m = new T.Mesh(new T.BoxGeometry(bw, bd, bh), mat); m.position.set(x, y, z + bh / 2); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
+  caixa(1.5, 0.62, 0.16, betao, cx, cy, 0);                                            // base de betão
+  for (const dx of [-0.5, 0.5]) { const p = new T.Mesh(new T.CylinderGeometry(0.065, 0.085, 2.2, 10), aco); p.rotation.x = Math.PI / 2; p.position.set(cx + dx, cy, 1.26); p.castShadow = true; g.add(p); }
+  const PY = 2.52, wP = 1.92, hP = wP * PH / PW;
+  caixa(wP + 0.14, 0.16, hP + 0.14, escuro, cx, cy, PY - hP / 2 - 0.07);                // caixa/moldura do painel
+  caixa(wP + 0.2, 0.34, 0.05, aco, cx, cy, PY - hP / 2 - 0.12);                          // passadiço de manutenção
+  caixa(wP + 0.14, 0.2, 0.07, escuro, cx, cy, PY + hP / 2 + 0.05);                       // cornija
+  const c = document.createElement('canvas'); c.width = PW; c.height = PH;
+  const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8;
+  tex.wrapS = T.RepeatWrapping; tex.repeat.x = -1; tex.offset.x = 1;      // o mundo está espelhado (x↔y): desespelha o texto
+  const mat = new T.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.18, roughness: 0.6 });
+  const geo = new T.PlaneGeometry(wP, hP);
+  const frente = new T.Mesh(geo, mat); frente.rotation.x = Math.PI / 2; frente.position.set(cx, cy - 0.081, PY); g.add(frente);          // face para -y
+  const costas = new T.Mesh(geo, mat); costas.rotation.x = Math.PI / 2; costas.position.set(0, -0.081, 0);   // face para +y (grupo virado 180°)
+  const gc = new T.Group(); gc.position.set(cx, cy, PY); gc.rotation.z = Math.PI; gc.add(costas); g.add(gc);
+  const luz = new T.MeshStandardMaterial({ color: 0xfff3c4, emissive: 0xffc864, emissiveIntensity: 0 }); luz.userData.lampada = true;
+  for (const lado of [-1, 1]) for (const dx of [-0.6, 0, 0.6]) {                         // 3 projetores por face
+    const braco = new T.Mesh(new T.CylinderGeometry(0.015, 0.015, 0.3, 6), aco); braco.rotation.x = Math.PI / 2; braco.position.set(cx + dx, cy + lado * 0.2, PY + hP / 2 + 0.17); g.add(braco);
+    const foco = new T.Mesh(new T.BoxGeometry(0.16, 0.08, 0.06), luz); foco.position.set(cx + dx, cy + lado * 0.36, PY + hP / 2 + 0.2); g.add(foco);
+  }
+  outdoors3d.push({ o, c, mat, tex, chave: null });
   return g;
 }
+function _atualizarOutdoors(noite) {
+  for (const e of outdoors3d) {
+    e.mat.emissiveIntensity = 0.18 + 0.5 * (noite || 0);
+    if (_fr % 20) continue;
+    const ad = window.adOutdoor?.(e.o.slot) || null, chave = ad ? `${ad.id}|${ad.img && ad.img.complete && ad.img.naturalWidth ? 1 : 0}` : 'livre';
+    if (chave !== e.chave) { e.chave = chave; _pintarAnuncio(e.c, ad); e.tex.needsUpdate = true; }
+  }
+}
+let _fr = 0;
 
 /* ── móveis de interior ──────────────────────────────────────── */
 function _makeMovel(o) {
@@ -1202,6 +1250,7 @@ function quadro(o) {
 
   atualizarCamara(w, h, o.cam.z, o.eu);
   sincronizarPessoas(o.lista, o.eu);
+  _fr++; _atualizarOutdoors(o.noite);
   { const ag = performance.now(), dt = _tT ? (ag - _tT) / 1000 : 0; _tT = ag; if (transito) transito.atualizar(dt, o.lista); }
   renderer.render(cena3, camara);
 

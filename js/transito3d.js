@@ -35,8 +35,12 @@ export function criarTransito(T, cena, criarModelo, opcoes = {}) {
   for (const e of verticais) {
     faixas.push({ eixo: 'v', c: e + 0.5, dir: 1, min: -MARGEM, max: H + MARGEM, cars: [] }, { eixo: 'v', c: e + 1.5, dir: -1, min: -MARGEM, max: H + MARGEM, cars: [] });
   }
+  // faixas ocupadas por veículos parados (a chapa na paragem): não leva trânsito
+  const parados = (cena.objetos || []).filter(o => o.kind === 'carro' && o.tipo === 'candongueiro');
+  const ocupada = f => f.eixo === 'v' && parados.some(o => Math.abs(f.c - (o.x + 0.5)) < 0.2 && o.y + 2 > f.min && o.y < f.max);
   const carros = [];
   for (const f of faixas) {
+    if (ocupada(f)) continue;
     const len = f.max - f.min, n = Math.floor(len / espaco) + (rnd() < 0.2 ? 1 : 0);
     for (let i = 0; i < n; i++) {
       const c = { f, s: (i + rnd() * 0.6) * (len / n), v: 0, vmax: 2.4 + rnd() * 1.3, m: Math.floor(rnd() * MODELOS_TRANSITO.length), x: 0, y: 0 };
