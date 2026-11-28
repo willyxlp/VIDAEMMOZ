@@ -91,7 +91,7 @@ async function renderMensagens(body) {
       ${s.estado === 'novo' ? `<div class="acoes"><button class="btn sm ${s.tipo === 'kixikila' ? '' : 'ghost'}" data-sms="${s.id}" data-r="pagar">${s.tipo === 'kixikila' ? 'Entrar' : 'Enviar'} ${fmtMt(s.valor)}</button><button class="btn sm ghost" data-sms="${s.id}" data-r="ignorar">Apagar</button>${s.tipo !== 'kixikila' ? `<button class="btn sm red" data-sms="${s.id}" data-r="denunciar">Denunciar</button>` : ''}</div>` : `<div class="est">${s.tipo === 'kixikila' && s.estado === 'pago' ? '⏳ Entraste. O pagamento chega daqui a 1 dia.' : est[s.estado] || ''}</div>`}
     </div>`).join('')}</div>`;
   body.querySelectorAll('[data-sms]').forEach(b => b.onclick = async () => {
-    const s = smsLista.find(x => x.id === +b.dataset.sms);
+    const s = smsLista.find(x => String(x.id) === b.dataset.sms);
     if (b.dataset.r === 'pagar' && !await perguntar(`Mandar ${fmtMt(s.valor)} para "${s.remetente}"?`)) return;
     b.disabled = true; const r = await acao('responder_sms', { p_id: s.id, p_acao: b.dataset.r }); b.disabled = false;
     if (r) renderMensagens(body);
@@ -128,6 +128,10 @@ function ligarCrime(el, depois) {
     b.disabled = true; const r = await acao('policia', { p_acao: b.dataset.policia }); b.disabled = false;
     if (r) depois && depois();
   });
+  el.querySelectorAll('[data-dica]').forEach(b => b.onclick = async () => {
+    b.disabled = true; const r = await acao('dica_agentes'); b.disabled = false;
+    if (r?.agentes) sheet(`<h3>🗣️ ${esc(tr('O que se diz da polícia'))}</h3><div class="list">${r.agentes.map(a => `<div class="row"><span class="e">👮</span><div class="t"><b>${esc(a.nome)}</b><small>${esc(a.dica)}</small></div></div>`).join('')}</div><p class="m">${esc(tr('Informação de rua: pode estar errada.'))}</p>`);
+  });
   el.querySelectorAll('[data-cadeia]').forEach(b => b.onclick = async () => {
     b.disabled = true; const r = await acao('cadeia', { p_acao: b.dataset.cadeia }); b.disabled = false;
     if (r) { if (b.dataset.cadeia === 'trabalhar') eu.fala = { txt: '🔨', ate: performance.now() + 2000 }; if (b.dataset.cadeia === 'cartas') eu.fala = { txt: '🃏', ate: performance.now() + 2000 }; depois && depois(); }
@@ -149,6 +153,7 @@ function policiaHTML() {
   const p = Math.round(J.procurado || 0);
   return `<div class="sec"><h4>👮 Esquadra</h4></div><div class="list">
     <div class="row"><span class="e">📝</span><div class="t"><b>Fazer queixa</b><small>Foste roubado/a ou burlado/a?</small></div><button class="btn sm" data-abrir-justica>Abrir</button></div>
+    <div class="row"><span class="e">🗣️</span><div class="t"><b>Perguntar pelos agentes</b><small>Um conhecido diz quem aceita «ajudas» e quem não. Pode estar enganado.</small></div><button class="btn sm ghost" data-dica>${fmtMt(140)}</button></div>
     <div class="row ${p ? '' : 'lock'}"><span class="e">🙋</span><div class="t"><b>Entregar-me</b><small>${p ? (p < 30 ? 'Pagas uma multa e fica resolvido.' : 'Tens mandado: 1 h de cadeia em vez de muito mais.') : 'Ninguém te procura.'}</small></div><button class="btn sm ghost" data-policia="entregar" ${p ? '' : 'disabled'}>Ir</button></div>
     <div class="row ${J.cadastro ? '' : 'lock'}"><span class="e">⚖️</span><div class="t"><b>Pagar a multa no tribunal</b><small>Limpa o cadastro dentro da lei, sem risco: ${fmtMt(14000 * (J.cadastro || 0))}.</small></div><button class="btn sm" data-policia="limpar_legal" ${J.cadastro ? '' : 'disabled'}>Pagar</button></div>
     <div class="row ${J.cadastro ? '' : 'lock'}"><span class="e">🤫</span><div class="t"><b>"Limpar" o cadastro</b><small>Um despachante faz o processo desaparecer… se não for uma armadilha.</small></div><button class="btn sm red" data-policia="limpar" ${J.cadastro ? '' : 'disabled'}>${J.cadastro ? fmtMt(3600 * J.cadastro) : 'Limpo'}</button></div>
