@@ -1806,11 +1806,14 @@ function desenhaOutdoor(o, noite, ctx = cv.getContext('2d')) {
   caixa(ctx, x + 1.59, y + 0.52, 0.09, 0.09, 42, '#4a4a4a');
   caixa(ctx, x + 0.04, y + 0.38, 1.92, 0.12, 36, '#1d1d1d', 42);
   const yf = y + 0.5, x0 = x + 0.1, larg = 1.8, alto = 30, topo = 42 + 33;
-  const [ox, oy] = iso(x0, yf, topo);
-  const ux = TW / 2 * larg, uy = TH / 2 * larg;
+  // a base do painel vem do iso() (que já conta com a rotação da vista): antes usava a inclinação fixa e, com a vista rodada, o cartaz ficava torto
+  const A = iso(x0, yf, topo), B = iso(x0 + larg, yf, topo), visivel = iso(x0, yf + 1, topo)[1] > A[1];   // visível = a face +y está virada para a câmara
+  const [ox, oy, ux, uy] = B[0] >= A[0] ? [A[0], A[1], B[0] - A[0], B[1] - A[1]] : [B[0], B[1], A[0] - B[0], A[1] - B[1]];   // o texto lê-se sempre da esquerda para a direita
   const ad = adDe(o.slot), img = ad?.imagem && imagensOutdoor.get(ad.imagem);
   ctx.save();
-  if (img && img.complete && img.naturalWidth) {
+  if (!visivel) {   // vista por trás: chapa metálica sem anúncio
+    poly(ctx, [[ox, oy], [ox + ux, oy + uy], [ox + ux, oy + uy + alto], [ox, oy + alto]], '#2b2c31');
+  } else if (img && img.complete && img.naturalWidth) {
     ctx.transform(ux / img.naturalWidth, uy / img.naturalWidth, 0, alto / img.naturalHeight, ox, oy);
     ctx.drawImage(img, 0, 0);
   } else {
@@ -1836,7 +1839,7 @@ function desenhaOutdoor(o, noite, ctx = cv.getContext('2d')) {
   // moldura e, à noite, os holofotes
   naFaceY(ctx, x0 - 0.02, yf + 0.001, larg + 0.04, 0, 0.03, topo - alto, topo, '#111');
   naFaceY(ctx, x0 - 0.02, yf + 0.001, larg + 0.04, larg + 0.01, larg + 0.04, topo - alto, topo, '#111');
-  if (noite) {
+  if (noite && visivel) {
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.18;
     poly(ctx, [iso(x0, yf, topo + 6), iso(x0 + larg, yf, topo + 6), iso(x0 + larg, yf, topo - alto), iso(x0, yf, topo - alto)], '#fff2b0');
     ctx.restore();
