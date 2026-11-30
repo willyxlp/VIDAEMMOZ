@@ -94,7 +94,7 @@ function desenharLojaModa(v, st) {
   const fundo = st.modo === 'loja' ? ` style="background-image:url(img/lojas/loja_moda.webp)"` : '';
   v.innerHTML = `<div class="lm-fundo"${fundo}></div>
     <div class="lm-topo"><div><b>${esc(titulo)}</b><small>${esc(sub)}</small></div><button class="btn ghost sm" data-fechar-moda>✕</button></div>
-    <div class="lm-palco"><canvas id="lmPv" width="260" height="330"></canvas>
+    <div class="lm-palco"><canvas id="lmPv" width="520" height="660"></canvas>
       ${sel && sel.descricao ? `<div class="lm-info"><b>${esc(nomePeca(sel))}</b><small>${esc(descPeca(sel.descricao))}</small>${sel.tendencia ? `<small class="lm-tend">${esc(tr(TENDENCIA_TXT[sel.tendencia]))}${sel.etiqueta ? ' · ' + esc(tr(sel.etiqueta === 'pratico' ? 'Prático' : 'Extravagante')) : ''}</small>` : ''}</div>` : ''}</div>
     ${abas}
     <div class="lm-barra">
@@ -103,7 +103,7 @@ function desenharLojaModa(v, st) {
       <button class="lm-seta" data-seta="1" ${st.i >= max ? 'disabled' : ''}>›</button>
     </div>
     <div class="lm-acoes">${st.modo === 'loja' ? `<button class="btn ghost" data-ir-casa>👗 ${esc(tr('O meu guarda-roupa'))}</button>` : ((MODA.colecoes || []).length ? `<button class="btn ghost" data-ir-loja>🛍️ ${esc(tr('Voltar à loja'))}</button>` : '')}${acaoBtn}</div>`;
-  registarPreview('lmPv', st.ap); if (!previewAnim) animarPreview();
+  modeloAnimar(document.getElementById('lmPv'), st.ap);
   v.querySelector('[data-fechar-moda]').onclick = () => v.remove();
   v.querySelectorAll('[data-seta]').forEach(b => b.onclick = () => { st.i = Math.max(0, Math.min(max, st.i + Number(b.dataset.seta) * N)); desenharLojaModa(v, st); });
   v.querySelectorAll('[data-aba]').forEach(b => b.onclick = () => { st.tab = b.dataset.aba; st.i = 0; st.sel = null; desenharLojaModa(v, st); });
@@ -116,9 +116,9 @@ function desenharLojaModa(v, st) {
     }
     st.sel = p.id;
     const manter = { acess: st.ap.acess || J.aparencia?.acess || [] };
-    if (p.base) { st.ap = { ...(J.aparencia || {}), ...manter, roupa: p.base, camisa: p.visual.camisa, calca: p.visual.calca }; delete st.ap.peca; }
-    else if (p.visual) st.ap = { ...(J.aparencia || {}), ...manter, roupa: p.visual.roupa, camisa: p.visual.camisa, calca: p.visual.calca, peca: p.id };
-    else { st.ap = { ...(J.aparencia || {}), ...manter }; delete st.ap.peca; if (J.aparencia?.peca || (J.aparencia?.roupa || 0) > 1) { st.ap.roupa = 0; st.ap.camisa = '#e0313f'; st.ap.calca = '#2a3b55'; } }
+    if (p.base) { st.ap = { ...(J.aparencia || {}), ...manter, roupa: p.base, camisa: p.visual.camisa, calca: p.visual.calca }; delete st.ap.peca; delete st.ap.estilo; }
+    else if (p.visual) st.ap = { ...(J.aparencia || {}), ...manter, roupa: p.visual.roupa, camisa: p.visual.camisa, calca: p.visual.calca, peca: p.id, estilo: p.visual.n?.p };
+    else { st.ap = { ...(J.aparencia || {}), ...manter }; delete st.ap.peca; delete st.ap.estilo; if (J.aparencia?.peca || (J.aparencia?.roupa || 0) > 1) { st.ap.roupa = 0; st.ap.camisa = '#e0313f'; st.ap.calca = '#2a3b55'; } }
     desenharLojaModa(v, st);
   });
   v.querySelector('[data-ir-casa]')?.addEventListener('click', () => { st.modo = 'casa'; st.tab = 'roupa'; st.i = 0; st.sel = null; v.className = 'loja-moda casa'; st.ap = { ...(J.aparencia || {}) }; desenharLojaModa(v, st); });
