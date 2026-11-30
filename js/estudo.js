@@ -4,7 +4,7 @@ const PERICIA_NOME = { ingles: 'Inglês', informatica: 'Informática', lideranca
 async function estudoPainel(el, opts = {}) {
   if (!el) return;
   el.innerHTML = `<p class="m">${esc(tr('A carregar…'))}</p>`;
-  const { data: P, error } = await sb.rpc('univ_painel');
+  const [{ data: P, error }, { data: BOL }] = await Promise.all([sb.rpc('univ_painel'), opts.univ ? { data: [] } : sb.rpc('univ_boletim')]);
   if (error || !P) { el.innerHTML = `<p class="m">${esc(tr('Esta parte ainda está a ser instalada no servidor. Tenta mais tarde!'))}</p>`; return; }
   const depois = () => estudoPainel(el, opts);
   const ativa = P.ativa, filtro = opts.univ || null;
@@ -15,12 +15,20 @@ async function estudoPainel(el, opts = {}) {
     const u = UNIVS[ativa.univ] || {};
     h += `<div class="list"><div class="row mine"><div class="t"><b>${esc(ativa.nome || ativa.curso)} · ${esc(GRAU_NOME[ativa.grau] || ativa.grau)}</b>
       <small>${esc(u.nome || ativa.univ)} · ${esc(tr('Semestre'))} ${ativa.semestre + 1}/${ativa.total_semestres} · ${esc(tr('Aulas'))} ${ativa.aulas}/3${ativa.media != null ? ' · ' + esc(tr('Média')) + ' ' + ativa.media : ''}${ativa.bolsa ? ' · 🏅 ' + esc(tr('Bolsa −50%')) : ''}${ativa.reprovacoes ? ' · ' + esc(tr('Reprovações')) + ' ' + ativa.reprovacoes : ''}</small>
+      <div class="lbl"><span>🧠 ${esc(tr('Confiança'))} ${ativa.confianca}% · +${ativa.bonus_confianca} ${esc(tr('pontos no exame'))}</span><span class="price">${esc(tr('Chance de passar'))}: ${ativa.chance_exame}%</span></div><div class="meter"><u style="left:0;width:${ativa.confianca}%;background:var(--green)"></u></div>
+      <small>${esc(tr('A chance sobe com estudo em casa, descanso, barriga cheia e pouco stress. Cursos difíceis (Medicina, Direito, Engenharia) e mestrados são mais duros.'))}</small>
       <small>📍 ${esc(bairro(ativa.cfg.bairro)?.nome || '')} · ${esc(tr('Aula'))} ${fmtMt(ativa.custo_aula)} (${esc(tr('à distância'))} −25%)</small></div></div>
       <div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">
       <button class="btn sm" data-eaula="0" ${ativa.aulas >= 3 ? 'disabled' : ''}>📚 ${esc(tr('Aula presencial'))}</button>
       <button class="btn sm ghost" data-eaula="1" ${ativa.aulas >= 3 || P.sem_luz ? 'disabled' : ''}>💻 ${esc(tr(P.sem_luz ? 'Sem luz' : 'À distância'))}</button>
+      <button class="btn sm ghost" data-eestudar ${ativa.confianca >= 100 || ativa.estudos_hoje >= 4 ? 'disabled' : ''}>📖 ${esc(tr('Estudar em casa'))} ${ativa.estudos_hoje}/4</button>
       <button class="btn sm" data-eexame ${ativa.aulas < 3 ? 'disabled' : ''}>📝 ${esc(tr('Exame'))} · 60 MT</button>
       <button class="btn sm red" data-edesistir>${esc(tr('Desistir'))}</button></div></div>`;
+  }
+  if ((BOL || []).length) {
+    h += `<div class="sec"><h4>📋 ${esc(tr('Boletim de notas'))}</h4></div><div class="list">${BOL.map(m => `<div class="row ${m.estado === 'ativa' ? 'mine' : ''}"><div class="t"><b>${esc(m.nome || CURSOS[m.curso] || m.curso)} · ${esc(GRAU_NOME[m.grau] || m.grau)}</b>
+      <small>${esc((UNIVS[m.univ] || {}).nome || m.univ)} · ${m.estado === 'concluida' ? '🎓 ' + esc(tr('Concluído')) : m.estado === 'desistiu' ? esc(tr('Desistiu')) : esc(tr('A decorrer'))} · ${esc(tr('Média'))} ${m.media ?? '—'}${m.reprovacoes ? ' · ' + esc(tr('Reprovações')) + ' ' + m.reprovacoes : ''}</small>
+      <small>${(m.historico || []).length ? m.historico.map(x => `<span style="color:${x.passou ? (x.nota >= 15 ? 'var(--gold)' : 'var(--green)') : 'var(--red)'}">S${x.sem}: ${x.nota}${x.passou ? '' : ' ✗'}</span>`).join(' · ') : esc(tr('Ainda sem exames'))}</small></div></div>`).join('')}</div>`;
   }
   if ((P.diplomas || []).length) {
     h += `<div class="sec"><h4>📜 ${esc(tr('Diplomas'))}</h4></div><div class="list">${P.diplomas.map(d => `<div class="row"><div class="t"><b>${esc(GRAU_NOME[d.grau] || d.grau)} · ${esc(CURSOS[d.curso] || d.curso)}</b><small>${esc((UNIVS[d.univ] || {}).nome || d.univ)} · ${esc(tr('Média'))} ${d.nota}/20</small></div></div>`).join('')}</div>`;
@@ -53,6 +61,7 @@ async function estudoPainel(el, opts = {}) {
   el.innerHTML = h;
   const faz = async (fn, args) => { const r = await acao(fn, args); if (r) depois(); };
   el.querySelectorAll('[data-eaula]').forEach(b => b.onclick = () => faz('univ_aula', { p_online: b.dataset.eaula === '1' }));
+  el.querySelectorAll('[data-eestudar]').forEach(b => b.onclick = () => faz('univ_estudar'));
   el.querySelectorAll('[data-eexame]').forEach(b => b.onclick = () => faz('univ_exame'));
   el.querySelectorAll('[data-edesistir]').forEach(b => b.onclick = async () => { if (await perguntar(tr('Desistir do curso? Os semestres feitos ficam guardados.'))) faz('univ_desistir'); });
   el.querySelectorAll('[data-eadm]').forEach(b => b.onclick = () => { const [u, c] = b.dataset.eadm.split('|'); faz('univ_admissao', { p_univ: u, p_curso: c }); });
