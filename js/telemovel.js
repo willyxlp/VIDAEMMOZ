@@ -28,7 +28,7 @@ const APPS = [
   { id: 'loja', ic: 'loja', tom: 'g', n: 'Loja', e: '🛒', c: ['#ff9a6b', '#cc092f'] },
   { id: 'ouro', ic: 'ouro', tom: 'g', n: 'Ouro', e: '🪙', c: ['#ffe27a', '#c9962a'] },
   { id: 'radio', ic: 'radio', tom: 'k', n: 'Rádio', e: '📻', c: ['#c08cff', '#3b1f4a'] },
-  { id: 'lavras', ic: 'lavras', tom: 'k', n: 'Lavras', e: '🌱', c: ['#b0dc6b', '#4f8a2a'] },
+  { id: 'lavras', ic: 'lavras', tom: 'k', n: 'Machambas', e: '🌱', c: ['#b0dc6b', '#4f8a2a'] },
   { id: 'sorte', ic: 'sorte', tom: 'k', n: 'Sorte', e: '🎲', c: ['#c08cff', '#6a2fc0'] },
   { id: 'bandabet', ic: 'sorte', tom: 'k', n: 'BandaBet', e: '⚽', c: ['#ffcb00', '#141012'], teste: true },   // 7 nov: apostas desportivas (primeiro no teste)
   { id: 'ranking', ic: 'ranking', tom: 'g', n: 'Ricos', e: '🏆', c: ['#ffe07b', '#c9962a'] },
@@ -38,7 +38,27 @@ const APPS = [
   { id: 'ajuda', ic: 'ajuda', tom: 'k', n: 'Ajuda', e: '❓', c: ['#b5b5b5', '#5a5a5a'] },
   { id: 'admin', ic: 'admin', tom: 'k', n: 'Admin', e: '🛡️', c: ['#555', '#111'], admin: true },
 ];
-const DOCK = ['objetivos', 'social', 'mensagens', 'noticias'];
+/* ---- Telemóvel v2 (brief 30 nov): apps agrupadas em abas ----
+   Cada grupo abre a 1.ª aba; cada aba é uma «sub» que já existe em abrirTelemovel(). Dock: Mensagens · Mbilu · Carteira · Social. */
+const GRUPOS = {
+  mensagens: { n: 'Mensagens', ic: 'mensagens', tom: 'k', c: ['#7be08a', '#25a244'], tabs: [['mensagens', 'Conversas'], ['grupos', 'Grupos'], ['canal', 'Canais']] },
+  carteira: { n: 'Carteira', ic: 'banco', tom: 'g', c: ['#4fd0e0', '#16768a'], tabs: [['banco', 'Saldo'], ['kumbu', 'Enviar'], ['dolares', 'Câmbio'], ['ouro', 'Ouro']] },
+  eu: { n: 'Perfil', ic: 'eu', tom: 'k', c: ['#6f8cff', '#3b4fb0'], tabs: [['eu', 'Perfil'], ['familia', 'Família'], ['ranking', 'Ricos']] },
+  jornal: { n: 'Jornal', ic: 'jornal', tom: 'k', c: ['#efe6cf', '#7a6a48'], tabs: [['jornal', 'Coroas'], ['mexericos', 'Mexericos'], ['eleicoes_jornal', 'Eleições']] },
+  trabalho: { n: 'Trabalho', ic: 'vagas', tom: 'r', c: ['#9aa0b5', '#4d5266'], tabs: [['vagas', 'Vagas'], ['dinheiro', 'Guia'], ['universidade', 'Estudos']] },
+  negocios: { n: 'Negócios', ic: 'empresas', tom: 'k', c: ['#7387a3', '#2a3b55'], tabs: [['empresas', 'Empresas'], ['lavras', 'Machambas']] },
+  casa: { n: 'Casa', ic: 'imoveis', tom: 'k', c: ['#d9ab7b', '#8a5a2b'], tabs: [['imoveis', 'Imóveis'], ['empregados', 'Empregados']] },
+  saude: { n: 'Saúde', ic: 'saude', tom: 'r', c: ['#ff8fa0', '#d93a50'], tabs: [['saude', 'Estado']] },
+  governo: { n: 'Governo', ic: 'governo', tom: 'k', c: ['#e3cc84', '#8a6d1f'], tabs: [['governo', 'Local'], ['justica', 'Justiça'], ['eleicoes', 'Eleições']] },
+  lazer: { n: 'Lazer', ic: 'sorte', tom: 'k', c: ['#c08cff', '#6a2fc0'], tabs: [['radio', 'Rádio'], ['sorte', 'Sorte'], ['bandabet', 'Apostas']] },
+  loja: { n: 'Loja', ic: 'loja', tom: 'g', c: ['#ff9a6b', '#cc092f'], tabs: [['loja', 'Loja'], ['telemoveis', 'Telemóveis']] },
+  definicoes: { n: 'Definições', ic: 'ajuda', tom: 'k', c: ['#b5b5b5', '#5a5a5a'], tabs: [['conta', 'Conta'], ['aparencia', 'Aparência'], ['ajuda', 'Ajuda']] },
+};
+const SUB_GRUPO = {}; for (const [g, d] of Object.entries(GRUPOS)) for (const [sub] of d.tabs) SUB_GRUPO[sub] = g;
+// ícones do ecrã inicial: grupos + apps soltas (mesmos objetos de APPS para as apps soltas)
+const HOME_IDS = ['eu', 'objetivos', 'noticias', 'jornal', 'trabalho', 'negocios', 'casa', 'loja', 'saude', 'governo', 'lazer', 'definicoes', 'admin'];
+const DOCK = ['mensagens', 'muxima', 'carteira', 'social'];
+const appHome = id => GRUPOS[id] ? { id, ...GRUPOS[id] } : APPS.find(a => a.id === id);
 
 const horaTexto = () => new Date(Date.now() + 7200e3).toISOString().slice(11, 16);   // Maputo = UTC+2
 const dataTexto = () => { try { const t = new Date().toLocaleDateString(typeof lingua !== 'undefined' && lingua !== 'pt' ? lingua : 'pt-MZ', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Maputo' }); return t.charAt(0).toUpperCase() + t.slice(1); } catch { return ''; } };
@@ -61,6 +81,7 @@ function garantirTelefone() {
   }
   v.querySelector('#telefone').dataset.modelo = typeof melhorTelemovel === 'function' ? melhorTelemovel() : '';
   atualizarBarraTel();
+  if (typeof aplicarCascaTel === 'function') aplicarCascaTel();
   return v;
 }
 function fecharTelemovel(viaHistorico) {
@@ -72,12 +93,13 @@ function atualizarBarraTel() {
   const h = document.getElementById('telHora'); if (!h || !J) return;
   h.textContent = horaTexto();
   const b = Math.round(Math.max(0, Math.min(100, J.energia)));
-  document.getElementById('telBat').innerHTML = `<span class="bat"><i style="width:${b}%;background:${b < 20 ? '#ff3b30' : '#fff'}"></i></span>${b}%`;
+  if (typeof aplicarCascaTel === 'function') aplicarCascaTel();
+  document.getElementById('telBat').innerHTML = `<span class="bat"><i style="width:${b}%;background:${b <= 20 ? '#ff3b30' : '#fff'}"></i></span>${b}%`;
 }
 setInterval(() => { if (telAberto) { atualizarBarraTel(); const w = document.querySelector('.widget .hora'); if (w) w.textContent = horaTexto(); } }, 15000);
 
 function iconeApp(a) {
-  const n = a.id === 'social' ? pedidosPendentes.length : a.id === 'noticias' ? naoLidas() : a.id === 'canal' ? (typeof canalNaoLidos === 'function' ? canalNaoLidos() : 0) : a.id === 'mensagens' ? smsNovas : a.id === 'justica' ? (J.detencao ? 1 : 0) : a.id === 'objetivos' ? premiosPorRecolher() : 0;
+  const n = a.id === 'social' ? pedidosPendentes.length : a.id === 'noticias' ? naoLidas() : a.id === 'canal' ? (typeof canalNaoLidos === 'function' ? canalNaoLidos() : 0) : a.id === 'mensagens' ? smsNovas : (a.id === 'justica' || a.id === 'governo') ? (J.detencao ? 1 : 0) : a.id === 'objetivos' ? premiosPorRecolher() : 0;
   return `<button class="icapp" data-app="${a.id}"><span class="ic tom-${a.tom || 'k'}">${icone(a.ic || 'ajuda', 28)}${n ? `<i class="badge">${n > 9 ? '9+' : n}</i>` : ''}</span><span class="nm">${a.n}</span></button>`;
 }
 // LL43 · quantas pessoas jogaram hoje (o servidor só dá o número; atualiza a cada 5 min)
@@ -97,7 +119,7 @@ function telHome() {
   const v = garantirTelefone(), ecra = v.querySelector('.ecra');
   ecra.className = 'ecra home';
   const hb = v.querySelector('.hbTxt'); if (hb) { hb.textContent = 'Fechar o telemóvel'; v.querySelector('.homebar').setAttribute('aria-label', 'Fechar o telemóvel'); }
-  const lista = APPS.filter(a => (!a.admin || J?.admin) && (!a.teste || window.VEL_TESTE) && !DOCK.includes(a.id));
+  const lista = HOME_IDS.map(appHome).filter(a => a && (!a.admin || J?.admin) && (!a.teste || window.VEL_TESTE) && !DOCK.includes(a.id));
   const t = tempoAqui();
   ecra.innerHTML = `<div class="widget">
       <div class="hora">${horaTexto()}</div><div class="data">${esc(dataTexto())}</div>
@@ -108,16 +130,19 @@ function telHome() {
     <div id="telRes"></div>
     ${widgetHoje()}
     <div class="grade">${lista.map(iconeApp).join('')}</div>
-    <div class="dock">${DOCK.map(id => iconeApp(APPS.find(a => a.id === id))).join('')}</div>`;
+    <div class="dock">${DOCK.map(id => iconeApp(appHome(id))).join('')}</div>`;
   ecra.querySelectorAll('[data-app]').forEach(b => b.onclick = () => abrirTelemovel(b.dataset.app));
   if (typeof ligarProcuraTel === 'function') ligarProcuraTel(ecra);
+  if (typeof ligarRelogioTel === 'function') ligarRelogioTel(ecra);
 }
 function telApp(id) {
   const v = garantirTelefone(), ecra = v.querySelector('.ecra');
-  const a = APPS.find(x => x.id === id) || { n: id, ic: 'telefone', tom: 'k' };
+  const gid = SUB_GRUPO[id], g = gid ? GRUPOS[gid] : null;
+  const a = g ? { ...g, id } : APPS.find(x => x.id === id) || { n: id, ic: 'telefone', tom: 'k' };
   ecra.className = 'ecra app' + (typeof ui2 === 'function' && ui2() ? ' ui2 ui2-' + id : '');   // 8 nov: redesenho (9 nov 21:00: para todos)
   { const hb = v.querySelector('.hbTxt'); if (hb) { hb.textContent = 'Ecrã inicial'; v.querySelector('.homebar').setAttribute('aria-label', 'Ecrã inicial'); } }
-  ecra.innerHTML = `<div class="topo tom-${a.tom || 'k'}"><button class="voltar" aria-label="Voltar">${icone('voltar', 24)}</button><span class="t">${icone(a.ic || 'telefone', 20)} ${a.n}</span><span></span></div><div class="app-body" id="telBody"></div>`;
+  ecra.innerHTML = `<div class="topo tom-${a.tom || 'k'}"><button class="voltar" aria-label="Voltar">${icone('voltar', 24)}</button><span class="t">${icone(a.ic || 'telefone', 20)} ${a.n}</span><span></span></div>${g && g.tabs.length > 1 ? `<div class="tel-tabs">${g.tabs.map(([sub, n]) => `<button type="button" data-tab="${sub}" class="${sub === id ? 'on' : ''}">${esc(tr(n))}</button>`).join('')}</div>` : ''}<div class="app-body" id="telBody"></div>`;
+  ecra.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => abrirTelemovel(b.dataset.tab));
   ecra.querySelector('.voltar').onclick = () => abrirTelemovel();
   return ecra.querySelector('.app-body');
 }

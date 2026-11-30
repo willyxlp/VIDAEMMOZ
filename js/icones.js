@@ -163,7 +163,7 @@ if ('serviceWorker' in navigator && !/^(127\.0\.0\.1|localhost)$/.test(location.
   addEventListener('load', () => navigator.serviceWorker.register('/VIDAEMMOZ/sw.js').catch(() => { }));
 
 /* ---------- temas ---------- */
-const TEMAS = [['a', 'Noite de Kizomba'], ['b', 'Samakaka'], ['auto', 'Automático (dia/noite)']];
+const TEMAS = [['a', 'Noite'], ['b', 'Dia'], ['auto', 'Automático (dia/noite)']];
 let temaEscolhido = (() => { try { return localStorage.getItem('vel_tema') || 'a'; } catch { return 'a'; } })();
 const horaTema = () => new Date(Date.now() + 3600e3).getUTCHours();
 const temaEfetivo = () => temaEscolhido === 'auto' ? (horaTema() >= 6 && horaTema() < 18 ? 'b' : 'a') : temaEscolhido;

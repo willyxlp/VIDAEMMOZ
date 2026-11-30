@@ -3241,10 +3241,12 @@ async function abrirTelemovel(sub, extra) {
   if (!J) return;   // 6 nov: saíste (ou a sessão foi para outro aparelho) — nada para mostrar
   document.querySelectorAll('.veil, .tel-modal').forEach(v => v.remove());
   if (!sub) { telSub = null; return telHome(); }
+  if (typeof GRUPOS !== 'undefined' && GRUPOS[sub] && !SUB_GRUPO[sub]) sub = GRUPOS[sub].tabs[0][0];   // v2: ícone de grupo abre a 1.ª aba
   if (sub === 'loja' && telSub !== 'loja' && typeof lojaSecoes !== 'undefined') lojaSecoes = true;   // 8 nov: a loja abre nas secções
   telSub = sub;
   const body = telApp(sub);
   if (telSub === 'tempo') return renderTempo(body);
+  if (typeof renderTel2 === 'function' && await renderTel2(telSub, body)) return;   // v2: conta, aparência, mexericos, eleições
   if (telSub === 'universidade') return renderUniversidade(body);
   if (telSub === 'dinheiro') return renderGuiaDinheiro(body);   // 0gj
   if (telSub === 'empregados') return renderEmpregados(body);
@@ -3309,7 +3311,7 @@ async function abrirTelemovel(sub, extra) {
         ${matchMedia('(pointer:fine)').matches ? `<button class="row" id="bAtalhos" style="text-align:left"><span class="e">⌨️</span><div class="t"><b>${esc(tr('Atalhos de teclado'))}</b><small>${esc(tr('Carrega em ? em qualquer altura'))}</small></div></button>` : ''}
         <div class="row"><span class="e">🌍</span><div class="t"><b>Idioma</b><small>A língua do jogo</small></div>${seletorLinguaHTML()}</div>
         ${temWebGL() ? `<div class="row"><span class="e">🧊</span><div class="t"><b>${tr('Gráficos 3D')}</b><small>${m3dFalhou ? esc(tr(m3dFalhou)) : m3dPedido ? (window.M3D ? tr('Ligado — ruas e casas em 3D, a câmara roda') : tr('A carregar…')) : tr('Desligado — o desenho clássico (mais leve)')}</small></div><button class="btn sm ${m3dPedido ? '' : 'ghost'}" id="b3d">${m3dPedido ? tr('Desligar') : tr('Ligar')}</button></div>` : ''}
-        <div class="row"><span class="e">${icone('tema', 22)}</span><div class="t"><b>Tema</b><small>Noite de Kizomba, Samakaka ou automático</small></div>${seletorTemaHTML()}</div>
+        <div class="row"><span class="e">${icone('tema', 22)}</span><div class="t"><b>Tema</b><small>Noite, Dia ou automático</small></div>${seletorTemaHTML()}</div>
         <a class="row" href="termos.html" target="_blank" rel="noopener" style="text-align:left;color:inherit;text-decoration:none"><span class="e">📜</span><div class="t"><b>Termos e privacidade</b><small>As regras do jogo e o que fazemos com os teus dados</small></div></a>
         <label class="row" style="text-align:left;cursor:pointer"><span class="e">🙈</span><div class="t"><b>${esc(tr('Esconder-me da lista dos mais ricos'))}</b><small>${esc(tr('Ninguém te vê no ranking nem no jornal dos mais ricos'))}</small></div><input type="checkbox" id="bEsconderRicos" ${J.esconder_ricos ? 'checked' : ''} style="width:22px;height:22px"></label>
         <button class="row" id="bNome" style="text-align:left"><span class="e">🪪</span><div class="t"><b>Mudar o nome</b><small>Uma vez por semana</small></div></button>
@@ -3422,7 +3424,7 @@ async function abrirTelemovel(sub, extra) {
       <div data-tr-html class="ev bom">📈 Trabalha para ganhar reputação, estuda na Universidade (Baixa) e sobe de categoria — cada nível de cargo paga +25%.</div>
       <div data-tr-html class="ev">👥 Toca noutros jogadores para conversar, elogiar, dar presentes, enviar kumbu ou visitar a casa deles. A amizade sobe com cada conversa.</div>
       <div data-tr-html class="ev">💞 Podes <b>namoriscar</b> e pedir em <b>namoro</b> quem quiseres — quanto mais se conhecem, mais fácil é. Para <b>casar</b> têm de namorar primeiro; o alambamento custa 7.100 MT. Pedidos e fofocas ficam em 📱 → Social.</div>
-      <div data-tr-html class="ev">🌹 Toca em alguém → <b>Convidar para sair</b>: praia, Marginal, kizomba, cinema ou jantar. Quem convida paga.</div>
+      <div data-tr-html class="ev">🌹 Toca em alguém → <b>Convidar para sair</b>: praia, Costa do Sol, marrabenta, cinema ou jantar. Quem convida paga.</div>
       <div data-tr-html class="ev renda">💍 Casados podem <b>morar juntos</b> (📱 → Perfil → Mudar para a casa…), decorar a mesma casa e ter uma <b>conta do casal</b>. No divórcio, a conta é dividida ao meio e quem se mudou volta a ficar sem casa.</div>
       <div data-tr-html class="ev bom">👶 Casais podem <b>ter um bebé</b> (toca no teu par → Ter um bebé) e qualquer pessoa com casa pode <b>adotar</b>. Os filhos crescem 1 ano por semana: brinca com eles, ajuda nos trabalhos de casa e paga a escola.</div>
       <div data-tr-html class="ev">💪 <b>Forma física</b>: ginásio (Costa do Sol, Sommerschield), corrida (Marginal da Baixa, praia da Costa do Sol) ou treinos da equipa. Quem está em forma recupera energia mais depressa e vive mais anos.</div>

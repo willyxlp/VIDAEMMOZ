@@ -79,7 +79,7 @@ async function renderGoverno(body) {
 
   if (e) {
     const npcPts = e.npc_votos;
-    h += `<div class="sub2">🗳️ Eleições · fecham ${fecha.toLocaleDateString('pt-PT', { weekday: 'long', timeZone: 'Africa/Maputo' })} às 20h${dias ? ` (${dias} dia${dias > 1 ? 's' : ''})` : ''}</div>
+    h += `<div class="sub2" id="elSec">🗳️ Eleições · fecham ${fecha.toLocaleDateString('pt-PT', { weekday: 'long', timeZone: 'Africa/Maputo' })} às 20h${dias ? ` (${dias} dia${dias > 1 ? 's' : ''})` : ''}</div>
       <div class="list">
         <div class="row"><span class="e">🎗️</span><div class="t"><b>${esc(e.npc_nome)}</b><small>${esc(partidoDe(e.npc_nome) || 'Independente')} · ${npcPts} voto${npcPts === 1 ? '' : 's'} de jogadores (e os apoiantes do partido)</small></div>${jaVotei ? '' : '<button class="btn sm ghost" data-votar="">Votar</button>'}</div>
         ${cands.map(c => `<div class="row ${c.jogador_id === uid ? 'mine' : ''}"><span class="e">🙋</span><div class="t"><b>${esc(c.nome)}</b><small>"${esc(c.lema || '')}" · ${c.votos} voto${c.votos === 1 ? '' : 's'} · 📣 ${c.campanha} apoio</small></div>${jaVotei ? '' : `<button class="btn sm" data-votar="${c.jogador_id}">Votar</button>`}</div>`).join('')}
