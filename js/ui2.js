@@ -541,27 +541,7 @@ function ui2Governo(body, m, e, hp) {
 }
 
 /* ---------- 🎓 Universidade: o teu curso e um botão; depois as universidades ---------- */
-let univSel = null;
-function ui2Universidade(body) {
-  ui2Pilula(body, tr('Estudo {0}/10').replace('{0}', J.estudo));
-  if (univSel) {
-    body.innerHTML = ui2Voltar4('Universidades', UNIVS[univSel].nome) + univHTML(univSel, true) + `<p class="m">📍 ${esc(bairro(UNIVS[univSel].bairro)?.nome || '')} · ${esc(tr('Lá pessoalmente pagas o preço normal (sem os +50%).'))}</p>`;
-    body.querySelector('[data-ui2v]').onclick = () => { univSel = null; ui2Universidade(body); };
-    ligarUniv(body, () => ui2Universidade(body)); return;
-  }
-  const custo = (id, online) => Math.round(360 * (J.estudo + 1) * UNIVS[id].mult * (online ? 1.5 : 1));
-  const minha = J.universidade && UNIVS[J.universidade] ? J.universidade : null;
-  const FOTO = { uan: 'mutamba', isaf: 'maianga', uor: 'talatona', isptec: 'talatona' };
-  body.innerHTML = `<div class="ui2-estado"><span class="ui2-ic" style="--c:#8fa8ff">🎓</span><div><b>${minha ? `${esc(CURSOS[J.curso] || '')} · ${esc(UNIVS[minha].nome)}` : esc(tr('Ainda não estudas'))}</b>
-      <span class="ui2-passos">${Array.from({ length: 10 }, (_, i) => `<i class="${i < J.estudo ? 'on' : ''}"></i>`).join('')}</span><small>${esc(tr(J.estudo >= 10 ? 'Estudo completo!' : 'Cada módulo abre vagas melhores'))} · ${esc(tr('hoje {0}/{1}').replace('{0}', estudoHoje()).replace('{1}', LIMITE_ESTUDO_DIA))}</small></div></div>
-    ${minha && J.estudo < 10 ? `<button class="btn full ui2-grande" data-estudar="${minha}" data-online="1" ${estudoHoje() >= LIMITE_ESTUDO_DIA ? 'disabled' : ''}>${esc(tr('Estudar o módulo {0} · à distância').replace('{0}', J.estudo + 1))}<span>${fmtMt(custo(minha, true))}</span></button>` : ''}
-    <p class="ui2-q">${esc(tr(minha ? 'Ou escolhe outra universidade' : 'Escolhe a universidade'))}</p>
-    <div class="dest-grelha">${Object.entries(UNIVS).map(([id, u]) => ui2Card(`data-univ-sel="${id}"`, `img/bairros/${FOTO[id] || 'mutamba'}.webp`, '🎓', '', u.nome.replace('Universidade ', ''), tr(u.txt.split('.')[0]), `${esc(tr('desde'))} ${fmtMt(custo(id, false))} ›`, id === minha ? ' data-minha' : '')).join('')}</div>
-    <p class="m">${esc(tr('Estuda à distância em qualquer universidade (+50% nas propinas), ou vai lá pessoalmente e paga o preço normal. Mais estudo abre vagas melhores. Mudar de curso não apaga o teu nível de estudo.'))}</p>`;
-  body.querySelectorAll('[data-univ-sel]').forEach(b => b.onclick = () => { univSel = b.dataset.univSel; ui2Universidade(body); body.scrollTop = 0; });
-  ligarUniv(body, () => ui2Universidade(body));
-  ui2Como(body, 'À distância ou lá pessoalmente?');
-}
+function ui2Universidade(body) { renderUniversidade(body); }
 
 /* ---------- 🧹 Empregados: quanto pagas e quem queres ---------- */
 function ui2Empregados(body, meus) {

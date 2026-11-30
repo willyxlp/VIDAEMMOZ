@@ -2415,8 +2415,14 @@ function requisitos(e) {
   const f = [];
   if (J.estudo < e.estudo_min) f.push(tr('estudo') + ' ' + e.estudo_min);
   if (J.reputacao < e.reputacao_min) f.push(tr('reputação') + ' ' + e.reputacao_min);
-  const cr = EMP_CURSOS[e.id] || e.curso_req;
-  if (cr && !cr.some(c => modulosNoCurso(c) >= Math.min(3, Math.max(1, e.estudo_min || 1)))) f.push(tr('curso') + ' ' + cr.map(c => CURSOS[c] || c).join(' / '));
+  const cr = e.curso_req || EMP_CURSOS[e.id];
+  if (cr && e.grau_min) {
+    const dips = (J.diplomas || []).filter(d => cr.includes(d.curso) && (e.grau_min === 'mestrado' ? d.grau === 'mestrado' : true));
+    if (!dips.length) f.push(tr(e.grau_min === 'mestrado' ? 'mestrado' : 'licenciatura') + ' ' + cr.map(c => CURSOS[c] || c).join(' / '));
+    else if (e.media_min && Math.max(...(J.diplomas || []).filter(d => cr.includes(d.curso) && d.grau === 'licenciatura').map(d => d.nota), 0) < e.media_min) f.push(tr('média') + ' ' + e.media_min);
+  } else if (cr && !cr.some(c => modulosNoCurso(c) >= Math.min(3, Math.max(1, e.estudo_min || 1)))) f.push(tr('curso') + ' ' + cr.map(c => CURSOS[c] || c).join(' / '));
+  if (e.pericias_min) for (const [k, v] of Object.entries(e.pericias_min)) if (((J.pericias || {})[k] || 0) < v) f.push(k + ' ' + v);
+  if (e.publico && (J.cadastro || 0) > 0) f.push(tr('sem cadastro criminal'));
   if (e.item_req && !tem(e.item_req)) f.push(tr('ter') + ' ' + tr(D.itens.find(x => x.id === e.item_req)?.nome || e.item_req));
   return f;
 }
@@ -2429,7 +2435,7 @@ function blocoEmprego(e) {
   if (J.emprego === e.id && e.bairros && J.emprego_bairro && J.bairro !== J.emprego_bairro) return `<div class="row">${arteListaHTML('emprego', e.id, e.emoji)}<div class="t"><b>${esc(tr('O teu trabalho'))}: ${esc(e.nome)}</b><small>${esc(tr('O teu posto fica em {0}.').replace('{0}', bairro(J.emprego_bairro)?.nome || J.emprego_bairro))}</small></div><button class="btn sm" data-irtrab>🚐 ${esc(tr('Ir para {0}').replace('{0}', bairro(J.emprego_bairro)?.nome || ''))}</button></div>`;
   if (J.emprego === e.id) return `<div class="row mine">${arteListaHTML('emprego', e.id, e.emoji)}<div class="t"><b>Trabalhas aqui: ${esc(e.nome)}</b><small>+${fmtMt(e.salario)} por turno · −${e.energia} energia</small>${turnosFeitosHTML()}</div><button class="btn sm red" data-a="trabalhar">Trabalhar</button></div>`;
   const f = requisitos(e), atual = J.emprego ? emprego(J.emprego) : null, mesma = atual && atual.pericia && atual.pericia === e.pericia && (J.cargo_nivel || 1) > 1;
-  return `<div class="row ${f.length ? 'lock' : ''}">${arteListaHTML('emprego', e.id, e.emoji)}<div class="t"><b>Vaga: ${esc(e.nome)} · <span style="color:var(--gold)">${fmtMt(e.salario)}</span>/turno</b><small>${esc(e.descricao)}</small>${e.bairros ? `<small>📍 ${esc(nomesBairrosEmp(e))}</small>` : ''}${mesma ? `<small style="color:var(--green)">✨ ${tr('Mesma perícia: entras como')} ${tr(CARGOS[(J.cargo_nivel || 1) - 1])}</small>` : ''}${f.length ? `<small style="color:#ff9b9b">Precisas: ${f.join(', ')}</small>` : ''}</div>${e.bairros && !e.bairros.includes(J.bairro) ? `<button class="btn sm" data-irvaga="${e.id}">🚐 ${esc(tr('Ir para {0}').replace('{0}', bairro(e.bairros[0])?.nome || ''))}</button>` : `<button class="btn sm" data-a="escolher_emprego" data-v="${e.id}" ${f.length ? 'disabled' : ''}>Aceitar</button>`}</div>`;
+  return `<div class="row ${f.length ? 'lock' : ''}">${arteListaHTML('emprego', e.id, e.emoji)}<div class="t"><b>Vaga: ${esc(e.nome)} · <span style="color:var(--gold)">${fmtMt(e.salario)}</span>/turno</b><small>${esc(e.descricao)}</small>${e.bairros ? `<small>📍 ${esc(nomesBairrosEmp(e))}</small>` : ''}${e.horario_ini != null ? `<small>🕒 ${e.horario_ini}h–${e.horario_fim}h</small>` : ''}${e.vagas_max ? `<small>👥 ${e.vagas_max} ${esc(tr('vagas'))}</small>` : ''}${mesma ? `<small style="color:var(--green)">✨ ${tr('Mesma perícia: entras como')} ${tr(CARGOS[(J.cargo_nivel || 1) - 1])}</small>` : ''}${f.length ? `<small style="color:#ff9b9b">Precisas: ${f.join(', ')}</small>` : ''}</div>${e.bairros && !e.bairros.includes(J.bairro) ? `<button class="btn sm" data-irvaga="${e.id}">🚐 ${esc(tr('Ir para {0}').replace('{0}', bairro(e.bairros[0])?.nome || ''))}</button>` : `<button class="btn sm" data-a="escolher_emprego" data-v="${e.id}" ${f.length ? 'disabled' : ''}>Aceitar</button>`}</div>`;
 }
 function cabecaLugar(o) {
   const s = o.spec, b = bairro(J.bairro);
@@ -2609,32 +2615,11 @@ const EMP_CURSOS = { medico: ['medicina'], enfermeiro: ['enfermagem', 'medicina'
 const modulosNoCurso = c => (J.cursos_feitos && J.cursos_feitos[c]) || 0;
 const estudoHoje = () => (J.estudo_dia === hojeMaputo() ? J.estudo_hoje || 0 : 0);
 let cursoEscolhido = {};
-function univHTML(id, online) {
-  const u = UNIVS[id]; if (!u) return '';
-  const meu = J.universidade === id ? J.curso : null, cur = cursoEscolhido[id] || meu || u.cursos[0];
-  const custo = Math.round(360 * (J.estudo + 1) * u.mult * (online ? 1.5 : 1));
-  const vagasCurso = Object.entries(EMP_CURSOS).filter(([, cs]) => cs.includes(cur)).map(([id]) => emprego(id)).filter(Boolean);
-  const feitos = modulosNoCurso(cur), hoje = estudoHoje(), cheio = hoje >= LIMITE_ESTUDO_DIA;
-  return `<div class="sec"><h4>${esc(u.nome)}</h4><span>Estudo: ${J.estudo}/10 · hoje ${hoje}/${LIMITE_ESTUDO_DIA}</span></div><p class="m">${esc(u.txt)}${meu ? ` <span>O teu curso:</span> <b>${esc(CURSOS[meu])}</b>` : ''}</p>
-    <div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px">${u.cursos.map(c => `<button type="button" class="btn sm ${c === cur ? '' : 'ghost'}" data-curso="${c}" data-univ="${id}">${esc(CURSOS[c])}</button>`).join('')}</div>
-    <p class="m" style="margin:0 0 6px">${esc(CURSOS[cur])}: ${feitos} ${feitos === 1 ? 'módulo feito' : 'módulos feitos'}${vagasCurso.length ? ` · abre vagas: ${esc(vagasCurso.map(v => v.nome).join(', '))} (precisa de ${Math.min(3, ...vagasCurso.map(v => Math.max(1, v.estudo_min || 1)))}+ módulos)` : ''}</p>
-    <div class="list"><div class="row">${arteListaHTML('acao', 'univ')}<div class="t"><b>Módulo ${J.estudo + 1}${online ? ' · à distância' : ''}</b><small>${cheio ? 'Hoje já chega: máximo ' + LIMITE_ESTUDO_DIA + ' módulos por dia' : 'Abre vagas melhores · −35 energia · +5 stress'}${online ? ' · +50% no preço' : ' · tens de estar lá'}${['ustm', 'uor', 'isptec'].includes(id) ? ' · +1 reputação' : ''}</small></div>
-    <button class="btn sm" data-estudar="${id}" data-online="${online ? 1 : ''}" ${J.estudo >= 10 || cheio ? 'disabled' : ''}>${fmtMt(custo)}</button></div></div>`;
-}
-function ligarUniv(el, depois) {
-  el.querySelectorAll('[data-curso]').forEach(b => b.onclick = () => { cursoEscolhido[b.dataset.univ] = b.dataset.curso; depois && depois(); });
-  el.querySelectorAll('[data-estudar]').forEach(b => b.onclick = async () => {
-    const id = b.dataset.estudar, u = UNIVS[id], cur = cursoEscolhido[id] || (J.universidade === id ? J.curso : null) || u.cursos[0];
-    if (J.curso && (J.universidade !== id || J.curso !== cur) && !await perguntar(`Mudar para ${CURSOS[cur]} na ${u.nome}? O teu nível de estudo mantém-se.`)) return;
-    b.disabled = true; const r = await acao('estudar', { p_univ: id, p_curso: cur, p_online: !!b.dataset.online }); b.disabled = false;
-    if (r) depois && depois();
-  });
-}
+function univHTML(id) { return `<div data-estudo-painel data-univ="${id || ''}"></div>`; }
+function ligarUniv(el) { el.querySelectorAll('[data-estudo-painel]').forEach(d => { if (!d.dataset.ok) { d.dataset.ok = 1; estudoPainel(d, { univ: d.dataset.univ || null }); } }); }
 function renderUniversidade(body) {
-  if (typeof ui2 === 'function' && ui2()) return ui2Universidade(body);   // 8 nov: redesenho (teste)
-  body.innerHTML = `<p class="m">Estuda à distância em qualquer universidade (+50% nas propinas), ou vai lá pessoalmente e paga o preço normal. Mais estudo abre vagas melhores.</p>` +
-    Object.keys(UNIVS).map(id => univHTML(id, true) + `<p class="m" style="margin-top:4px">📍 ${esc(bairro(UNIVS[id].bairro)?.nome || '')}</p>`).join('');
-  ligarUniv(body, () => renderUniversidade(body));
+  body.innerHTML = '<div data-estudo-painel data-univ=""></div>';
+  ligarUniv(body);
 }
 
 function ligarBotoes(el, depois) {
@@ -3302,7 +3287,7 @@ async function abrirTelemovel(sub, extra) {
       ${blocoCorpo()}
       ${blocoPosses()}
       <div id="coroasTycoon"></div><div id="meuRegisto"></div>
-      <div class="chips"><span class="chip">🎓 Estudo ${J.estudo}</span><span class="chip">⭐ Reputação ${J.reputacao}</span>${(J.itens || []).map(i => { const it = D.itens.find(x => x.id === i); return it ? `<span class="chip">${it.emoji} ${esc(it.nome)}</span>` : ''; }).join('')}</div>
+      <div class="chips"><span class="chip">🎓 Estudo ${J.estudo}/12</span><span class="chip">⭐ Reputação ${J.reputacao}</span>${(J.itens || []).map(i => { const it = D.itens.find(x => x.id === i); return it ? `<span class="chip">${it.emoji} ${esc(it.nome)}</span>` : ''; }).join('')}</div>
       <div class="list" style="margin-top:14px">
         ${e && !e.bairro && (cena?.tipo === 'casa' || cena?.tipo === 'interior') ? `<div class="row">${arteListaHTML('emprego', e.id, e.emoji)}<div class="t"><b>${esc(tr(e.nome))}</b><small>${esc(tr('Sai à rua (em qualquer bairro) para fazer um turno.'))}</small></div></div>` : ''}
         ${e && !e.bairro && !(cena?.tipo === 'casa' || cena?.tipo === 'interior') ? `<div class="row mine">${arteListaHTML('emprego', e.id, e.emoji)}<div class="t"><b>Trabalhar aqui mesmo</b><small>${esc(e.nome)} · ${e.id === 'zungueira' ? 'lucro variável' : '+' + fmtMt(e.salario)}</small></div><button class="btn sm red" data-a="trabalhar">Trabalhar</button></div>` : ''}
