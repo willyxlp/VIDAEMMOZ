@@ -45,6 +45,7 @@ function descPeca(d) {
 // O guarda-roupa guarda tudo o que é teu: a roupa de sempre, os fatos e vestidos comprados, os do Ouro, as peças das coleções e os acessórios.
 const GR_BASES = [['fato', 2, '🤵'], ['vestido', 3, '👗'], ['pano', 4, '🧣'], ['fato_luxo', 5, '🤵'], ['vestido_marca', 6, '👗']];
 const GR_ACESS = ['oculos', 'chapeu', 'brincos', 'colar', 'relogio', 'auscultadores', 'oculos_ouro', 'corrente_ouro', 'coroa', 'brincos_ouro', 'anel_diamante', 'colar_diamante', 'relogio_diamante'];
+const GR_BASE_COR = { fato: ['#cc092f', '#22252b'], vestido: ['#7a1fd0', '#7a1fd0'], pano: ['#e0a030', '#2a3b55'], fato_luxo: ['#1f1f1f', '#f2f2f2'], vestido_marca: ['#7a4b8c', '#7a4b8c'] };
 const nomeItem = id => (typeof D !== 'undefined' && D.itens || []).find(i => i.id === id);
 function semanasModa() {   // as coleções agrupadas por semana (mais recente primeiro)
   const g = new Map();
@@ -61,6 +62,11 @@ function pecasDoModo(st) {
       ...GR_BASES.filter(([id]) => meus.has(id)).map(([id, r, e]) => ({ id: 'base:' + id, nome: nomeItem(id)?.nome || id, emoji: e, base: r, visual: { roupa: r, camisa: c0, calca: k0 }, tenho: true })),
       ...(MODA.minhas || []).map(p => ({ ...p, tenho: true }))];
   }
+  if (st.modo === 'loja' && (st.tab === 'fatos' || st.tab === 'acess')) {   // catálogo fixo: fatos, vestidos, panos e acessórios
+    const its = MODA.itens || [], base = it => ({ id: it.id, nome: it.nome, emoji: it.emoji, descricao: it.descricao, preco: it.preco, preco_ouro: it.preco_ouro, tenho: !!it.tens || meus.has(it.id) });
+    if (st.tab === 'fatos') return its.filter(i => GR_BASE_COR[i.id]).map(i => ({ ...base(i), base: GR_BASES.find(b => b[0] === i.id)[1], visual: { roupa: GR_BASES.find(b => b[0] === i.id)[1], camisa: GR_BASE_COR[i.id][0], calca: GR_BASE_COR[i.id][1] } }));
+    return its.filter(i => GR_ACESS.includes(i.id)).map(i => ({ ...base(i), acess: i.id }));
+  }
   const sem = semanasModa()[st.tab === 'passada' ? 1 : 0] || [];
   return sem.flatMap(c => (c.pecas || []).map(p => ({ ...p, colecaoNome: c.nome })));
 }
@@ -73,19 +79,19 @@ function desenharLojaModa(v, st) {
   const sitio = J.bairro === 'sommerschield' ? 'Maputo Shopping Center' : (bairro(J.bairro)?.nome || J.bairro);
   const titulo = st.modo === 'casa' ? '👗 ' + tr('O meu guarda-roupa') : '🛍️ ' + tr('Loja de moda') + ' · ' + sitio;
   const sub = st.modo === 'casa' ? tr('Experimenta e veste o que é teu.') : tr('Coleção nova todas as segundas-feiras.');
-  const TABS = st.modo === 'casa' ? [['roupa', '👗 ' + tr('Roupa')], ['acess', '💍 ' + tr('Acessórios')]] : [['esta', tr('Esta semana')], ['passada', tr('Semana passada')]];
+  const TABS = st.modo === 'casa' ? [['roupa', '👗 ' + tr('Roupa')], ['acess', '💍 ' + tr('Acessórios')]] : [['esta', tr('Esta semana')], ['passada', tr('Semana passada')], ['fatos', '🤵 ' + tr('Fatos')], ['acess', '💍 ' + tr('Acessórios')]];
   const abas = `<div class="lm-abas">${TABS.map(([k, t]) => `<button class="${st.tab === k ? 'on' : ''}" data-aba="${k}">${esc(t)}</button>`).join('')}<span>${pecas.length ? `${Math.floor(st.i / N) + 1}/${Math.ceil(pecas.length / N)}` : ''}</span></div>`;
   const acessOn = a => (st.ap.acess || []).includes(a);
   const preco = p => p.preco_ouro ? `🪙 ${p.preco_ouro} ${tr('Ouro')}` : fmtMt(p.preco);
   const cartao = p => `<button class="lm-peca ${st.sel === p.id ? 'on' : ''}" data-p="${esc(p.id)}">
       <span class="lm-cores">${p.visual ? `<i style="background:${esc(p.visual.camisa)}"></i><i style="background:${esc(p.visual.calca)}"></i>` : '<i style="background:#888"></i>'}</span>
       <b>${p.acess ? esc(p.emoji + ' ' + tr(p.nome)) : esc(nomePeca(p))}</b>
-      <small>${p.acess ? (acessOn(p.acess) ? '✓ ' + esc(tr('A usar')) : esc(tr('Tocar para usar'))) : p.tenho ? '✓ ' + esc(tr('É teu')) : esc(preco(p))}</small>
+      <small>${p.acess && st.modo === 'loja' ? (p.tenho ? '✓ ' + esc(tr('É teu')) : esc(preco(p))) : p.acess ? (acessOn(p.acess) ? '✓ ' + esc(tr('A usar')) : esc(tr('Tocar para usar'))) : p.tenho ? '✓ ' + esc(tr('É teu')) : esc(preco(p))}</small>
       ${p.tendencia ? `<em class="t-${p.tendencia}">${esc(tr({ pequena: 'Pequena', media: 'Média', grande: 'Grande' }[p.tendencia]))}</em>` : ''}</button>`;
   let acaoBtn = '';
   if (sel && st.modo === 'loja' && !sel.tenho) acaoBtn = `<button class="btn" data-comprar>${esc(tr('Comprar'))} · ${esc(preco(sel))}</button>`;
   else if (sel || (st.modo === 'casa' && st.tab === 'acess')) acaoBtn = `<button class="btn" data-vestir>${esc(tr('Vestir'))}</button>`;
-  const fundo = st.modo === 'loja' ? ` style="background-image:url(img/lojas/moda_${esc(J.bairro)}.webp), url(img/lojas/loja_moda.webp)"` : '';
+  const fundo = st.modo === 'loja' ? ` style="background-image:url(img/lojas/loja_moda.webp)"` : '';
   v.innerHTML = `<div class="lm-fundo"${fundo}></div>
     <div class="lm-topo"><div><b>${esc(titulo)}</b><small>${esc(sub)}</small></div><button class="btn ghost sm" data-fechar-moda>✕</button></div>
     <div class="lm-palco"><canvas id="lmPv" width="260" height="330"></canvas>
@@ -105,6 +111,7 @@ function desenharLojaModa(v, st) {
     const p = pecas.find(x => x.id === b.dataset.p);
     if (p.acess) {   // acessórios: liga/desliga por cima da roupa que estás a experimentar
       const a = new Set(st.ap.acess || []); a.has(p.acess) ? a.delete(p.acess) : a.add(p.acess); st.ap = { ...st.ap, acess: [...a] };
+      if (st.modo === 'loja') st.sel = p.id;
       return desenharLojaModa(v, st);
     }
     st.sel = p.id;
