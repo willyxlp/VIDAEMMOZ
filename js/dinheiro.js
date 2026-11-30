@@ -154,8 +154,8 @@ async function entrarImovel(p) {
 /* ---------- 🏆 Ranking pelo património ---------- */
 async function renderRanking(body) {
   body.innerHTML = '<div class="empty">A carregar…</div>';
-  const { data, error } = await sb.rpc('ranking');
-  if (error) return false;
+  const { data, error } = await sb.rpc('ranking_ricos');
+  if (error || !Array.isArray(data)) return false;
   if (typeof ui2 === 'function' && ui2()) { await ui2Ranking(body, data); return true; }   // 8 nov: redesenho (teste)
   const CL = { musseque: '🏚️', media: '🏠', rica: '🏛️' };
   // LL44 · o pódio: os 3 mais ricos em cima, com as personagens (2.º · 1.º · 3.º)
