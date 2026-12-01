@@ -415,3 +415,4 @@ html[data-fone2] #telefone[data-fone][data-sb="dark"]:not([data-papel="padrao"])
 html[data-fone2] #telefone[data-fone][data-sb="dark"]:not([data-papel="padrao"]) .ecra.home .busca input::placeholder { color: #55606e; }
 /* o Imperial é sempre escuro: com um fundo escolhido também fica com texto claro e relógio dourado */
 html[data-fone2] #telefone[data-fone="5"]:not([data-papel="padrao"]) .ecra.home .widget { background: none; border: 0; box-shadow: none; }
+html[data-fone2] #telefone[data-fone="5"]:not([data-papel="padrao"]) .ecra.home .widget .hora { background: none; -webkit-text-fill-color: #fff; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, .35); }
