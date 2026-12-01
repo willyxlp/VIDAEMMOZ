@@ -5,6 +5,12 @@
    ============================================================ */
 let TEL = null, TEL_EM = 0;
 const TIERS = { budget: ['Budget', '📱'], okay: ['Okay', '📲'], good: ['Good', '📱✨'], flagship: ['Flagship', '💎'], imperial: ['Imperial', '👑'] };
+const MELHORIAS = [
+  ['sim', '📶', 'SIM Mbilu+', '+1 fã em cada post que publicares'],
+  ['memoria', '💾', 'Cartão de memória 256 GB', '+1 fã extra nos posts com foto (fotos em HD)'],
+  ['camara', '📸', 'Lente de câmara melhor', 'Posts virais mais frequentes (18% em vez de 10%) e +80 fãs em vez de +50'],
+  ['estudio', '🎙️', 'Kit de estúdio (tripé, luz e microfone)', 'O post patrocinado paga 300 MT em vez de 180'],
+  ['dados', '📡', 'Plano de dados ilimitado', 'A receita diária passa a 4 MT por fã (em vez de 3), até 20.000 MT']];
 const TIER_ORDEM = ['budget', 'okay', 'good', 'flagship', 'imperial'];
 const PAPEIS = [['padrao', 'Padrão', 1], ['marrabenta', 'Marrabenta', 1], ['mar', 'Mar de Maputo', 1], ['noite', 'Noite', 1], ['baobab', 'Baobá', 2], ['capulana', 'Capulana', 2], ['savana', 'Savana', 2], ['ilha', 'Ilha', 3], ['aurora', 'Aurora', 3]];
 const CORES = { ouro: '#ffcb00', verde: '#3ecf6b', vermelho: '#e5484d', azul: '#4d9be0', rosa: '#ff7aa8', branco: '#ffffff' };
@@ -124,6 +130,10 @@ async function renderTelemoveis(body) {
   <div class="sub2">📱 ${esc(tr('O que estás a usar'))}</div><div class="list"><div class="row mine"><span class="e">${TIERS[T.tier][1]}</span><div class="t"><b>${esc(TIERS[T.tier][0])} · ${esc(tr('o teu'))}</b><small>${esc(tr(info[T.tier]))}${partido(T.ecra)}</small></div>${T.ecra > 0 ? `<button class="btn sm" id="tReparar">🔧 ${fmtMt(T.reparo[T.ecra])}</button>` : ''}</div></div>
   ${G.length ? `<div class="sub2">🎒 ${esc(tr('Guardados'))}</div><div class="list">${G.map(g => `<div class="row"><span class="e">${TIERS[g.tier][1]}</span><div class="t"><b>${esc(TIERS[g.tier][0])}</b><small>${esc(tr(info[g.tier]))}${partido(g.ecra)}</small></div><button class="btn sm" data-tusar="${g.i}">${esc(tr('Usar'))}</button>${g.vendavel === false ? `<small>🔒 ${esc(tr('não se vende'))}</small>` : `<button class="btn sm ghost" data-tvender="${g.i}" data-tval="${g.venda}" data-tnome="${esc(TIERS[g.tier][0])}">${esc(tr('Vender'))} ${fmtMt(g.venda)}</button>`}</div>`).join('')}</div>` : ''}
   ${comprar.length ? `<div class="sub2">🛒 ${esc(tr('Comprar'))}</div><div class="list">${comprar.map(t => `<div class="row"><span class="e">${TIERS[t][1]}</span><div class="t"><b>${esc(TIERS[t][0])}</b><small>${esc(tr(info[t]))}</small></div><button class="btn sm" data-tcomprar="${t}">${T.precos_ouro?.[t] ? '🪙 ' + T.precos_ouro[t] + ' ' + esc(tr('Ouro')) : fmtMt(T.precos[t])}</button></div>`).join('')}</div>` : ''}
+  <div class="sub2">✨ ${esc(tr('Melhorias para o Mbilu'))}</div>
+  <p class="m">${esc(tr('Ficam contigo, mesmo que mudes de telemóvel. Compram-se nas lojas de telemóveis do mapa.'))}</p>
+  <div class="list">${MELHORIAS.map(([id, ic, nome, desc]) => { const tem = (T.melhorias || []).includes(id), naLoja = (T.lojas || []).includes(T.bairro);
+    return `<div class="row ${tem ? 'mine' : ''}"><span class="e">${ic}</span><div class="t"><b>${esc(tr(nome))}</b><small>${esc(tr(desc))}</small></div>${tem ? `<small>✅ ${esc(tr('instalada'))}</small>` : naLoja ? `<button class="btn sm" data-tmel="${id}">${fmtMt(T.melhorias_precos[id])}</button>` : `<small>🔒 ${esc(tr('só nas lojas'))}</small>`}</div>`; }).join('')}</div>
   ${T.ecra > 0 ? `<p class="m">${esc(tr('Os acidentes e as detenções partem o ecrã. Só estraga o aspeto, mas desvaloriza o telemóvel se o venderes.'))}</p>` : ''}`;
   const depois = async () => { await telCarregar(true); aplicarCascaTel(); renderTelemoveis(body); };
   body.querySelectorAll('[data-tcomprar]').forEach(b => b.onclick = async () => {
@@ -131,6 +141,11 @@ async function renderTelemoveis(body) {
     if (po && (J.ouro || 0) < po && typeof sugerirOuro === 'function') return sugerirOuro(po);
     if (!await perguntar(`${tr('Comprar o telemóvel')} ${TIERS[b.dataset.tcomprar][0]} (${po ? po + ' ' + tr('Ouro') : fmtMt(T.precos[b.dataset.tcomprar])})? ${tr('Passas a usá-lo já.')}${po ? ' ' + tr('Não se pode vender.') : ''}`)) return;
     if (await acao('tel_comprar', { p_tier: b.dataset.tcomprar })) await depois();
+  });
+  body.querySelectorAll('[data-tmel]').forEach(b => b.onclick = async () => {
+    const m = MELHORIAS.find(x => x[0] === b.dataset.tmel);
+    if (!await perguntar(`${tr('Instalar')} ${tr(m[2])} (${fmtMt(T.melhorias_precos[m[0]])})?`)) return;
+    if (await acao('tel_melhoria_comprar', { p_id: m[0] })) await depois();
   });
   body.querySelectorAll('[data-tusar]').forEach(b => b.onclick = async () => { if (await acao('tel_usar', { p_i: +b.dataset.tusar })) await depois(); });
   body.querySelectorAll('[data-tvender]').forEach(b => b.onclick = async () => {
