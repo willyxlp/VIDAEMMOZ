@@ -196,3 +196,5 @@ html[data-fone2] #telefone[data-fone] .homebar .hbTxt { display: none; }
 /* ---------- cabeçalho das apps: largura certa e sem sobrepor abas ---------- */
 html[data-fone2] #telefone[data-fone] .ecra.app .topo { width: auto; left: 0; right: 0; box-sizing: border-box; border: 0; border-radius: 0; }
 html[data-fone2] #telefone[data-fone] .ecra.app .tel-tabs { margin-top: 14px; }
+html[data-fone2] #telefone[data-fone] .app-body, html[data-fone2] #telefone[data-fone] .ecra { scrollbar-width: none; }
+html[data-fone2] #telefone[data-fone] .app-body::-webkit-scrollbar, html[data-fone2] #telefone[data-fone] .ecra::-webkit-scrollbar { display: none; }
