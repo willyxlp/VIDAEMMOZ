@@ -7,7 +7,7 @@
    ============================================================ */
 
 // ações dos edifícios que se fazem lá dentro (os outros abrem o painel normal)
-const TIPOS_DENTRO = ['comida', 'lazer', 'emprego', 'treino', 'zen', 'saude', 'banco', 'univ', 'itens', 'moveis', 'policia', 'governo', 'grupos', 'aeroporto', 'crime', 'biscato', 'info', 'moda_loja'];
+const TIPOS_DENTRO = ['comida', 'lazer', 'emprego', 'treino', 'zen', 'saude', 'banco', 'univ', 'itens', 'moveis', 'policia', 'governo', 'grupos', 'aeroporto', 'crime', 'biscato', 'info', 'moda_loja', 'telemoveis'];
 
 function categoriaInterior(spec) {
   const ts = (spec.acao || []).map(a => a.t), id = a => (spec.acao || []).find(x => x.t === a);
@@ -29,7 +29,7 @@ function categoriaInterior(spec) {
   if (ts.includes('grupos') && id('grupos').tipo === 'igreja') return 'igreja';
   if (ts.includes('policia') || ts.includes('governo')) return 'reparticao';
   if (ts.includes('aeroporto')) return 'terminal';
-  if (ts.includes('itens') || ts.includes('moveis') || (ts.includes('moda_loja') && !ts.includes('lazer'))) return 'loja';
+  if (ts.includes('itens') || ts.includes('moveis') || ts.includes('telemoveis') || (ts.includes('moda_loja') && !ts.includes('lazer'))) return 'loja';
   if (ts.includes('comida')) return 'restaurante';
   if (ts.includes('emprego')) return 'escritorio';
   if (ts.includes('lazer')) return 'lazer';
@@ -146,7 +146,7 @@ function gerarInterior(o) {
     clientes.push([3, 5], [4, 6]);
   } else if (cat === 'loja') {
     // 0g-B: cada loja mostra o que vende — carros no stand, roupa na boutique, móveis em exposição; a caixa fica logo à entrada
-    const cats = (o.spec.acao || []).flatMap(a => a.t === 'itens' ? (a.cats || []) : a.t === 'moveis' ? ['moveis'] : a.t === 'moda_loja' && !(o.spec.acao || []).some(x => x.t === 'lazer') ? ['moda'] : []);
+    const cats = (o.spec.acao || []).flatMap(a => a.t === 'itens' ? (a.cats || []) : a.t === 'telemoveis' ? ['telemovel'] : a.t === 'moveis' ? ['moveis'] : a.t === 'moda_loja' && !(o.spec.acao || []).some(x => x.t === 'lazer') ? ['moda'] : []);
     const caixa = balcao(W - 6, 3, 3, 0, todas, 'Caixa — ver e comprar');
     const vend = cats.includes('veiculo') ? 'Vendedor/a' : 'Caixa';
     staffEm(W - 4.5, 2.5, { pele: 3, cabelo: 4, corCabelo: 0, camisa: cats.includes('veiculo') ? '#2a3b55' : '#16a3a3', calca: '#2a3b55' }, vend,

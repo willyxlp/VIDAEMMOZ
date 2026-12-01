@@ -23,7 +23,7 @@
   const tierAuto = () => {
     const c = (typeof J !== 'undefined' && J && CLASSE[J.classe]) || 2;
     const t = (typeof TEL !== 'undefined' && TEL && RANK[TEL.tier]) || 0;
-    return Math.max(c, t);
+    return t || c;   // o telemóvel em uso manda (pode ser mais fraco que o da classe, se vendeste/trocaste)
   };
   // define data-fone (sem pisar uma mudança feita à mão na consola)
   window.foneTier = function (t) {

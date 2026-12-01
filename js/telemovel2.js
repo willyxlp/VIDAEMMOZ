@@ -116,17 +116,26 @@ function renderConta(body) {
 /* ---------- 🛒 Loja › Telemóveis ---------- */
 async function renderTelemoveis(body) {
   const T = await telCarregar(true); if (!T) { body.innerHTML = `<div class="empty">${esc(tr('Esta parte ainda está a ser instalada no servidor. Tenta mais tarde!'))}</div>`; return; }
-  const ra = telRank(T.tier), info = { budget: 'Fundo limitado, botões físicos.', okay: 'Mais fundos e cores de destaque.', good: 'Forma dos ícones e toques à escolha.', flagship: 'Tudo, e podes esconder o relógio.' };
-  body.innerHTML = `<p class="m">${esc(tr('Os telemóveis só mudam o aspeto e a personalização: apps e velocidade são iguais. O teu primeiro telemóvel depende da família onde nasceste.'))}</p><div class="list">${TIER_ORDEM.map(t => {
-    const mine = t === T.tier, melhor = telRank(t) > ra, preco = T.precos[t];
-    return `<div class="row ${mine ? 'mine' : ''}"><span class="e">${TIERS[t][1]}</span><div class="t"><b>${esc(TIERS[t][0])}${mine ? ' · ' + esc(tr('o teu')) : ''}</b><small>${esc(tr(info[t]))}</small></div>${melhor ? `<button class="btn sm" data-tcomprar="${t}">${fmtMt(preco)}</button>` : ''}</div>`;
-  }).join('')}</div>
-  ${T.ecra > 0 ? `<div class="sub2">🔧 ${esc(tr('Ecrã partido'))}</div><div class="list"><div class="row"><span class="e">💥</span><div class="t"><b>${esc(tr(['', 'Rachadela pequena', 'Ecrã bastante partido', 'Ecrã destruído'][T.ecra]))}</b><small>${esc(tr('Os acidentes e as detenções partem o ecrã. Só estraga o aspeto.'))}</small></div><button class="btn sm" id="tReparar">${fmtMt(T.reparo[T.ecra])}</button></div></div>` : ''}`;
+  const info = { budget: 'Fundo limitado, botões físicos.', okay: 'Mais fundos e cores de destaque.', good: 'Forma dos ícones e toques à escolha.', flagship: 'Tudo, e podes esconder o relógio.' };
+  const G = T.guardados || [], tem = new Set([T.tier, ...G.map(g => g.tier)]);
+  const partido = e => e > 0 ? ' · 💥 ' + esc(tr(['', 'rachadela', 'ecrã partido', 'ecrã destruído'][e])) : '';
+  const comprar = TIER_ORDEM.filter(t => !tem.has(t));
+  body.innerHTML = `<p class="m">${esc(tr('Os telemóveis só mudam o aspeto e a personalização: apps e velocidade são iguais. Compra um novo para o usares já; o antigo fica guardado e podes voltar a usá-lo ou vendê-lo.'))}</p>
+  <div class="sub2">📱 ${esc(tr('O que estás a usar'))}</div><div class="list"><div class="row mine"><span class="e">${TIERS[T.tier][1]}</span><div class="t"><b>${esc(TIERS[T.tier][0])} · ${esc(tr('o teu'))}</b><small>${esc(tr(info[T.tier]))}${partido(T.ecra)}</small></div>${T.ecra > 0 ? `<button class="btn sm" id="tReparar">🔧 ${fmtMt(T.reparo[T.ecra])}</button>` : ''}</div></div>
+  ${G.length ? `<div class="sub2">🎒 ${esc(tr('Guardados'))}</div><div class="list">${G.map(g => `<div class="row"><span class="e">${TIERS[g.tier][1]}</span><div class="t"><b>${esc(TIERS[g.tier][0])}</b><small>${esc(tr(info[g.tier]))}${partido(g.ecra)}</small></div><button class="btn sm" data-tusar="${g.i}">${esc(tr('Usar'))}</button><button class="btn sm ghost" data-tvender="${g.i}" data-tval="${g.venda}" data-tnome="${esc(TIERS[g.tier][0])}">${esc(tr('Vender'))} ${fmtMt(g.venda)}</button></div>`).join('')}</div>` : ''}
+  ${comprar.length ? `<div class="sub2">🛒 ${esc(tr('Comprar'))}</div><div class="list">${comprar.map(t => `<div class="row"><span class="e">${TIERS[t][1]}</span><div class="t"><b>${esc(TIERS[t][0])}</b><small>${esc(tr(info[t]))}</small></div><button class="btn sm" data-tcomprar="${t}">${fmtMt(T.precos[t])}</button></div>`).join('')}</div>` : ''}
+  ${T.ecra > 0 ? `<p class="m">${esc(tr('Os acidentes e as detenções partem o ecrã. Só estraga o aspeto, mas desvaloriza o telemóvel se o venderes.'))}</p>` : ''}`;
+  const depois = async () => { await telCarregar(true); aplicarCascaTel(); renderTelemoveis(body); };
   body.querySelectorAll('[data-tcomprar]').forEach(b => b.onclick = async () => {
-    if (!await perguntar(`${tr('Comprar o telemóvel')} ${TIERS[b.dataset.tcomprar][0]}?`)) return;
-    if (await acao('tel_comprar', { p_tier: b.dataset.tcomprar })) { await telCarregar(true); aplicarCascaTel(); renderTelemoveis(body); }
+    if (!await perguntar(`${tr('Comprar o telemóvel')} ${TIERS[b.dataset.tcomprar][0]} (${fmtMt(T.precos[b.dataset.tcomprar])})? ${tr('Passas a usá-lo já.')}`)) return;
+    if (await acao('tel_comprar', { p_tier: b.dataset.tcomprar })) await depois();
   });
-  body.querySelector('#tReparar')?.addEventListener('click', async () => { if (await acao('tel_reparar')) { await telCarregar(true); aplicarCascaTel(); renderTelemoveis(body); } });
+  body.querySelectorAll('[data-tusar]').forEach(b => b.onclick = async () => { if (await acao('tel_usar', { p_i: +b.dataset.tusar })) await depois(); });
+  body.querySelectorAll('[data-tvender]').forEach(b => b.onclick = async () => {
+    if (!await perguntar(`${tr('Vender o telemóvel')} ${b.dataset.tnome} ${tr('por')} ${fmtMt(+b.dataset.tval)}?`)) return;
+    if (await acao('tel_vender', { p_i: +b.dataset.tvender })) await depois();
+  });
+  body.querySelector('#tReparar')?.addEventListener('click', async () => { if (await acao('tel_reparar')) await depois(); });
 }
 
 /* ---------- 📰 Jornal › Mexericos · Eleições ---------- */
