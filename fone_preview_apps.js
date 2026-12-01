@@ -44,7 +44,7 @@
       <button class="ui2-acao"><span class="ui2-ic">⭐</span><b>Hoje</b><small>1 de 3 tarefas</small><small class="ui2-ouro">+360 MT</small></button>
       <button class="ui2-acao"><span class="ui2-ic">✨</span><b>Ambição</b><small>Escolhe a tua ambição</small></button>
       <button class="ui2-acao"><span class="ui2-ic">🏆</span><b>Conquistas</b><small>5 de 10</small></button></div>
-    <details class="ui2-como"><summary><span>❓</span><b>Como funciona</b></summary><p class="m">Todos os dias: abre o baú e faz as três tarefas do dia.</p></details>`);
+    <details class="ui2-como"><summary><i>❓</i><span>Como funciona</span><b>›</b></summary><p class="m">Todos os dias: abre o baú e faz as três tarefas do dia.</p></details>`);
   const casa = (nome, b, v) => `<div class="rel"><div class="lbl"><span>🏠 ${nome}</span><span style="color:var(--dim);font-weight:600">📍 ${b}</span></div><p class="m" style="margin:6px 0 0">🚪 Vazia</p>
     <div class="grelha"><button><span class="e">🏠</span><span>Morar aqui</span></button><button><span class="e">🧑</span><span>Arrendar a qualquer pessoa · 300 MT/dia</span></button><button><span class="e">🪧</span><span>Arrendar a jogadores</span></button><button><span class="e">💰</span><span>Pôr à venda</span></button><button class="perigo"><span class="e">🏢</span><span>Vender à imobiliária · ${v}</span></button></div></div>`;
   D.casa = pg('imoveis', '🔑', 'Casa', ['Imóveis', 'Empregados'], 0, `<div class="chips" style="margin-top:0"><span class="chip">🏘️ 5 imóveis · 161.040 MT</span></div>${casa('Casa em Catembe', 'Catembe', '3.264 MT')}${casa('Casa de Praia na Costa do Sol', 'Costa do Sol', '12.750 MT')}`);

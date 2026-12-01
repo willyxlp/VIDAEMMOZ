@@ -11,7 +11,7 @@
   if (!ativo) return;
   document.documentElement.dataset.fone2 = '1';
   const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'css/telemovel.css?v=b90da65'; document.head.appendChild(css);
-  const css2 = document.createElement('link'); css2.rel = 'stylesheet'; css2.href = 'css/apps_fone.css?v=c924e89'; document.head.appendChild(css2);
+  const css2 = document.createElement('link'); css2.rel = 'stylesheet'; css2.href = 'css/apps_fone.css?v=eae96ff'; document.head.appendChild(css2);
 
   const REDE = { 1: '4G', 2: '4G', 3: '4G+', 4: '5G', 5: '5G+' };
   const CLASSE = { musseque: 1, media: 2, rica: 3 };
