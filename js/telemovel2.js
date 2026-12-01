@@ -13,7 +13,9 @@ const MELHORIAS = [
   ['dados', '📡', 'Plano de dados ilimitado', 'A receita diária passa a 4 MT por fã (em vez de 3), até 20.000 MT']];
 const TIER_ORDEM = ['budget', 'okay', 'good', 'flagship', 'imperial'];
 const PAPEIS = [['padrao', 'Padrão', 1], ['marrabenta', 'Marrabenta', 1], ['mar', 'Mar de Maputo', 1], ['noite', 'Noite', 1], ['baobab', 'Baobá', 2], ['capulana', 'Capulana', 2], ['savana', 'Savana', 2], ['ilha', 'Ilha', 3], ['aurora', 'Aurora', 3]];
-const CORES = { ouro: '#ffcb00', verde: '#3ecf6b', vermelho: '#e5484d', azul: '#4d9be0', rosa: '#ff7aa8', branco: '#ffffff' };
+const CORES = { mar: '#2fd6c0', ouro: '#ffcb00', verde: '#3ecf6b', vermelho: '#e5484d', azul: '#4d9be0', rosa: '#ff7aa8', branco: '#ffffff' };
+// no tema Dia as cores de destaque ficam mais escuras (legíveis sobre fundo claro)
+const CORES_DIA = { mar: '#0b8f7c', ouro: '#9a7400', verde: '#1b8a45', vermelho: '#c9302f', azul: '#2467b0', rosa: '#c2306f', branco: '#14202b' };
 const telRank = t => TIER_ORDEM.indexOf(t) + 1;
 async function telCarregar(forcar) {
   if (!forcar && TEL && Date.now() - TEL_EM < 30e3) return TEL;
@@ -27,7 +29,8 @@ function aplicarCascaTel() {
   t.classList.toggle('bat-baixa', e <= 20); t.classList.toggle('bat-poupanca', e > 0 && e <= 5); t.classList.toggle('bat-zero', e === 0);   // nunca desliga: só fica a preto e branco
   if (!TEL) { telCarregar().then(() => aplicarCascaTel()); return; }
   t.dataset.tier = TEL.tier; t.dataset.papel = TEL.custom?.papel || 'padrao'; t.dataset.icones = TEL.custom?.icones || 'redondo';
-  t.style.setProperty('--tel-acc', CORES[TEL.custom?.cor] || CORES.ouro);
+  const dia = document.documentElement.dataset.tema === 'b', cor = TEL.custom?.cor in CORES ? TEL.custom.cor : 'mar';
+  t.style.setProperty('--tel-acc', (dia ? CORES_DIA : CORES)[cor]); t.style.setProperty('--tel-on', dia ? '#fff' : '#141012');
   t.classList.toggle('sem-relogio', TEL.custom?.esconde_relogio === 'sim');
   if (window.foneTier) window.foneTier(t);   // C11 (só com ?fone2=1)
   const tela = t.querySelector('.tela'); let r = tela?.querySelector('.rachado');

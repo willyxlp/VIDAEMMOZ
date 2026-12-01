@@ -160,6 +160,7 @@ img.mini { background: var(--card2); }
 :root[data-tema=a] #telefone .icapp .ic.tom-k { border: 1px solid var(--line); }
 [data-tema=b] #telefone .icapp .ic { border: 2px solid var(--ink); box-shadow: var(--sombra-sm); border-radius: 16px; }
 #telefone .icapp:active .ic { transform: scale(.9); }
+#telefone .icapp .ic .em, #telefone .fr-card .ic .em { display: none; }   /* o emoji só aparece com o telemóvel C11 (css/telemovel.css) */
 #telefone .ecra.home .grade, #telefone .ecra.home .widget { animation: homeEntra .32s cubic-bezier(.2,.9,.3,1) both; }
 #telefone .ecra.home .grade { animation-delay: .04s; }
 @keyframes homeEntra { from { transform: translateY(14px); opacity: 0; } }

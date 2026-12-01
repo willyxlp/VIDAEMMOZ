@@ -10,7 +10,7 @@
   try { if (/[?&]fone2=0\b/.test(location.search)) sessionStorage.setItem('fone2off', '1'); if (/[?&]fone2=1\b/.test(location.search)) sessionStorage.removeItem('fone2off'); ativo = sessionStorage.getItem('fone2off') !== '1'; } catch { ativo = true; }
   if (!ativo) return;
   document.documentElement.dataset.fone2 = '1';
-  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'css/telemovel.css?v=66ea476'; document.head.appendChild(css);
+  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'css/telemovel.css?v=0a60378'; document.head.appendChild(css);
 
   const REDE = { 1: '4G', 2: '4G', 3: '4G+', 4: '5G', 5: '5G+' };
   const CLASSE = { musseque: 1, media: 2, rica: 3 };
@@ -38,13 +38,13 @@
   function foneEstilo(t) {
     const ecra = t.querySelector('.ecra'); let escuro;
     if (t.dataset.fone === '5') { t.dataset.sb = 'light'; return; }
-    if (ecra && ecra.classList.contains('home')) escuro = PAPEIS_CLAROS.has(t.dataset.papel);
+    if (ecra && ecra.classList.contains('home')) escuro = PAPEIS_CLAROS.has(t.dataset.papel) || ((!t.dataset.papel || t.dataset.papel === 'padrao') && document.documentElement.dataset.tema === 'b');
     else escuro = lum(getComputedStyle(document.documentElement).getPropertyValue('--bg')) > 0.62;
     t.dataset.sb = escuro ? 'dark' : 'light';
   }
 
   function nomeApp(sub) { const g = (typeof SUB_GRUPO !== 'undefined' && SUB_GRUPO[sub]) || sub; return (typeof appHome === 'function' && appHome(g)) || { id: g, n: sub, ic: 'telefone', tom: 'k' }; }
-  function marcar(sub) { const a = nomeApp(sub), i = recentes.findIndex(r => r.id === a.id); if (i >= 0) recentes.splice(i, 1); recentes.unshift({ id: a.id, sub, n: a.n, ic: a.ic, tom: a.tom }); recentes.length = Math.min(recentes.length, 8); }
+  function marcar(sub) { const a = nomeApp(sub), i = recentes.findIndex(r => r.id === a.id); if (i >= 0) recentes.splice(i, 1); recentes.unshift({ id: a.id, sub, n: a.n, ic: a.ic, tom: a.tom, e: a.e, c: a.c }); recentes.length = Math.min(recentes.length, 8); }
 
   function ondulacao(e) {
     const t = document.getElementById('telefone'); if (!t || (t.dataset.fone === '4' || t.dataset.fone === '5')) return;
@@ -63,7 +63,7 @@
     const tela = t.querySelector('.tela'); let r = tela.querySelector('.fone-rec');
     if (!r) { r = document.createElement('div'); r.className = 'fone-rec'; tela.appendChild(r); }
     if (abrir === false) { r.classList.remove('on'); return; }
-    r.innerHTML = `<div class="fr-lista">${recentes.length ? recentes.map((a, i) => `<button type="button" class="fr-card" style="--i:${i}" data-sub="${a.sub}"><span class="ic tom-${a.tom || 'k'}">${typeof icone === 'function' ? icone(a.ic || 'ajuda', 22) : ''}</span><span>${a.n}</span></button>`).join('') : '<div class="fr-vazio">Nenhuma app recente</div>'}</div>${recentes.length ? '<button type="button" class="fr-limpar">Limpar tudo</button>' : ''}`;
+    r.innerHTML = `<div class="fr-lista">${recentes.length ? recentes.map((a, i) => `<button type="button" class="fr-card" style="--i:${i}" data-sub="${a.sub}"><span class="ic tom-${a.tom || 'k'}"${typeof estiloMosaico === 'function' ? estiloMosaico(a) : ''}>${typeof emojiMosaico === 'function' ? emojiMosaico(a) : ''}${typeof icone === 'function' ? icone(a.ic || 'ajuda', 22) : ''}</span><span>${a.n}</span></button>`).join('') : '<div class="fr-vazio">Nenhuma app recente</div>'}</div>${recentes.length ? '<button type="button" class="fr-limpar">Limpar tudo</button>' : ''}`;
     r.classList.add('on');
     r.querySelectorAll('.fr-card').forEach(b => b.onclick = () => { r.classList.remove('on'); abrirTelemovel(b.dataset.sub); });
     r.querySelector('.fr-limpar')?.addEventListener('click', () => { recentes.length = 0; recentesUI(t, true); });

@@ -5,54 +5,54 @@
    ============================================================ */
 let telAberto = false;
 const APPS = [
-  { id: 'objetivos', ic: 'objetivos', tom: 'g', n: 'Objetivos', e: '⭐', c: ['#ffd56b', '#e08a1c'] },
+  { id: 'objetivos', ic: 'objetivos', tom: 'g', n: 'Objetivos', e: '⭐', c: ['#6fe3c1', '#14907a'] },
   { id: 'muxima', ic: 'muxima', tom: 'r', n: 'Mbilu', e: '💛', c: ['#ff9ad5', '#a03fd0'] },
   { id: 'jornal', ic: 'jornal', tom: 'k', n: 'Jornal', e: '📰', c: ['#efe6cf', '#7a6a48'] },
   { id: 'eu', ic: 'eu', tom: 'k', n: 'Perfil', e: '👤', c: ['#6f8cff', '#3b4fb0'] },
   { id: 'social', ic: 'social', tom: 'r', n: 'Social', e: '💞', c: ['#ff7aa8', '#c7306b'] },
   { id: 'familia', ic: 'familia', tom: 'k', n: 'Família', e: '👶', c: ['#ffc07a', '#e0712d'] },
-  { id: 'saude', ic: 'saude', tom: 'r', n: 'Saúde', e: '🏥', c: ['#ff8fa0', '#d93a50'] },
+  { id: 'saude', ic: 'saude', tom: 'r', n: 'Saúde', e: '🏥', c: ['#8fe6d0', '#1f9a85'] },
   { id: 'mensagens', ic: 'mensagens', tom: 'k', n: 'Mensagens', e: '💬', c: ['#7be08a', '#25a244'] },
   { id: 'justica', ic: 'justica', tom: 'k', n: 'Justiça', e: '⚖️', c: ['#8fa7c9', '#2b3f63'] },
-  { id: 'governo', ic: 'governo', tom: 'k', n: 'Governo', e: '🏛️', c: ['#e3cc84', '#8a6d1f'] },
+  { id: 'governo', ic: 'governo', tom: 'k', n: 'Governo', e: '🏛️', c: ['#7fd09f', '#1f6b46'] },
   { id: 'grupos', ic: 'grupos', tom: 'k', n: 'Grupos', e: '🤝', c: ['#7ed39a', '#2f8f5b'] },
   { id: 'empregados', ic: 'casa', tom: 'k', n: 'Empregados', e: '🧹', c: ['#b5e3c4', '#2f8f5b'] },
-  { id: 'dinheiro', ic: 'kumbu', tom: 'g', n: 'Ganhar dinheiro', e: '💰', c: ['#ffe27a', '#2f8f5b'] },   // 0gj (10 nov): como ganhar dinheiro
+  { id: 'dinheiro', ic: 'kumbu', tom: 'g', n: 'Ganhar dinheiro', e: '💰', c: ['#8fe5b0', '#1d8a57'] },   // 0gj (10 nov): como ganhar dinheiro
   { id: 'universidade', ic: 'capelo', tom: 'k', n: 'Universidade', e: '🎓', c: ['#8fb3ff', '#2b4fa8'] },
   { id: 'vagas', ic: 'vagas', tom: 'r', n: 'Vagas', e: '💼', c: ['#9aa0b5', '#4d5266'] },
   { id: 'empresas', ic: 'empresas', tom: 'k', n: 'Empresas', e: '🏢', c: ['#7387a3', '#2a3b55'] },
   { id: 'banco', ic: 'banco', tom: 'k', n: 'Banco', e: '🏦', c: ['#4fd0e0', '#16768a'] },
   { id: 'dolares', ic: 'dolares', tom: 'k', n: 'Câmbio', e: '💵', c: ['#8fe07b', '#2f8f3a'] },
-  { id: 'kumbu', ic: 'kumbu', tom: 'g', n: 'Transferir', e: '💸', c: ['#ffdc6b', '#e0a31c'] },
+  { id: 'kumbu', ic: 'kumbu', tom: 'g', n: 'Transferir', e: '💸', c: ['#6fdccf', '#13867c'] },
   { id: 'imoveis', ic: 'imoveis', tom: 'k', n: 'Imóveis', e: '🏘️', c: ['#d9ab7b', '#8a5a2b'] },
-  { id: 'loja', ic: 'loja', tom: 'g', n: 'Loja', e: '🛒', c: ['#ff9a6b', '#cc092f'] },
+  { id: 'loja', ic: 'loja', tom: 'g', n: 'Loja', e: '🛒', c: ['#ffb07a', '#d9682b'] },
   { id: 'ouro', ic: 'ouro', tom: 'g', n: 'Ouro', e: '🪙', c: ['#ffe27a', '#c9962a'] },
   { id: 'radio', ic: 'radio', tom: 'k', n: 'Rádio', e: '📻', c: ['#c08cff', '#3b1f4a'] },
   { id: 'lavras', ic: 'lavras', tom: 'k', n: 'Machambas', e: '🌱', c: ['#b0dc6b', '#4f8a2a'] },
   { id: 'sorte', ic: 'sorte', tom: 'k', n: 'Sorte', e: '🎲', c: ['#c08cff', '#6a2fc0'] },
-  { id: 'bandabet', ic: 'sorte', tom: 'k', n: 'BandaBet', e: '⚽', c: ['#ffcb00', '#141012'], teste: true },   // 7 nov: apostas desportivas (primeiro no teste)
-  { id: 'ranking', ic: 'ranking', tom: 'g', n: 'Ricos', e: '🏆', c: ['#ffe07b', '#c9962a'] },
+  { id: 'bandabet', ic: 'sorte', tom: 'k', n: 'BandaBet', e: '⚽', c: ['#6fe3a8', '#0f6a43'], teste: true },   // 7 nov: apostas desportivas (primeiro no teste)
+  { id: 'ranking', ic: 'ranking', tom: 'g', n: 'Ricos', e: '🏆', c: ['#ffc58a', '#d9772b'] },
   { id: 'tempo', ic: 'tempo', tom: 'k', n: 'Tempo', e: '⛅', c: ['#9fdcff', '#3a8fd0'] },
-  { id: 'noticias', ic: 'noticias', tom: 'r', n: 'Notícias', e: '🔔', c: ['#ff8a7b', '#c0392b'] },
-  { id: 'canal', ic: 'megafone', tom: 'r', n: 'Canal', e: '📢', c: ['#ffb36b', '#d9531e'] },   // 0cl (3 nov): publicações da equipa
+  { id: 'noticias', ic: 'noticias', tom: 'r', n: 'Notícias', e: '🔔', c: ['#7fc4ff', '#2f6bd0'] },
+  { id: 'canal', ic: 'megafone', tom: 'r', n: 'Canal', e: '📢', c: ['#ffb98a', '#d9622b'] },   // 0cl (3 nov): publicações da equipa
   { id: 'ajuda', ic: 'ajuda', tom: 'k', n: 'Ajuda', e: '❓', c: ['#b5b5b5', '#5a5a5a'] },
-  { id: 'admin', ic: 'admin', tom: 'k', n: 'Admin', e: '🛡️', c: ['#555', '#111'], admin: true },
+  { id: 'admin', ic: 'admin', tom: 'k', n: 'Admin', e: '🛡️', c: ['#7a8599', '#2e3647'], admin: true },
 ];
 /* ---- Telemóvel v2 (brief 30 nov): apps agrupadas em abas ----
    Cada grupo abre a 1.ª aba; cada aba é uma «sub» que já existe em abrirTelemovel(). Dock: Mensagens · Mbilu · Carteira · Social. */
 const GRUPOS = {
-  mensagens: { n: 'Mensagens', ic: 'mensagens', tom: 'k', c: ['#7be08a', '#25a244'], tabs: [['mensagens', 'Conversas'], ['grupos', 'Grupos'], ['canal', 'Canais']] },
-  carteira: { n: 'Carteira', ic: 'banco', tom: 'g', c: ['#4fd0e0', '#16768a'], tabs: [['banco', 'Saldo'], ['kumbu', 'Enviar'], ['dolares', 'Câmbio'], ['ouro', 'Ouro']] },
-  eu: { n: 'Perfil', ic: 'eu', tom: 'k', c: ['#6f8cff', '#3b4fb0'], tabs: [['eu', 'Perfil'], ['familia', 'Família'], ['ranking', 'Ricos']] },
-  jornal: { n: 'Jornal', ic: 'jornal', tom: 'k', c: ['#efe6cf', '#7a6a48'], tabs: [['jornal', 'Coroas'], ['mexericos', 'Mexericos'], ['eleicoes_jornal', 'Eleições']] },
-  trabalho: { n: 'Trabalho', ic: 'vagas', tom: 'r', c: ['#9aa0b5', '#4d5266'], tabs: [['vagas', 'Vagas'], ['dinheiro', 'Guia'], ['universidade', 'Estudos']] },
-  negocios: { n: 'Negócios', ic: 'empresas', tom: 'k', c: ['#7387a3', '#2a3b55'], tabs: [['empresas', 'Empresas'], ['lavras', 'Machambas']] },
-  casa: { n: 'Casa', ic: 'imoveis', tom: 'k', c: ['#d9ab7b', '#8a5a2b'], tabs: [['imoveis', 'Imóveis'], ['empregados', 'Empregados']] },
-  saude: { n: 'Saúde', ic: 'saude', tom: 'r', c: ['#ff8fa0', '#d93a50'], tabs: [['saude', 'Estado']] },
-  governo: { n: 'Governo', ic: 'governo', tom: 'k', c: ['#e3cc84', '#8a6d1f'], tabs: [['governo', 'Local'], ['justica', 'Justiça'], ['eleicoes', 'Eleições']] },
-  lazer: { n: 'Lazer', ic: 'sorte', tom: 'k', c: ['#c08cff', '#6a2fc0'], tabs: [['radio', 'Rádio'], ['sorte', 'Sorte'], ['bandabet', 'Apostas']] },
-  loja: { n: 'Loja', ic: 'loja', tom: 'g', c: ['#ff9a6b', '#cc092f'], tabs: [['loja', 'Loja'], ['telemoveis', 'Telemóveis']] },
-  definicoes: { n: 'Definições', ic: 'ajuda', tom: 'k', c: ['#b5b5b5', '#5a5a5a'], tabs: [['conta', 'Conta'], ['aparencia', 'Aparência'], ['ajuda', 'Ajuda']] },
+  mensagens: { n: 'Mensagens', ic: 'mensagens', tom: 'k', e: '💬', c: ['#7be08a', '#25a244'], tabs: [['mensagens', 'Conversas'], ['grupos', 'Grupos'], ['canal', 'Canais']] },
+  carteira: { n: 'Carteira', ic: 'banco', tom: 'g', e: '🏦', c: ['#4fd0e0', '#16768a'], tabs: [['banco', 'Saldo'], ['kumbu', 'Enviar'], ['dolares', 'Câmbio'], ['ouro', 'Ouro']] },
+  eu: { n: 'Perfil', ic: 'eu', tom: 'k', e: '👤', c: ['#6f8cff', '#3b4fb0'], tabs: [['eu', 'Perfil'], ['familia', 'Família'], ['ranking', 'Ricos']] },
+  jornal: { n: 'Jornal', ic: 'jornal', tom: 'k', e: '📰', c: ['#efe6cf', '#7a6a48'], tabs: [['jornal', 'Coroas'], ['mexericos', 'Mexericos'], ['eleicoes_jornal', 'Eleições']] },
+  trabalho: { n: 'Trabalho', ic: 'vagas', tom: 'r', e: '💼', c: ['#9aa0b5', '#4d5266'], tabs: [['vagas', 'Vagas'], ['dinheiro', 'Guia'], ['universidade', 'Estudos']] },
+  negocios: { n: 'Negócios', ic: 'empresas', tom: 'k', e: '🏢', c: ['#7387a3', '#2a3b55'], tabs: [['empresas', 'Empresas'], ['lavras', 'Machambas']] },
+  casa: { n: 'Casa', ic: 'imoveis', tom: 'k', e: '🏘️', c: ['#d9ab7b', '#8a5a2b'], tabs: [['imoveis', 'Imóveis'], ['empregados', 'Empregados']] },
+  saude: { n: 'Saúde', ic: 'saude', tom: 'r', e: '🏥', c: ['#8fe6d0', '#1f9a85'], tabs: [['saude', 'Estado']] },
+  governo: { n: 'Governo', ic: 'governo', tom: 'k', e: '🏛️', c: ['#7fd09f', '#1f6b46'], tabs: [['governo', 'Local'], ['justica', 'Justiça'], ['eleicoes', 'Eleições']] },
+  lazer: { n: 'Lazer', ic: 'sorte', tom: 'k', e: '🎲', c: ['#c08cff', '#6a2fc0'], tabs: [['radio', 'Rádio'], ['sorte', 'Sorte'], ['bandabet', 'Apostas']] },
+  loja: { n: 'Loja', ic: 'loja', tom: 'g', e: '🛒', c: ['#ffb07a', '#d9682b'], tabs: [['loja', 'Loja'], ['telemoveis', 'Telemóveis']] },
+  definicoes: { n: 'Definições', ic: 'ajuda', tom: 'k', e: '⚙️', c: ['#b5b5b5', '#5a5a5a'], tabs: [['conta', 'Conta'], ['aparencia', 'Aparência'], ['ajuda', 'Ajuda']] },
 };
 const SUB_GRUPO = {}; for (const [g, d] of Object.entries(GRUPOS)) for (const [sub] of d.tabs) SUB_GRUPO[sub] = g;
 // ícones do ecrã inicial: grupos + apps soltas (mesmos objetos de APPS para as apps soltas)
@@ -100,8 +100,11 @@ setInterval(() => { if (telAberto) { atualizarBarraTel(); const w = document.que
 
 function iconeApp(a) {
   const n = a.id === 'social' ? pedidosPendentes.length : a.id === 'noticias' ? naoLidas() : a.id === 'canal' ? (typeof canalNaoLidos === 'function' ? canalNaoLidos() : 0) : a.id === 'mensagens' ? smsNovas : (a.id === 'justica' || a.id === 'governo') ? (J.detencao ? 1 : 0) : a.id === 'objetivos' ? premiosPorRecolher() : 0;
-  return `<button class="icapp" data-app="${a.id}"><span class="ic tom-${a.tom || 'k'}">${icone(a.ic || 'ajuda', 28)}${n ? `<i class="badge">${n > 9 ? '9+' : n}</i>` : ''}</span><span class="nm">${a.n}</span></button>`;
+  return `<button class="icapp" data-app="${a.id}"><span class="ic tom-${a.tom || 'k'}"${estiloMosaico(a)}>${emojiMosaico(a)}${icone(a.ic || 'ajuda', 28)}${n ? `<i class="badge">${n > 9 ? '9+' : n}</i>` : ''}</span><span class="nm">${a.n}</span></button>`;
 }
+// telemóvel C11: mosaico colorido com emoji (as cores vêm de a.c; o CSS esconde o emoji se o C11 estiver desligado)
+const estiloMosaico = a => a && a.c ? ` style="--c1:${a.c[0]};--c2:${a.c[1]}"` : '';
+const emojiMosaico = a => a && a.e ? `<span class="em" aria-hidden="true">${a.e}</span>` : '';
 // LL43 · quantas pessoas jogaram hoje (o servidor só dá o número; atualiza a cada 5 min)
 let jogamHoje = null, jogamHojeEm = 0;
 function textoJogamHoje() { return jogamHoje == null ? '' : `${jogamHoje.toLocaleString(lingua === 'pt' ? 'pt-PT' : lingua)} ${tr(jogamHoje === 1 ? 'pessoa a jogar agora' : 'pessoas a jogar agora')}`; }

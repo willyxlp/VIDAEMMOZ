@@ -303,3 +303,77 @@ html[data-fone2] #telefone:is([data-fone="2"],[data-fone="3"]) .ecra.app .tel-ta
 html[data-fone2] #telefone[data-fone="1"] .ecra.app .tel-tabs { margin-top: 6px; }
 html[data-fone2] #telefone[data-fone="2"] .ecra.app .tel-tabs { margin-top: 4px; }
 html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.app .tel-tabs { margin-top: 16px; }
+
+
+/* =====================================================================
+   Paleta do telemóvel (verde-água em vez de amarelo/vermelho/preto),
+   mosaicos coloridos com emoji e tema Dia legível
+   ===================================================================== */
+/* destaque = a cor escolhida em Aparência (por defeito «Mar», verde-água) */
+html[data-fone2] #telefone[data-fone]:not([data-fone="5"]) { --gold: var(--tel-acc, #2fd6c0); --on-gold: var(--tel-on, #141012); }
+html[data-fone2] #telefone[data-fone] .widget:first-child::after { display: none; }   /* sem a faixa da bandeira */
+html[data-fone2] #telefone[data-fone]:not([data-fone="5"]) .ecra.home .widget .hora { color: #fff; }
+html[data-fone2] #telefone[data-fone]:not([data-fone="5"]) .widget .wkz { color: var(--tel-acc, #2fd6c0); }
+html[data-fone2] #telefone[data-fone]:not([data-fone="5"]) .tel-tabs button.on { color: var(--tel-on, #141012); }
+html[data-fone2] #telefone:is([data-fone="2"],[data-fone="3"]) .ecra.app .tel-tabs button.on { color: var(--tel-on, #141012); }
+
+/* mosaicos: gradiente + emoji (as cores vêm de --c1/--c2 em cada app) */
+html[data-fone2] #telefone[data-fone] .icapp .ic { background: linear-gradient(160deg, var(--c1, #5b6b86), var(--c2, #2d3a52)); color: #fff; border: 0; box-shadow: 0 6px 14px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .4); }
+html[data-fone2] #telefone[data-fone="1"] .icapp .ic { box-shadow: none; }
+html[data-fone2] #telefone[data-fone] .icapp .ic .ico { display: none; }
+html[data-fone2] #telefone[data-fone] .icapp .ic .em { display: block; line-height: 1; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .25)); }
+html[data-fone2] #telefone[data-fone] .fr-card .ic { background: linear-gradient(160deg, var(--c1, #5b6b86), var(--c2, #2d3a52)); }
+html[data-fone2] #telefone[data-fone] .fr-card .ic .ico { display: none; }
+html[data-fone2] #telefone[data-fone] .fr-card .ic .em { display: block; line-height: 1; font-size: 20px; }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .fr-card .ic .em { font-size: 38px; }
+
+/* Imperial fica sempre escuro (preto e ouro), seja qual for o tema do jogo */
+html[data-fone2] #telefone[data-fone="5"] { --bg: #121014; --bg2: #19161a; --card: #1e1a1d; --card2: #2a2328; --line: #3a3035; --ink: #f6efe6; --muted: #b3a79a; --dim: #8f8378; --green: #4cbf74; --blue: #5aa7e0; --borda: 1px; --sombra: none; --sombra-sm: none; color-scheme: dark; }
+
+/* ---------- tema Dia (claro) ---------- */
+html[data-fone2][data-tema="b"] #telefone[data-fone]:not([data-fone="5"]) { --line: #ddd7cf; --borda: 1px; --sombra: none; --sombra-sm: none; --card2: #f3f0ec; --muted: #55606e; --dim: #6b7685; }
+/* fundos claros por tier (o fundo escolhido em Aparência continua a ganhar) */
+html[data-fone2][data-tema="b"] #telefone[data-fone="1"]:is(:not([data-papel]), [data-papel="padrao"]) .ecra.home { background: #e6edf5; }
+html[data-fone2][data-tema="b"] #telefone[data-fone="2"]:is(:not([data-papel]), [data-papel="padrao"]) .ecra.home { background: linear-gradient(180deg, #bfe0ff, #f2f7ff); }
+html[data-fone2][data-tema="b"] #telefone[data-fone="3"]:is(:not([data-papel]), [data-papel="padrao"]) .ecra.home { background: radial-gradient(120% 55% at 85% 0%, rgba(255, 196, 140, .7), transparent 60%), radial-gradient(90% 55% at 0% 100%, rgba(160, 140, 255, .45), transparent 60%), linear-gradient(180deg, #d6e6ff, #f3f6ff); }
+html[data-fone2][data-tema="b"] #telefone[data-fone="4"]:is(:not([data-papel]), [data-papel="padrao"]) .ecra.home { background: radial-gradient(70% 40% at 25% 12%, rgba(255, 170, 130, .55), transparent 65%), radial-gradient(80% 45% at 90% 65%, rgba(160, 140, 255, .45), transparent 65%), radial-gradient(60% 40% at 10% 90%, rgba(80, 210, 190, .4), transparent 70%), linear-gradient(165deg, #eef2ff, #f6ecff); }
+/* relógio, data, dinheiro e etiquetas em tinta escura sobre fundo claro */
+html[data-fone2][data-tema="b"] #telefone[data-fone]:not([data-fone="5"]):is(:not([data-papel]), [data-papel="padrao"]) .ecra.home .widget { background: none; color: #14202b; border: 0; box-shadow: none; }
+html[data-fone2][data-tema="b"] #telefone[data-fone="1"]:is(:not([data-papel]), [data-papel="padrao"]) .ecra.home .widget, html[data-fone2][data-tema="b"] #telefone[data-fone="3"]:is(:not([data-papel]), [data-papel="padrao"]) .ecra.home .widget { background: rgba(255, 255, 255, .72); box-shadow: 0 1px 6px rgba(20, 32, 43, .12); }
+html[data-fone2][data-tema="b"] #telefone[data-fone]:not([data-fone="5"]):is(:not([data-papel]), [data-papel="padrao"]) .ecra.home .widget .hora { color: #14202b; }
+html[data-fone2][data-tema="b"] #telefone[data-fone]:not([data-fone="5"]):is(:not([data-papel]), [data-papel="padrao"]) .ecra.home .widget .data { color: #4a5563; }
+html[data-fone2][data-tema="b"] #telefone[data-fone]:not([data-fone="5"]):is(:not([data-papel]), [data-papel="padrao"]) .ecra.home .widget .wkz { color: var(--tel-acc, #0b8f7c); }
+html[data-fone2][data-tema="b"] #telefone[data-fone]:not([data-fone="5"]):is(:not([data-papel]), [data-papel="padrao"]) .icapp .nm { color: #14202b; text-shadow: none; }
+/* procura */
+html[data-fone2][data-tema="b"] #telefone[data-fone]:not([data-fone="5"]):is(:not([data-papel]), [data-papel="padrao"]) .ecra.home .busca { background: rgba(255, 255, 255, .78); color: #14202b; border: 0; box-shadow: 0 1px 5px rgba(20, 32, 43, .14); }
+html[data-fone2][data-tema="b"] #telefone[data-fone]:not([data-fone="5"]) .ecra.home .busca input { color: #14202b; }
+html[data-fone2][data-tema="b"] #telefone[data-fone]:not([data-fone="5"]) .ecra.home .busca input::placeholder { color: #55606e; }
+/* dock */
+html[data-fone2][data-tema="b"] #telefone[data-fone]:not([data-fone="5"]):is(:not([data-papel]), [data-papel="padrao"]) .dock { background: rgba(255, 255, 255, .6); box-shadow: inset 0 0 0 .5px rgba(20, 32, 43, .1), 0 4px 14px rgba(20, 32, 43, .1); }
+/* barra de estado, indicador e botões 3-teclas */
+html[data-fone2][data-tema="b"] #telefone[data-fone="1"] .fone-nav { background: #dfe6ee; }
+html[data-fone2][data-tema="b"] #telefone[data-fone="1"] .fone-nav button { color: #2b3644; }
+html[data-fone2][data-tema="b"] #telefone[data-fone="1"] .barra { color: #111; }
+/* dentro das apps: sem sombras duras nem bordas pretas */
+html[data-fone2][data-tema="b"] #telefone[data-fone]:not([data-fone="5"]) .btn { border: 0; box-shadow: none; }
+html[data-fone2][data-tema="b"] #telefone[data-fone]:not([data-fone="5"]) .btn.ghost { background: color-mix(in srgb, var(--tel-acc, #0b8f7c) 14%, #fff); color: var(--tel-acc, #0b8f7c); }
+html[data-fone2][data-tema="b"] #telefone[data-fone]:not([data-fone="5"]) .btn:not(.ghost):not(.red) { background: var(--tel-acc, #0b8f7c); color: #fff; }
+html[data-fone2][data-tema="b"] #telefone[data-fone]:not([data-fone="5"]) :is(.tabs, .seg) button.on, html[data-fone2][data-tema="b"] #telefone[data-fone]:not([data-fone="5"]) .abas button.on { background: var(--tel-acc, #0b8f7c); color: #fff; border-color: transparent; }
+html[data-fone2][data-tema="b"] #telefone[data-fone]:not([data-fone="5"]) .price { color: #fff !important; background: var(--tel-acc, #0b8f7c); border: 0; }
+html[data-fone2][data-tema="b"] #telefone[data-fone]:not([data-fone="5"]) :is(.row.mine, .cq.tem, .pacote.dest) { border-color: var(--tel-acc, #0b8f7c); box-shadow: none; }
+html[data-fone2][data-tema="b"] #telefone[data-fone]:not([data-fone="5"]) .inp:focus { border-color: var(--tel-acc, #0b8f7c); }
+html[data-fone2][data-tema="b"] #telefone[data-fone]:not([data-fone="5"]) :is(.row, .rel, .post, .pacote, .cq, .ev) { border-color: var(--line); }
+html[data-fone2][data-tema="b"] #telefone[data-fone="1"] .ecra.app .topo { background: #fff; box-shadow: 0 1px 0 var(--line); }
+html[data-fone2][data-tema="b"] #telefone[data-fone]:not([data-fone="5"]) .ecra.app .topo .t { color: var(--ink); }
+html[data-fone2][data-tema="b"] #telefone:is([data-fone="2"],[data-fone="3"]) .ecra.app { background: #f6f8fb; }
+html[data-fone2][data-tema="b"] #telefone:is([data-fone="2"],[data-fone="3"]) .app-body .row { background: #fff; box-shadow: 0 1px 4px rgba(20, 32, 43, .08); }
+html[data-fone2][data-tema="b"] #telefone[data-fone="4"] .ecra.app { background: #f2f2f7; }
+html[data-fone2][data-tema="b"] #telefone[data-fone="4"] .app-body .list { background: #fff; }
+html[data-fone2][data-tema="b"] #telefone[data-fone="4"] .ecra.app .topo { background: rgba(242, 242, 247, .8); color: var(--ink); }
+html[data-fone2][data-tema="b"] #telefone[data-fone]:not([data-fone="5"]) .recentes-vazio, html[data-fone2][data-tema="b"] #telefone .fone-rec { background: rgba(240, 244, 249, .96); }
+html[data-fone2][data-tema="b"] #telefone .fone-rec .fr-card { background: #fff; color: #14202b; box-shadow: 0 2px 10px rgba(20, 32, 43, .14); }
+html[data-fone2][data-tema="b"] #telefone .fone-rec .fr-vazio { color: #55606e; }
+html[data-fone2][data-tema="b"] #telefone .fone-rec .fr-limpar { background: rgba(20, 32, 43, .1); color: #14202b; }
+html[data-fone2][data-tema="b"] #telefone:is([data-fone="4"],[data-fone="5"]) .fr-card { background: linear-gradient(160deg, #fff, #eef1f6); }
+html[data-fone2][data-tema="b"] #telefone[data-fone="5"] .fone-rec { background: rgba(8, 10, 16, .92); }
+html[data-fone2][data-tema="b"] #telefone[data-fone="5"] .fone-rec .fr-card { background: linear-gradient(160deg, #241d0a, #0c0a04); color: #fff; }
