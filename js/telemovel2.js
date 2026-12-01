@@ -28,16 +28,27 @@ async function telCarregar(forcar) {
   const { data } = await sb.rpc('tel_estado'); if (data) { TEL = data; TEL_EM = Date.now(); }
   return TEL;
 }
+// o que está guardado em «custom» só vale se o telemóvel atual o permitir (ex.: fundo Dourado só no Imperial)
+function telCustom(T) {
+  T = T || TEL; const c = T?.custom || {}, r = telRank(T?.tier), o = {};
+  const papel = PAPEIS.find(p => p[0] === c.papel); o.papel = papel && r >= papel[2] ? c.papel : 'padrao';
+  o.cor = c.cor in CORES && r >= 2 ? c.cor : 'mar';
+  o.icones = r >= 3 ? (c.icones || 'redondo') : 'redondo';
+  o.toque = c.toque ? (c.toque === 'imperial' ? (r >= 5 ? c.toque : 'sino') : r >= 3 ? c.toque : 'sino') : 'sino';
+  o.esconde_relogio = r >= 4 ? (c.esconde_relogio || 'nao') : 'nao';
+  return o;
+}
 // aplica a casca ao #telefone aberto (chamada sempre que a barra de estado atualiza)
 function aplicarCascaTel() {
   const t = document.getElementById('telefone'); if (!t || !J) return;
   const e = Math.max(0, Math.min(100, Math.round(J.energia ?? 0)));
   t.classList.toggle('bat-baixa', e <= 20); t.classList.toggle('bat-poupanca', e > 0 && e <= 5); t.classList.toggle('bat-zero', e === 0);   // nunca desliga: só fica a preto e branco
   if (!TEL) { telCarregar().then(() => aplicarCascaTel()); return; }
-  t.dataset.tier = TEL.tier; t.dataset.papel = TEL.custom?.papel || 'padrao'; t.dataset.icones = TEL.custom?.icones || 'redondo';
-  const dia = document.documentElement.dataset.tema === 'b', cor = TEL.custom?.cor in CORES ? TEL.custom.cor : 'mar';
+  const cu = telCustom(TEL);
+  t.dataset.tier = TEL.tier; t.dataset.papel = cu.papel; t.dataset.icones = cu.icones;
+  const dia = document.documentElement.dataset.tema === 'b', cor = cu.cor;
   t.style.setProperty('--tel-acc', (dia ? CORES_DIA : CORES)[cor]); t.style.setProperty('--tel-on', dia ? '#fff' : '#141012');
-  t.classList.toggle('sem-relogio', TEL.custom?.esconde_relogio === 'sim');
+  t.classList.toggle('sem-relogio', cu.esconde_relogio === 'sim');
   if (window.foneTier) window.foneTier(t);   // C11 (só com ?fone2=1)
   const tela = t.querySelector('.tela'); let r = tela?.querySelector('.rachado');
   if (TEL.ecra > 0) { if (!r && tela) { r = document.createElement('div'); tela.appendChild(r); } r.className = 'rachado l' + TEL.ecra; r.title = ''; }
@@ -71,7 +82,7 @@ async function renderTel2(sub, body) {
 /* ---------- ⚙️ Definições › Aparência ---------- */
 async function renderAparencia(body) {
   const T = await telCarregar(true); if (!T) { body.innerHTML = `<div class="empty">${esc(tr('Esta parte ainda está a ser instalada no servidor. Tenta mais tarde!'))}</div>`; return; }
-  const r = telRank(T.tier), c = T.custom || {};
+  const r = telRank(T.tier), c = telCustom(T);
   const chip = (chave, valor, nome, min, extra = '') => { const bloq = r < min; return `<button type="button" class="btn sm ${c[chave] === valor || (!c[chave] && valor === 'padrao') ? '' : 'ghost'}" data-tc="${chave}" data-tv="${valor}" ${bloq ? 'disabled' : ''}>${bloq ? '🔒 ' : ''}${extra}${esc(tr(nome))}</button>`; };
   const animOn = !document.documentElement.dataset.semAnim;
   const visualHTML = `<div class="sub2">✨ ${esc(tr('Visual do jogo'))}</div><div class="list">
@@ -148,7 +159,7 @@ function renderConta(body) {
 
 /* ---------- 👁️ Pré-ver um telemóvel antes de o comprar ---------- */
 // só muda o aspeto do telemóvel aberto (nada é comprado nem guardado); fechar o telemóvel ou «Sair» repõe o teu.
-async function preverTelemovel(tier) {
+async function preverTelemovel(tier, volta) {
   if (!TIERS[tier]) return;
   window._prever = telRank(tier);   // o foneTier (telemovel_tier.js) respeita isto sempre que se redesenha
   await abrirTelemovel();           // ecrã inicial já com o aspeto do telemóvel escolhido
@@ -157,7 +168,7 @@ async function preverTelemovel(tier) {
   tela.querySelectorAll('.prever-faixa').forEach(x => x.remove());
   const f = document.createElement('div'); f.className = 'prever-faixa';
   f.innerHTML = `<span>👁️ ${esc(tr('A pré-ver o'))} <b>${esc(TIERS[tier][0])}</b></span><button type="button">${esc(tr('Sair'))}</button>`;
-  f.querySelector('button').onclick = () => { window._prever = 0; f.remove(); delete t.dataset.fone; if (window.foneTier) window.foneTier(t); aplicarCascaTel(); abrirTelemovel('telemoveis'); };
+  f.querySelector('button').onclick = () => { window._prever = 0; f.remove(); delete t.dataset.fone; if (window.foneTier) window.foneTier(t); aplicarCascaTel(); if (volta) { fecharTelemovel(); volta(); } else abrirTelemovel('telemoveis'); };
   tela.appendChild(f);
   toast(`${tr('A pré-ver o')} ${TIERS[tier][0]}. ${tr('Abre as apps para ver como ficam.')}`, 'bom');
 }
@@ -172,8 +183,10 @@ const TOQUES = {
   marrabenta: [[0, 130.8, .3, 'sine', .3], [0, 523.25, .2, 'triangle', .22], [.16, 659.25, .2, 'triangle', .22], [.32, 783.99, .2, 'triangle', .22], [.48, 130.8, .3, 'sine', .3], [.56, 659.25, .2, 'triangle', .22], [.72, 523.25, .2, 'triangle', .22], [.88, 587.33, .35, 'triangle', .22]],
   imperial: [[0, 523.25, .5, 'triangle', .2], [0, 1046.5, .5, 'sine', .06], [.18, 659.25, .5, 'triangle', .2], [.36, 783.99, .5, 'triangle', .2], [.54, 1046.5, .9, 'triangle', .22], [.54, 2093, 1.3, 'sine', .05], [.54, 1318.5, 1.1, 'sine', .08]]
 };
+// os navegadores só deixam tocar sons depois de um toque/clique do jogador: preparamos o áudio no primeiro (senão os avisos que chegam sozinhos ficam mudos)
+['pointerdown', 'keydown', 'touchend', 'click'].forEach(ev => window.addEventListener(ev, () => { if (!_ac || _ac.state !== 'running') _audioCtx(); }, { capture: true, passive: true }));
 function tocarToque(nome) {
-  nome = nome || TEL?.custom?.toque || 'sino';
+  nome = nome || (TEL ? telCustom(TEL).toque : 'sino');
   const notas = TOQUES[nome]; if (!notas) return;   // 'silencio' e desconhecidos: nada
   const ac = _audioCtx(); if (!ac) return;
   const t0 = ac.currentTime + .02;
@@ -195,7 +208,7 @@ const LOJA_NOTA = {
   estudio: 'Fotos em HD, posts virais mais frequentes e patrocínios que pagam melhor.',
   protecao: 'Os acidentes e as detenções partem o ecrã. Película e capa juntam-se e reduzem a probabilidade.'
 };
-async function renderTelemoveis(body, T0) {
+async function renderTelemoveis(body, T0, volta) {
   const T = T0 || await telCarregar(true); if (!T) { body.innerHTML = `<div class="empty">${esc(tr('Esta parte ainda está a ser instalada no servidor. Tenta mais tarde!'))}</div>`; return; }
   const info = { budget: 'Fundo limitado, botões físicos.', okay: 'Mais fundos e cores de destaque.', good: 'Forma dos ícones e toques à escolha.', flagship: 'Tudo, e podes esconder o relógio.', imperial: 'Preto e ouro: só se compra com Ouro e não se vende.' };
   const G = T.guardados || [], tem = new Set([T.tier, ...G.map(g => g.tier)]);
@@ -220,9 +233,9 @@ async function renderTelemoveis(body, T0) {
   ${cat === 'protecao' && T.ecra > 0 ? `<div class="sub2">💥 ${esc(tr('Ecrã partido'))}</div><div class="list"><div class="row"><span class="e">🔧</span><div class="t"><b>${esc(tr('Arranjar o ecrã'))}</b><small>${esc(tr('Só estraga o aspeto, mas desvaloriza o telemóvel se o venderes.'))}${partido(T.ecra)}</small></div><button class="btn sm" id="tReparar">${fmtMt(T.reparo[T.ecra])}</button></div></div>` : ''}`;
   }
   body.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">${chips}</div>${corpo}`;
-  const depois = async () => { await telCarregar(true); aplicarCascaTel(); renderTelemoveis(body); };
-  body.querySelectorAll('[data-lcat]').forEach(b => b.onclick = () => { _lojaTelCat = b.dataset.lcat; renderTelemoveis(body, T); body.scrollTop = 0; });
-  body.querySelectorAll('[data-tprever]').forEach(b => b.onclick = () => preverTelemovel(b.dataset.tprever));
+  const depois = async () => { await telCarregar(true); aplicarCascaTel(); renderTelemoveis(body, null, volta); };
+  body.querySelectorAll('[data-lcat]').forEach(b => b.onclick = () => { _lojaTelCat = b.dataset.lcat; renderTelemoveis(body, T, volta); body.scrollTop = 0; });
+  body.querySelectorAll('[data-tprever]').forEach(b => b.onclick = () => preverTelemovel(b.dataset.tprever, volta));
   body.querySelectorAll('[data-tcomprar]').forEach(b => b.onclick = async () => {
     const po = T.precos_ouro?.[b.dataset.tcomprar];
     if (po && (J.ouro || 0) < po && typeof sugerirOuro === 'function') return sugerirOuro(po);

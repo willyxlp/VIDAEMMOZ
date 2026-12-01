@@ -1541,6 +1541,7 @@ function ligarEventos() {
     vistos.add(p.new.id);
     if (/^💍 .*Estão casados!/.test(p.new.texto || '') && typeof perguntarCasamentos === 'function') setTimeout(perguntarCasamentos, 1500);   // quem pediu também escolhe se conta a toda a gente
     eventos.unshift(p.new); eventos = eventos.slice(0, 20); atualizarPontoTel();
+    if (typeof toqueNotificacao === 'function') toqueNotificacao();   // som do telemóvel (o toque escolhido em Aparência)
     if (telAberto && !telSub) telHome();
     if (p.new.texto.startsWith('🚦') && p.new.tipo === 'mau') sb.rpc('estado').then(({ data }) => data && setJogador(data.jogador));   // 8 nov (0ex): taxa de Talatona — a carteira atualiza
     if (p.new.texto.startsWith('💸')) { toast(p.new.texto, 'bom', 5000); const { data } = await sb.rpc('estado'); if (data) setJogador(data.jogador); }
@@ -2515,7 +2516,7 @@ async function abrirLugar(o) {
   const el = sheet(h); el.classList.add('lugar');
   el.querySelector('[data-fecha-sheet]')?.addEventListener('click', fecharSheets);
   if (typeof ligarMesa === 'function') ligarMesa(el);
-  el.querySelectorAll('[data-tel-loja]').forEach(d => { if (typeof renderTelemoveis === 'function') renderTelemoveis(d); });
+  el.querySelectorAll('[data-tel-loja]').forEach(d => { if (typeof renderTelemoveis === 'function') renderTelemoveis(d, null, () => abrirLugar(o)); });
   if (typeof ligarKart === 'function') ligarKart(el);
   ligarBotoes(el, () => { const nova = o._dentro || cena.objetos.find(x => x === o); if (nova && el.isConnected) abrirLugar(o); });
   el.querySelectorAll('[data-entrar]').forEach(bt => bt.addEventListener('click', () => { fecharSheets(); irParaCasa(bt.dataset.entrar === 'conjuge' ? { id: casal.id, nome: casal.nome, casa: casal.casa, parede: casal.parede, chao: casal.chao } : meuLar()); }));
