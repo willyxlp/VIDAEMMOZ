@@ -104,7 +104,7 @@ function iconeApp(a) {
 }
 // telemóvel C11: mosaico colorido com emoji (as cores vêm de a.c; o CSS esconde o emoji se o C11 estiver desligado)
 const estiloMosaico = a => a && a.c ? ` style="--c1:${a.c[0]};--c2:${a.c[1]}"` : '';
-const emojiMosaico = a => a && a.e ? `<span class="em" aria-hidden="true">${a.e}</span>` : '';
+const emojiMosaico = a => (a && typeof svgApp === 'function' ? svgApp(a.id) : '');   // símbolo desenhado à medida (js/icones_app.js)
 // LL43 · quantas pessoas jogaram hoje (o servidor só dá o número; atualiza a cada 5 min)
 let jogamHoje = null, jogamHojeEm = 0;
 function textoJogamHoje() { return jogamHoje == null ? '' : `${jogamHoje.toLocaleString(lingua === 'pt' ? 'pt-PT' : lingua)} ${tr(jogamHoje === 1 ? 'pessoa a jogar agora' : 'pessoas a jogar agora')}`; }

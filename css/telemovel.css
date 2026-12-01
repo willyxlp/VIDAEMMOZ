@@ -380,3 +380,38 @@ html[data-fone2][data-tema="b"] #telefone[data-fone="5"] .fone-rec .fr-card { ba
 
 /* sem a faixa de cores (bandeira/capulana) por baixo do cabeçalho das apps — só o Imperial mantém o fio dourado */
 html[data-fone2] #telefone[data-fone]:not([data-fone="5"]) .ecra.app .topo::after { display: none; }
+
+/* ---------- símbolos desenhados à medida dentro dos mosaicos ---------- */
+html[data-fone2] #telefone[data-fone] .ico-ap { width: 62%; height: 62%; display: block; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .28)); }
+html[data-fone2] #telefone[data-fone] .ico-ap .a { fill: #fff; }
+html[data-fone2] #telefone[data-fone] .ico-ap .b { fill: rgba(255, 255, 255, .6); }
+html[data-fone2] #telefone[data-fone] .ico-ap .k { fill: var(--c2, #2d3a52); }
+html[data-fone2] #telefone[data-fone] .ico-ap .s { fill: none; stroke: #fff; stroke-width: 3.200; stroke-linecap: round; stroke-linejoin: round; }
+html[data-fone2] #telefone[data-fone] .icapp .ic:has(.ico-ap) .ico { display: none; }
+html[data-fone2] #telefone[data-fone] .fr-card .ic .ico-ap { width: 64%; height: 64%; }
+
+/* ---------- fundos escolhidos em Aparência: voltam a aparecer no tema Dia + texto legível sobre cada fundo ---------- */
+html[data-fone2] #telefone[data-papel="marrabenta"] .ecra.home { background: linear-gradient(160deg, #1d3c2e, #1f7a52 55%, #7fd6b0); }
+html[data-fone2] #telefone[data-papel="mar"] .ecra.home { background: linear-gradient(180deg, #0b3a5b, #1e7fb5 60%, #8fd3f4); }
+html[data-fone2] #telefone[data-papel="noite"] .ecra.home { background: linear-gradient(180deg, #05070f, #1a1f3a); }
+html[data-fone2] #telefone[data-papel="baobab"] .ecra.home { background: linear-gradient(180deg, #f2a65a, #7a3e1d 70%, #2b1a0f); }
+html[data-fone2] #telefone[data-papel="capulana"] .ecra.home { background: repeating-linear-gradient(45deg, #1f7a52 0 14px, #8fd6e0 14px 28px, #1d3c4a 28px 42px); }
+html[data-fone2] #telefone[data-papel="savana"] .ecra.home { background: linear-gradient(180deg, #ffd78a, #c58a3a 65%, #6b7a2e); }
+html[data-fone2] #telefone[data-papel="ilha"] .ecra.home { background: linear-gradient(180deg, #7fe0d8, #2aa6a0 55%, #f6e2b0); }
+html[data-fone2] #telefone[data-papel="aurora"] .ecra.home { background: linear-gradient(200deg, #0d1b3d, #2d8a6e 50%, #b46bd6); }
+/* fundo escuro (data-sb=light): texto branco */
+html[data-fone2] #telefone[data-fone][data-sb="light"]:not([data-papel="padrao"]) .ecra.home :is(.icapp .nm, .widget, .widget .data, .widget .wkz) { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .5); }
+html[data-fone2] #telefone[data-fone]:not([data-fone="5"])[data-sb="light"]:not([data-papel="padrao"]) .ecra.home .widget .hora { color: #fff; }
+html[data-fone2] #telefone[data-fone][data-sb="light"]:not([data-papel="padrao"]) .ecra.home .busca { background: rgba(255, 255, 255, .22); color: #fff; border: 0; }
+html[data-fone2] #telefone[data-fone][data-sb="light"]:not([data-papel="padrao"]) .ecra.home .busca input { color: #fff; }
+html[data-fone2] #telefone[data-fone][data-sb="light"]:not([data-papel="padrao"]) .ecra.home .busca input::placeholder { color: rgba(255, 255, 255, .78); }
+html[data-fone2] #telefone[data-fone][data-sb="light"]:not([data-papel="padrao"]) .ecra.home .widget { background: none; border: 0; box-shadow: none; }
+/* fundo claro (data-sb=dark): texto escuro */
+html[data-fone2] #telefone[data-fone][data-sb="dark"]:not([data-papel="padrao"]) .ecra.home :is(.icapp .nm, .widget, .widget .data) { color: #14202b; text-shadow: none; }
+html[data-fone2] #telefone[data-fone][data-sb="dark"]:not([data-papel="padrao"]) .ecra.home .widget .hora { color: #14202b; }
+html[data-fone2] #telefone[data-fone][data-sb="dark"]:not([data-papel="padrao"]) .ecra.home .widget { background: rgba(255, 255, 255, .55); border: 0; box-shadow: none; }
+html[data-fone2] #telefone[data-fone][data-sb="dark"]:not([data-papel="padrao"]) .ecra.home .busca { background: rgba(255, 255, 255, .75); color: #14202b; border: 0; }
+html[data-fone2] #telefone[data-fone][data-sb="dark"]:not([data-papel="padrao"]) .ecra.home .busca input { color: #14202b; }
+html[data-fone2] #telefone[data-fone][data-sb="dark"]:not([data-papel="padrao"]) .ecra.home .busca input::placeholder { color: #55606e; }
+/* o Imperial é sempre escuro: com um fundo escolhido também fica com texto claro e relógio dourado */
+html[data-fone2] #telefone[data-fone="5"]:not([data-papel="padrao"]) .ecra.home .widget { background: none; border: 0; box-shadow: none; }
