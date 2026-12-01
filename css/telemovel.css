@@ -377,3 +377,6 @@ html[data-fone2][data-tema="b"] #telefone .fone-rec .fr-limpar { background: rgb
 html[data-fone2][data-tema="b"] #telefone:is([data-fone="4"],[data-fone="5"]) .fr-card { background: linear-gradient(160deg, #fff, #eef1f6); }
 html[data-fone2][data-tema="b"] #telefone[data-fone="5"] .fone-rec { background: rgba(8, 10, 16, .92); }
 html[data-fone2][data-tema="b"] #telefone[data-fone="5"] .fone-rec .fr-card { background: linear-gradient(160deg, #241d0a, #0c0a04); color: #fff; }
+
+/* sem a faixa de cores (bandeira/capulana) por baixo do cabeçalho das apps — só o Imperial mantém o fio dourado */
+html[data-fone2] #telefone[data-fone]:not([data-fone="5"]) .ecra.app .topo::after { display: none; }
