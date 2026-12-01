@@ -10,11 +10,11 @@
   try { if (/[?&]fone2=0\b/.test(location.search)) sessionStorage.setItem('fone2off', '1'); if (/[?&]fone2=1\b/.test(location.search)) sessionStorage.removeItem('fone2off'); ativo = sessionStorage.getItem('fone2off') !== '1'; } catch { ativo = true; }
   if (!ativo) return;
   document.documentElement.dataset.fone2 = '1';
-  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'css/telemovel.css?v=df28153'; document.head.appendChild(css);
+  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'css/telemovel.css?v=4f90b4a'; document.head.appendChild(css);
 
-  const REDE = { 1: '4G', 2: '4G', 3: '4G+', 4: '5G' };
+  const REDE = { 1: '4G', 2: '4G', 3: '4G+', 4: '5G', 5: '5G+' };
   const CLASSE = { musseque: 1, media: 2, rica: 3 };
-  const RANK = { budget: 1, okay: 2, good: 3, flagship: 4 };
+  const RANK = { budget: 1, okay: 2, good: 3, flagship: 4, imperial: 5 };
   const PAPEIS_CLAROS = new Set(['baobab', 'savana', 'ilha']);   // fundos claros → barra de estado escura
   const reduzir = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const NAV = { voltar: '<svg viewBox="0 0 24 24"><path d="M15 5 7 12l8 7z"/></svg>', casa: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/></svg>', rec: '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>' };
@@ -37,6 +37,7 @@
   function lum(hex) { const m = /#?([0-9a-f]{6})/i.exec(hex || ''); if (!m) return 0; const n = parseInt(m[1], 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; }
   function foneEstilo(t) {
     const ecra = t.querySelector('.ecra'); let escuro;
+    if (t.dataset.fone === '5') { t.dataset.sb = 'light'; return; }
     if (ecra && ecra.classList.contains('home')) escuro = PAPEIS_CLAROS.has(t.dataset.papel);
     else escuro = lum(getComputedStyle(document.documentElement).getPropertyValue('--bg')) > 0.62;
     t.dataset.sb = escuro ? 'dark' : 'light';
@@ -46,7 +47,7 @@
   function marcar(sub) { const a = nomeApp(sub), i = recentes.findIndex(r => r.id === a.id); if (i >= 0) recentes.splice(i, 1); recentes.unshift({ id: a.id, sub, n: a.n, ic: a.ic, tom: a.tom }); recentes.length = Math.min(recentes.length, 8); }
 
   function ondulacao(e) {
-    const t = document.getElementById('telefone'); if (!t || t.dataset.fone === '4') return;
+    const t = document.getElementById('telefone'); if (!t || (t.dataset.fone === '4' || t.dataset.fone === '5')) return;
     const el = e.target.closest?.('.fone-nav button, .tel-tabs button, .btn'); if (!el || el.disabled) return;
     const r = el.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2, s = document.createElement('span');
     s.className = 'ripple'; s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;

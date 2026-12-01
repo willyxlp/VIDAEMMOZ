@@ -9,7 +9,7 @@
 html[data-fone2] #telefone[data-fone="1"] { --f-pad: 16px 16px 16px; --f-rad: 26px; --f-scr: 6px; --f-sb: 28px; --f-ic: 48px; --f-icr: 5px; --f-nm: 10px; --f-gap: 14px; --f-font: Roboto, "Segoe UI", system-ui, sans-serif; --f-frame: #3a3a3f; --f-nav: 46px; }
 html[data-fone2] #telefone[data-fone="2"] { --f-pad: 9px; --f-rad: 34px; --f-scr: 26px; --f-sb: 34px; --f-ic: 54px; --f-icr: 17px; --f-nm: 11px; --f-gap: 16px; --f-font: Roboto, "Segoe UI", system-ui, sans-serif; --f-frame: #4a4d55; --f-nav: 0px; }
 html[data-fone2] #telefone[data-fone="3"] { --f-pad: 5px; --f-rad: 44px; --f-scr: 39px; --f-sb: 36px; --f-ic: 56px; --f-icr: 50%; --f-nm: 11px; --f-gap: 16px; --f-font: Roboto, "Segoe UI", system-ui, sans-serif; --f-frame: #6b7280; --f-nav: 0px; }
-html[data-fone2] #telefone[data-fone="4"] { --f-pad: 3px; --f-rad: 56px; --f-scr: 53px; --f-sb: 52px; --f-ic: 60px; --f-icr: 22.4%; --f-nm: 11px; --f-gap: 18px; --f-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif; --f-frame: #b4b8bd; --f-nav: 0px; }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) { --f-pad: 3px; --f-rad: 56px; --f-scr: 53px; --f-sb: 52px; --f-ic: 60px; --f-icr: 22.4%; --f-nm: 11px; --f-gap: 18px; --f-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif; --f-frame: #b4b8bd; --f-nav: 0px; }
 
 /* ---------- moldura (bezel) ---------- */
 html[data-fone2] #telefone[data-fone] {
@@ -19,25 +19,25 @@ html[data-fone2] #telefone[data-fone] {
 }
 html[data-fone2] #telefone[data-fone="1"] { padding-bottom: 34px; padding-top: 22px; }   /* testa e queixo grossos */
 html[data-fone2] #telefone[data-fone="3"] { box-shadow: 0 30px 90px rgba(0, 0, 0, .65), inset 0 0 0 1.5px #aab0ba, inset 0 0 0 3px #0a0a0c; }
-html[data-fone2] #telefone[data-fone="4"] { box-shadow: 0 30px 90px rgba(0, 0, 0, .65), inset 0 0 0 2px #d5d8dc, inset 0 0 0 3px #6c7076, inset 0 0 0 5px #000; }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) { box-shadow: 0 30px 90px rgba(0, 0, 0, .65), inset 0 0 0 2px #d5d8dc, inset 0 0 0 3px #6c7076, inset 0 0 0 5px #000; }
 html[data-fone2] #telefone[data-fone] .tela { border-radius: var(--f-scr); }
 /* botões laterais (só com moldura) */
 html[data-fone2] #telefone[data-fone]::before, html[data-fone2] #telefone[data-fone]::after { content: ""; position: absolute; width: 4px; border-radius: 2px; background: var(--f-frame); pointer-events: none; }
 html[data-fone2] #telefone[data-fone]::before { right: -3px; top: 150px; height: 58px; }   /* ligar */
 html[data-fone2] #telefone[data-fone]::after { left: -3px; top: 130px; height: 92px; }   /* volume */
-html[data-fone2] #telefone[data-fone="4"]::before, html[data-fone2] #telefone[data-fone="4"]::after { background: linear-gradient(90deg, #8d9197, #d8dbdf); }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"])::before, html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"])::after { background: linear-gradient(90deg, #8d9197, #d8dbdf); }
 
 /* ---------- recortes: gota, buraco, ilha ---------- */
 html[data-fone2] #telefone[data-fone] .ilha { z-index: 9; background: #000; transition: none; }
 html[data-fone2] #telefone[data-fone="1"] .ilha { top: 22px; width: 30px; height: 16px; border-radius: 0 0 16px 16px; }   /* gota de água */
 html[data-fone2] #telefone[data-fone="2"] .ilha { top: 21px; width: 11px; height: 11px; border-radius: 50%; }   /* buraco pequeno ao centro */
 html[data-fone2] #telefone[data-fone="3"] .ilha { top: 16px; width: 13px; height: 13px; border-radius: 50%; box-shadow: 0 0 0 1.5px #15171b; }
-html[data-fone2] #telefone[data-fone="4"] .ilha { top: 14px; width: 96px; height: 28px; border-radius: 20px; }   /* ilha em comprimido */
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ilha { top: 14px; width: 96px; height: 28px; border-radius: 20px; }   /* ilha em comprimido */
 
 /* ---------- barra de estado: hora à esquerda; rede, sinal e bateria à direita ---------- */
 html[data-fone2] #telefone[data-fone] .barra { height: var(--f-sb); padding: 0 22px 0 24px; align-items: center; font: 600 13px/1 var(--f-font); letter-spacing: .01em; }
 html[data-fone2] #telefone[data-fone="1"] .barra { padding: 0 12px; font-size: 12px; }
-html[data-fone2] #telefone[data-fone="4"] .barra { padding: 4px 30px 0 34px; font-size: 15px; font-weight: 600; }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .barra { padding: 4px 30px 0 34px; font-size: 15px; font-weight: 600; }
 html[data-fone2] #telefone .barra .dir { gap: 6px; font-size: 12px; }
 html[data-fone2] #telefone .barra .op { display: none; font-size: 11px; opacity: .9; }
 html[data-fone2] #telefone[data-fone="1"] .barra .op { display: inline; }
@@ -48,8 +48,8 @@ html[data-fone2] #telefone .barra .sig i:nth-child(3) { height: 8px } html[data-
 html[data-fone2] #telefone[data-fone="1"] .barra .sig i:nth-child(4) { opacity: .95 }
 html[data-fone2] #telefone .barra .net { font-weight: 700; font-size: 11px; }
 html[data-fone2] #telefone .bat { border-color: currentColor; opacity: .95; }
-html[data-fone2] #telefone[data-fone="4"] #telBat { font-size: 0; }   /* na ilha o número da bateria desaparece */
-html[data-fone2] #telefone[data-fone="4"] #telBat .bat { font-size: 12px; width: 26px; border-radius: 5px; margin-right: 0; }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) #telBat { font-size: 0; }   /* na ilha o número da bateria desaparece */
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) #telBat .bat { font-size: 12px; width: 26px; border-radius: 5px; margin-right: 0; }
 /* estilo escuro/claro da barra: segue o fundo (JS põe data-sb) */
 html[data-fone2] #telefone[data-sb="dark"] .barra { color: #111; }
 html[data-fone2] #telefone[data-sb="dark"] .bat i:not([style*="ff3b30"]) { background: #111 !important; }
@@ -66,7 +66,7 @@ html[data-fone2] #telefone[data-fone] .widget, html[data-fone2] #telefone[data-f
 html[data-fone2] #telefone[data-fone="1"]:is(:not([data-papel]), [data-papel="padrao"]) .ecra.home { background: #26344d; }   /* liso */
 html[data-fone2] #telefone[data-fone="2"]:is(:not([data-papel]), [data-papel="padrao"]) .ecra.home { background: linear-gradient(180deg, #3a5a8c, #1c2f4f); }   /* gradiente simples */
 html[data-fone2] #telefone[data-fone="3"]:is(:not([data-papel]), [data-papel="padrao"]) .ecra.home { background: radial-gradient(120% 55% at 85% 0%, rgba(255, 190, 120, .6), transparent 60%), radial-gradient(90% 55% at 0% 100%, rgba(120, 90, 220, .55), transparent 60%), linear-gradient(180deg, #27406e, #10172b); }
-html[data-fone2] #telefone[data-fone="4"]:is(:not([data-papel]), [data-papel="padrao"]) .ecra.home { background: radial-gradient(70% 40% at 25% 12%, rgba(255, 138, 92, .55), transparent 65%), radial-gradient(80% 45% at 90% 65%, rgba(122, 92, 255, .5), transparent 65%), radial-gradient(60% 40% at 10% 90%, rgba(40, 200, 190, .35), transparent 70%), linear-gradient(165deg, #0e1736, #2a1348); }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]):is(:not([data-papel]), [data-papel="padrao"]) .ecra.home { background: radial-gradient(70% 40% at 25% 12%, rgba(255, 138, 92, .55), transparent 65%), radial-gradient(80% 45% at 90% 65%, rgba(122, 92, 255, .5), transparent 65%), radial-gradient(60% 40% at 10% 90%, rgba(40, 200, 190, .35), transparent 70%), linear-gradient(165deg, #0e1736, #2a1348); }
 
 /* ---------- ícones, grelha e etiquetas ---------- */
 html[data-fone2] #telefone[data-fone] .grade { gap: var(--f-gap) 4px; }
@@ -75,8 +75,8 @@ html[data-fone2] #telefone[data-fone]:is(:not([data-icones]), [data-icones="redo
 html[data-fone2] #telefone[data-fone] .icapp .nm { font-size: var(--f-nm); }
 html[data-fone2] #telefone[data-fone="1"] .icapp .ic { box-shadow: none; }   /* plano */
 html[data-fone2] #telefone[data-fone="1"] .icapp .nm { text-shadow: none; opacity: .92; }
-html[data-fone2] #telefone[data-fone="4"] .icapp .nm { font-weight: 500; }
-@supports (corner-shape: squircle) { html[data-fone2] #telefone[data-fone="4"]:is(:not([data-icones]), [data-icones="redondo"]) .icapp .ic { corner-shape: squircle; border-radius: 34%; } }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .icapp .nm { font-weight: 500; }
+@supports (corner-shape: squircle) { html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]):is(:not([data-icones]), [data-icones="redondo"]) .icapp .ic { corner-shape: squircle; border-radius: 34%; } }
 html[data-fone2] #telefone[data-fone] .badge { top: -5px; right: -5px; }
 
 /* ---------- widgets ---------- */
@@ -91,16 +91,16 @@ html[data-fone2] #telefone[data-fone="2"] .widget .hora { font: 400 44px/1 var(-
 html[data-fone2] #telefone[data-fone="3"] .widget { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-radius: 28px; }
 html[data-fone2] #telefone[data-fone="3"] .widget .hora { font: 300 50px/1 var(--f-font); }
 /* Flagship: relógio grande, sem cartão */
-html[data-fone2] #telefone[data-fone="4"] .widget { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; display: flex; flex-direction: column; padding: 4px 6px; }
-html[data-fone2] #telefone[data-fone="4"] .widget .data { order: -1; font-size: 16px; font-weight: 600; opacity: .85; }
-html[data-fone2] #telefone[data-fone="4"] .widget .hora { font: 200 84px/.95 var(--f-font); letter-spacing: -.03em; }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .widget { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; display: flex; flex-direction: column; padding: 4px 6px; }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .widget .data { order: -1; font-size: 16px; font-weight: 600; opacity: .85; }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .widget .hora { font: 200 84px/.95 var(--f-font); letter-spacing: -.03em; }
 
 /* ---------- dock ---------- */
 html[data-fone2] #telefone[data-fone] .dock { backdrop-filter: none; -webkit-backdrop-filter: none; margin-bottom: 30px; bottom: 30px; }
 html[data-fone2] #telefone[data-fone="1"] .dock { background: rgba(0, 0, 0, .25); border-radius: 0; margin-left: -16px; margin-right: 0; width: calc(100% + 32px); align-self: flex-start; padding: 8px; margin-bottom: 0; bottom: 0; }
 html[data-fone2] #telefone[data-fone="2"] .dock { background: rgba(255, 255, 255, .16); border-radius: 24px; }
 html[data-fone2] #telefone[data-fone="3"] .dock { background: rgba(255, 255, 255, .18); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-radius: 30px; }
-html[data-fone2] #telefone[data-fone="4"] .dock { background: rgba(255, 255, 255, .22); backdrop-filter: blur(22px) saturate(1.7); -webkit-backdrop-filter: blur(22px) saturate(1.7); border-radius: 34px; box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .35); margin-bottom: 34px; bottom: 34px; }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .dock { background: rgba(255, 255, 255, .22); backdrop-filter: blur(22px) saturate(1.7); -webkit-backdrop-filter: blur(22px) saturate(1.7); border-radius: 34px; box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .35); margin-bottom: 34px; bottom: 34px; }
 
 /* ---------- navegação: 3 botões · barra de gestos · indicador ---------- */
 html[data-fone2] #telefone[data-fone="1"] .homebar { display: none; }
@@ -110,8 +110,8 @@ html[data-fone2] #telefone .fone-nav button { position: relative; overflow: hidd
 html[data-fone2] #telefone .fone-nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
 html[data-fone2] #telefone[data-fone="2"] .homebar::after { left: 24px; right: 24px; height: 4px; background: rgba(255, 255, 255, .8); }
 html[data-fone2] #telefone[data-fone="3"] .homebar::after { left: 18px; right: 18px; height: 4px; background: rgba(255, 255, 255, .85); }
-html[data-fone2] #telefone[data-fone="4"] .homebar { width: 160px; }
-html[data-fone2] #telefone[data-fone="4"] .homebar::after { left: 10px; right: 10px; height: 5px; background: #fff; box-shadow: 0 0 6px rgba(0, 0, 0, .25); }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .homebar { width: 160px; }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .homebar::after { left: 10px; right: 10px; height: 5px; background: #fff; box-shadow: 0 0 6px rgba(0, 0, 0, .25); }
 html[data-fone2] #telefone[data-sb="dark"] .homebar::after { background: rgba(0, 0, 0, .7); }
 html[data-fone2] #telefone .fone-gz, html[data-fone2] #telefone .fone-ez { display: none; position: absolute; z-index: 7; touch-action: none; }
 html[data-fone2] #telefone:not([data-fone="1"]) .fone-gz { display: block; left: 0; right: 0; bottom: 0; height: 28px; }
@@ -120,20 +120,20 @@ html[data-fone2] #telefone .fone-ez.e { left: 0 } html[data-fone2] #telefone .fo
 
 /* ---------- toque: pressionar e ondulação ---------- */
 html[data-fone2] #telefone[data-fone="1"] .icapp:active .ic, html[data-fone2] #telefone[data-fone="2"] .icapp:active .ic, html[data-fone2] #telefone[data-fone="3"] .icapp:active .ic { transform: scale(.93); filter: brightness(1.2); }
-html[data-fone2] #telefone[data-fone="4"] .icapp:active .ic { transform: scale(.88); filter: brightness(.85); }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .icapp:active .ic { transform: scale(.88); filter: brightness(.85); }
 html[data-fone2] #telefone .ripple { position: absolute; border-radius: 50%; background: currentColor; opacity: .28; pointer-events: none; transform: scale(0); animation: foneRipple .45s ease-out forwards; }
 @keyframes foneRipple { to { transform: scale(1); opacity: 0; } }
 html[data-fone2] #telefone .tel-tabs button, html[data-fone2] #telefone .btn { position: relative; overflow: hidden; }
-html[data-fone2] #telefone[data-fone="4"] .ripple { display: none; }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ripple { display: none; }
 
 /* ---------- animações de abrir app ---------- */
 html[data-fone2] #telefone .tela { --ox: 50%; --oy: 55%; }
 html[data-fone2] #telefone[data-fone="1"] .ecra.fone-abre { animation: foneFade .18s linear; }
 html[data-fone2] #telefone[data-fone="2"] .ecra.fone-abre { animation: foneSobe .24s cubic-bezier(.2, .8, .3, 1); }
 html[data-fone2] #telefone[data-fone="3"] .ecra.fone-abre { animation: foneZoom .28s cubic-bezier(.2, .8, .2, 1); transform-origin: var(--ox) var(--oy); }
-html[data-fone2] #telefone[data-fone="4"] .ecra.fone-abre { animation: foneMola .5s cubic-bezier(.3, 1.4, .5, 1); transform-origin: var(--ox) var(--oy); }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.fone-abre { animation: foneMola .5s cubic-bezier(.3, 1.4, .5, 1); transform-origin: var(--ox) var(--oy); }
 html[data-fone2] #telefone .ecra.fone-casa { animation: foneFade .16s linear; }
-html[data-fone2] #telefone[data-fone="4"] .ecra.fone-casa { animation: foneCasa .32s cubic-bezier(.2, .9, .3, 1); }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.fone-casa { animation: foneCasa .32s cubic-bezier(.2, .9, .3, 1); }
 @keyframes foneFade { from { opacity: 0 } to { opacity: 1 } }
 @keyframes foneSobe { from { transform: translateY(46px); opacity: 0 } to { transform: none; opacity: 1 } }
 @keyframes foneZoom { from { transform: scale(.25); opacity: .4; border-radius: 40px } to { transform: none; opacity: 1; border-radius: 0 } }
@@ -157,9 +157,9 @@ html[data-fone2] #telefone[data-fone="3"] .fr-lista { flex-direction: column; ga
 html[data-fone2] #telefone[data-fone="3"] .fr-card { border-radius: 22px; height: 150px; flex: none; align-items: flex-start; margin-top: -90px; box-shadow: 0 -6px 18px rgba(0, 0, 0, .5); transform: scale(calc(1 - var(--i, 0) * .02)); }
 html[data-fone2] #telefone[data-fone="3"] .fr-card:first-child { margin-top: 0; }
 /* 4: cartões horizontais */
-html[data-fone2] #telefone[data-fone="4"] .fr-lista { flex-direction: row; scroll-snap-type: x mandatory; overflow-x: auto; overflow-y: hidden; align-items: stretch; padding: 14px 0 6px; gap: 14px; }
-html[data-fone2] #telefone[data-fone="4"] .fr-card { flex: none; width: 64%; scroll-snap-align: center; flex-direction: column; justify-content: center; align-items: center; border-radius: 28px; font-size: 15px; background: linear-gradient(160deg, #262d44, #151a2b); gap: 14px; }
-html[data-fone2] #telefone[data-fone="4"] .fr-card .ic { width: 72px; height: 72px; border-radius: 22.4%; }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .fr-lista { flex-direction: row; scroll-snap-type: x mandatory; overflow-x: auto; overflow-y: hidden; align-items: stretch; padding: 14px 0 6px; gap: 14px; }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .fr-card { flex: none; width: 64%; scroll-snap-align: center; flex-direction: column; justify-content: center; align-items: center; border-radius: 28px; font-size: 15px; background: linear-gradient(160deg, #262d44, #151a2b); gap: 14px; }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .fr-card .ic { width: 72px; height: 72px; border-radius: 22.4%; }
 
 /* ---------- telemóvel pequeno: ocupa o ecrã todo, sem moldura ---------- */
 @media (max-width: 500px) {
@@ -168,13 +168,13 @@ html[data-fone2] #telefone[data-fone="4"] .fr-card .ic { width: 72px; height: 72
   html[data-fone2] #telefone[data-fone] .tela { border-radius: 0; }
   html[data-fone2] #telefone[data-fone] { --f-sb: calc(var(--f-sb-base, 30px) + env(safe-area-inset-top, 0px)); }
   html[data-fone2] #telefone[data-fone="1"] { --f-sb-base: 28px; } html[data-fone2] #telefone[data-fone="2"] { --f-sb-base: 34px; }
-  html[data-fone2] #telefone[data-fone="3"] { --f-sb-base: 36px; } html[data-fone2] #telefone[data-fone="4"] { --f-sb-base: 52px; }
+  html[data-fone2] #telefone[data-fone="3"] { --f-sb-base: 36px; } html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) { --f-sb-base: 52px; }
   html[data-fone2] #telefone[data-fone] .icapp .ic { width: var(--f-ic); height: var(--f-ic); font-size: calc(var(--f-ic) * .5); }
   html[data-fone2] #telefone[data-fone="1"] .ilha { top: 0; } html[data-fone2] #telefone[data-fone="2"] .ilha { top: 10px; }
-  html[data-fone2] #telefone[data-fone="3"] .ilha { top: 12px; } html[data-fone2] #telefone[data-fone="4"] .ilha { top: 10px; }
+  html[data-fone2] #telefone[data-fone="3"] .ilha { top: 12px; } html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ilha { top: 10px; }
   html[data-fone2] #telefone[data-fone="1"] .fone-nav { padding-bottom: env(safe-area-inset-bottom, 0px); }
 }
-@media (max-height: 700px) { html[data-fone2] #telefone[data-fone="4"] .widget .hora { font-size: 60px; } html[data-fone2] #telefone[data-fone] .grade { gap: 10px 4px; } }
+@media (max-height: 700px) { html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .widget .hora { font-size: 60px; } html[data-fone2] #telefone[data-fone] .grade { gap: 10px 4px; } }
 
 /* ---------- pouca animação ---------- */
 @media (prefers-reduced-motion: reduce) {
@@ -185,10 +185,10 @@ html[data-fone2] #telefone[data-fone="4"] .fr-card .ic { width: 72px; height: 72
 /* ---------- acertos sobre css/tema.css (cartão do relógio, pílula do início) ---------- */
 html[data-fone2] #telefone[data-fone] .busca input::placeholder { color: rgba(255, 255, 255, .75); }
 html[data-fone2] #telefone[data-fone="2"] .busca input::placeholder { color: #666; }
-html[data-fone2] #telefone[data-fone="2"] .widget, html[data-fone2] #telefone[data-fone="4"] .widget { border: 0; background: none; }
-html[data-fone2] #telefone[data-fone="2"] .widget::after, html[data-fone2] #telefone[data-fone="4"] .widget::after { display: none; }
-html[data-fone2] #telefone[data-fone="4"] .widget { color: #fff; } html[data-fone2] #telefone[data-fone="4"] .ecra.home .widget .hora { color: #fff; }
-html[data-fone2] #telefone[data-fone="4"] .widget .data { color: rgba(255, 255, 255, .8); }
+html[data-fone2] #telefone[data-fone="2"] .widget, html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .widget { border: 0; background: none; }
+html[data-fone2] #telefone[data-fone="2"] .widget::after, html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .widget::after { display: none; }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .widget { color: #fff; } html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.home .widget .hora { color: #fff; }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .widget .data { color: rgba(255, 255, 255, .8); }
 html[data-fone2] #telefone[data-fone] .homebar { width: 150px; min-width: 0; height: 24px; bottom: 4px; padding: 0; border: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; font-size: 0; }
 html[data-fone2] #telefone[data-fone] .homebar::after { display: block; }
 html[data-fone2] #telefone[data-fone] .homebar .hbTxt { display: none; }
@@ -198,3 +198,102 @@ html[data-fone2] #telefone[data-fone] .ecra.app .topo { width: auto; left: 0; ri
 html[data-fone2] #telefone[data-fone] .ecra.app .tel-tabs { margin-top: 14px; }
 html[data-fone2] #telefone[data-fone] .app-body, html[data-fone2] #telefone[data-fone] .ecra { scrollbar-width: none; }
 html[data-fone2] #telefone[data-fone] .app-body::-webkit-scrollbar, html[data-fone2] #telefone[data-fone] .ecra::-webkit-scrollbar { display: none; }
+
+
+/* =====================================================================
+   Tier 5 · Imperial (só com Ouro): preto e ouro, moldura em titânio dourado
+   ===================================================================== */
+html[data-fone2] #telefone[data-fone="5"] { --f-pad: 3px; --f-rad: 58px; --f-scr: 55px; --f-sb: 52px; --f-ic: 60px; --f-icr: 22.4%; --f-frame: #d4af37; --f-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif; --f-serif: "Didot", "Bodoni 72", "Playfair Display", Georgia, "Times New Roman", serif; --f-ouro: linear-gradient(135deg, #f7e08a, #d4af37 45%, #8a6a14); }
+html[data-fone2] #telefone[data-fone="5"] { box-shadow: 0 30px 90px rgba(0, 0, 0, .7), 0 0 40px rgba(212, 175, 55, .18), inset 0 0 0 2px #f1d77a, inset 0 0 0 3px #7a5a10, inset 0 0 0 5px #000; }
+html[data-fone2] #telefone[data-fone="5"]::before, html[data-fone2] #telefone[data-fone="5"]::after { background: linear-gradient(90deg, #8a6a14, #f1d77a); }
+html[data-fone2] #telefone[data-fone="5"]:is(:not([data-papel]), [data-papel="padrao"]) .ecra.home { background: radial-gradient(70% 38% at 80% 8%, rgba(212, 175, 55, .55), transparent 65%), radial-gradient(60% 40% at 5% 70%, rgba(138, 106, 20, .45), transparent 70%), linear-gradient(170deg, #0a0a0c, #1b1608 60%, #050505); }
+html[data-fone2] #telefone[data-fone="5"] .ecra.home .widget .hora, html[data-fone2] #telefone[data-fone="5"] .widget .hora { background: var(--f-ouro); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; font-weight: 200; }
+html[data-fone2] #telefone[data-fone="5"] .dock { background: rgba(212, 175, 55, .16); box-shadow: inset 0 0 0 .5px rgba(241, 215, 122, .55); }
+html[data-fone2] #telefone[data-fone="5"] .homebar::after { background: #f1d77a; box-shadow: 0 0 8px rgba(212, 175, 55, .5); }
+html[data-fone2] #telefone[data-fone="5"] .busca { box-shadow: inset 0 0 0 .5px rgba(241, 215, 122, .4); }
+html[data-fone2] #telefone[data-fone="5"] .icapp .ic { box-shadow: 0 2px 10px rgba(0, 0, 0, .5), inset 0 0 0 .5px rgba(241, 215, 122, .5); }
+html[data-fone2] #telefone[data-fone="5"] .fone-rec .fr-card { background: linear-gradient(160deg, #241d0a, #0c0a04); box-shadow: inset 0 0 0 1px rgba(212, 175, 55, .5); }
+
+/* =====================================================================
+   Por dentro das apps: cada tier tem a sua linguagem
+   (cabeçalho, abas, listas, botões, títulos). Só aspeto — nada muda nas funções.
+   ===================================================================== */
+html[data-fone2] #telefone[data-fone] .ecra.app { font-family: var(--f-font); }
+html[data-fone2] #telefone[data-fone] .ecra.app :is(button, input, select, textarea) { font-family: inherit; }
+
+/* ---- 1 · Budget: Android básico — plano, compacto, rectângulos, MAIÚSCULAS ---- */
+html[data-fone2] #telefone[data-fone="1"] .ecra.app { background: var(--bg); }
+html[data-fone2] #telefone[data-fone="1"] .ecra.app .topo { background: var(--card); backdrop-filter: none; -webkit-backdrop-filter: none; padding: calc(var(--f-sb) + 2px) 8px 10px; text-align: left; box-shadow: 0 1px 0 var(--line); }
+html[data-fone2] #telefone[data-fone="1"] .ecra.app .topo::after { height: 2px; bottom: -2px; opacity: .8; }
+html[data-fone2] #telefone[data-fone="1"] .ecra.app .topo .t { justify-content: flex-start; font: 500 17px/1.2 var(--f-font); letter-spacing: 0; }
+html[data-fone2] #telefone[data-fone="1"] .ecra.app .tel-tabs { gap: 0; padding: 0; border-bottom: 1px solid var(--line); background: var(--card); margin-top: 2px; }
+html[data-fone2] #telefone[data-fone="1"] .ecra.app .tel-tabs button { border-radius: 0; background: none; padding: 11px 14px; font: 500 12px var(--f-font); text-transform: uppercase; letter-spacing: .04em; color: var(--mute, inherit); opacity: .75; box-shadow: inset 0 -2px 0 transparent; }
+html[data-fone2] #telefone[data-fone="1"] .ecra.app .tel-tabs button.on { background: none; color: var(--tel-acc, var(--gold)); opacity: 1; box-shadow: inset 0 -2px 0 var(--tel-acc, var(--gold)); }
+html[data-fone2] #telefone[data-fone="1"] .app-body .list { gap: 0; }
+html[data-fone2] #telefone[data-fone="1"] .app-body .row { background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 9px 4px; box-shadow: none; }
+html[data-fone2] #telefone[data-fone="1"] .app-body :is(.rel, .post, .ev, .pacote, .cq) { border-radius: 2px; box-shadow: none; }
+html[data-fone2] #telefone[data-fone="1"] .app-body .btn { border-radius: 2px; text-transform: uppercase; font-size: 12px; font-weight: 500; letter-spacing: .04em; box-shadow: none; padding: 8px 12px; }
+html[data-fone2] #telefone[data-fone="1"] .app-body .inp { border-radius: 2px; }
+html[data-fone2] #telefone[data-fone="1"] .app-body :is(.sec h4, .sub2) { font: 500 12px var(--f-font); text-transform: uppercase; letter-spacing: .08em; opacity: .8; }
+
+/* ---- 2 · Okay: Android de gama média — cartões arredondados, botões pílula ---- */
+html[data-fone2] #telefone[data-fone="2"] .ecra.app .topo { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding: calc(var(--f-sb) + 4px) 12px 8px; text-align: left; }
+html[data-fone2] #telefone[data-fone="2"] .ecra.app .topo::after { display: none; }
+html[data-fone2] #telefone[data-fone="2"] .ecra.app .topo .t { justify-content: flex-start; font: 400 22px/1.2 var(--f-font); }
+html[data-fone2] #telefone[data-fone="2"] .ecra.app .tel-tabs button { border-radius: 10px; padding: 8px 14px; font: 500 13px var(--f-font); background: color-mix(in srgb, var(--ink, #fff) 10%, transparent); }
+html[data-fone2] #telefone[data-fone="2"] .app-body .row { border: 0; border-radius: 18px; padding: 13px 14px; background: color-mix(in srgb, var(--card) 92%, var(--tel-acc, var(--gold)) 8%); box-shadow: none; }
+html[data-fone2] #telefone[data-fone="2"] .app-body :is(.rel, .post, .ev, .pacote, .cq) { border: 0; border-radius: 20px; }
+html[data-fone2] #telefone[data-fone="2"] .app-body .btn { border-radius: 999px; font-weight: 500; box-shadow: none; padding: 9px 16px; }
+html[data-fone2] #telefone[data-fone="2"] .app-body .inp { border-radius: 14px; border: 0; background: color-mix(in srgb, var(--ink, #fff) 10%, transparent); }
+html[data-fone2] #telefone[data-fone="2"] .app-body :is(.sec h4, .sub2) { font: 500 14px var(--f-font); color: var(--tel-acc, var(--gold)); }
+
+/* ---- 3 · Good: Android topo de gama — título grande, cartões flutuantes, vidro ---- */
+html[data-fone2] #telefone[data-fone="3"] .ecra.app .topo { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding: calc(var(--f-sb) + 6px) 14px 4px; display: grid; grid-template-columns: 40px 1fr 40px; align-items: end; }
+html[data-fone2] #telefone[data-fone="3"] .ecra.app .topo::after { display: none; }
+html[data-fone2] #telefone[data-fone="3"] .ecra.app .topo .t { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; font: 600 30px/1.15 var(--f-font); margin: 18px 4px 6px; letter-spacing: -.01em; }
+html[data-fone2] #telefone[data-fone="3"] .ecra.app .topo .voltar { grid-row: 1; grid-column: 1; }
+html[data-fone2] #telefone[data-fone="3"] .ecra.app .tel-tabs { padding: 4px 14px 10px; }
+html[data-fone2] #telefone[data-fone="3"] .ecra.app .tel-tabs button { border-radius: 999px; padding: 9px 16px; font: 500 14px var(--f-font); background: color-mix(in srgb, var(--ink, #fff) 9%, transparent); }
+html[data-fone2] #telefone[data-fone="3"] .app-body { padding-left: 14px; padding-right: 14px; }
+html[data-fone2] #telefone[data-fone="3"] .app-body .list { gap: 10px; }
+html[data-fone2] #telefone[data-fone="3"] .app-body .row { border: 0; border-radius: 26px; padding: 15px 16px; background: color-mix(in srgb, var(--card) 88%, #fff 6%); box-shadow: 0 6px 18px rgba(0, 0, 0, .22); }
+html[data-fone2] #telefone[data-fone="3"] .app-body :is(.rel, .post, .ev, .pacote, .cq) { border: 0; border-radius: 28px; box-shadow: 0 6px 18px rgba(0, 0, 0, .22); }
+html[data-fone2] #telefone[data-fone="3"] .app-body .btn { border-radius: 999px; font-weight: 600; padding: 10px 18px; box-shadow: none; }
+html[data-fone2] #telefone[data-fone="3"] .app-body .inp { border-radius: 20px; border: 0; background: color-mix(in srgb, var(--ink, #fff) 9%, transparent); padding: 12px 14px; }
+html[data-fone2] #telefone[data-fone="3"] .app-body :is(.sec h4, .sub2) { font: 600 15px var(--f-font); }
+
+/* ---- 4 e 5 · estilo iPhone: título grande, listas agrupadas, controlo segmentado ---- */
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.app { background: var(--bg2, var(--bg)); }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.app .topo { background: color-mix(in srgb, var(--bg) 70%, transparent); backdrop-filter: blur(22px) saturate(1.6); -webkit-backdrop-filter: blur(22px) saturate(1.6); padding: calc(var(--f-sb) + 2px) 16px 6px; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; box-shadow: 0 .5px 0 var(--line); }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.app .topo::after { height: 2px; bottom: -2px; opacity: .55; }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.app .topo .t { grid-column: 2; font: 600 17px/1.2 var(--f-font); justify-content: center; }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.app .tel-tabs { display: flex; gap: 0; margin: 10px 16px 6px; padding: 2px; border-radius: 9px; background: color-mix(in srgb, var(--ink, #fff) 12%, transparent); overflow: hidden; }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.app .tel-tabs button { flex: 1; border-radius: 7px; padding: 6px 8px; font: 500 13px var(--f-font); background: none; text-align: center; white-space: nowrap; }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.app .tel-tabs button.on { background: color-mix(in srgb, var(--ink, #fff) 22%, var(--bg)); color: var(--ink, #fff); box-shadow: 0 2px 6px rgba(0, 0, 0, .3); }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .app-body { padding-left: 16px; padding-right: 16px; }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .app-body .list { gap: 0; background: var(--card); border-radius: 14px; overflow: hidden; margin-top: 6px; }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .app-body .list > .row { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 12px 14px; position: relative; }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .app-body .list > .row:not(:last-child)::after { content: ""; position: absolute; left: 14px; right: 0; bottom: 0; height: .5px; background: var(--line); }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .app-body .row { border: 0; border-radius: 14px; box-shadow: none; }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .app-body :is(.rel, .post, .ev, .pacote, .cq) { border: 0; border-radius: 14px; box-shadow: none; }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .app-body .btn { border-radius: 999px; font-weight: 600; box-shadow: none; padding: 7px 16px; }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .app-body .btn.ghost { background: color-mix(in srgb, var(--tel-acc, var(--gold)) 16%, transparent); color: var(--tel-acc, var(--gold)); border: 0; }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .app-body .inp { border-radius: 10px; border: 0; background: color-mix(in srgb, var(--ink, #fff) 11%, transparent); }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .app-body :is(.sec h4, .sub2) { font: 700 22px/1.2 var(--f-font); letter-spacing: -.01em; margin: 18px 4px 6px; text-transform: none; }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .app-body .m { font-size: 13px; opacity: .8; }
+
+/* ---- 5 · Imperial: ouro sobre preto, títulos com serifa, fio dourado ---- */
+html[data-fone2] #telefone[data-fone="5"] .ecra.app { background: radial-gradient(90% 30% at 50% 0%, rgba(212, 175, 55, .16), transparent 70%), #07070a; color: #f4ecd2; }
+html[data-fone2] #telefone[data-fone="5"] .ecra.app .topo { background: rgba(10, 9, 5, .72); box-shadow: 0 .5px 0 rgba(241, 215, 122, .5); color: #f4ecd2; }
+html[data-fone2] #telefone[data-fone="5"] .ecra.app .topo .t { font: 500 18px/1.2 var(--f-serif); letter-spacing: .08em; text-transform: uppercase; background: var(--f-ouro); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+html[data-fone2] #telefone[data-fone="5"] .ecra.app .topo::after { background: var(--f-ouro); opacity: .9; height: 1.5px; bottom: -1.5px; }
+html[data-fone2] #telefone[data-fone="5"] .ecra.app .tel-tabs { background: rgba(212, 175, 55, .1); box-shadow: inset 0 0 0 .5px rgba(241, 215, 122, .35); }
+html[data-fone2] #telefone[data-fone="5"] .ecra.app .tel-tabs button { color: #cdbd8a; }
+html[data-fone2] #telefone[data-fone="5"] .ecra.app .tel-tabs button.on { background: var(--f-ouro); color: #1a1405; box-shadow: none; }
+html[data-fone2] #telefone[data-fone="5"] .app-body .list { background: rgba(255, 244, 200, .05); box-shadow: inset 0 0 0 .5px rgba(241, 215, 122, .3); }
+html[data-fone2] #telefone[data-fone="5"] .app-body .list > .row:not(:last-child)::after { background: rgba(241, 215, 122, .22); }
+html[data-fone2] #telefone[data-fone="5"] .app-body :is(.rel, .post, .ev, .pacote, .cq) { background: rgba(255, 244, 200, .05); box-shadow: inset 0 0 0 .5px rgba(241, 215, 122, .3); }
+html[data-fone2] #telefone[data-fone="5"] .app-body .btn:not(.ghost) { background: var(--f-ouro); color: #1a1405; box-shadow: 0 2px 10px rgba(212, 175, 55, .3); }
+html[data-fone2] #telefone[data-fone="5"] .app-body .btn.ghost { background: rgba(212, 175, 55, .14); color: #f1d77a; }
+html[data-fone2] #telefone[data-fone="5"] .app-body :is(.sec h4, .sub2) { font: 500 21px/1.2 var(--f-serif); color: #f1d77a; letter-spacing: .02em; }
+html[data-fone2] #telefone[data-fone="5"] .app-body .inp { background: rgba(255, 244, 200, .08); color: #f4ecd2; box-shadow: inset 0 0 0 .5px rgba(241, 215, 122, .35); }
