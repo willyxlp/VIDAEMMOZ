@@ -52,5 +52,28 @@
     <div class="row"><span class="e">🌽</span><div class="t"><b>Agricultor/a · 130 MT/turno</b><small>Trabalha a terra, planta e colhe.</small></div><button class="btn sm">Aceitar</button></div>
     <div class="row"><span class="e">🚐</span><div class="t"><b>Cobrador/a de chapa · 210 MT/turno</b><small>Cobra e ajuda os passageiros.</small></div><button class="btn sm">Aceitar</button></div>
     <div class="row"><span class="e">⚖️</span><div class="t"><b>Advogado/a · 4.300 MT/turno</b><small>Defende clientes no Tribunal.</small></div><button class="btn sm ghost">Requisitos</button></div></div>`);
+
+  // Lazer: corre as funções REAIS de js/ui2.js (Sorte, Apostas, Blackjack) com dados de exemplo. ?app=sorte|apostas|bj|bjativa|bjfim
+  const lz = new URLSearchParams(location.search).get('app');
+  if (/^(sorte|apostas|bj|bjativa|bjfim|bjblack)$/.test(lz || '')) {
+    const w = window; w.esc = x => String(x ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    w.tr = x => x; w.fmtMt = n => Number(n).toLocaleString('pt-PT') + ' MT'; w.fmtTaxa = n => Number(n).toFixed(2).replace('.', ','); w.icone = () => '❓';
+    w.J = { kumbu: 5200, comprou_kz: false }; w.ui2Pilula = () => { }; w.ui2Como = () => { }; w.contagemSorte = () => { }; w.toast = () => { };
+    const x = new XMLHttpRequest(); x.open('GET', 'js/ui2.js?x=' + Date.now(), false); x.send(); const src = x.responseText;
+    const i1 = src.indexOf('const ui2Card ='), i2 = src.indexOf('const ui2Voltar4'), i2e = src.indexOf('\n', i2);
+    const j1 = src.indexOf('/* ---------- 🎲 Sorte'), j2 = src.indexOf('/* ---------- 🌱 Lavras');
+    (0, eval)(src.slice(i1, i2e) + '\n' + src.slice(j1, j2) + '\nwindow.ui2Card=ui2Card;window.ui2Voltar4=ui2Voltar4;window.ui2Sorte=ui2Sorte;window.ui2Apostas=ui2Apostas;window.bjDesenhar=bjDesenhar;');
+    const jogos = [{ id: 1, casa: 'Costa do Sol', fora: 'Black Bulls', dia: '2026-12-01', hora: '17:30:00', odd1: 2.1, oddx: 3.2, odd2: 3.4 }, { id: 2, casa: 'Ferroviário Maputo', fora: 'UD Songo', dia: '2026-12-02', hora: '15:00:00', odd1: 1.9, oddx: 3.1, odd2: 4.2 }, { id: 3, casa: 'Maxaquene', fora: 'Liga Desportiva', dia: '2026-11-30', hora: '15:00:00', odd1: 2, oddx: 3, odd2: 3.6, golos_casa: 2, golos_fora: 1 }];
+    const S = { jogos, proxima: { pote: 85200 }, ultima: { numero: 41, vencedores: 0 }, meusBil: [{ numero: 7 }, { numero: 123 }], aberto: g => g.golos_casa == null, nomeJogo: id => { const g = jogos.find(y => y.id === id); return g ? g.casa + ' x ' + g.fora : 'Jogo'; }, dataCurta: d => d.slice(8, 10) + '/' + d.slice(5, 7), desvio: 0, aps: [{ jogo_id: 1, escolha: '1', odd: 2.1, valor: 360, premio: null }, { jogo_id: 3, escolha: '1', odd: 2, valor: 180, premio: 360 }, { jogo_id: 3, escolha: 'X', odd: 3, valor: 100, premio: 0 }] };
+    const E = { min: 36, max: 3600, limite: 36000, hoje: 540 };
+    const body = document.createElement('div');
+    if (lz === 'sorte') w.ui2Sorte(body, S);
+    else if (lz === 'apostas') w.ui2Apostas(body, S);
+    else if (lz === 'bjativa') w.bjDesenhar(body, S, E, { estado: 'ativa', aposta: 180, cartas: [12, 22], total: 20, banca: [5], total_banca: 6, banca_n: 2, resultado: null, premio: 0, dobrou: false, pode_dobrar: true }, false);
+    else if (lz === 'bjfim') w.bjDesenhar(body, S, E, { estado: 'fim', aposta: 360, cartas: [12, 22, 35], total: 26, banca: [5, 8], total_banca: 16, banca_n: 2, resultado: 'estourou', premio: 0, dobrou: true, pode_dobrar: false }, false);
+    else if (lz === 'bjblack') w.bjDesenhar(body, S, E, { estado: 'fim', aposta: 180, cartas: [0, 12], total: 21, banca: [4, 7], total_banca: 14, banca_n: 2, resultado: 'blackjack', premio: 450, dobrou: false, pode_dobrar: false }, false);
+    else w.bjDesenhar(body, S, E, null, false);
+    D[lz] = pg('lazer', '🎲', 'Lazer', ['Rádio', 'Sorte', 'Apostas'], lz === 'apostas' ? 2 : 1, body.innerHTML);
+  }
   window.DEMO = D;
 })();

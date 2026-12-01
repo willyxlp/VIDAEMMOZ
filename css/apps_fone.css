@@ -25,7 +25,7 @@ html[data-fone2] #telefone[data-fone="5"] .ecra.app .topo .t { grid-column: 2; }
 html[data-fone2] #telefone[data-fone="5"] .ecra.app .topo > span:last-child { display: block; }
 
 /* ---------- superfícies: preenchidas, sem contorno, cantos largos ---------- */
-html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.app .app-body :is(.rel, .ui2-stat, .ui2-eu, .ui2-heroi, .ui2-acao, .ev, .post, .pacote, .cq, .compor, .criador, .msgModo, .dest-card, .bb-corpo, .tyPainel) { border: 0; box-shadow: none; }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.app .app-body :is(.rel, .ui2-stat, .ui2-eu, .ui2-heroi, .ui2-acao, .ev, .post, .pacote, .cq, .compor, .criador, .msgModo, .dest-card, .tyPainel) { border: 0; box-shadow: none; }
 html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.app .app-body .rel { border-radius: 18px; padding: 14px 16px; margin-top: 14px; }
 html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.app .app-body > .rel:first-child, html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.app .app-body > :first-child.rel { margin-top: 0; }
 html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.app .app-body .rel .lbl { font: 600 15px/1.3 var(--f-font); align-items: center; gap: 10px; }

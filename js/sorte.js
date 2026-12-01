@@ -1,6 +1,6 @@
 /* ============================================================
    Vida em Moz — DÓLARES E SORTE
-   Câmbio (banco vs cambistas), raspadinha, Lotaria e apostas.
+   Câmbio (banco vs cambistas), raspadinha, Lotaria, blackjack e apostas.
    ============================================================ */
 const fmtUsd = n => '$' + Number(n || 0).toFixed(2).replace('.', ',');
 const fmtTaxa = n => { const s = Number(n).toFixed(2); return typeof lingua !== 'undefined' && lingua === 'en' ? s : s.replace('.', ','); };   // 0g-C: em inglês, ponto
@@ -70,16 +70,16 @@ function agendarAtualizacaoSorte(body, s) {
   for (const a of s.aps) if (a.premio == null) { const g = s.jogos.find(x => x.id === a.jogo_id); if (g) horas.push(Date.parse(`${g.dia}T${g.hora}+02:00`)); }
   const agora = Date.now() + s.desvio, proxima = Math.min(...horas.filter(h => h > agora));
   if (!isFinite(proxima)) return;
-  _sorteRecarga = setTimeout(() => { if (body.isConnected && body.querySelector('[data-sorte]')) abrirTelemovel('sorte'); }, Math.min(proxima - agora + 4000, 2147000000));
+  _sorteRecarga = setTimeout(() => { const m = body.isConnected && body.querySelector('[data-sorte]'); if (m) abrirTelemovel(m.dataset.sorte || 'sorte'); }, Math.min(proxima - agora + 4000, 2147000000));
 }
-async function renderSorte(body) {
+async function carregarSorte(body) {
   body.innerHTML = '<div class="empty">A carregar…</div>';
   // 27 nov: a lotaria e os jogos vêm de funções do servidor (que também fecham sorteios e jogos pela hora de Maputo)
   const [{ data: jg, error }, lot, aps] = await Promise.all([
     sb.rpc('jogos_hoje'),
     sb.rpc('lotaria_estado'),
     sb.from('apostas').select('*').eq('jogador_id', uid).order('criado_em', { ascending: false }).limit(15)]);
-  if (error) { body.innerHTML = '<div class="empty">Esta parte ainda está a ser instalada no servidor. Tenta mais tarde!</div>'; return; }
+  if (error) { body.innerHTML = '<div class="empty">Esta parte ainda está a ser instalada no servidor. Tenta mais tarde!</div>'; return null; }
   const L = lot.data || {};
   const hojeStr = jg.agora.slice(0, 10), horaAgora = jg.agora.slice(11, 16);
   const desvio = Date.parse((L.agora || jg.agora) + '+02:00') - Date.now();   // relógio do servidor (Maputo, UTC+2) menos o do aparelho
@@ -91,39 +91,12 @@ async function renderSorte(body) {
   const dataCurta = d => d === hojeStr ? 'Hoje' : d.slice(8, 10) + '/' + d.slice(5, 7);
   const s = { jogos, proxima, ultima, meusBil, aberto, nomeJogo, dataCurta, desvio, aps: aps.data || [] };
   agendarAtualizacaoSorte(body, s);
-  if (typeof ui2 === 'function' && ui2()) return ui2Sorte(body, s);   // 8 nov: redesenho (teste)
-  body.innerHTML = (J?.comprou_kz ? `<div class="row lock sem-jogos"><span class="e">🚫</span><div class="t"><b>${tr('Os jogos a dinheiro estão fechados para ti')}</b><small>${tr('Compraste MT (nesta conta ou noutra do mesmo aparelho). Quem compra MT não pode jogar a dinheiro.')}</small></div></div>` : '') + `<p class="m">🎲 Joga com moderação: a casa ganha sempre a longo prazo. Limite de 36.000 MT em apostas por dia.</p>
-    <div class="sub2" style="margin-top:6px">🎟️ Raspadinha · 36 MT</div>
-    <div class="row"><span class="e">🎟️</span><div class="t"><b>Raspa e vê na hora</b><small>Prémios até 7.100 MT</small></div><button class="btn sm" id="bRaspa">Raspar</button></div>
-    <div class="sub2">🎰 Lotaria · sorteio todos os dias às 20h</div>
-    <div class="rel" style="margin-top:0">
-      <div class="lbl"><span>💰 Pote${proxima ? ' de ' + dataCurta(proxima.dia) : ''}</span><span class="price">${fmtMt(proxima?.pote ?? 71000)}</span></div>
-      <small style="display:block;color:var(--muted);font-size:12px;margin-top:4px">Sorteio às 20h · falta <b data-conta>--</b>. Cada bilhete comprado soma 71 MT ao pote.</small>
-      <small style="display:block;color:var(--muted);font-size:12px;margin-top:4px">Bilhete: 71 MT (máx. 10 por sorteio). Acerta os 3 números para levar o pote (se ninguém acertar, acumula). Acertar os 2 últimos dá 710 MT.${ultima ? ` Último número: <b>${String(ultima.numero).padStart(3, '0')}</b>${ultima.vencedores ? ` (${ultima.vencedores} vencedor${ultima.vencedores > 1 ? 'es' : ''})` : ' — ninguém acertou, o pote acumulou'}.${ultima.meu_premio > 0 ? ` Ganhaste <b>${fmtMt(ultima.meu_premio)}</b>!` : ''}` : ''}</small>
-      ${meusBil.length ? `<div class="chips" style="margin-top:8px">${meusBil.map(b => `<span class="chip">🎫 ${String(b.numero).padStart(3, '0')}${b.premio ? ' · ' + fmtMt(b.premio) : ''}</span>`).join('')}</div>` : ''}
-      <div style="display:flex;gap:6px;margin-top:10px"><input class="inp" id="iNum" type="number" min="0" max="999" placeholder="Nº (000–999) ou vazio = sorte" style="flex:1;padding:8px 10px"><button class="btn sm" id="bBilhete">Comprar</button></div>
-    </div>
-    <div class="sub2">⚽ Liga de Moçambique · apostas 1 X 2</div>
-    <div class="list">${jogos.filter(aberto).map(g => `<div class="rel" style="margin-top:0"><div class="lbl"><span>${esc(g.casa)} x ${esc(g.fora)}</span><span style="color:var(--dim);font-weight:600">${dataCurta(g.dia)} · ${g.hora.slice(0, 5)}</span></div>
-      <div class="grelha" style="grid-template-columns:repeat(3,1fr)">${[['1', g.odd1, 'Casa'], ['X', g.oddx, 'Empate'], ['2', g.odd2, 'Fora']].map(([k, o, t]) => `<button data-ap="${g.id}:${k}:${o}" style="justify-content:center;flex-direction:column;gap:0"><b>${k} · ${fmtTaxa(o)}</b><small style="color:var(--dim);font-size:11px">${t}</small></button>`).join('')}</div></div>`).join('') || '<div class="empty">Não há jogos abertos agora.</div>'}</div>
-    ${jogos.some(g => g.golos_casa != null) ? `<div class="sub2">Resultados</div><div class="feed">${jogos.filter(g => g.golos_casa != null).map(g => `<div class="ev">${dataCurta(g.dia)} · ${esc(g.casa)} <b>${g.golos_casa}-${g.golos_fora}</b> ${esc(g.fora)}</div>`).join('')}</div>` : ''}
-    ${(aps.data || []).length ? `<div class="sub2">As tuas apostas</div><div class="list">${aps.data.map(a => `<div class="row"><span class="e">${a.premio == null ? '⏳' : a.premio > 0 ? '✅' : '❌'}</span><div class="t"><b>${esc(nomeJogo(a.jogo_id))}</b><small>${a.escolha} @ ${fmtTaxa(a.odd)} · apostaste ${fmtMt(a.valor)}</small></div><span class="price" style="color:${a.premio > 0 ? 'var(--green)' : 'var(--dim)'}">${a.premio == null ? fmtMt(Math.floor(a.valor * a.odd)) : a.premio > 0 ? '+' + fmtMt(a.premio) : '—'}</span></div>`).join('')}</div>` : ''}`;
-  body.insertAdjacentHTML('beforeend', '<i data-sorte hidden></i>'); contagemSorte(body, s);
-  body.querySelector('#bRaspa').onclick = async () => {
-    const r = await acao('raspadinha', {}, { silencio: true });
-    if (!r) return;
-    raspar(r.premio, r.msg);
-  };
-  body.querySelector('#bBilhete').onclick = async () => {
-    const v = body.querySelector('#iNum').value;
-    if (await acao('comprar_bilhete', { p_numero: v === '' ? null : parseInt(v, 10) })) abrirTelemovel('sorte');
-  };
-  body.querySelectorAll('[data-ap]').forEach(b => b.onclick = () => {
-    const [id, esc_, odd] = b.dataset.ap.split(':'); const g = jogos.find(x => x.id === +id);
-    pedirValor(`Apostar em ${esc_ === '1' ? esc(g.casa) : esc_ === '2' ? esc(g.fora) : 'empate'} · @ ${fmtTaxa(odd)}`, `${esc(g.casa)} x ${esc(g.fora)}, ${g.hora.slice(0, 5)}. Se acertares, recebes o valor × ${fmtTaxa(odd)}.`, 1000,
-      async v => { if (await acao('apostar', { p_jogo: +id, p_escolha: esc_, p_valor: v })) abrirTelemovel('sorte'); });
-  });
+  return s;
 }
+// Lazer › Sorte: lotaria, raspadinha e blackjack (js/ui2.js)
+async function renderSorte(body) { const s = await carregarSorte(body); if (s) ui2Sorte(body, s); }
+// Lazer › Apostas: jogos da Liga de Moçambique (js/ui2.js)
+async function renderApostas(body) { const s = await carregarSorte(body); if (s) ui2Apostas(body, s); }
 function raspar(premio, msg) {
   const el = sheet(`<h3>🎟️ Raspadinha</h3><p class="m">Raspa com o dedo (ou o rato)!</p>
     <div style="position:relative;width:260px;height:120px;margin:14px auto;border-radius:14px;overflow:hidden;background:${premio > 500 ? 'linear-gradient(135deg,#f5b81c,#e0313f)' : 'var(--card2)'};display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque';font-weight:800;font-size:26px;color:#fff;text-align:center">

@@ -73,9 +73,8 @@ async function renderAparencia(body) {
   const T = await telCarregar(true); if (!T) { body.innerHTML = `<div class="empty">${esc(tr('Esta parte ainda está a ser instalada no servidor. Tenta mais tarde!'))}</div>`; return; }
   const r = telRank(T.tier), c = T.custom || {};
   const chip = (chave, valor, nome, min, extra = '') => { const bloq = r < min; return `<button type="button" class="btn sm ${c[chave] === valor || (!c[chave] && valor === 'padrao') ? '' : 'ghost'}" data-tc="${chave}" data-tv="${valor}" ${bloq ? 'disabled' : ''}>${bloq ? '🔒 ' : ''}${extra}${esc(tr(nome))}</button>`; };
-  const visualOn = document.documentElement.dataset.fone2 === '1', animOn = !document.documentElement.dataset.semAnim;
+  const animOn = !document.documentElement.dataset.semAnim;
   const visualHTML = `<div class="sub2">✨ ${esc(tr('Visual do jogo'))}</div><div class="list">
-    <label class="row" style="text-align:left;cursor:pointer"><span class="e">📱</span><div class="t"><b>${esc(tr('Visual novo do telemóvel'))}</b><small>${esc(tr('Ecrã inicial, ícones e apps com o aspeto novo. Desligado, volta o visual antigo (o jogo recarrega).'))}</small></div><input type="checkbox" id="aVisual" ${visualOn ? 'checked' : ''} style="width:22px;height:22px"></label>
     <label class="row" style="text-align:left;cursor:pointer"><span class="e">🎞️</span><div class="t"><b>${esc(tr('Animações'))}</b><small>${esc(tr('Transições ao abrir apps, ondas ao tocar e gestos. Desliga se o telemóvel for lento.'))}</small></div><input type="checkbox" id="aAnim" ${animOn ? 'checked' : ''} style="width:22px;height:22px"></label>
     <div class="row"><span class="e">${icone('tema', 22)}</span><div class="t"><b>${esc(tr('Tema'))}</b><small>${esc(tr('Noite, Dia ou automático'))}</small></div>${typeof seletorTemaHTML === 'function' ? seletorTemaHTML() : ''}</div>
     ${typeof temWebGL === 'function' && temWebGL() ? `<div class="row"><span class="e">🧊</span><div class="t"><b>${esc(tr('Gráficos 3D'))}</b><small>${m3dFalhou ? esc(tr(m3dFalhou)) : m3dPedido ? (window.M3D ? esc(tr('Ligado — ruas e casas em 3D, a câmara roda')) : esc(tr('A carregar…'))) : esc(tr('Desligado — o desenho clássico (mais leve)'))}</small></div><button class="btn sm ${m3dPedido ? '' : 'ghost'}" id="b3d">${esc(tr(m3dPedido ? 'Desligar' : 'Ligar'))}</button></div>` : ''}
@@ -87,12 +86,6 @@ async function renderAparencia(body) {
     <div class="sub2">🔔 ${esc(tr('Toque'))} <small>(Good+)</small></div><div style="display:flex;flex-wrap:wrap;gap:6px">${[['marrabenta', 'Marrabenta'], ['chapa', 'Chapa'], ['sino', 'Sino'], ['silencio', 'Silêncio'], ['imperial', '👑 Imperial']].map(([v, n]) => chip('toque', v, n, v === 'imperial' ? 5 : 3)).join('')}</div>
     <div class="sub2">🕐 ${esc(tr('Relógio no ecrã inicial'))} <small>(Flagship)</small></div><div style="display:flex;gap:6px">${chip('esconde_relogio', 'nao', 'Mostrar', 4)}${chip('esconde_relogio', 'sim', 'Esconder', 4)}</div>
     <p class="m" style="margin-top:12px">${esc(tr('Para ter mais opções, compra um telemóvel melhor na Loja › Telemóveis.'))}</p>`;
-  body.querySelector('#aVisual').onchange = ev => {
-    const q = ev.currentTarget.checked;
-    try { localStorage.setItem('vel_visual', q ? 'on' : 'off'); sessionStorage.removeItem('fone2off'); } catch { }
-    toast(tr(q ? 'Visual novo ligado. A recarregar…' : 'Visual antigo. A recarregar…'), 'bom');
-    setTimeout(() => { const u = new URL(location.href); u.searchParams.delete('fone2'); location.href = u.toString(); }, 700);
-  };
   body.querySelector('#aAnim').onchange = ev => {
     const q = ev.currentTarget.checked;
     try { localStorage.setItem('vel_anim', q ? 'on' : 'off'); } catch { }
@@ -155,16 +148,18 @@ function renderConta(body) {
 
 /* ---------- 👁️ Pré-ver um telemóvel antes de o comprar ---------- */
 // só muda o aspeto do telemóvel aberto (nada é comprado nem guardado); fechar o telemóvel ou «Sair» repõe o teu.
-function preverTelemovel(tier) {
-  const t = document.getElementById('telefone'), tela = t?.querySelector('.tela'); if (!t || !tela || !TIERS[tier]) return;
-  t.dataset.fone = String(telRank(tier));
+async function preverTelemovel(tier) {
+  if (!TIERS[tier]) return;
+  window._prever = telRank(tier);   // o foneTier (telemovel_tier.js) respeita isto sempre que se redesenha
+  await abrirTelemovel();           // ecrã inicial já com o aspeto do telemóvel escolhido
+  const t = document.getElementById('telefone'), tela = t?.querySelector('.tela'); if (!t || !tela) { window._prever = 0; return; }
   if (window.foneTier) window.foneTier(t);
-  tela.querySelector('.prever-faixa')?.remove();
+  tela.querySelectorAll('.prever-faixa').forEach(x => x.remove());
   const f = document.createElement('div'); f.className = 'prever-faixa';
-  f.innerHTML = `<span>👁️ ${esc(tr('A pré-ver o'))} <b>${esc(TIERS[tier][0])}</b></span><button type="button">${esc(tr('Sair'))}</button>`;
-  f.querySelector('button').onclick = () => { f.remove(); delete t.dataset.fone; if (window.foneTier) window.foneTier(t); abrirTelemovel('telemoveis'); };
+  f.innerHTML = `<span>👁️ ${esc(tr('A pré-ver o'))} <b>${esc(TIERS[tier][0])}</b> · ${esc(tr('abre as apps para ver'))}</span><button type="button">${esc(tr('Sair'))}</button>`;
+  f.querySelector('button').onclick = () => { window._prever = 0; f.remove(); delete t.dataset.fone; if (window.foneTier) window.foneTier(t); aplicarCascaTel(); abrirTelemovel('telemoveis'); };
   tela.appendChild(f);
-  abrirTelemovel();
+  toast(`${tr('A pré-ver o')} ${TIERS[tier][0]}`, 'bom');
 }
 
 /* ---------- 🔔 Toques: sons gerados no aparelho (sem ficheiros) ---------- */
@@ -192,22 +187,41 @@ function tocarToque(nome) {
 // chamada quando chega uma mensagem (SMS ou conversa); no máximo uma vez a cada 2 s
 function toqueNotificacao() { if (Date.now() - _toqueEm < 2000) return; _toqueEm = Date.now(); try { tocarToque(); } catch { } }
 
-async function renderTelemoveis(body) {
-  const T = await telCarregar(true); if (!T) { body.innerHTML = `<div class="empty">${esc(tr('Esta parte ainda está a ser instalada no servidor. Tenta mais tarde!'))}</div>`; return; }
+let _lojaTelCat = 'telemoveis';
+const LOJA_CATS = [['telemoveis', '📱', 'Telemóveis'], ['sim', '📶', 'SIM e dados'], ['estudio', '📸', 'Câmara e estúdio'], ['protecao', '🛡️', 'Proteção']];
+const LOJA_GRUPO = { sim: ['sim', 'sim2', 'sim3', 'dados'], estudio: ['memoria', 'camara', 'estudio'], protecao: ['pelicula', 'capa'] };
+const LOJA_NOTA = {
+  sim: 'Cada nível de SIM dá mais fãs por post no Mbilu. Fazem-se por ordem: 1, 2, 3. O plano de dados rende mais por fã.',
+  estudio: 'Fotos em HD, posts virais mais frequentes e patrocínios que pagam melhor.',
+  protecao: 'Os acidentes e as detenções partem o ecrã. Película e capa juntam-se e reduzem a probabilidade.'
+};
+async function renderTelemoveis(body, T0) {
+  const T = T0 || await telCarregar(true); if (!T) { body.innerHTML = `<div class="empty">${esc(tr('Esta parte ainda está a ser instalada no servidor. Tenta mais tarde!'))}</div>`; return; }
   const info = { budget: 'Fundo limitado, botões físicos.', okay: 'Mais fundos e cores de destaque.', good: 'Forma dos ícones e toques à escolha.', flagship: 'Tudo, e podes esconder o relógio.', imperial: 'Preto e ouro: só se compra com Ouro e não se vende.' };
   const G = T.guardados || [], tem = new Set([T.tier, ...G.map(g => g.tier)]);
   const partido = e => e > 0 ? ' · 💥 ' + esc(tr(['', 'rachadela', 'ecrã partido', 'ecrã destruído'][e])) : '';
   const comprar = TIER_ORDEM.filter(t => !tem.has(t));
-  body.innerHTML = `<p class="m">${esc(tr('Os telemóveis só mudam o aspeto e a personalização: apps e velocidade são iguais. Compra um novo para o usares já; o antigo fica guardado e podes voltar a usá-lo ou vendê-lo.'))}</p>
+  const meus = T.melhorias || [], naLoja = (T.lojas || []).includes(T.bairro), TODAS = [...MELHORIAS, ...PROTECOES];
+  const linhaMel = ([id, ic, nome, desc, req]) => { const ja = meus.includes(id);
+    return `<div class="row ${ja ? 'mine' : ''}"><span class="e">${ic}</span><div class="t"><b>${esc(tr(nome))}</b><small>${esc(tr(desc))}</small></div>${ja ? `<small>✅ ${esc(tr('instalada'))}</small>` : req && !meus.includes(req) ? `<small>🔒 ${esc(tr('precisa do nível anterior'))}</small>` : naLoja ? `<button class="btn sm" data-tmel="${id}">${fmtMt(T.melhorias_precos[id])}</button>` : `<small>🔒 ${esc(tr('só nas lojas'))}</small>`}</div>`; };
+  const cat = LOJA_CATS.some(c => c[0] === _lojaTelCat) ? _lojaTelCat : 'telemoveis';
+  const chips = LOJA_CATS.map(([id, ic, nome]) => { const g = LOJA_GRUPO[id], n = g ? g.filter(x => meus.includes(x)).length : 0;
+    return `<button type="button" class="btn sm ${id === cat ? '' : 'ghost'}" data-lcat="${id}">${ic} ${esc(tr(nome))}${g ? ` <small>${n}/${g.length}</small>` : ''}</button>`; }).join('');
+  let corpo;
+  if (cat === 'telemoveis') {
+    corpo = `<p class="m">${esc(tr('Os telemóveis só mudam o aspeto e a personalização: apps e velocidade são iguais. Compra um novo para o usares já; o antigo fica guardado e podes voltar a usá-lo ou vendê-lo.'))}</p>
   <div class="sub2">📱 ${esc(tr('O que estás a usar'))}</div><div class="list"><div class="row mine"><span class="e">${TIERS[T.tier][1]}</span><div class="t"><b>${esc(TIERS[T.tier][0])} · ${esc(tr('o teu'))}</b><small>${esc(tr(info[T.tier]))}${partido(T.ecra)}</small></div>${T.ecra > 0 ? `<button class="btn sm" id="tReparar">🔧 ${fmtMt(T.reparo[T.ecra])}</button>` : ''}</div></div>
   ${G.length ? `<div class="sub2">🎒 ${esc(tr('Guardados'))}</div><div class="list">${G.map(g => `<div class="row"><span class="e">${TIERS[g.tier][1]}</span><div class="t"><b>${esc(TIERS[g.tier][0])}</b><small>${esc(tr(info[g.tier]))}${partido(g.ecra)}</small></div><button class="btn sm" data-tusar="${g.i}">${esc(tr('Usar'))}</button>${g.vendavel === false ? `<small>🔒 ${esc(tr('não se vende'))}</small>` : `<button class="btn sm ghost" data-tvender="${g.i}" data-tval="${g.venda}" data-tnome="${esc(TIERS[g.tier][0])}">${esc(tr('Vender'))} ${fmtMt(g.venda)}</button>`}</div>`).join('')}</div>` : ''}
-  ${comprar.length ? `<div class="sub2">🛒 ${esc(tr('Comprar'))}</div><div class="list">${comprar.map(t => `<div class="row"><span class="e">${TIERS[t][1]}</span><div class="t"><b>${esc(TIERS[t][0])}</b><small>${esc(tr(info[t]))}</small></div><button class="btn sm ghost" data-tprever="${t}">👁️ ${esc(tr('Pré-ver'))}</button> <button class="btn sm" data-tcomprar="${t}">${T.precos_ouro?.[t] ? '🪙 ' + T.precos_ouro[t] + ' ' + esc(tr('Ouro')) : fmtMt(T.precos[t])}</button></div>`).join('')}</div>` : ''}
-  <div class="sub2">✨ ${esc(tr('Melhorias para o Mbilu'))}</div>
-  <p class="m">${esc(tr('Ficam contigo, mesmo que mudes de telemóvel. Compram-se nas lojas de telemóveis do mapa.'))}</p>
-  <div class="list">${[...MELHORIAS, ...PROTECOES].map(([id, ic, nome, desc, req]) => { const tem = (T.melhorias || []).includes(id), naLoja = (T.lojas || []).includes(T.bairro);
-    return `<div class="row ${tem ? 'mine' : ''}"><span class="e">${ic}</span><div class="t"><b>${esc(tr(nome))}</b><small>${esc(tr(desc))}</small></div>${tem ? `<small>✅ ${esc(tr('instalada'))}</small>` : req && !(T.melhorias || []).includes(req) ? `<small>🔒 ${esc(tr('precisa do nível anterior'))}</small>` : naLoja ? `<button class="btn sm" data-tmel="${id}">${fmtMt(T.melhorias_precos[id])}</button>` : `<small>🔒 ${esc(tr('só nas lojas'))}</small>`}</div>`; }).join('')}</div>
-  ${T.ecra > 0 ? `<p class="m">${esc(tr('Os acidentes e as detenções partem o ecrã. Só estraga o aspeto, mas desvaloriza o telemóvel se o venderes.'))}</p>` : ''}`;
+  ${comprar.length ? `<div class="sub2">🛒 ${esc(tr('Comprar'))}</div><div class="list">${comprar.map(t => `<div class="row"><span class="e">${TIERS[t][1]}</span><div class="t"><b>${esc(TIERS[t][0])}</b><small>${esc(tr(info[t]))}</small></div><button class="btn sm ghost" data-tprever="${t}">👁️ ${esc(tr('Pré-ver'))}</button> <button class="btn sm" data-tcomprar="${t}">${T.precos_ouro?.[t] ? '🪙 ' + T.precos_ouro[t] + ' ' + esc(tr('Ouro')) : fmtMt(T.precos[t])}</button></div>`).join('')}</div>` : ''}`;
+  } else {
+    const itens = LOJA_GRUPO[cat].map(id => TODAS.find(x => x[0] === id)).filter(Boolean);
+    corpo = `<p class="m">${esc(tr(LOJA_NOTA[cat]))} ${esc(tr('Ficam contigo, mesmo que mudes de telemóvel. Compram-se nas lojas de telemóveis do mapa.'))}</p>
+  <div class="list">${itens.map(linhaMel).join('')}</div>
+  ${cat === 'protecao' && T.ecra > 0 ? `<div class="sub2">💥 ${esc(tr('Ecrã partido'))}</div><div class="list"><div class="row"><span class="e">🔧</span><div class="t"><b>${esc(tr('Arranjar o ecrã'))}</b><small>${esc(tr('Só estraga o aspeto, mas desvaloriza o telemóvel se o venderes.'))}${partido(T.ecra)}</small></div><button class="btn sm" id="tReparar">${fmtMt(T.reparo[T.ecra])}</button></div></div>` : ''}`;
+  }
+  body.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">${chips}</div>${corpo}`;
   const depois = async () => { await telCarregar(true); aplicarCascaTel(); renderTelemoveis(body); };
+  body.querySelectorAll('[data-lcat]').forEach(b => b.onclick = () => { _lojaTelCat = b.dataset.lcat; renderTelemoveis(body, T); body.scrollTop = 0; });
   body.querySelectorAll('[data-tprever]').forEach(b => b.onclick = () => preverTelemovel(b.dataset.tprever));
   body.querySelectorAll('[data-tcomprar]').forEach(b => b.onclick = async () => {
     const po = T.precos_ouro?.[b.dataset.tcomprar];
@@ -216,7 +230,7 @@ async function renderTelemoveis(body) {
     if (await acao('tel_comprar', { p_tier: b.dataset.tcomprar })) await depois();
   });
   body.querySelectorAll('[data-tmel]').forEach(b => b.onclick = async () => {
-    const m = [...MELHORIAS, ...PROTECOES].find(x => x[0] === b.dataset.tmel);
+    const m = TODAS.find(x => x[0] === b.dataset.tmel);
     if (!await perguntar(`${tr('Instalar')} ${tr(m[2])} (${fmtMt(T.melhorias_precos[m[0]])})?`)) return;
     if (await acao('tel_melhoria_comprar', { p_id: m[0] })) await depois();
   });

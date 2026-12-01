@@ -8,11 +8,11 @@
 (function () {
   try { if (localStorage.getItem('vel_anim') === 'off') document.documentElement.dataset.semAnim = '1'; } catch { }   // interruptor Definições › Aparência
   let ativo = false;
-  try { if (/[?&]fone2=0\b/.test(location.search)) sessionStorage.setItem('fone2off', '1'); if (/[?&]fone2=1\b/.test(location.search)) { sessionStorage.removeItem('fone2off'); localStorage.removeItem('vel_visual'); } ativo = sessionStorage.getItem('fone2off') !== '1' && localStorage.getItem('vel_visual') !== 'off'; } catch { ativo = true; }
+  try { if (/[?&]fone2=0\b/.test(location.search)) sessionStorage.setItem('fone2off', '1'); if (/[?&]fone2=1\b/.test(location.search)) sessionStorage.removeItem('fone2off'); localStorage.removeItem('vel_visual'); ativo = sessionStorage.getItem('fone2off') !== '1'; } catch { ativo = true; }
   if (!ativo) return;
   document.documentElement.dataset.fone2 = '1';
-  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'css/telemovel.css?v=ee2813d'; document.head.appendChild(css);
-  const css2 = document.createElement('link'); css2.rel = 'stylesheet'; css2.href = 'css/apps_fone.css?v=09e3774'; document.head.appendChild(css2);
+  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'css/telemovel.css?v=9211fd1'; document.head.appendChild(css);
+  const css2 = document.createElement('link'); css2.rel = 'stylesheet'; css2.href = 'css/apps_fone.css?v=a622f7d'; document.head.appendChild(css2);
 
   const REDE = { 1: '4G', 2: '4G', 3: '4G+', 4: '5G', 5: '5G+' };
   const CLASSE = { musseque: 1, media: 2, rica: 3 };
@@ -30,7 +30,8 @@
   // define data-fone (sem pisar uma mudança feita à mão na consola)
   window.foneTier = function (t) {
     const auto = String(tierAuto());
-    if (!t.dataset.fone || t.dataset.fone === t.dataset.foneAuto) t.dataset.fone = auto;
+    if (window._prever) { t.dataset.fone = String(window._prever); t.dataset.papel = 'padrao'; }   // pré-ver (Loja › Telemóveis): só o aspeto
+    else if (!t.dataset.fone || t.dataset.fone === t.dataset.foneAuto) t.dataset.fone = auto;
     t.dataset.foneAuto = auto;
     const net = t.querySelector('.barra .net'); if (net) net.textContent = REDE[t.dataset.fone] || '4G';
     foneEstilo(t);

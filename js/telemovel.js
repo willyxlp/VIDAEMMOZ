@@ -30,7 +30,6 @@ const APPS = [
   { id: 'radio', ic: 'radio', tom: 'k', n: 'Rádio', e: '📻', c: ['#c08cff', '#3b1f4a'] },
   { id: 'lavras', ic: 'lavras', tom: 'k', n: 'Machambas', e: '🌱', c: ['#b0dc6b', '#4f8a2a'] },
   { id: 'sorte', ic: 'sorte', tom: 'k', n: 'Sorte', e: '🎲', c: ['#c08cff', '#6a2fc0'] },
-  { id: 'bandabet', ic: 'sorte', tom: 'k', n: 'BandaBet', e: '⚽', c: ['#6fe3a8', '#0f6a43'], teste: true },   // 7 nov: apostas desportivas (primeiro no teste)
   { id: 'ranking', ic: 'ranking', tom: 'g', n: 'Ricos', e: '🏆', c: ['#ffc58a', '#d9772b'] },
   { id: 'tempo', ic: 'tempo', tom: 'k', n: 'Tempo', e: '⛅', c: ['#9fdcff', '#3a8fd0'] },
   { id: 'noticias', ic: 'noticias', tom: 'r', n: 'Notícias', e: '🔔', c: ['#7fc4ff', '#2f6bd0'] },
@@ -50,7 +49,7 @@ const GRUPOS = {
   casa: { n: 'Casa', ic: 'imoveis', tom: 'k', e: '🏘️', c: ['#d9ab7b', '#8a5a2b'], tabs: [['imoveis', 'Imóveis'], ['empregados', 'Empregados']] },
   saude: { n: 'Saúde', ic: 'saude', tom: 'r', e: '🏥', c: ['#8fe6d0', '#1f9a85'], tabs: [['saude', 'Estado']] },
   governo: { n: 'Governo', ic: 'governo', tom: 'k', e: '🏛️', c: ['#7fd09f', '#1f6b46'], tabs: [['governo', 'Local'], ['justica', 'Justiça'], ['eleicoes', 'Eleições']] },
-  lazer: { n: 'Lazer', ic: 'sorte', tom: 'k', e: '🎲', c: ['#c08cff', '#6a2fc0'], tabs: [['radio', 'Rádio'], ['sorte', 'Sorte'], ['bandabet', 'Apostas']] },
+  lazer: { n: 'Lazer', ic: 'sorte', tom: 'k', e: '🎲', c: ['#c08cff', '#6a2fc0'], tabs: [['radio', 'Rádio'], ['sorte', 'Sorte'], ['apostas', 'Apostas']] },
   loja: { n: 'Loja', ic: 'loja', tom: 'g', e: '🛒', c: ['#ffb07a', '#d9682b'], tabs: [['loja', 'Loja'], ['telemoveis', 'Telemóveis']] },
   definicoes: { n: 'Definições', ic: 'ajuda', tom: 'k', e: '⚙️', c: ['#b5b5b5', '#5a5a5a'], tabs: [['conta', 'Conta'], ['aparencia', 'Aparência'], ['ajuda', 'Ajuda']] },
 };
@@ -85,6 +84,7 @@ function garantirTelefone() {
   return v;
 }
 function fecharTelemovel(viaHistorico) {
+  window._prever = 0;   // sair do pré-ver
   const estava = !!document.getElementById('telVeil');
   document.getElementById('telVeil')?.remove(); telAberto = false; telSub = null; document.body.classList.remove('com-tel');
   if (estava && !viaHistorico && typeof recuarHist === 'function') recuarHist('tel');

@@ -706,42 +706,99 @@ function ui2Ouro(body) {
   if (intro) { const d = document.createElement('details'); d.className = 'ui2-como'; d.innerHTML = `<summary>${icone('ajuda', 18)}<span>${esc(tr('Como funciona o Ouro'))}</span><b aria-hidden="true">›</b></summary>`; d.appendChild(intro.cloneNode(true)); body.appendChild(d); }
 }
 
-/* ---------- 🎲 Sorte: a lotaria em grande, depois raspadinha e futebol ---------- */
+/* ---------- 🎲 Sorte: a lotaria em grande, depois raspadinha e blackjack ---------- */
 let sorteSec = null;
 function ui2Sorte(body, s) {
   const { jogos, proxima, ultima, meusBil, aberto, nomeJogo, dataCurta, aps } = s;
   ui2Pilula(body, tr('Sorteio às 20h'));
   const fechado = J?.comprou_kz ? `<div class="row lock sem-jogos"><span class="e">🚫</span><div class="t"><b>${tr('Os jogos a dinheiro estão fechados para ti')}</b><small>${tr('Compraste MT (nesta conta ou noutra do mesmo aparelho). Quem compra MT não pode jogar a dinheiro.')}</small></div></div>` : '';
-  if (sorteSec === 'liga') {
-    body.innerHTML = ui2Voltar4('Sorte', 'Liga de Moçambique') + fechado + (jogos.filter(aberto).length ? `<div class="list">${jogos.filter(aberto).map(g => `<div class="rel" style="margin-top:0"><div class="lbl"><span>${esc(g.casa)} x ${esc(g.fora)}</span><span style="color:var(--dim);font-weight:600">${dataCurta(g.dia)} · ${g.hora.slice(0, 5)}</span></div>
-      <div class="grelha" style="grid-template-columns:repeat(3,1fr)">${[['1', g.odd1, 'Casa'], ['X', g.oddx, 'Empate'], ['2', g.odd2, 'Fora']].map(([k, o, t]) => `<button data-ap="${g.id}:${k}:${o}" style="justify-content:center;flex-direction:column;gap:0"><b>${k}</b><small>${esc(tr(t))} · ${fmtTaxa(o)}</small></button>`).join('')}</div></div>`).join('')}</div>` : `<div class="empty">${esc(tr('Não há jogos abertos agora.'))}</div>`)
-      + (jogos.some(g => g.golos_casa != null) ? `<div class="ui2-rot">${esc(tr('Resultados'))}</div><div class="ui2-caixa">${jogos.filter(g => g.golos_casa != null).slice().reverse().map(g => `<div class="ui2-nota"><span class="t"><b>${esc(g.casa)} ${g.golos_casa}-${g.golos_fora} ${esc(g.fora)}</b><small>${dataCurta(g.dia)}</small></span></div>`).join('')}</div>` : '');
-    body.querySelector('[data-ui2v]').onclick = () => { sorteSec = null; ui2Sorte(body, s); };
+  if (sorteSec === 'blackjack') {
+    ui2Blackjack(body, s);
   } else {
-    const hojeAbertos = jogos.filter(aberto).length;
     body.innerHTML = fechado + `<div class="ui2-lotaria"><span class="ui2-l"><i class="ui2-tag">${esc(tr('Lotaria de hoje'))}</i><small>${meusBil.length ? esc(tr('Os teus bilhetes')) + ': ' + meusBil.map(b => String(b.numero).padStart(3, '0')).join(' · ') : ''}</small></span>
         <small>${esc(tr('Pote'))} · ${esc(tr('sorteio às 20h, falta'))} <span data-conta style="font-weight:700;color:var(--ink)">--</span></small><b>${fmtMt(proxima?.pote ?? 71000)}</b>
         <small>${esc(tr('Acerta os 3 números para levar o pote; os 2 últimos dão 710 MT. Cada bilhete soma ao pote.'))}${ultima ? ' ' + esc(tr('Último número: {0}').replace('{0}', String(ultima.numero ?? '').padStart(3, '0'))) + (ultima.vencedores ? '' : ' ' + esc(tr('(ninguém acertou, o pote acumulou)'))) + (ultima.meu_premio > 0 ? ' ' + esc(tr('Ganhaste {0}!').replace('{0}', fmtMt(ultima.meu_premio))) : '') : ''}</small>
         <span class="ui2-l"><input class="inp" id="iNum" type="number" min="0" max="999" placeholder="${esc(tr('Nº ou vazio = sorte'))}" aria-label="${esc(tr('Número do bilhete'))}"><button class="btn" id="bBilhete">${esc(tr('Comprar bilhete'))} · ${fmtMt(71)}</button></span></div>
       <p class="ui2-q">${esc(tr('Ou tenta outra coisa'))}</p>
       <div class="dest-grelha">
-        ${ui2Card('id="bRaspa"', '', '🎟️', '#ffcb00', tr('Raspadinha'), tr('Vês na hora · até 100.000'), fmtMt(500) + ' ›')}
-        ${ui2Card('data-ss="liga"', '', '⚽', '#4cc38a', tr('Liga de Moçambique'), tr('Aposta 1 X 2'), esc(hojeAbertos ? tr('{0} jogos').replace('{0}', hojeAbertos) : tr('Resultados')) + ' ›')}
+        ${ui2Card('id="bRaspa"', '', '🎟️', '#ffcb00', tr('Raspadinha'), tr('Vês na hora · até 7.100'), fmtMt(36) + ' ›')}
+        ${ui2Card('data-ss="blackjack"', '', '🃏', '#1f9d63', tr('Blackjack'), tr('Chega a 21 contra a banca'), fmtMt(36) + ' ›')}
       </div>
-      ${aps.length ? `<div class="ui2-rot">${esc(tr('As tuas apostas'))}</div><div class="ui2-caixa">${aps.slice(0, 6).map(a => `<div class="ui2-nota"><span class="t"><b>${esc(nomeJogo(a.jogo_id))} · ${esc(a.escolha)}</b><small>${fmtMt(a.valor)} @ ${fmtTaxa(a.odd)}${(g => g ? ' · ' + (g.golos_casa != null ? g.golos_casa + '-' + g.golos_fora : dataCurta(g.dia) + ' ' + g.hora.slice(0, 5)) : '')(jogos.find(x => x.id === a.jogo_id))}</small></span><b class="ui2-val" style="color:${a.premio == null ? 'var(--muted)' : a.premio > 0 ? 'var(--green)' : 'var(--red)'}">${a.premio == null ? esc(tr('A decorrer')) : a.premio > 0 ? '+' + fmtMt(a.premio) : esc(tr('Perdeste'))}</b></div>`).join('')}</div>` : ''}
-      <p class="m">${esc(tr('Raspadinha: 36 MT, prémios até 7.100 MT. Lotaria: bilhete de 71 MT, sorteio todos os dias às 20h; se ninguém acertar, o pote acumula. Liga de Moçambique: aposta no vencedor ou no empate; se acertares, recebes o valor vezes a odd. Joga só o que podes perder.'))}</p>`;
-    body.querySelector('[data-ss]').onclick = () => { sorteSec = 'liga'; ui2Sorte(body, s); body.scrollTop = 0; };
+      <p class="m">${esc(tr('Raspadinha: 36 MT, prémios até 7.100 MT. Lotaria: bilhete de 71 MT, sorteio todos os dias às 20h; se ninguém acertar, o pote acumula. Blackjack: chega a 21 sem passar; o blackjack paga 3 para 2 e a banca pára em 17. Joga só o que podes perder.'))}</p>`;
+    body.querySelector('[data-ss]').onclick = () => { sorteSec = 'blackjack'; ui2Sorte(body, s); body.scrollTop = 0; };
     body.querySelector('#bRaspa').onclick = async () => { const r = await acao('raspadinha', {}, { silencio: true }); if (r) raspar(r.premio, r.msg); };
     body.querySelector('#bBilhete').onclick = async () => { const v = body.querySelector('#iNum').value; if (await acao('comprar_bilhete', { p_numero: v === '' ? null : parseInt(v, 10) })) abrirTelemovel('sorte'); };
     ui2Como(body, 'Regras e jogo responsável');
   }
-  body.insertAdjacentHTML('beforeend', '<i data-sorte hidden></i>');   // 27 nov: marca que a Sorte está aberta (a recarga automática só corre aqui)
+  body.insertAdjacentHTML('beforeend', '<i data-sorte="sorte" hidden></i>');   // 27 nov: marca que a Sorte está aberta (a recarga automática só corre aqui)
   contagemSorte(body, s);
+}
+
+/* ---------- ⚽ Apostas: jogos da Liga de Moçambique ---------- */
+function ui2Apostas(body, s) {
+  const { jogos, aberto, nomeJogo, dataCurta, aps } = s;
+  ui2Pilula(body, tr('Liga de Moçambique'));
+  const fechado = J?.comprou_kz ? `<div class="row lock sem-jogos"><span class="e">🚫</span><div class="t"><b>${tr('Os jogos a dinheiro estão fechados para ti')}</b><small>${tr('Compraste MT (nesta conta ou noutra do mesmo aparelho). Quem compra MT não pode jogar a dinheiro.')}</small></div></div>` : '';
+  const abertos = jogos.filter(aberto), res = jogos.filter(g => g.golos_casa != null);
+  body.innerHTML = fechado
+    + (abertos.length ? `<div class="ui2-rot" style="margin-top:0">${esc(tr('Jogos abertos'))}</div><div class="list">${abertos.map(g => `<div class="rel" style="margin-top:0"><div class="lbl"><span>${esc(g.casa)} x ${esc(g.fora)}</span><span style="color:var(--dim);font-weight:600">${dataCurta(g.dia)} · ${g.hora.slice(0, 5)}</span></div>
+      <div class="grelha" style="grid-template-columns:repeat(3,1fr)">${[['1', g.odd1, 'Casa'], ['X', g.oddx, 'Empate'], ['2', g.odd2, 'Fora']].map(([k, o, t]) => `<button data-ap="${g.id}:${k}:${o}" style="justify-content:center;flex-direction:column;gap:0"><b>${k}</b><small>${esc(tr(t))} · ${fmtTaxa(o)}</small></button>`).join('')}</div></div>`).join('')}</div>` : `<div class="empty">${esc(tr('Não há jogos abertos agora.'))}</div>`)
+    + (aps.length ? `<div class="ui2-rot">${esc(tr('As tuas apostas'))}</div><div class="ui2-caixa">${aps.slice(0, 10).map(a => `<div class="ui2-nota"><span class="t"><b>${esc(nomeJogo(a.jogo_id))} · ${esc(a.escolha)}</b><small>${fmtMt(a.valor)} @ ${fmtTaxa(a.odd)}${(g => g ? ' · ' + (g.golos_casa != null ? g.golos_casa + '-' + g.golos_fora : dataCurta(g.dia) + ' ' + g.hora.slice(0, 5)) : '')(jogos.find(x => x.id === a.jogo_id))}</small></span><b class="ui2-val" style="color:${a.premio == null ? 'var(--muted)' : a.premio > 0 ? 'var(--green)' : 'var(--red)'}">${a.premio == null ? esc(tr('A decorrer')) : a.premio > 0 ? '+' + fmtMt(a.premio) : esc(tr('Perdeste'))}</b></div>`).join('')}</div>` : '')
+    + (res.length ? `<div class="ui2-rot">${esc(tr('Resultados'))}</div><div class="ui2-caixa">${res.slice().reverse().map(g => `<div class="ui2-nota"><span class="t"><b>${esc(g.casa)} ${g.golos_casa}-${g.golos_fora} ${esc(g.fora)}</b><small>${dataCurta(g.dia)}</small></span></div>`).join('')}</div>` : '')
+    + `<p class="m">${esc(tr('Liga de Moçambique: aposta no vencedor (1), no empate (X) ou no visitante (2). Se acertares, recebes o valor vezes a odd. Aposta mínima 71 MT, máximo 36.000 MT por dia. Joga só o que podes perder.'))}</p>`;
   body.querySelectorAll('[data-ap]').forEach(b => b.onclick = () => {
     const [id, esc_, odd] = b.dataset.ap.split(':'); const g = jogos.find(x => x.id === +id);
     pedirValor(`Apostar em ${esc_ === '1' ? esc(g.casa) : esc_ === '2' ? esc(g.fora) : 'empate'} · @ ${fmtTaxa(odd)}`, `${esc(g.casa)} x ${esc(g.fora)}, ${g.hora.slice(0, 5)}. Se acertares, recebes o valor × ${fmtTaxa(odd)}.`, 1000,
-      async v => { if (await acao('apostar', { p_jogo: +id, p_escolha: esc_, p_valor: v })) abrirTelemovel('sorte'); });
+      async v => { if (await acao('apostar', { p_jogo: +id, p_escolha: esc_, p_valor: v })) abrirTelemovel('apostas'); });
   });
+  ui2Como(body, 'Regras e jogo responsável');
+  body.insertAdjacentHTML('beforeend', '<i data-sorte="apostas" hidden></i>');   // a recarga automática (apito inicial de um jogo com aposta tua) só corre aqui
+}
+
+/* ---------- 🃏 Blackjack (as regras e as cartas estão no servidor) ---------- */
+const BJ_NAIPE = ['♠', '♥', '♦', '♣'], BJ_VALOR = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+let bjAposta = 180;
+const bjCarta = (c, atraso = 0) => `<i class="bj-carta ${Math.floor(c / 13) === 1 || Math.floor(c / 13) === 2 ? 'verm' : ''}" style="--d:${atraso * 90}ms"><b>${BJ_VALOR[c % 13]}</b><span>${BJ_NAIPE[Math.floor(c / 13)]}</span></i>`;
+const bjVerso = (atraso = 0) => `<i class="bj-carta bj-verso" style="--d:${atraso * 90}ms"></i>`;
+async function ui2Blackjack(body, s) {
+  body.innerHTML = ui2Voltar4('Sorte', 'Blackjack') + `<div class="empty">${esc(tr('A carregar…'))}</div>`;
+  body.querySelector('[data-ui2v]').onclick = () => { sorteSec = null; ui2Sorte(body, s); };
+  const { data, error } = await sb.rpc('blackjack_estado');
+  if (error || !data) { body.querySelector('.empty').textContent = tr('Esta parte ainda está a ser instalada no servidor. Tenta mais tarde!'); return; }
+  bjDesenhar(body, s, data, data.mao, false);
+}
+function bjDesenhar(body, s, est, mao, anima) {
+  if (!body.isConnected) return;
+  const ativa = mao?.estado === 'ativa', fim = mao?.estado === 'fim', fechado = !!J?.comprou_kz;
+  const liquido = fim ? mao.premio - mao.aposta : 0;
+  const titulo = !fim ? '' : { blackjack: '🃏 Blackjack!', ganhou: '🎉 Ganhaste', empate: '🤝 Empate', perdeu: '😔 Perdeste', estourou: '💥 Passaste de 21' }[mao.resultado] || '';
+  const cartasBanca = !mao ? '' : mao.banca.map((c, i) => bjCarta(c, anima ? i : 0)).join('') + (ativa ? bjVerso(anima ? 1 : 0) : '');
+  const cartasTu = !mao ? '' : mao.cartas.map((c, i) => bjCarta(c, anima ? i : 0)).join('');
+  const fichas = [36, 180, 360, 710, 1800, 3600].filter(v => v <= est.max);
+  body.innerHTML = ui2Voltar4('Sorte', 'Blackjack') + (fechado ? `<div class="row lock sem-jogos"><span class="e">🚫</span><div class="t"><b>${esc(tr('Os jogos a dinheiro estão fechados para ti'))}</b><small>${esc(tr('Compraste MT (nesta conta ou noutra do mesmo aparelho). Quem compra MT não pode jogar a dinheiro.'))}</small></div></div>` : '') + `
+    <div class="bj-mesa">
+      <div class="bj-lado"><span class="bj-nome">${esc(tr('Banca'))}${mao ? ` · <b>${mao.total_banca}${ativa ? '+' : ''}</b>` : ''}</span><div class="bj-mao">${cartasBanca || '<i class="bj-carta bj-vazio"></i><i class="bj-carta bj-vazio"></i>'}</div></div>
+      <div class="bj-centro">${fim ? `<div class="bj-res ${mao.resultado}"><b>${esc(tr(titulo))}</b><small>${liquido > 0 ? '+' + fmtMt(liquido) : liquido < 0 ? '−' + fmtMt(-liquido) : esc(tr('Aposta devolvida'))}</small></div>` : ativa ? `<small class="bj-aposta">${esc(tr('Aposta'))} ${fmtMt(mao.aposta)}${mao.dobrou ? ' ×2' : ''}</small>` : `<small class="bj-aposta">${esc(tr('Escolhe a aposta e dá as cartas'))}</small>`}</div>
+      <div class="bj-lado"><span class="bj-nome">${esc(tr('Tu'))}${mao ? ` · <b>${mao.total}</b>` : ''}</span><div class="bj-mao">${cartasTu || '<i class="bj-carta bj-vazio"></i><i class="bj-carta bj-vazio"></i>'}</div></div>
+    </div>
+    ${ativa ? `<div class="bj-acoes"><button class="btn" data-bj="pedir">${esc(tr('Pedir carta'))}</button><button class="btn ghost" data-bj="parar">${esc(tr('Parar'))}</button>${mao.pode_dobrar ? `<button class="btn ghost" data-bj="dobrar">${esc(tr('Dobrar'))} · ${fmtMt(mao.aposta)}</button>` : ''}</div>`
+      : `<div class="bj-fichas">${fichas.map(v => `<button type="button" class="btn sm ${v === bjAposta ? '' : 'ghost'}" data-bjf="${v}">${fmtMt(v)}</button>`).join('')}</div>
+      <div class="bj-acoes"><input class="inp" id="bjValor" type="number" min="${est.min}" max="${est.max}" step="1" value="${bjAposta}" aria-label="${esc(tr('Valor da aposta'))}"><button class="btn" id="bjDar" ${fechado ? 'disabled' : ''}>${esc(tr(fim ? 'Outra mão' : 'Dar cartas'))}</button></div>`}
+    <small class="bj-nota">${esc(tr('Tens'))} ${fmtMt(J?.kumbu || 0)} · ${esc(tr('aposta de {0} a {1}').replace('{0}', fmtMt(est.min)).replace('{1}', fmtMt(est.max)))} · ${esc(tr('hoje'))} ${fmtMt(est.hoje)} / ${fmtMt(est.limite)}</small>
+    <details class="ui2-como"><summary>${icone('ajuda', 18)}<span>${esc(tr('Regras e jogo responsável'))}</span><b aria-hidden="true">›</b></summary><p class="m">${esc(tr('Chega o mais perto de 21 sem passar. Cartas de 2 a 10 valem o número, J, Q e K valem 10 e o ás vale 1 ou 11. Pede carta, pára ou dobra a aposta (só com as duas primeiras cartas; recebes mais uma e a mão acaba). A banca joga depois de ti e pára em 17. Vences e recebes o dobro da aposta; blackjack (ás com 10 à primeira) paga 3 para 2; empate devolve a aposta. Sem separar cartas nem seguro. Joga só o que podes perder.'))}</p></details>`;
+  body.querySelector('[data-ui2v]').onclick = () => { sorteSec = null; ui2Sorte(body, s); };
+  const jogar = async (fn, args) => {
+    const r = await acao(fn, args, { silencio: true }); if (!r) return;
+    if (fn === 'blackjack_apostar') est.hoje += args.p_valor; else if (args.p_acao === 'dobrar') est.hoje += mao.aposta;
+    est.mao = r.mao; bjDesenhar(body, s, est, r.mao, fn === 'blackjack_apostar');
+  };
+  body.querySelectorAll('[data-bj]').forEach(b => b.onclick = () => jogar('blackjack_acao', { p_acao: b.dataset.bj }));
+  body.querySelectorAll('[data-bjf]').forEach(b => b.onclick = () => { bjAposta = +b.dataset.bjf; body.querySelector('#bjValor').value = bjAposta; body.querySelectorAll('[data-bjf]').forEach(x => x.classList.toggle('ghost', x !== b)); });
+  const dar = body.querySelector('#bjDar'); if (dar) dar.onclick = () => {
+    const v = parseInt(body.querySelector('#bjValor').value, 10);
+    if (!v || v < est.min || v > est.max) return toast(tr('A aposta é de {0} a {1}.').replace('{0}', fmtMt(est.min)).replace('{1}', fmtMt(est.max)), 'mau');
+    bjAposta = v; jogar('blackjack_apostar', { p_valor: v });
+  };
 }
 
 /* ---------- 🌱 Lavras: as tuas em cartões, plantar, armazém ---------- */

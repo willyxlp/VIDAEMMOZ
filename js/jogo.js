@@ -3276,7 +3276,7 @@ async function abrirTelemovel(sub, extra) {
   if (telSub === 'empresas') return renderEmpresas(body);
   if (telSub === 'dolares') return renderDolares(body);
   if (telSub === 'sorte') return renderSorte(body);
-  if (telSub === 'bandabet') { fecharTelemovel(); return typeof abrirBandaBet === 'function' && abrirBandaBet(); }
+  if (telSub === 'apostas') return renderApostas(body);
   if (telSub === 'lavras') return renderLavras(body);
   if (telSub === 'ranking' && await renderRanking(body)) return;
   if (telSub === 'admin') return renderAdmin(body);
@@ -3399,7 +3399,7 @@ async function abrirTelemovel(sub, extra) {
       <div data-tr-html class="ev renda">🏢 Abre um <b>negócio</b> em 📱 → Empresas: cantina, salão, loja, chapas, discoteca, construtora ou importadora. Fatura todos os dias, mesmo quando não jogas, e paga-se em cerca de uma semana. Os lugares livres têm ajudantes; outros jogadores podem candidatar-se. Paga 10% de impostos e, se a caixa ficar muito negativa, vai à falência.</div>
       <div data-tr-html class="ev">💵 O metical pode desvalorizar. Guarda em <b>dólares</b> (📱 → Câmbio): o banco da Baixa vende barato mas só 200 USD por dia; os cambistas informais vendem quanto quiseres, mais caro — e às vezes com notas falsas.</div>
       <div data-tr-html class="ev mau">🤫 Podes pôr uma empresa a <b>fugir aos impostos</b>… mas se as Finanças inspecionarem, pagas o triplo.</div>
-      <div data-tr-html class="ev">🎲 Em 📱 → Sorte: raspadinha, Lotaria da Vida diária (sorteio às 20h, o pote acumula) e apostas na Liga de Maputo. Joga com moderação.</div>
+      <div data-tr-html class="ev">🎲 Em 📱 → Lazer › Sorte: raspadinha, Lotaria da Vida diária (sorteio às 20h, o pote acumula) e blackjack; em Apostas, a Liga de Moçambique. Joga com moderação.</div>
       <div data-tr-html class="ev bom">🗺️ <b>Moçambique é grande!</b> Da paragem apanhas o autocarro para Beira, Nampula ou Inhambane; do Aeroporto Internacional de Maputo voas. A Costa do Sol e a Ilha de Moçambique são destinos imperdíveis.</div>
       <div data-tr-html class="ev">🌧️ De novembro a abril é a <b>época das chuvas</b>; de maio a outubro, a <b>época seca</b>. Com tempestade, a praia e os passeios ficam para outro dia e as casas fracas dos bairros baixos podem inundar.</div>
       <div data-tr-html class="ev bom">🌱 Nas províncias podes ter <b>machambas</b>: planta, rega, colhe e vende — em Maputo pagam mais. 🏝️ A Catembe é só de barco ou pela Ponte Maputo-Catembe.</div>
