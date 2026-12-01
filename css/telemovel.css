@@ -458,3 +458,4 @@ html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .widget .chips { 
 
 /* sem cartão de fundo nos tiers 2, 4 e 5 (os fundos escolhidos em Aparência acrescentavam um) */
 html[data-fone2] #telefone:is([data-fone="2"],[data-fone="4"],[data-fone="5"]) .ecra.home .widget { background: none !important; box-shadow: none !important; border: 0 !important; }
+html[data-fone2] #telefone[data-fone]:not([data-fone="5"]) .dock { border: 0; }
