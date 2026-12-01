@@ -6878,7 +6878,7 @@
     }
   </style></head><body><div id="telVeil"><div id="telefone"><div class="ilha"></div><div class="tela">
 <div class="barra"><span id="telHora">14:32</span><span class="dir">▂▄▆ 4G&nbsp; <span id="telBat"></span></span></div>
-<div id="slot"></div><button class="homebar" aria-label="Ecrã inicial"><span class="hbTxt"></span></button></div></div></div><script src="fone_preview_apps.js?v=6c995f4"></script><script src="js/icones_app.js?v=f8b012d"></script><script src="js/telemovel_tier.js?v=bcf9720"></script><script>
+<div id="slot"></div><button class="homebar" aria-label="Ecrã inicial"><span class="hbTxt"></span></button></div></div></div><script src="fone_preview_apps.js?v=6c995f4"></script><script src="js/icones_app.js?v=f8b012d"></script><script src="js/telemovel_tier.js?v=525a477"></script><script>
 window.J={energia:68,classe:'media'};
 function atualizarBarraTel(){var b=68;document.getElementById('telBat').innerHTML='<span class="bat"><i style="width:'+b+'%;background:#fff"></i></span>'+b+'%'}
 var q=new URLSearchParams(location.search),tier=q.get('t')||'1',app=q.get('app')==='1',appx=q.get('app')&&q.get('app')!=='1';
@@ -6891,7 +6891,7 @@ var w0=document.querySelector('.widget');if(w0)w0.innerHTML='<div class="data">T
 var IDS={'Perfil':'eu','Objetivos':'objetivos','Notícias':'noticias','Jornal':'jornal','Trabalho':'trabalho','Negócios':'negocios','Casa':'casa','Loja':'loja','Saúde':'saude','Governo':'governo','Lazer':'lazer','Definições':'definicoes'},DK=['mensagens','muxima','carteira','social'];
 document.querySelectorAll('.grade .icapp').forEach(function(b){var n=b.querySelector('.nm'),i=b.querySelector('.ic'),id=n&&IDS[n.textContent.trim()];if(id&&i){var bd=i.querySelector('.badge');i.innerHTML=svgApp(id);if(bd)i.appendChild(bd)}});
 document.querySelectorAll('.dock .icapp').forEach(function(b,k){var i=b.querySelector('.ic');if(i)i.innerHTML=svgApp(DK[k])});
-if(q.get('papel'))tl0.dataset.papel=q.get('papel');if(appx&&window.DEMO&&DEMO[q.get('app')]){document.querySelector('#telefone .ecra').outerHTML=DEMO[q.get('app')]}
+if(q.get('papel'))tl0.dataset.papel=q.get('papel');if(appx&&window.DEMO&&DEMO[q.get('app')]){document.querySelector('#telefone .ecra').outerHTML=DEMO[q.get('app')]}var sc=+q.get('sc')||0;if(sc)setTimeout(function(){var e=document.querySelector('#telefone .ecra');e.scrollTop=sc;var b=e.querySelector('.app-body');if(b)b.scrollTop=sc},50);
 document.querySelectorAll('.icapp').forEach(function(b){var n=b.querySelector('.nm'),c=n&&PAL[n.textContent.trim()],i=b.querySelector('.ic');if(c&&i){i.style.background='linear-gradient(145deg,'+c[0]+','+c[1]+')'}});
 foneMontar(document.getElementById('telVeil'));
 var tl=document.getElementById('telefone');tl.dataset.fone=tier;

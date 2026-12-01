@@ -6,15 +6,15 @@
 
 /* ---------- cabeçalho: botão voltar com nome + título grande ---------- */
 html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.app .topo { grid-template-columns: auto 1fr auto; row-gap: 0; }
-html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.app .topo .voltar { width: auto; height: 36px; padding: 0 8px 0 2px; display: inline-flex; align-items: center; gap: 0; color: var(--tel-acc); font: 400 17px var(--f-font); background: none; border: 0; justify-self: start; }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.app .topo .voltar { width: auto; min-width: 0; overflow: visible; flex: none; height: 36px; padding: 0 8px 0 2px; display: inline-flex; align-items: center; gap: 0; color: var(--tel-acc); font: 400 17px var(--f-font); background: none; border: 0; justify-self: start; }
 html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.app .topo .voltar svg { width: 26px; height: 26px; }
 html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.app .topo .voltar::after { content: "Início"; margin-left: -2px; }
 html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.app .tel-tabs ~ .app-body { padding-top: 6px; }
 
-html[data-fone2] #telefone[data-fone="4"] .ecra.app .topo { grid-template-columns: 1fr; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; padding: calc(var(--f-sb) + 2px) 14px 0; }
+html[data-fone2] #telefone[data-fone="4"] .ecra.app .topo { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; text-align: left; width: 100%; max-width: none; margin: 0; box-sizing: border-box; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; padding: calc(var(--f-sb) + 2px) 14px 0; }
 html[data-fone2] #telefone[data-fone="4"] .ecra.app .topo .voltar { grid-row: 1; }
 html[data-fone2] #telefone[data-fone="4"] .ecra.app .topo > span:last-child { display: none; }
-html[data-fone2] #telefone[data-fone="4"] .ecra.app .topo .t { grid-column: 1; grid-row: 2; justify-content: flex-start; font: 700 34px/1.12 var(--f-font); letter-spacing: -.022em; margin: 4px 6px 4px; color: var(--ink); }
+html[data-fone2] #telefone[data-fone="4"] .ecra.app .topo .t { grid-column: 1; grid-row: 2; justify-self: stretch; justify-content: flex-start; text-align: left; font: 700 34px/1.12 var(--f-font); letter-spacing: -.022em; margin: 4px 6px 4px; color: var(--ink); }
 html[data-fone2] #telefone[data-fone="4"] .ecra.app .topo .t .ico, html[data-fone2] #telefone[data-fone="4"] .ecra.app .topo .t svg { width: 26px; height: 26px; color: var(--tel-acc); }
 html[data-fone2] #telefone[data-fone="4"] .ecra.app .tel-tabs { margin: 8px 16px 4px; }
 html[data-fone2] #telefone[data-fone="4"] .ecra.app .app-body { padding-top: 8px; padding-left: 16px; padding-right: 16px; }
