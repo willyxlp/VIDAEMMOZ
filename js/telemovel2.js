@@ -156,10 +156,10 @@ async function preverTelemovel(tier) {
   if (window.foneTier) window.foneTier(t);
   tela.querySelectorAll('.prever-faixa').forEach(x => x.remove());
   const f = document.createElement('div'); f.className = 'prever-faixa';
-  f.innerHTML = `<span>👁️ ${esc(tr('A pré-ver o'))} <b>${esc(TIERS[tier][0])}</b> · ${esc(tr('abre as apps para ver'))}</span><button type="button">${esc(tr('Sair'))}</button>`;
+  f.innerHTML = `<span>👁️ ${esc(tr('A pré-ver o'))} <b>${esc(TIERS[tier][0])}</b></span><button type="button">${esc(tr('Sair'))}</button>`;
   f.querySelector('button').onclick = () => { window._prever = 0; f.remove(); delete t.dataset.fone; if (window.foneTier) window.foneTier(t); aplicarCascaTel(); abrirTelemovel('telemoveis'); };
   tela.appendChild(f);
-  toast(`${tr('A pré-ver o')} ${TIERS[tier][0]}`, 'bom');
+  toast(`${tr('A pré-ver o')} ${TIERS[tier][0]}. ${tr('Abre as apps para ver como ficam.')}`, 'bom');
 }
 
 /* ---------- 🔔 Toques: sons gerados no aparelho (sem ficheiros) ---------- */

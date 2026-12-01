@@ -76,6 +76,6 @@
     body.remove();
     D[lz] = pg('lazer', '🎲', 'Lazer', ['Rádio', 'Sorte', 'Apostas'], lz === 'apostas' ? 2 : 1, body.innerHTML);
   }
-  if (new URLSearchParams(location.search).get('faixa')) setTimeout(() => { const t = document.querySelector('#telefone .tela'); if (!t) return; const f = document.createElement('div'); f.className = 'prever-faixa'; f.innerHTML = '<span>👁️ A pré-ver o <b>Okay</b> · abre as apps para ver</span><button type="button">Sair</button>'; t.appendChild(f); }, 80);   // só para ver a faixa do pré-ver
+  if (new URLSearchParams(location.search).get('faixa')) setTimeout(() => { const t = document.querySelector('#telefone .tela'); if (!t) return; const f = document.createElement('div'); f.className = 'prever-faixa'; f.innerHTML = '<span>👁️ A pré-ver o <b>Okay</b></span><button type="button">Sair</button>'; t.appendChild(f); }, 80);   // só para ver a faixa do pré-ver
   window.DEMO = D;
 })();
