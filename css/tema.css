@@ -797,3 +797,6 @@ i.ie[data-cat=amor] { color: var(--c-amor); } i.ie[data-cat=corpo] { color: var(
 .regresso .rg-outro { display: flex; gap: 8px; }
 .regresso .rg-outro input { flex: 1; min-width: 0; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2); border-radius: 12px; padding: 10px; color: inherit; font: inherit; }
 .regresso .rg-ok { display: block; font-weight: 700; color: #7ee2a8; }
+
+/* Definições › Aparência › Animações desligadas: o telemóvel não anima nada */
+html[data-sem-anim] #telefone, html[data-sem-anim] #telefone *, html[data-sem-anim] #telefone *::before, html[data-sem-anim] #telefone *::after { animation: none !important; transition: none !important; }

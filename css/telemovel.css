@@ -461,3 +461,11 @@ html[data-fone2] #telefone:is([data-fone="2"],[data-fone="4"],[data-fone="5"]) .
 html[data-fone2] #telefone[data-fone]:not([data-fone="5"]) .dock { border: 0; }
 html[data-fone2] #telefone[data-fone="5"] .widget .chip.chip-hoje { background: var(--f-ouro); color: #1a1405; font-weight: 700; }
 html[data-fone2] #telefone[data-fone="3"][data-sb="light"] .ecra.home .widget { background: rgba(255, 255, 255, .14); border-radius: 28px; padding: 16px 18px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+
+/* ---------- extras Imperial: fundo dourado, selo no Mbilu ---------- */
+html[data-fone2] #telefone[data-papel="dourado"] .ecra.home { background: radial-gradient(70% 38% at 72% 6%, rgba(255, 214, 102, .5), transparent 70%), radial-gradient(60% 30% at 10% 95%, rgba(212, 175, 55, .28), transparent 70%), linear-gradient(180deg, #2b1f07 0%, #120d03 55%, #070502 100%); }
+.selo-imp { display: inline-block; font-size: .8em; padding: 1px 7px; border-radius: 99px; background: linear-gradient(135deg, #f1d77a, #b8891f); color: #1a1405; vertical-align: middle; }
+
+/* ---------- pré-visualização de um telemóvel (Loja › Telemóveis) ---------- */
+#telefone .prever-faixa { position: absolute; left: 12px; right: 12px; bottom: 34px; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 8px 8px 14px; border-radius: 999px; background: rgba(20, 16, 18, .88); color: #fff; font: 600 13px system-ui, sans-serif; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 6px 20px rgba(0, 0, 0, .4), inset 0 0 0 .5px rgba(255, 255, 255, .25); }
+#telefone .prever-faixa button { border: 0; border-radius: 999px; padding: 6px 14px; font: 700 13px system-ui, sans-serif; background: var(--tel-acc, #2fd6c0); color: var(--tel-on, #141012); cursor: pointer; }

@@ -6,18 +6,19 @@
    • Acrescenta: barra de estado completa, 3 botões (tier 1), gestos (2-4), recentes, animação de abrir e ondulação.
    ============================================================ */
 (function () {
+  try { if (localStorage.getItem('vel_anim') === 'off') document.documentElement.dataset.semAnim = '1'; } catch { }   // interruptor Definições › Aparência
   let ativo = false;
-  try { if (/[?&]fone2=0\b/.test(location.search)) sessionStorage.setItem('fone2off', '1'); if (/[?&]fone2=1\b/.test(location.search)) sessionStorage.removeItem('fone2off'); ativo = sessionStorage.getItem('fone2off') !== '1'; } catch { ativo = true; }
+  try { if (/[?&]fone2=0\b/.test(location.search)) sessionStorage.setItem('fone2off', '1'); if (/[?&]fone2=1\b/.test(location.search)) { sessionStorage.removeItem('fone2off'); localStorage.removeItem('vel_visual'); } ativo = sessionStorage.getItem('fone2off') !== '1' && localStorage.getItem('vel_visual') !== 'off'; } catch { ativo = true; }
   if (!ativo) return;
   document.documentElement.dataset.fone2 = '1';
-  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'css/telemovel.css?v=b90da65'; document.head.appendChild(css);
-  const css2 = document.createElement('link'); css2.rel = 'stylesheet'; css2.href = 'css/apps_fone.css?v=6d9e8c1'; document.head.appendChild(css2);
+  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'css/telemovel.css?v=ee2813d'; document.head.appendChild(css);
+  const css2 = document.createElement('link'); css2.rel = 'stylesheet'; css2.href = 'css/apps_fone.css?v=09e3774'; document.head.appendChild(css2);
 
   const REDE = { 1: '4G', 2: '4G', 3: '4G+', 4: '5G', 5: '5G+' };
   const CLASSE = { musseque: 1, media: 2, rica: 3 };
   const RANK = { budget: 1, okay: 2, good: 3, flagship: 4, imperial: 5 };
   const PAPEIS_CLAROS = new Set(['baobab', 'savana', 'ilha']);   // fundos claros → barra de estado escura
-  const reduzir = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduzir = () => matchMedia('(prefers-reduced-motion: reduce)').matches || !!document.documentElement.dataset.semAnim;
   const NAV = { voltar: '<svg viewBox="0 0 24 24"><path d="M15 5 7 12l8 7z"/></svg>', casa: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/></svg>', rec: '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>' };
   const recentes = [];
 

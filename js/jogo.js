@@ -3306,19 +3306,9 @@ async function abrirTelemovel(sub, extra) {
         const feito = J.pais_dia === hojeMaputo();   // 0ch: 1× por dia; quanto mandam depende do berço (servidor: pedir_dinheiro_pais)
         return `<div class="row"><span class="e">💸</span><div class="t"><b>${esc(tr('Pedir dinheiro aos pais'))}</b><small>${esc(tr(feito ? 'Já pediste hoje. Amanhã podes pedir outra vez.' : 'Uma vez por dia. Quanto mandam depende da família onde nasceste.'))}</small></div><button class="btn sm ${feito ? 'ghost' : ''}" id="bPais" ${feito ? 'disabled' : ''}>${esc(tr('Pedir'))}</button></div>`;
       })()}
-        <button class="row hide" data-instalar style="text-align:left"><span class="e">${icone('telefone', 22)}</span><div class="t"><b>Instalar a app</b><small>Abre o jogo direto do ecrã do telemóvel</small></div></button>
         <button class="row" id="bConvidar" style="text-align:left"><span class="e">🔗</span><div class="t"><b>${esc(tr('Convidar amigos'))}</b><small>${esc(tr('O teu link pessoal e quantos entraram por ele'))}</small></div></button>
         <button class="row" id="mudarVisual" style="text-align:left"><span class="e">💅</span><div class="t"><b>Mudar o visual</b><small>Cabelo, roupa, cores</small></div></button>
         <button class="row" id="bGuardaRoupa" style="text-align:left"><span class="e">👗</span><div class="t"><b>${esc(tr('O meu guarda-roupa'))}</b><small>${esc(tr('As peças das coleções que compraste'))}</small></div></button>
-        ${matchMedia('(pointer:fine)').matches ? `<button class="row" id="bAtalhos" style="text-align:left"><span class="e">⌨️</span><div class="t"><b>${esc(tr('Atalhos de teclado'))}</b><small>${esc(tr('Carrega em ? em qualquer altura'))}</small></div></button>` : ''}
-        <div class="row"><span class="e">🌍</span><div class="t"><b>Idioma</b><small>A língua do jogo</small></div>${seletorLinguaHTML()}</div>
-        ${temWebGL() ? `<div class="row"><span class="e">🧊</span><div class="t"><b>${tr('Gráficos 3D')}</b><small>${m3dFalhou ? esc(tr(m3dFalhou)) : m3dPedido ? (window.M3D ? tr('Ligado — ruas e casas em 3D, a câmara roda') : tr('A carregar…')) : tr('Desligado — o desenho clássico (mais leve)')}</small></div><button class="btn sm ${m3dPedido ? '' : 'ghost'}" id="b3d">${m3dPedido ? tr('Desligar') : tr('Ligar')}</button></div>` : ''}
-        <div class="row"><span class="e">${icone('tema', 22)}</span><div class="t"><b>Tema</b><small>Noite, Dia ou automático</small></div>${seletorTemaHTML()}</div>
-        <a class="row" href="termos.html" target="_blank" rel="noopener" style="text-align:left;color:inherit;text-decoration:none"><span class="e">📜</span><div class="t"><b>Termos e privacidade</b><small>As regras do jogo e o que fazemos com os teus dados</small></div></a>
-        <label class="row" style="text-align:left;cursor:pointer"><span class="e">🙈</span><div class="t"><b>${esc(tr('Esconder-me da lista dos mais ricos'))}</b><small>${esc(tr('Ninguém te vê no ranking nem no jornal dos mais ricos'))}</small></div><input type="checkbox" id="bEsconderRicos" ${J.esconder_ricos ? 'checked' : ''} style="width:22px;height:22px"></label>
-        <button class="row" id="bNome" style="text-align:left"><span class="e">🪪</span><div class="t"><b>Mudar o nome</b><small>Uma vez por semana</small></div></button>
-        <button class="row" id="bSair" style="text-align:left"><span class="e">🚪</span><div class="t"><b>Sair da conta</b></div></button>
-        <button class="row" id="bApagar" style="text-align:left"><span class="e">🗑️</span><div class="t"><b style="color:#e0564a">${esc(tr('Apagar conta'))}</b><small>${esc(tr('Apaga a tua personagem e todos os teus dados. Não dá para desfazer.'))}</small></div></button>
       </div>`;
     if (typeof ui2Perfil === 'function') ui2Perfil(body);   // 8 nov: redesenho (teste)
     registarPreview('pvEu', apVisivel(minhaAparencia(), idadeDe(J))); if (!previewAnim) animarPreview();
@@ -3330,7 +3320,6 @@ async function abrirTelemovel(sub, extra) {
     ligarPosses(body, () => abrirTelemovel('eu'));
     body.querySelector('#mudarVisual').onclick = abrirVisual;
     body.querySelector('#bGuardaRoupa').onclick = () => { fecharTelemovel(); abrirLojaModa('casa'); };
-    body.querySelector('#bAtalhos')?.addEventListener('click', abrirAtalhos);
     body.querySelector('#bConvidar').addEventListener('click', abrirConvites);
     body.querySelector('#bCfb')?.addEventListener('click', abrirRecursoCfb);
     typeof mostrarCoroas === 'function' && mostrarCoroas(uid, "#coroasTycoon");   // 👑 rankings do tycoon
@@ -3344,36 +3333,7 @@ async function abrirTelemovel(sub, extra) {
     }, () => { });
     body.querySelector('#bPais')?.addEventListener('click', async ev => { const bt = ev.currentTarget; bt.disabled = true; if (await acao('pedir_dinheiro_pais')) abrirTelemovel('eu'); else bt.disabled = false; });
     body.querySelector('#bFamilia')?.addEventListener('click', async ev => { ev.currentTarget.disabled = true; if (await acao('ligar_familia')) { eu.fala = { txt: '📞', ate: performance.now() + 2500 }; abrirTelemovel('eu'); } else ev.currentTarget.disabled = false; });
-    body.querySelector('#b3d')?.addEventListener('click', () => { const ligar = !m3dPedido; try { localStorage.setItem('vel_3d', ligar ? '1' : '0'); localStorage.removeItem('vel_3d_auto'); } catch { } vigia.nivel = 0; vigia.t0 = null; m3dFalhou = ''; carregar3D(); abrirTelemovel('eu'); });
     mostrarBotoesInstalar();
-    body.querySelector('#bSair').onclick = () => sb.auth.signOut();
-    body.querySelector('#bApagar').onclick = () => {
-      const el = sheet(`<h3>🗑️ ${esc(tr('Apagar conta'))}</h3><p class="m">${esc(tr('Vais perder a personagem, o dinheiro, as casas, as empresas e tudo o resto. Isto não dá para desfazer.'))}</p>
-        <p class="m">${esc(tr('Para confirmar, escreve o teu nome de jogador:'))} <b data-sem-traducao>${esc(J.nome)}</b></p>
-        <input class="inp" id="aNome" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn full" id="aOk" style="margin-top:8px;background:#c0392b;color:#fff" disabled>${esc(tr('Apagar para sempre'))}</button>`);
-      const inp = el.querySelector('#aNome'), ok = el.querySelector('#aOk');
-      inp.oninput = () => { ok.disabled = inp.value.trim().toLowerCase() !== String(J.nome).toLowerCase(); };
-      ok.onclick = async () => {
-        if (ok.disabled) return; ok.disabled = true;
-        const { error } = await sb.rpc('apagar_conta', { p_nome: inp.value.trim() });
-        if (error) { toast(limparErro(error.message), 'mau'); ok.disabled = false; return; }
-        try { await sb.auth.signOut(); } catch { }
-        try { localStorage.clear(); } catch { }
-        location.reload();
-      };
-    };
-    // dono 5 nov: «a toggle in profile where you can take yourself off the richlist»
-    body.querySelector('#bEsconderRicos')?.addEventListener('change', async ev => {
-      const cx = ev.currentTarget, q = cx.checked; cx.disabled = true;
-      const { error } = await sb.rpc('esconder_da_lista_ricos', { p_esconder: q });
-      cx.disabled = false;
-      if (error) { cx.checked = !q; return toast(limparErro(error.message), 'mau'); }
-      J.esconder_ricos = q; toast(tr(q ? 'Já não apareces na lista dos mais ricos.' : 'Voltaste a aparecer na lista dos mais ricos.'), 'bom');
-    });
-    body.querySelector('#bNome').onclick = () => {
-      const el = sheet(`<h3>Mudar o nome 🪪</h3><p class="m">Se entras com o nome de utilizador, passas a entrar com o nome novo.</p><input class="inp" id="nNome" maxlength="20" value="${esc(J.nome)}"><button class="btn full" id="nOk" style="margin-top:8px">Guardar</button>`);
-      el.querySelector('#nOk').onclick = async () => { const v = el.querySelector('#nNome').value.trim(); if (!v) return; if (await acao('mudar_nome', { p_nome: v })) { fecharSheets(); hud(); } };
-    };
   } else if (telSub === 'vagas' && typeof ui2 === 'function' && ui2()) {
     ui2Vagas(body); ui2VagasLigar(body);   // 8 nov: redesenho (teste)
   } else if (telSub === 'vagas') {
@@ -3448,7 +3408,7 @@ async function abrirTelemovel(sub, extra) {
       <div data-tr-html class="ev bom">😌 <b>Enquanto estás fora, os azares quase param</b> e a fome não desce abaixo de 35; o senhorio espera 4 dias pela renda. Nos primeiros <b>3 dias</b> tens proteção de novato 🛡️. Sem casa, dormes em casa da família.</div>
       <div data-tr-html class="ev">🏠 As casas maiores têm <b>divisões</b> (quarto, sala, cozinha…) e as de luxo (Sommerschield e Costa do Sol) têm <b>escada para o 1.º andar</b>: toca na escada para subir ou descer.</div>
       <div data-tr-html class="ev renda">💎 <b>Posses:</b> carros no Stand Automóvel (Sommerschield) — a carrinha dá para fazer corridas de chapa e o jipe 4x4 cansa menos nas viagens longas; telemóveis (melhor câmara = mais alcance no Mbilu); moda e acessórios na Boutique (Baixa); animais na Feira da Zimpeto (o cão afasta ladrões, as galinhas põem ovos). Tudo se pode vender por metade do preço.</div>
-      <div data-tr-html class="ev bom">💛 No <b>Mbilu</b> (📱) publicas posts com "foto", ganhas gostos, comentários, seguidores e fãs — às vezes um post fica <b>viral</b> 🔥. Com 200 fãs ganhas uma receita diária; com 1.000, as marcas pagam-te posts patrocinados. O <b>📰 Jornal</b> conta tudo o que acontece em Moçambique.</div>
+      <div data-tr-html class="ev bom">💛 No <b>Mbilu</b> (📱) publicas posts com "foto", ganhas gostos, comentários, seguidores e fãs — às vezes um post fica <b>viral</b> 🔥. Com 14 fãs ganhas uma receita diária; com 71, as marcas pagam-te posts patrocinados. O <b>📰 Jornal</b> conta tudo o que acontece em Moçambique.</div>
       <div data-tr-html class="ev">❗ De vez em quando a vida põe-te uma <b>escolha</b>: foi-se a luz, não há água, estás febril, a chuva entrou em casa, a gasolina subiu… Decide no ecrã — algumas escolhas até dão dinheiro (alugar o gerador, vender água, guardar lugar na fila da bomba).</div>
       <div data-tr-html class="ev renda">🏛️ Cada município tem um <b>administrador</b> (📱 → Governo). Todos os domingos às 20h há <b>eleições</b>: candidata-te (cadastro limpo, reputação 10+, casa no município), faz comícios e pede votos. Quem ganha gere o orçamento: investe na luz, água, estradas e segurança, fixa a taxa municipal… ou desvia fundos e arrisca uma auditoria.</div>
       <div data-tr-html class="ev mau">🕯️ Com pouco investimento há <b>cortes de luz</b> (um gerador ajuda) e <b>falta de água</b> (chama o camião-cisterna no 📱 → Governo). Estradas esburacadas cansam e furam pneus, e a <b>gasolina</b> muda de preço todos os dias.</div>

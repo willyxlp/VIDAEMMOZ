@@ -143,7 +143,8 @@ html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.app ~ .tel-
 html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .rel, html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .ui2-stat, html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .ui2-topo, html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .ui2-hoje > .row, html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .ui2-acao, html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .grelha button, html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .grelha > .row, html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .ui2-como { background: rgba(255, 244, 200, .055); box-shadow: inset 0 0 0 .5px rgba(241, 215, 122, .3); }
 html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .rel .list > .row { background: rgba(255, 244, 200, .05); }
 html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .rel .list { box-shadow: none; background: none; }
-html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body { padding-top: 14px; }
+html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body { padding-top: 20px; scroll-padding-top: 20px; }
+html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body > :first-child { margin-top: 0; }
 html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .rel .meter u, html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .ui2-stat u { background: var(--f-ouro); }
 html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .rel .meter, html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .ui2-stat i, html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .ui2-seq i { background: rgba(255, 244, 200, .12); }
 html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .row .e, html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .grelha button > .e, html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .ui2-ic { background: rgba(212, 175, 55, .16); color: #f1d77a; box-shadow: inset 0 0 0 .5px rgba(241, 215, 122, .35); }
@@ -176,3 +177,8 @@ html[data-fone2][data-tema="b"] #telefone[data-fone="4"] .app-body .ui2-seq .e {
 /* o ecrã da app «Perfil» leva a classe ui2-eu (ui2-<id>), que é também a do cartão «Tu» do ranking: não pode herdar o cartão */
 html[data-fone2] #telefone .ecra.app.ui2-eu { display: flex; flex-direction: column; margin: 0; gap: 0; border: 0; border-radius: 0; align-items: stretch; padding: 0 0 50px; }
 html[data-fone2] #telefone .ecra.app.ui2-eu .topo .t { flex-direction: row; align-items: center; gap: 8px; flex: initial; }
+
+/* Budget: o conteúdo não pode encostar às abas nem ao cabeçalho */
+html[data-fone2] #telefone[data-fone="1"] .ecra.app .app-body { padding-top: 16px; scroll-padding-top: 16px; }
+html[data-fone2] #telefone[data-fone="1"] .ecra.app .tel-tabs { margin-bottom: 2px; }
+html[data-fone2] #telefone[data-fone="1"] .ecra.app .app-body > :first-child { margin-top: 0; }

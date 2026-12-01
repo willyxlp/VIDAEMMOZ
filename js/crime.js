@@ -19,7 +19,7 @@ async function carregarSms() {
   if (error) return;
   const antes = smsNovas;
   smsLista = data || []; smsNovas = smsLista.filter(s => s.estado === 'novo').length;
-  if (smsNovas > antes && antes >= 0 && carregarSms.feito) toast(`💬 Nova mensagem de ${smsLista.find(s => s.estado === 'novo')?.remetente}`, 'info', 4500);
+  if (smsNovas > antes && antes >= 0 && carregarSms.feito) toast(`💬 Nova mensagem de ${smsLista.find(s => s.estado === 'novo')?.remetente}`, 'info', 4500); if (smsNovas > antes && antes >= 0 && carregarSms.feito && typeof toqueNotificacao === 'function') toqueNotificacao();
   carregarSms.feito = true;
   atualizarPontoTel();
 }

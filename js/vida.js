@@ -707,7 +707,7 @@ async function iniciarDMs() {
     if (!m || m.para !== uid || vistosDm.has(m.id) || bloqueados.has(m.de)) return;
     vistosDm.add(m.id);
     if (dmAberta?.id === m.de) { dmAberta.render(); sb.rpc('ler_dms', { p_de: m.de }); return; }
-    dmNaoLidas++; atualizarPontoTel();
+    dmNaoLidas++; atualizarPontoTel(); if (typeof toqueNotificacao === 'function') toqueNotificacao();
     const nomes = await nomesDe([m.de]); toast(`💬 ${nomes[m.de] || '?'}: ${m.texto.slice(0, 60)}`, 'info', 6000);
     if (telSub === 'mensagens' && msgAba === 'conversas') abrirTelemovel('mensagens');
   };
