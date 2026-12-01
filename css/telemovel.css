@@ -416,3 +416,45 @@ html[data-fone2] #telefone[data-fone][data-sb="dark"]:not([data-papel="padrao"])
 /* o Imperial é sempre escuro: com um fundo escolhido também fica com texto claro e relógio dourado */
 html[data-fone2] #telefone[data-fone="5"]:not([data-papel="padrao"]) .ecra.home .widget { background: none; border: 0; box-shadow: none; }
 html[data-fone2] #telefone[data-fone="5"]:not([data-papel="padrao"]) .ecra.home .widget .hora { background: none; -webkit-text-fill-color: #fff; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, .35); }
+
+/* =====================================================================
+   Ecrã inicial: relógio com etiquetas (sem dinheiro nem lista de tarefas), contornos limpos
+   ===================================================================== */
+/* mosaicos sem contorno (a regra do tema vencia nalguns) */
+html[data-fone2] #telefone[data-fone] .icapp .ic, html[data-fone2] #telefone[data-fone] .icapp .ic.tom-k, html[data-fone2] #telefone[data-fone] .icapp .ic.tom-g, html[data-fone2] #telefone[data-fone] .icapp .ic.tom-r { border: 0 !important; outline: 0; }
+
+/* relógio: coluna com data, hora e etiquetas */
+html[data-fone2] #telefone[data-fone] .ecra.home .widget { display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
+html[data-fone2] #telefone[data-fone] .widget .data { order: 1; margin: 2px 0 0; }
+html[data-fone2] #telefone[data-fone] .widget .hora { order: 0; }
+html[data-fone2] #telefone[data-fone] .widget .chips { order: 2; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+html[data-fone2] #telefone[data-fone] .widget .chip { display: inline-flex; align-items: center; gap: 5px; font: 600 12px/1 var(--f-font); padding: 6px 10px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .2); color: #fff; text-shadow: none; box-shadow: none; }
+html[data-fone2] #telefone[data-fone] .widget .chip svg { width: 13px; height: 13px; flex: none; }
+html[data-fone2] #telefone[data-fone] .widget .chip .online::before { width: 7px; height: 7px; margin-right: 5px; }
+html[data-fone2] #telefone[data-fone][data-sb="dark"] .widget .chip { background: rgba(255, 255, 255, .62); color: #14202b; }
+html[data-fone2] #telefone[data-fone] .widget .chip-hoje { cursor: pointer; background: var(--tel-acc, #2fd6c0); color: var(--tel-on, #141012); }
+html[data-fone2] #telefone[data-fone][data-sb="dark"] .widget .chip-hoje { background: var(--tel-acc, #0b8f7c); color: #fff; }
+html[data-fone2] #telefone[data-fone="5"] .widget .chip-hoje { background: var(--f-ouro); color: #1a1405; }
+html[data-fone2] #telefone[data-fone="5"] .widget .chip { background: rgba(212, 175, 55, .18); color: #f4ecd2; box-shadow: inset 0 0 0 .5px rgba(241, 215, 122, .4); }
+html[data-fone2] #telefone[data-fone="5"] .widget .chip-hoje { color: #1a1405; box-shadow: none; }
+
+/* 1 · Budget: caixa plana; dock a toda a largura e centrado */
+html[data-fone2] #telefone[data-fone="1"] .dock { position: sticky; bottom: 0; width: auto; max-width: none; margin: auto -16px 0; align-self: stretch; padding: 8px; }
+html[data-fone2] #telefone[data-fone="1"] .widget .chips { margin-top: 8px; }
+
+/* 2 · Okay (estilo Pixel): relógio grande sem cartão, procura em baixo por cima do dock */
+html[data-fone2] #telefone[data-fone="2"] .widget { order: 0; padding: 4px 4px 0; margin-bottom: 20px; }
+html[data-fone2] #telefone[data-fone="2"] .widget .data { order: -1; font: 500 15px/1.2 var(--f-font); margin: 0 0 2px; }
+html[data-fone2] #telefone[data-fone="2"] .widget .hora { font: 300 76px/1 var(--f-font); letter-spacing: -.03em; }
+html[data-fone2] #telefone[data-fone="2"] .grade { order: 1; }
+html[data-fone2] #telefone[data-fone="2"] #telRes { order: 2; }
+html[data-fone2] #telefone[data-fone="2"] .busca { order: 3; margin: auto 0 14px; }
+html[data-fone2] #telefone[data-fone="2"] .dock { order: 4; margin-top: 0; }
+
+/* 4 e 5 · estilo iPhone: data pequena, relógio enorme e fino, etiquetas por baixo */
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .widget { padding: 2px 4px 0; margin-bottom: 18px; }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .widget .data { order: -1; }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .widget .chips { margin-top: 12px; }
+
+/* sem cartão de fundo nos tiers 2, 4 e 5 (os fundos escolhidos em Aparência acrescentavam um) */
+html[data-fone2] #telefone:is([data-fone="2"],[data-fone="4"],[data-fone="5"]) .ecra.home .widget { background: none !important; box-shadow: none !important; border: 0 !important; }

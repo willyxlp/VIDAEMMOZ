@@ -124,14 +124,22 @@ function telHome() {
   const hb = v.querySelector('.hbTxt'); if (hb) { hb.textContent = 'Fechar o telemóvel'; v.querySelector('.homebar').setAttribute('aria-label', 'Fechar o telemóvel'); }
   const lista = HOME_IDS.map(appHome).filter(a => a && (!a.admin || J?.admin) && (!a.teste || window.VEL_TESTE) && !DOCK.includes(a.id));
   const t = tempoAqui();
-  ecra.innerHTML = `<div class="widget">
+  const novo = !!document.documentElement.dataset.fone2;   // telemóvel C11: relógio + etiquetas (sem dinheiro nem lista de tarefas no ecrã inicial)
+  const local = `${t ? TEMPO[t][0] + ' ' : ''}${esc(bairro(J.bairro)?.nome || '')}${protecaoDias() ? ' · 🛡️' : ''}`;
+  const relogio = novo
+    ? `<div class="widget">
+      <div class="data">${esc(dataTexto())}</div><div class="hora">${horaTexto()}</div>
+      <div class="chips"><span class="chip">${icone('pin', 13)}<span>${local}</span></span><span class="chip"><span id="wJogamHoje" class="online">${textoJogamHoje()}</span></span>${widgetHoje()}</div>
+    </div>`
+    : `<div class="widget">
       <div class="hora">${horaTexto()}</div><div class="data">${esc(dataTexto())}</div>
-      <div class="wl"><span>${t ? TEMPO[t][0] + ' ' : ''}${esc(bairro(J.bairro)?.nome || '')}${protecaoDias() ? ' · 🛡️' : ''}</span><span class="wkz">${saldoMt()}</span></div>
+      <div class="wl"><span>${local}</span><span class="wkz">${saldoMt()}</span></div>
       <div class="wl" style="margin-top:6px"><span id="wJogamHoje" class="online">${textoJogamHoje()}</span></div>
-    </div>
+    </div>`;
+  ecra.innerHTML = `${relogio}
     <label class="busca"><span aria-hidden="true">${icone('procurar', 18)}</span><input id="telBusca" type="search" autocomplete="off" enterkeyhint="search" placeholder="Procurar (ex.: convidar para casa)"></label>
     <div id="telRes"></div>
-    ${widgetHoje()}
+    ${novo ? '' : widgetHoje()}
     <div class="grade">${lista.map(iconeApp).join('')}</div>
     <div class="dock">${DOCK.map(id => iconeApp(appHome(id))).join('')}</div>`;
   ecra.querySelectorAll('[data-app]').forEach(b => b.onclick = () => abrirTelemovel(b.dataset.app));

@@ -113,8 +113,12 @@ function premiosPorRecolher() {
 }
 
 function widgetHoje() {
-  if (!obj) return '<div id="wHoje"></div>';
+  if (!obj) return document.documentElement.dataset.fone2 ? '<span id="wHoje"></span>' : '<div id="wHoje"></div>';
   const h = obj.hoje, feitas = h.lista.filter(t => t.feito >= t.n).length, n = premiosPorRecolher();
+  if (document.documentElement.dataset.fone2) {   // telemóvel C11: só uma etiqueta; a lista completa está em Objetivos › Hoje
+    const tot = h.lista.length;
+    return `<button id="wHoje" type="button" class="chip chip-hoje ${feitas >= tot ? 'ok' : ''}" data-app="objetivos">${icone('objetivos', 13)}<span>${feitas >= tot ? 'Hoje completo' : `Hoje ${feitas}/${tot}`}${n ? ` · ${n} por recolher` : ''}</span></button>`;
+  }
   return `<button id="wHoje" class="widget hoje" data-app="objetivos">
     <div class="wl" style="margin:0"><span>⭐ Hoje · ${feitas}/${h.lista.length}</span><span>${n ? `🎁 ${n} por recolher` : h.bonus ? '🌟 Dia completo!' : ''}</span></div>
     ${h.lista.map(t => `<div class="tarefa ${t.feito >= t.n ? 'ok' : ''}"><span>${t.feito >= t.n ? '✅' : t.e}</span><span>${esc(t.t)}</span>${t.n > 1 ? `<small>${Math.min(t.feito, t.n)}/${t.n}</small>` : ''}</div>`).join('')}
