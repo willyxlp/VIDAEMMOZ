@@ -170,4 +170,4 @@ html[data-fone2][data-tema="b"] #telefone[data-fone="4"] .app-body .ui2-seq i { 
 html[data-fone2][data-tema="b"] #telefone[data-fone="4"] .app-body .ui2-seq .e { background: rgba(255, 255, 255, .55); }
 
 /* o ecrã da app «Perfil» leva a classe ui2-eu (ui2-<id>), que é também a do cartão «Tu» do ranking: não pode herdar o cartão */
-html[data-fone2] #telefone .ecra.app.ui2-eu { display: block; margin: 0; gap: 0; border: 0; border-radius: 0; align-items: initial; padding: 0 0 50px; }
+html[data-fone2] #telefone .ecra.app.ui2-eu { display: flex; flex-direction: column; margin: 0; gap: 0; border: 0; border-radius: 0; align-items: stretch; padding: 0 0 50px; }
