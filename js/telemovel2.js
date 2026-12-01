@@ -174,8 +174,10 @@ async function preverTelemovel(tier, volta) {
 }
 
 /* ---------- 🔔 Toques: sons gerados no aparelho (sem ficheiros) ---------- */
-let _ac = null, _toqueEm = 0;
-function _audioCtx() { try { _ac = _ac || new (window.AudioContext || window.webkitAudioContext)(); if (_ac.state === 'suspended') _ac.resume(); return _ac; } catch { return null; } }
+let _ac = null, _toqueEm = 0, _toquePend = null, _avisouMudo = false;
+function _audioCtx() { try { _ac = _ac || new (window.AudioContext || window.webkitAudioContext)(); if (_ac.state !== 'running') _ac.resume().then(_toqueSePendente, () => { }); return _ac; } catch { return null; } }
+// um aviso chegou com o som bloqueado pelo navegador: toca assim que o áudio ficar livre (se ainda for recente)
+function _toqueSePendente() { const n = _toquePend; if (!n || !_ac || _ac.state !== 'running') return; _toquePend = null; if (Date.now() - n.em < 60000) tocarToque(n.nome); }
 // [início (s), frequência (Hz), duração (s), onda, volume]
 const TOQUES = {
   sino: [[0, 880, 1.1, 'sine', .22], [0, 1760, .6, 'sine', .08], [.28, 1318.5, 1.0, 'sine', .2]],
@@ -189,6 +191,11 @@ function tocarToque(nome) {
   nome = nome || (TEL ? telCustom(TEL).toque : 'sino');
   const notas = TOQUES[nome]; if (!notas) return;   // 'silencio' e desconhecidos: nada
   const ac = _audioCtx(); if (!ac) return;
+  if (ac.state !== 'running') {   // o navegador ainda não deixou tocar: guarda e avisa uma vez
+    _toquePend = { nome, em: Date.now() };
+    if (!_avisouMudo) { _avisouMudo = true; try { toast(tr('🔇 O navegador bloqueou o som dos avisos. Toca no ecrã uma vez para o ativar.'), 'info', 7000); } catch { } }
+    return;
+  }
   const t0 = ac.currentTime + .02;
   for (const [t, f, d, tipo, v] of notas) {
     const o = ac.createOscillator(), g = ac.createGain();
@@ -198,7 +205,7 @@ function tocarToque(nome) {
   }
 }
 // chamada quando chega uma mensagem (SMS ou conversa); no máximo uma vez a cada 2 s
-function toqueNotificacao() { if (Date.now() - _toqueEm < 2000) return; _toqueEm = Date.now(); try { tocarToque(); } catch { } }
+function toqueNotificacao() { if (Date.now() - _toqueEm < 2000) return; _toqueEm = Date.now(); try { tocarToque(); } catch (e) { console.warn('toque', e); } try { if ((TEL ? telCustom(TEL).toque : 'sino') !== 'silencio') navigator.vibrate?.([120, 60, 120]); } catch { } }
 
 let _lojaTelCat = 'telemoveis';
 const LOJA_CATS = [['telemoveis', '📱', 'Telemóveis'], ['sim', '📶', 'SIM e dados'], ['estudio', '📸', 'Câmara e estúdio'], ['protecao', '🛡️', 'Proteção']];
