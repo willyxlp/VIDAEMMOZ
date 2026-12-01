@@ -23,6 +23,7 @@ function aplicarCascaTel() {
   t.dataset.tier = TEL.tier; t.dataset.papel = TEL.custom?.papel || 'padrao'; t.dataset.icones = TEL.custom?.icones || 'redondo';
   t.style.setProperty('--tel-acc', CORES[TEL.custom?.cor] || CORES.ouro);
   t.classList.toggle('sem-relogio', TEL.custom?.esconde_relogio === 'sim');
+  if (window.foneTier) window.foneTier(t);   // C11 (só com ?fone2=1)
   const tela = t.querySelector('.tela'); let r = tela?.querySelector('.rachado');
   if (TEL.ecra > 0) { if (!r && tela) { r = document.createElement('div'); tela.appendChild(r); } r.className = 'rachado l' + TEL.ecra; r.title = ''; }
   else r?.remove();

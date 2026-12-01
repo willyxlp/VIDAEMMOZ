@@ -1,0 +1,183 @@
+/* ============================================================
+   Telemóvel C11 — cada tier parece um telemóvel diferente (só aspeto e gestos).
+   Só carrega com ?fone2=1 (js/telemovel_tier.js injeta este ficheiro e põe html[data-fone2]).
+   data-fone: 1 Budget · 2 Okay · 3 Good · 4 Flagship. Nenhuma app, ecrã ou chamada ao servidor muda.
+   Fontes: só pilhas do sistema. Sem imagens nem bibliotecas.
+   ============================================================ */
+
+/* ---------- variáveis por tier ---------- */
+html[data-fone2] #telefone[data-fone="1"] { --f-pad: 14px 12px 14px; --f-rad: 26px; --f-scr: 6px; --f-sb: 28px; --f-ic: 48px; --f-icr: 5px; --f-nm: 10px; --f-gap: 14px; --f-font: Roboto, "Segoe UI", system-ui, sans-serif; --f-frame: #3a3a3f; --f-nav: 46px; }
+html[data-fone2] #telefone[data-fone="2"] { --f-pad: 9px; --f-rad: 34px; --f-scr: 26px; --f-sb: 34px; --f-ic: 54px; --f-icr: 17px; --f-nm: 11px; --f-gap: 16px; --f-font: Roboto, "Segoe UI", system-ui, sans-serif; --f-frame: #4a4d55; --f-nav: 0px; }
+html[data-fone2] #telefone[data-fone="3"] { --f-pad: 5px; --f-rad: 44px; --f-scr: 39px; --f-sb: 36px; --f-ic: 56px; --f-icr: 50%; --f-nm: 11px; --f-gap: 16px; --f-font: Roboto, "Segoe UI", system-ui, sans-serif; --f-frame: #6b7280; --f-nav: 0px; }
+html[data-fone2] #telefone[data-fone="4"] { --f-pad: 3px; --f-rad: 56px; --f-scr: 53px; --f-sb: 52px; --f-ic: 60px; --f-icr: 22.4%; --f-nm: 11px; --f-gap: 18px; --f-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif; --f-frame: #b4b8bd; --f-nav: 0px; }
+
+/* ---------- moldura (bezel) ---------- */
+html[data-fone2] #telefone[data-fone] {
+  padding: var(--f-pad); border-radius: var(--f-rad); background: #000;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, .65), inset 0 0 0 2px var(--f-frame), inset 0 0 0 4px #050506;
+  font-family: var(--f-font);
+}
+html[data-fone2] #telefone[data-fone="1"] { padding-bottom: 34px; padding-top: 22px; }   /* testa e queixo grossos */
+html[data-fone2] #telefone[data-fone="3"] { box-shadow: 0 30px 90px rgba(0, 0, 0, .65), inset 0 0 0 1.5px #aab0ba, inset 0 0 0 3px #0a0a0c; }
+html[data-fone2] #telefone[data-fone="4"] { box-shadow: 0 30px 90px rgba(0, 0, 0, .65), inset 0 0 0 2px #d5d8dc, inset 0 0 0 3px #6c7076, inset 0 0 0 5px #000; }
+html[data-fone2] #telefone[data-fone] .tela { border-radius: var(--f-scr); }
+/* botões laterais (só com moldura) */
+html[data-fone2] #telefone[data-fone]::before, html[data-fone2] #telefone[data-fone]::after { content: ""; position: absolute; width: 4px; border-radius: 2px; background: var(--f-frame); pointer-events: none; }
+html[data-fone2] #telefone[data-fone]::before { right: -3px; top: 150px; height: 58px; }   /* ligar */
+html[data-fone2] #telefone[data-fone]::after { left: -3px; top: 130px; height: 92px; }   /* volume */
+html[data-fone2] #telefone[data-fone="4"]::before, html[data-fone2] #telefone[data-fone="4"]::after { background: linear-gradient(90deg, #8d9197, #d8dbdf); }
+
+/* ---------- recortes: gota, buraco, ilha ---------- */
+html[data-fone2] #telefone[data-fone] .ilha { z-index: 9; background: #000; transition: none; }
+html[data-fone2] #telefone[data-fone="1"] .ilha { top: 22px; width: 30px; height: 16px; border-radius: 0 0 16px 16px; }   /* gota de água */
+html[data-fone2] #telefone[data-fone="2"] .ilha { top: 21px; width: 11px; height: 11px; border-radius: 50%; }   /* buraco pequeno ao centro */
+html[data-fone2] #telefone[data-fone="3"] .ilha { top: 16px; width: 13px; height: 13px; border-radius: 50%; box-shadow: 0 0 0 1.5px #15171b; }
+html[data-fone2] #telefone[data-fone="4"] .ilha { top: 14px; width: 96px; height: 28px; border-radius: 20px; }   /* ilha em comprimido */
+
+/* ---------- barra de estado: hora à esquerda; rede, sinal e bateria à direita ---------- */
+html[data-fone2] #telefone[data-fone] .barra { height: var(--f-sb); padding: 0 22px 0 24px; align-items: center; font: 600 13px/1 var(--f-font); letter-spacing: .01em; }
+html[data-fone2] #telefone[data-fone="1"] .barra { padding: 0 12px; font-size: 12px; }
+html[data-fone2] #telefone[data-fone="4"] .barra { padding: 4px 30px 0 34px; font-size: 15px; font-weight: 600; }
+html[data-fone2] #telefone .barra .dir { gap: 6px; font-size: 12px; }
+html[data-fone2] #telefone .barra .op { display: none; font-size: 11px; opacity: .9; }
+html[data-fone2] #telefone[data-fone="1"] .barra .op { display: inline; }
+html[data-fone2] #telefone .barra .sig { display: inline-flex; align-items: flex-end; gap: 1.5px; height: 11px; }
+html[data-fone2] #telefone .barra .sig i { width: 3px; background: currentColor; border-radius: 1px; opacity: .95; }
+html[data-fone2] #telefone .barra .sig i:nth-child(1) { height: 4px } html[data-fone2] #telefone .barra .sig i:nth-child(2) { height: 6px }
+html[data-fone2] #telefone .barra .sig i:nth-child(3) { height: 8px } html[data-fone2] #telefone .barra .sig i:nth-child(4) { height: 11px; opacity: .35 }
+html[data-fone2] #telefone[data-fone="1"] .barra .sig i:nth-child(4) { opacity: .95 }
+html[data-fone2] #telefone .barra .net { font-weight: 700; font-size: 11px; }
+html[data-fone2] #telefone .bat { border-color: currentColor; opacity: .95; }
+html[data-fone2] #telefone[data-fone="4"] #telBat { font-size: 0; }   /* na ilha o número da bateria desaparece */
+html[data-fone2] #telefone[data-fone="4"] #telBat .bat { font-size: 12px; width: 26px; border-radius: 5px; margin-right: 0; }
+/* estilo escuro/claro da barra: segue o fundo (JS põe data-sb) */
+html[data-fone2] #telefone[data-sb="dark"] .barra { color: #111; }
+html[data-fone2] #telefone[data-sb="dark"] .bat i:not([style*="ff3b30"]) { background: #111 !important; }
+
+/* ---------- ecrã inicial: espaços seguros por baixo dos recortes ---------- */
+html[data-fone2] #telefone[data-fone] .ecra { bottom: var(--f-nav); }
+html[data-fone2] #telefone[data-fone] .ecra.home { padding: calc(var(--f-sb) + 12px) 16px 0; overflow-x: hidden; }
+html[data-fone2] #telefone[data-fone] .ecra.app .topo { padding-top: calc(var(--f-sb) + 6px); }
+html[data-fone2] #telefone[data-fone] .app-body { overflow-x: hidden; }
+html[data-fone2] #telefone[data-fone] .tel-modal { bottom: var(--f-nav); }
+html[data-fone2] #telefone[data-fone] .widget, html[data-fone2] #telefone[data-fone] .icapp .nm, html[data-fone2] #telefone[data-fone] .busca, html[data-fone2] #telefone[data-fone] .tel-tabs button { font-family: var(--f-font); }
+
+/* fundos por tier (o fundo escolhido em Aparência — data-papel — continua a ganhar) */
+html[data-fone2] #telefone[data-fone="1"]:is(:not([data-papel]), [data-papel="padrao"]) .ecra.home { background: #26344d; }   /* liso */
+html[data-fone2] #telefone[data-fone="2"]:is(:not([data-papel]), [data-papel="padrao"]) .ecra.home { background: linear-gradient(180deg, #3a5a8c, #1c2f4f); }   /* gradiente simples */
+html[data-fone2] #telefone[data-fone="3"]:is(:not([data-papel]), [data-papel="padrao"]) .ecra.home { background: radial-gradient(120% 55% at 85% 0%, rgba(255, 190, 120, .6), transparent 60%), radial-gradient(90% 55% at 0% 100%, rgba(120, 90, 220, .55), transparent 60%), linear-gradient(180deg, #27406e, #10172b); }
+html[data-fone2] #telefone[data-fone="4"]:is(:not([data-papel]), [data-papel="padrao"]) .ecra.home { background: radial-gradient(70% 40% at 25% 12%, rgba(255, 138, 92, .55), transparent 65%), radial-gradient(80% 45% at 90% 65%, rgba(122, 92, 255, .5), transparent 65%), radial-gradient(60% 40% at 10% 90%, rgba(40, 200, 190, .35), transparent 70%), linear-gradient(165deg, #0e1736, #2a1348); }
+
+/* ---------- ícones, grelha e etiquetas ---------- */
+html[data-fone2] #telefone[data-fone] .grade { gap: var(--f-gap) 4px; }
+html[data-fone2] #telefone[data-fone] .icapp .ic { width: var(--f-ic); height: var(--f-ic); font-size: calc(var(--f-ic) * .5); }
+html[data-fone2] #telefone[data-fone]:is(:not([data-icones]), [data-icones="redondo"]) .icapp .ic { border-radius: var(--f-icr); }
+html[data-fone2] #telefone[data-fone] .icapp .nm { font-size: var(--f-nm); }
+html[data-fone2] #telefone[data-fone="1"] .icapp .ic { box-shadow: none; }   /* plano */
+html[data-fone2] #telefone[data-fone="1"] .icapp .nm { text-shadow: none; opacity: .92; }
+html[data-fone2] #telefone[data-fone="4"] .icapp .nm { font-weight: 500; }
+@supports (corner-shape: squircle) { html[data-fone2] #telefone[data-fone="4"]:is(:not([data-icones]), [data-icones="redondo"]) .icapp .ic { corner-shape: squircle; border-radius: 34%; } }
+html[data-fone2] #telefone[data-fone] .badge { top: -5px; right: -5px; }
+
+/* ---------- widgets ---------- */
+html[data-fone2] #telefone[data-fone="1"] .widget { background: rgba(255, 255, 255, .1); backdrop-filter: none; -webkit-backdrop-filter: none; border-radius: 6px; box-shadow: none; padding: 10px 14px; }
+html[data-fone2] #telefone[data-fone="1"] .widget .hora { font: 600 34px/1 var(--f-font); }
+/* Okay: barra de procura no topo, relógio compacto por baixo */
+html[data-fone2] #telefone[data-fone="2"] .ecra.home { display: flex; flex-direction: column; }
+html[data-fone2] #telefone[data-fone="2"] .busca { order: -2; margin: 0 0 12px; border-radius: 26px; background: rgba(255, 255, 255, .92); color: #222; box-shadow: 0 2px 8px rgba(0, 0, 0, .25); }
+html[data-fone2] #telefone[data-fone="2"] .busca input { color: #222; }
+html[data-fone2] #telefone[data-fone="2"] .widget { order: -1; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; padding: 0 4px; margin-bottom: 16px; }
+html[data-fone2] #telefone[data-fone="2"] .widget .hora { font: 400 44px/1 var(--f-font); }
+html[data-fone2] #telefone[data-fone="3"] .widget { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-radius: 28px; }
+html[data-fone2] #telefone[data-fone="3"] .widget .hora { font: 300 50px/1 var(--f-font); }
+/* Flagship: relógio grande, sem cartão */
+html[data-fone2] #telefone[data-fone="4"] .widget { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; display: flex; flex-direction: column; padding: 4px 6px; }
+html[data-fone2] #telefone[data-fone="4"] .widget .data { order: -1; font-size: 16px; font-weight: 600; opacity: .85; }
+html[data-fone2] #telefone[data-fone="4"] .widget .hora { font: 200 84px/.95 var(--f-font); letter-spacing: -.03em; }
+
+/* ---------- dock ---------- */
+html[data-fone2] #telefone[data-fone] .dock { backdrop-filter: none; -webkit-backdrop-filter: none; margin-bottom: 14px; bottom: 14px; }
+html[data-fone2] #telefone[data-fone="1"] .dock { background: rgba(0, 0, 0, .25); border-radius: 0; margin-left: -16px; margin-right: -16px; padding: 8px; }
+html[data-fone2] #telefone[data-fone="2"] .dock { background: rgba(255, 255, 255, .16); border-radius: 24px; }
+html[data-fone2] #telefone[data-fone="3"] .dock { background: rgba(255, 255, 255, .18); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-radius: 30px; }
+html[data-fone2] #telefone[data-fone="4"] .dock { background: rgba(255, 255, 255, .22); backdrop-filter: blur(22px) saturate(1.7); -webkit-backdrop-filter: blur(22px) saturate(1.7); border-radius: 34px; box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .35); margin-bottom: 20px; bottom: 20px; }
+
+/* ---------- navegação: 3 botões · barra de gestos · indicador ---------- */
+html[data-fone2] #telefone[data-fone="1"] .homebar { display: none; }
+html[data-fone2] #telefone .fone-nav { display: none; }
+html[data-fone2] #telefone[data-fone="1"] .fone-nav { display: flex; position: absolute; left: 0; right: 0; bottom: 0; height: var(--f-nav); background: #000; z-index: 8; justify-content: space-around; align-items: center; }
+html[data-fone2] #telefone .fone-nav button { position: relative; overflow: hidden; width: 64px; height: 36px; border: 0; background: none; color: #e8e8ea; border-radius: 18px; display: grid; place-items: center; }
+html[data-fone2] #telefone .fone-nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+html[data-fone2] #telefone[data-fone="2"] .homebar::after { left: 24px; right: 24px; height: 4px; background: rgba(255, 255, 255, .8); }
+html[data-fone2] #telefone[data-fone="3"] .homebar::after { left: 18px; right: 18px; height: 4px; background: rgba(255, 255, 255, .85); }
+html[data-fone2] #telefone[data-fone="4"] .homebar { width: 160px; }
+html[data-fone2] #telefone[data-fone="4"] .homebar::after { left: 10px; right: 10px; height: 5px; background: #fff; box-shadow: 0 0 6px rgba(0, 0, 0, .25); }
+html[data-fone2] #telefone[data-sb="dark"] .homebar::after { background: rgba(0, 0, 0, .7); }
+html[data-fone2] #telefone .fone-gz, html[data-fone2] #telefone .fone-ez { display: none; position: absolute; z-index: 7; touch-action: none; }
+html[data-fone2] #telefone:not([data-fone="1"]) .fone-gz { display: block; left: 0; right: 0; bottom: 0; height: 28px; }
+html[data-fone2] #telefone:not([data-fone="1"]) .fone-ez { display: block; top: 90px; bottom: 120px; width: 14px; }
+html[data-fone2] #telefone .fone-ez.e { left: 0 } html[data-fone2] #telefone .fone-ez.d { right: 0 }
+
+/* ---------- toque: pressionar e ondulação ---------- */
+html[data-fone2] #telefone[data-fone="1"] .icapp:active .ic, html[data-fone2] #telefone[data-fone="2"] .icapp:active .ic, html[data-fone2] #telefone[data-fone="3"] .icapp:active .ic { transform: scale(.93); filter: brightness(1.2); }
+html[data-fone2] #telefone[data-fone="4"] .icapp:active .ic { transform: scale(.88); filter: brightness(.85); }
+html[data-fone2] #telefone .ripple { position: absolute; border-radius: 50%; background: currentColor; opacity: .28; pointer-events: none; transform: scale(0); animation: foneRipple .45s ease-out forwards; }
+@keyframes foneRipple { to { transform: scale(1); opacity: 0; } }
+html[data-fone2] #telefone .tel-tabs button, html[data-fone2] #telefone .btn { position: relative; overflow: hidden; }
+html[data-fone2] #telefone[data-fone="4"] .ripple { display: none; }
+
+/* ---------- animações de abrir app ---------- */
+html[data-fone2] #telefone .tela { --ox: 50%; --oy: 55%; }
+html[data-fone2] #telefone[data-fone="1"] .ecra.fone-abre { animation: foneFade .18s linear; }
+html[data-fone2] #telefone[data-fone="2"] .ecra.fone-abre { animation: foneSobe .24s cubic-bezier(.2, .8, .3, 1); }
+html[data-fone2] #telefone[data-fone="3"] .ecra.fone-abre { animation: foneZoom .28s cubic-bezier(.2, .8, .2, 1); transform-origin: var(--ox) var(--oy); }
+html[data-fone2] #telefone[data-fone="4"] .ecra.fone-abre { animation: foneMola .5s cubic-bezier(.3, 1.4, .5, 1); transform-origin: var(--ox) var(--oy); }
+html[data-fone2] #telefone .ecra.fone-casa { animation: foneFade .16s linear; }
+html[data-fone2] #telefone[data-fone="4"] .ecra.fone-casa { animation: foneCasa .32s cubic-bezier(.2, .9, .3, 1); }
+@keyframes foneFade { from { opacity: 0 } to { opacity: 1 } }
+@keyframes foneSobe { from { transform: translateY(46px); opacity: 0 } to { transform: none; opacity: 1 } }
+@keyframes foneZoom { from { transform: scale(.25); opacity: .4; border-radius: 40px } to { transform: none; opacity: 1; border-radius: 0 } }
+@keyframes foneMola { 0% { transform: scale(.12); opacity: .2; border-radius: 40px } 60% { transform: scale(1.025); opacity: 1 } 100% { transform: none; border-radius: 0 } }
+@keyframes foneCasa { from { transform: scale(1.12); opacity: 0 } to { transform: none; opacity: 1 } }
+
+/* ---------- recentes ---------- */
+html[data-fone2] #telefone .fone-rec { display: none; position: absolute; inset: 0; z-index: 6; flex-direction: column; background: rgba(8, 10, 16, .92); padding: calc(var(--f-sb) + 14px) 16px calc(var(--f-nav) + 40px); overflow: hidden; }
+html[data-fone2] #telefone .fone-rec.on { display: flex; animation: foneFade .18s linear; }
+html[data-fone2] #telefone .fone-rec .fr-lista { flex: 1; min-height: 0; display: flex; gap: 10px; overflow: auto; overflow-x: hidden; }
+html[data-fone2] #telefone .fone-rec .fr-card { position: relative; border: 0; color: #fff; text-align: left; display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: #1d2230; font: 600 14px var(--f-font); overflow: hidden; }
+html[data-fone2] #telefone .fone-rec .fr-card .ic { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 8px; flex: none; }
+html[data-fone2] #telefone .fone-rec .fr-vazio { margin: auto; color: #9aa; font: 600 14px var(--f-font); }
+html[data-fone2] #telefone .fone-rec .fr-limpar { align-self: center; margin-top: 12px; border: 0; background: rgba(255, 255, 255, .12); color: #fff; padding: 9px 20px; border-radius: 20px; font: 600 13px var(--f-font); }
+/* 1 e 2: lista de cartões */
+html[data-fone2] #telefone[data-fone="1"] .fr-lista, html[data-fone2] #telefone[data-fone="2"] .fr-lista { flex-direction: column; }
+html[data-fone2] #telefone[data-fone="1"] .fr-card { border-radius: 4px; }
+html[data-fone2] #telefone[data-fone="2"] .fr-card { border-radius: 18px; }
+/* 3: cartões empilhados */
+html[data-fone2] #telefone[data-fone="3"] .fr-lista { flex-direction: column; gap: 0; padding-top: 8px; }
+html[data-fone2] #telefone[data-fone="3"] .fr-card { border-radius: 22px; height: 150px; flex: none; align-items: flex-start; margin-top: -90px; box-shadow: 0 -6px 18px rgba(0, 0, 0, .5); transform: scale(calc(1 - var(--i, 0) * .02)); }
+html[data-fone2] #telefone[data-fone="3"] .fr-card:first-child { margin-top: 0; }
+/* 4: cartões horizontais */
+html[data-fone2] #telefone[data-fone="4"] .fr-lista { flex-direction: row; scroll-snap-type: x mandatory; overflow-x: auto; overflow-y: hidden; align-items: stretch; padding: 14px 0 6px; gap: 14px; }
+html[data-fone2] #telefone[data-fone="4"] .fr-card { flex: none; width: 64%; scroll-snap-align: center; flex-direction: column; justify-content: center; align-items: center; border-radius: 28px; font-size: 15px; background: linear-gradient(160deg, #262d44, #151a2b); gap: 14px; }
+html[data-fone2] #telefone[data-fone="4"] .fr-card .ic { width: 72px; height: 72px; border-radius: 22.4%; }
+
+/* ---------- telemóvel pequeno: ocupa o ecrã todo, sem moldura ---------- */
+@media (max-width: 500px) {
+  html[data-fone2] #telefone[data-fone] { width: 100vw; height: 100dvh; padding: 0; border-radius: 0; box-shadow: none; background: #000; }
+  html[data-fone2] #telefone[data-fone]::before, html[data-fone2] #telefone[data-fone]::after { display: none; }
+  html[data-fone2] #telefone[data-fone] .tela { border-radius: 0; }
+  html[data-fone2] #telefone[data-fone] { --f-sb: calc(var(--f-sb-base, 30px) + env(safe-area-inset-top, 0px)); }
+  html[data-fone2] #telefone[data-fone="1"] { --f-sb-base: 28px; } html[data-fone2] #telefone[data-fone="2"] { --f-sb-base: 34px; }
+  html[data-fone2] #telefone[data-fone="3"] { --f-sb-base: 36px; } html[data-fone2] #telefone[data-fone="4"] { --f-sb-base: 52px; }
+  html[data-fone2] #telefone[data-fone] .icapp .ic { width: var(--f-ic); height: var(--f-ic); font-size: calc(var(--f-ic) * .5); }
+  html[data-fone2] #telefone[data-fone="1"] .ilha { top: 0; } html[data-fone2] #telefone[data-fone="2"] .ilha { top: 10px; }
+  html[data-fone2] #telefone[data-fone="3"] .ilha { top: 12px; } html[data-fone2] #telefone[data-fone="4"] .ilha { top: 10px; }
+  html[data-fone2] #telefone[data-fone="1"] .fone-nav { padding-bottom: env(safe-area-inset-bottom, 0px); }
+}
+@media (max-height: 700px) { html[data-fone2] #telefone[data-fone="4"] .widget .hora { font-size: 60px; } html[data-fone2] #telefone[data-fone] .grade { gap: 10px 4px; } }
+
+/* ---------- pouca animação ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html[data-fone2] #telefone .ecra.fone-abre, html[data-fone2] #telefone .ecra.fone-casa, html[data-fone2] #telefone .fone-rec.on, html[data-fone2] #telefone .ripple { animation: none; }
+  html[data-fone2] #telefone .icapp .ic { transition: none; }
+}
