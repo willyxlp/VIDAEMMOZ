@@ -1766,6 +1766,11 @@ async function pulsar() {
   const sms = JSON.stringify(p.sms || null);
   if (_pulsoSms !== null && sms !== _pulsoSms && typeof carregarSms === 'function') carregarSms();
   _pulsoSms = sms;
+  // DMs por ler (o servidor conta no pulso): se subiu sem a ligação em tempo real ter avisado, avisa agora; se desceu, acerta o número
+  if (typeof p.dm === 'number' && typeof dmNaoLidas !== 'undefined') {
+    if (p.dm > dmNaoLidas) { const n = p.dm - dmNaoLidas; dmNaoLidas = p.dm; atualizarPontoTel(); toast(`💬 ${tr(n === 1 ? 'Nova mensagem' : '{0} mensagens novas').replace('{0}', n)}`, 'info', 5000); if (typeof toqueNotificacao === 'function') toqueNotificacao(); if (telSub === 'mensagens' && msgAba === 'conversas') abrirTelemovel('mensagens'); }
+    else if (p.dm < dmNaoLidas) { dmNaoLidas = p.dm; atualizarPontoTel(); }
+  }
   if (_pulsoDil !== undefined && (p.dil ?? null) !== _pulsoDil && typeof carregarDilemas === 'function') carregarDilemas();
   _pulsoDil = p.dil ?? null;
   if (typeof vidaBoaPulso === 'function') vidaBoaPulso(p.vb ?? null);

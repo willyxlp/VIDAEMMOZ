@@ -765,7 +765,7 @@ async function abrirConversa(outro, nome) {
   };
   el.querySelector('#cvEnv').onclick = enviar;
   el.querySelector('#cvTxt').onkeydown = e => { if (e.key === 'Enter') enviar(); };
-  const fim = new MutationObserver(() => { if (!el.isConnected) { dmAberta = null; fim.disconnect(); } }); fim.observe(document.body, { childList: true, subtree: true });
+  const fim = new MutationObserver(() => { if (!el.isConnected) { dmAberta = null; fim.disconnect(); if (telAberto && telSub === 'mensagens' && msgAba === 'conversas') abrirTelemovel('mensagens'); } }); fim.observe(document.body, { childList: true, subtree: true });
 }
 
 /* ---------- 💸 sugar daddy / mummy (personagens do jogo) ---------- */
