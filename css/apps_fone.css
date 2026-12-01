@@ -17,7 +17,7 @@ html[data-fone2] #telefone[data-fone="4"] .ecra.app .topo > span:last-child { di
 html[data-fone2] #telefone[data-fone="4"] .ecra.app .topo .t { grid-column: 1; grid-row: 2; justify-self: stretch; justify-content: flex-start; text-align: left; font: 700 34px/1.12 var(--f-font); letter-spacing: -.022em; margin: 4px 6px 4px; color: var(--ink); }
 html[data-fone2] #telefone[data-fone="4"] .ecra.app .topo .t .ico, html[data-fone2] #telefone[data-fone="4"] .ecra.app .topo .t svg { width: 26px; height: 26px; color: var(--tel-acc); }
 html[data-fone2] #telefone[data-fone="4"] .ecra.app .tel-tabs { margin: 8px 16px 4px; }
-html[data-fone2] #telefone[data-fone="4"] .ecra.app .app-body { padding-top: 8px; padding-left: 16px; padding-right: 16px; }
+html[data-fone2] #telefone[data-fone="4"] .ecra.app .app-body { padding-top: 14px; padding-left: 16px; padding-right: 16px; }
 
 html[data-fone2] #telefone[data-fone="5"] .ecra.app .topo { grid-template-columns: 1fr auto 1fr; padding-bottom: 8px; }
 html[data-fone2] #telefone[data-fone="5"] .ecra.app .topo .voltar { color: #f1d77a; }
@@ -38,6 +38,8 @@ html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.app .app-bo
 html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.app .app-body .rel .list { background: none; border-radius: 0; margin-top: 12px; display: grid; gap: 10px; }
 html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.app .app-body .rel .list > .row { background: color-mix(in srgb, var(--ink, #fff) 6%, transparent); border-radius: 14px; padding: 12px; }
 html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.app .app-body .rel .list > .row:not(:last-child)::after { display: none; }
+
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.app .app-body .rel > .row { background: none; padding: 4px 0; min-height: 0; border-radius: 0; }
 
 /* listas agrupadas: linhas coladas, separador fino que começa depois do ícone */
 html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.app .app-body .list { border-radius: 16px; }
