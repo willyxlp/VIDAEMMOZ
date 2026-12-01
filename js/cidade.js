@@ -224,6 +224,25 @@ const MODA_NIVEL = a => ['sommerschield', 'bairro_central', 'costa_do_sol'].incl
   }
 })();
 
+// 1 dez (dono): «um sítio para arranjar e comprar telemóveis» — lojas e oficinas espalhadas pelos bairros (os preços e a reparação vivem no servidor: tel_comprar / tel_reparar)
+(function lojasDeTelemoveis() {
+  const L = [
+    ['baixa', 'Tecno Maputo — Telemóveis', '📱', '#2c6fb0', '#f5b81c', 'vidro'],
+    ['maxaquene', 'Oficina de Telemóveis do Ismael', '🔧', '#f07c2a', '#2f8f5b', ''],
+    ['bairro_central', 'Centro Tech', '📲', '#e8eef5', '#1d3c5e', 'vidro'],
+    ['costa_do_sol', 'Reparações Express Costa', '🛠️', '#8fc4e8', '#2c6fb0', ''],
+  ];
+  for (const [bid, nome, emoji, cor, toldo, v] of L) {
+    const b = BAIRROS_MAPA[bid]; if (!b?.lotes || b.lotes.some(l => (l.acao || []).some(a => a.t === 'telemoveis'))) continue;
+    const n = b.grade || 3, usados = new Set(b.lotes.map(l => l.s));
+    let sl = -1;
+    for (let k = 1; k < n * n * 2; k += 2) if (k !== 9 && !usados.has(k) && !(b.praia && Math.floor(k / 2) % 3 === 0)) { sl = k; break; }
+    if (sl < 0) for (let k = 0; k < n * n * 2; k += 2) if (k !== 9 && !usados.has(k) && !(b.praia && Math.floor(k / 2) % 3 === 0)) { sl = k; break; }
+    if (sl < 0) continue;
+    b.lotes.push({ s: sl, nome, emoji, w: 4, d: 3, h: 26, cor, telhado: 'plano', toldo, v, acao: [{ t: 'telemoveis' }, { t: 'info', txt: 'Ecrã partido? Aqui arranjam-se e vendem-se telemóveis de todos os preços.' }] });
+  }
+})();
+
 // 28 nov (dono): «prédios interativos … mais descentralizados» — em vez de todos nos primeiros quarteirões, cada bairro espalha os seus
 // lotes por todos os quarteirões (sempre igual para todos os jogadores: a ordem vem do id do bairro). Mantém o lado (0 = frente, 1 = direita).
 function espalharLotes(spec, id, n) {

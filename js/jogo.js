@@ -2463,6 +2463,7 @@ async function abrirLugar(o) {
     if (a.t === 'info') h += `<p class="m" style="margin-top:8px">${esc(a.txt)}</p>`;
     if (a.t === 'biscato') h += `<div class="sec"><h4>Biscato</h4></div><div class="list"><div class="row">${arteListaHTML('acao', 'biscato')}<div class="t"><b>Fazer um biscato</b><small>Trabalho rápido, pagamento incerto · −15 energia</small></div><button class="btn sm" data-a="biscato">Fazer</button></div></div>`;
     if (a.t === 'univ') h += univHTML(a.id || 'uan', false);
+    if (a.t === 'telemoveis') h += `<div class="sec"><h4>📱 ${esc(tr('Telemóveis: comprar e reparar'))}</h4></div><div data-tel-loja></div>`;
     if (a.t === 'itens') h += lojaFisicaHTML(a.cats || ['telemovel', 'outros']);
     if (a.t === 'moveis') {
       const lista = D.moveis.filter(m => m.preco > 0 && (a.loja === 'fina' || m.preco <= 16000));
@@ -2514,6 +2515,7 @@ async function abrirLugar(o) {
   const el = sheet(h); el.classList.add('lugar');
   el.querySelector('[data-fecha-sheet]')?.addEventListener('click', fecharSheets);
   if (typeof ligarMesa === 'function') ligarMesa(el);
+  el.querySelectorAll('[data-tel-loja]').forEach(d => { if (typeof renderTelemoveis === 'function') renderTelemoveis(d); });
   if (typeof ligarKart === 'function') ligarKart(el);
   ligarBotoes(el, () => { const nova = o._dentro || cena.objetos.find(x => x === o); if (nova && el.isConnected) abrirLugar(o); });
   el.querySelectorAll('[data-entrar]').forEach(bt => bt.addEventListener('click', () => { fecharSheets(); irParaCasa(bt.dataset.entrar === 'conjuge' ? { id: casal.id, nome: casal.nome, casa: casal.casa, parede: casal.parede, chao: casal.chao } : meuLar()); }));

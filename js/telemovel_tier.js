@@ -1,5 +1,5 @@
 /* ============================================================
-   Telemóvel C11 — casca por tier (só com ?fone2=1). Não mexe em nenhuma app nem chamada ao servidor.
+   Telemóvel C11 — casca por tier (ligado para todos; ?fone2=0 desliga nesta sessão). Não mexe em nenhuma app nem chamada ao servidor.
    • html[data-fone2] liga o css/telemovel.css (carregado só aqui).
    • #telefone[data-fone] = 1 Budget · 2 Okay · 3 Good · 4 Flagship (o mais alto entre a classe de nascimento e o telemóvel comprado).
      Na consola: document.getElementById('telefone').dataset.fone = '3' (o jogo só repõe o valor automático quando o tier muda).
@@ -7,7 +7,7 @@
    ============================================================ */
 (function () {
   let ativo = false;
-  try { ativo = /[?&]fone2=1\b/.test(location.search); if (ativo) sessionStorage.setItem('fone2', '1'); else ativo = sessionStorage.getItem('fone2') === '1' && !/[?&]fone2=0\b/.test(location.search); if (/[?&]fone2=0\b/.test(location.search)) sessionStorage.removeItem('fone2'); } catch { }
+  try { if (/[?&]fone2=0\b/.test(location.search)) sessionStorage.setItem('fone2off', '1'); if (/[?&]fone2=1\b/.test(location.search)) sessionStorage.removeItem('fone2off'); ativo = sessionStorage.getItem('fone2off') !== '1'; } catch { ativo = true; }
   if (!ativo) return;
   document.documentElement.dataset.fone2 = '1';
   const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'css/telemovel.css?v=df28153'; document.head.appendChild(css);
