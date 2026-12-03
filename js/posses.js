@@ -219,7 +219,7 @@ const protegidoAte = () => J?.protecao_ate && new Date(J.protecao_ate) > new Dat
 function protecaoHTML() {
   const ate = protegidoAte(), ouro = J.ouro || 0;
   return `<p class="m">${tr('Com proteção ninguém te rouba o dinheiro da carteira. O dinheiro no banco está sempre a salvo.')}${ate ? `<br><b>🛡️ ${tr('Protegido/a até')} ${ateHTML(ate)}</b>` : ''}</p>
-    <div class="list">${PROTECAO.map(([d, p]) => `<div class="row ${ate ? 'mine' : ''}"><span class="e">🛡️</span><div class="t"><b>${tr(d === 1 ? 'Proteção · 1 dia' : d === 3 ? 'Proteção · 3 dias' : 'Proteção · 7 dias')}</b><small>${tr('Seguranças à tua volta: os roubos falham.')}</small></div><button class="btn sm ${ouro >= p ? '' : 'ghost'}" data-protecao="${d}:${p}">🪙 ${p.toLocaleString('pt-PT')}</button></div>`).join('')}</div>`;
+    <div class="list">${PROTECAO.map(([d, p]) => `<div class="row ${ate ? 'mine' : ''}"><span class="e">🛡️</span><div class="t"><b>${tr(d === 1 ? 'Proteção · 1 dia' : d === 3 ? 'Proteção · 3 dias' : 'Proteção · 7 dias')}${d === 7 ? ` <i class="ou-tag ou-best">${tr('Melhor valor')}</i>` : ''}</b><small>${tr('Seguranças à tua volta: os roubos falham.')} · ${Math.round(p / d)} ${tr('Ouro/dia')}</small></div><button class="btn sm ${ouro >= p ? '' : 'ghost'}" data-protecao="${d}:${p}">🪙 ${p.toLocaleString('pt-PT')}</button></div>`).join('')}</div>`;
 }
 async function comprarProtecao(d, p, depois) {
   if ((J.ouro || 0) < p) return sugerirOuro(p);
@@ -296,6 +296,14 @@ function abrirAcabamentos(id, depois) {
     if (r) reabrir();
   });
 }
+function extraIc(x) {
+  const n = String(x.n || '').toLowerCase();
+  if (x.tipo === 'movel') return 'sofa';
+  if (/óculos|oculos/.test(n)) return 'olho'; if (/brinco/.test(n)) return 'estrela'; if (/corrente/.test(n)) return 'cadeado';
+  if (/colar|diamante/.test(n) && !/anel|rel[óo]gio/.test(n)) return 'gema'; if (/anel/.test(n)) return 'anel'; if (/rel[óo]gio/.test(n)) return 'relogio'; if (/coroa/.test(n)) return 'coroa';
+  if (/papagaio|animal|cão|gato/.test(n)) return 'pata'; if (x.cat === 'veiculo') return 'carro';
+  return 'estrela';
+}
 function renderOuro(body) {
   const ouro = J.ouro || 0;
   const extras = [
@@ -322,15 +330,17 @@ function renderOuro(body) {
     <div class="sec"><h4>✨ ${tr('Exclusivo Ouro')}</h4></div>
     <p class="m">${tr('Só se compra com Ouro. Quando o passe acaba, tudo volta a descer como sempre.')}${J.pacote2d_ate && new Date(J.pacote2d_ate) > new Date() ? `<br><b>🛡️ ${tr('Pacote de 2 dias ativo até')} ${ateHTML(J.pacote2d_ate)}</b>` : ''}</p>
     <div class="list">${PASSES_DIA.map(([t, p, e, n, d, col]) => { const at = J[col] && new Date(J[col]) > new Date();
-      return `<div class="row ${at ? 'mine' : ''}"><span class="e">${e}</span><div class="t"><b>${tr(n)}</b><small>${tr(d)}${at ? `<br><b>${tr('Ativo até')} ${ateHTML(J[col])}</b>` : ''}</small></div><button class="btn sm ${ouro >= p ? '' : 'ghost'}" data-recarga="${t}:${p}">🪙 ${p}${at ? ' +24 h' : ''}</button></div>`; }).join('')}</div>
+      return `<div class="row ${at ? 'mine' : ''}"><span class="e">${e}</span><div class="t"><b>${tr(n)} <i class="ou-tag">24 h</i></b><small>${tr(d)}${at ? `<br><b>${tr('Ativo até')} ${ateHTML(J[col])}</b>` : ''}</small></div><button class="btn sm ${ouro >= p ? '' : 'ghost'}" data-recarga="${t}:${p}">🪙 ${p}${at ? ' +24 h' : ''}</button></div>`; }).join('')}</div>
     <div class="list" style="margin-top:8px">${VANTAGENS.map(([t, p, e, n, d, col]) => { const at = J[col] && new Date(J[col]) > new Date();
-      return `<div class="row ${at ? 'mine' : ''}"><span class="e">${e}</span><div class="t"><b>${tr(n)}</b><small>${tr(d)}${at ? `<br><b>${tr('Ativo até')} ${ateHTML(J[col])}</b>` : ''}</small></div><button class="btn sm ${ouro >= p ? '' : 'ghost'}" data-vantagem="${t}:${p}">🪙 ${p}</button></div>`; }).join('')}</div>
+      return `<div class="row ${at ? 'mine' : ''}"><span class="e">${e}</span><div class="t"><b>${tr(n)} <i class="ou-tag">${tr('7 dias')}</i></b><small>${tr(d)}${at ? `<br><b>${tr('Ativo até')} ${ateHTML(J[col])}</b>` : ''}</small></div><button class="btn sm ${ouro >= p ? '' : 'ghost'}" data-vantagem="${t}:${p}">🪙 ${p}</button></div>`; }).join('')}</div>
     <div class="sec"><h4>🚗 ${tr('Acabamentos para o teu carro')}</h4></div>
     ${acabamentosListaHTML()}
     <div class="sec"><h4>${tr('Extras exclusivos')}</h4></div>
-    <div class="list">${extras.map(x => `<div class="row ${x.tens ? 'mine' : ''}">${miniaturaHTML(x.tipo, x.id)}
+    <div class="ou-abas">${[['', 'Todos'], ...Object.entries(nomeCat)].map(([k, n], i) => `<button type="button" class="${i ? '' : 'on'}" data-ocat="${k}">${esc(tr(n))}</button>`).join('')}</div>
+    <div class="list" id="ouExtras">${extras.map(x => `<div class="row ${x.tens ? 'mine' : ''}" data-cat="${x.cat || ''}"><span class="ou-ic">${icone(extraIc(x), 22)}</span>
       <div class="t"><b>${esc(x.n)}</b><small>${nomeCat[x.cat] || ''}${x.d ? ' · ' + esc(x.d) : ''}</small></div>
       ${x.tens ? '<span class="tag">Já tens</span>' : `<button class="btn sm ${ouro >= x.p ? '' : 'ghost'}" data-ouro="${x.tipo}:${x.id}">🪙 ${x.p}</button>`}</div>`).join('')}</div>`;
+  body.querySelectorAll('[data-ocat]').forEach(b => b.onclick = () => { body.querySelectorAll('[data-ocat]').forEach(x => x.classList.toggle('on', x === b)); body.querySelectorAll('#ouExtras > [data-cat]').forEach(r => r.hidden = !!b.dataset.ocat && r.dataset.cat !== b.dataset.ocat); });
   body.querySelectorAll('[data-protecao]').forEach(b => b.onclick = () => { const [d, p] = b.dataset.protecao.split(':').map(Number); comprarProtecao(d, p, () => renderOuro(body)); });
   body.querySelectorAll('[data-acab]').forEach(b => b.onclick = () => abrirAcabamentos(b.dataset.acab, () => renderOuro(body)));
   body.querySelectorAll('[data-moeda]').forEach(b => b.onclick = () => { try { localStorage.setItem('vel_moeda_ouro', b.dataset.moeda); } catch { } renderOuro(body); });

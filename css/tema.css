@@ -1005,3 +1005,17 @@ html #telefone button[data-os="comprar"] span { color: #2b2000 !important; opaci
 #telefone .ouro-t em { color: #f5c542; }
 html[data-tema="b"] #telefone .ouro-t em { color: #9a7400; }
 #telefone .kp-teclas button svg { display: block; margin: 0 auto; }
+
+/* ===== Ouro: sub-páginas (preços dourados, etiquetas, ícones, abas) ===== */
+html #telefone :is(button[data-recarga], button[data-vantagem], button[data-protecao], button[data-ouro]) { background: linear-gradient(135deg, #ffe08a, #e0a800) !important; color: #2b2000 !important; border: 0 !important; font-weight: 800; box-shadow: 0 2px 8px rgba(224, 168, 0, .3); }
+html #telefone :is(button[data-recarga], button[data-vantagem], button[data-protecao], button[data-ouro]).ghost { background: rgba(245, 197, 66, .16) !important; color: #f5c542 !important; box-shadow: inset 0 0 0 1px rgba(245, 197, 66, .45); }
+html[data-tema="b"] #telefone :is(button[data-recarga], button[data-vantagem], button[data-protecao], button[data-ouro]).ghost { color: #7a5a00 !important; }
+#telefone .ou-tag { font-style: normal; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: rgba(255, 255, 255, .14); vertical-align: middle; }
+#telefone .ou-best { background: linear-gradient(135deg, #ffe08a, #e0a800); color: #2b2000; }
+#telefone .ou-ic { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(145deg, rgba(255, 224, 138, .28), rgba(224, 168, 0, .12)); color: #f5c542; box-shadow: inset 0 0 0 1px rgba(245, 197, 66, .35); }
+html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
+#telefone .ou-ic svg { width: 22px; height: 22px; stroke: currentColor; fill: none; }
+#telefone .ou-abas { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px; }
+#telefone .ou-abas button { border: 0; border-radius: 99px; padding: 6px 13px; font: inherit; font-size: 12.5px; font-weight: 600; color: inherit; background: rgba(255, 255, 255, .09); cursor: pointer; }
+#telefone .ou-abas button.on { background: linear-gradient(135deg, #ffe08a, #e0a800); color: #2b2000; }
+#ouExtras > [hidden] { display: none !important; }
