@@ -90,7 +90,10 @@ async function carregarSorte(body) {
   const aberto = g => g.aberto !== false && (g.dia > hojeStr || (g.dia === hojeStr && g.hora.slice(0, 5) > horaAgora));
   const nomeJogo = id => { const g = jogos.find(x => x.id === id); return g ? `${g.casa} x ${g.fora}` : 'Jogo'; };
   const dataCurta = d => d === hojeStr ? 'Hoje' : d.slice(8, 10) + '/' + d.slice(5, 7);
-  const s = { jogos, proxima, ultima, meusBil, aberto, nomeJogo, dataCurta, desvio, aps: aps.data || [] };
+  const nomesAp = {};
+  const falta = [...new Set((aps.data || []).map(a => a.jogo_id).filter(id => !jogos.some(g => g.id === id)))];
+  if (falta.length) { try { const { data: ant } = await sb.from('jogos').select('id,casa,fora').in('id', falta); (ant || []).forEach(g => nomesAp[g.id] = `${g.casa} x ${g.fora}`); } catch { } }
+  const s = { jogos, proxima, ultima, meusBil, aberto, nomeJogo, dataCurta, desvio, nomesAp, aps: aps.data || [] };
   agendarAtualizacaoSorte(body, s);
   return s;
 }
@@ -99,9 +102,9 @@ async function renderSorte(body) { const s = await carregarSorte(body); if (s) u
 // Lazer › Apostas: jogos da Liga de Moçambique (js/ui2.js)
 async function renderApostas(body) { const s = await carregarSorte(body); if (s) ui2Apostas(body, s); }
 function raspar(premio, msg) {
-  const el = sheet(`<h3>🎟️ Raspadinha</h3><p class="m">Raspa com o dedo (ou o rato)!</p>
+  const el = sheet(`<h3>${icone('bilhete', 20)} Raspadinha</h3><p class="m">Raspa com o dedo (ou o rato)!</p>
     <div style="position:relative;width:260px;height:120px;margin:14px auto;border-radius:14px;overflow:hidden;background:${premio > 500 ? 'linear-gradient(135deg,#f5b81c,#e0313f)' : 'var(--card2)'};display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque';font-weight:800;font-size:26px;color:#fff;text-align:center">
-      ${premio ? fmtMt(premio) : 'Nada 😕'}<canvas id="cvRaspa" width="260" height="120" style="position:absolute;inset:0;touch-action:none;cursor:pointer"></canvas></div>
+      ${premio ? fmtMt(premio) : 'Nada'}<canvas id="cvRaspa" width="260" height="120" style="position:absolute;inset:0;touch-action:none;cursor:pointer"></canvas></div>
     <p class="m" id="msgRaspa" style="text-align:center;visibility:hidden">${esc(msg)}</p>
     <button class="btn full" id="maisRaspa">Outra (36 MT)</button>`);
   const cv = el.querySelector('#cvRaspa'), g = cv.getContext('2d');

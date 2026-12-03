@@ -775,21 +775,20 @@ function ui2Ouro(body) {
 let sorteSec = null;
 function ui2Sorte(body, s) {
   const { jogos, proxima, ultima, meusBil, aberto, nomeJogo, dataCurta, aps } = s;
-  ui2Pilula(body, tr('Sorteio às 20h'));
-  const fechado = J?.comprou_kz ? `<div class="row lock sem-jogos"><span class="e">🚫</span><div class="t"><b>${tr('Os jogos a dinheiro estão fechados para ti')}</b><small>${tr('Compraste MT (nesta conta ou noutra do mesmo aparelho). Quem compra MT não pode jogar a dinheiro.')}</small></div></div>` : '';
+  const fechado = J?.comprou_kz ? `<div class="row lock sem-jogos"><span class="lj-ic">${icone('cadeado', 20)}</span><div class="t"><b>${tr('Os jogos a dinheiro estão fechados para ti')}</b><small>${tr('Compraste MT (nesta conta ou noutra do mesmo aparelho). Quem compra MT não pode jogar a dinheiro.')}</small></div></div>` : '';
   if (sorteSec === 'blackjack') {
     ui2Blackjack(body, s);
   } else {
     body.innerHTML = fechado + `<div class="ui2-lotaria"><span class="ui2-l"><i class="ui2-tag">${esc(tr('Lotaria de hoje'))}</i><small>${meusBil.length ? esc(tr('Os teus bilhetes')) + ': ' + meusBil.map(b => String(b.numero).padStart(3, '0')).join(' · ') : ''}</small></span>
         <small>${esc(tr('Pote'))} · ${esc(tr('sorteio às 20h, falta'))} <span data-conta style="font-weight:700;color:var(--ink)">--</span></small><b>${fmtMt(proxima?.pote ?? 71000)}</b>
-        <small>${esc(tr('Acerta os 3 números para levar o pote; os 2 últimos dão 710 MT. Cada bilhete soma ao pote.'))}${ultima ? ' ' + esc(tr('Último número: {0}').replace('{0}', String(ultima.numero ?? '').padStart(3, '0'))) + (ultima.vencedores ? '' : ' ' + esc(tr('(ninguém acertou, o pote acumulou)'))) + (ultima.meu_premio > 0 ? ' ' + esc(tr('Ganhaste {0}!').replace('{0}', fmtMt(ultima.meu_premio))) : '') : ''}</small>
+        <small>${ultima ? esc(tr('Último número: {0}').replace('{0}', String(ultima.numero ?? '').padStart(3, '0'))) + (ultima.vencedores ? '' : ' ' + esc(tr('(ninguém acertou, o pote acumulou)'))) + (ultima.meu_premio > 0 ? ' ' + esc(tr('Ganhaste {0}!').replace('{0}', fmtMt(ultima.meu_premio))) : '') : ''}</small>
         <span class="ui2-l"><input class="inp" id="iNum" type="number" min="0" max="999" placeholder="${esc(tr('Nº ou vazio = sorte'))}" aria-label="${esc(tr('Número do bilhete'))}"><button class="btn" id="bBilhete">${esc(tr('Comprar bilhete'))} · ${fmtMt(71)}</button></span></div>
       <p class="ui2-q">${esc(tr('Ou tenta outra coisa'))}</p>
       <div class="dest-grelha">
-        ${ui2Card('id="bRaspa"', '', '🎟️', '#ffcb00', tr('Raspadinha'), tr('Vês na hora · até 7.100'), fmtMt(36) + ' ›')}
-        ${ui2Card('data-ss="blackjack"', '', '🃏', '#1f9d63', tr('Blackjack'), tr('Chega a 21 contra a banca'), fmtMt(36) + ' ›')}
+        ${ui2Card('id="bRaspa"', '', icone('bilhete', 34), '#ffcb00', tr('Raspadinha'), tr('Vês na hora · até 7.100'), fmtMt(36) + ' ›')}
+        ${ui2Card('data-ss="blackjack"', '', icone('cartas', 34), '#1f9d63', tr('Blackjack'), tr('Chega a 21 contra a banca'), fmtMt(36) + ' ›')}
       </div>
-      <p class="m">${esc(tr('Raspadinha: 36 MT, prémios até 7.100 MT. Lotaria: bilhete de 71 MT, sorteio todos os dias às 20h; se ninguém acertar, o pote acumula. Blackjack: chega a 21 sem passar; o blackjack paga 3 para 2 e a banca pára em 17. Joga só o que podes perder.'))}</p>`;
+      <p class="m">${esc(tr('Lotaria: bilhete de 71 MT, sorteio todos os dias às 20h. Acerta os 3 números para levar o pote; os 2 últimos dão 710 MT. Cada bilhete soma ao pote e, se ninguém acertar, o pote acumula. Raspadinha: 36 MT, prémios até 7.100 MT. Blackjack: chega a 21 sem passar; o blackjack paga 3 para 2 e a banca pára em 17. Joga só o que podes perder.'))}</p>`;
     body.querySelector('[data-ss]').onclick = () => { sorteSec = 'blackjack'; ui2Sorte(body, s); body.scrollTop = 0; };
     body.querySelector('#bRaspa').onclick = async () => { const r = await acao('raspadinha', {}, { silencio: true }); if (r) raspar(r.premio, r.msg); };
     body.querySelector('#bBilhete').onclick = async () => { const v = body.querySelector('#iNum').value; if (await acao('comprar_bilhete', { p_numero: v === '' ? null : parseInt(v, 10) })) abrirTelemovel('sorte'); };
@@ -800,17 +799,23 @@ function ui2Sorte(body, s) {
 }
 
 /* ---------- ⚽ Apostas: jogos da Liga de Moçambique ---------- */
+let apFiltro = 'jogos';
 function ui2Apostas(body, s) {
   const { jogos, aberto, nomeJogo, dataCurta, aps } = s;
-  ui2Pilula(body, tr('Liga de Moçambique'));
-  const fechado = J?.comprou_kz ? `<div class="row lock sem-jogos"><span class="e">🚫</span><div class="t"><b>${tr('Os jogos a dinheiro estão fechados para ti')}</b><small>${tr('Compraste MT (nesta conta ou noutra do mesmo aparelho). Quem compra MT não pode jogar a dinheiro.')}</small></div></div>` : '';
+  const fechado = J?.comprou_kz ? `<div class="row lock sem-jogos"><span class="lj-ic">${icone('cadeado', 20)}</span><div class="t"><b>${tr('Os jogos a dinheiro estão fechados para ti')}</b><small>${tr('Compraste MT (nesta conta ou noutra do mesmo aparelho). Quem compra MT não pode jogar a dinheiro.')}</small></div></div>` : '';
   const abertos = jogos.filter(aberto), res = jogos.filter(g => g.golos_casa != null);
-  body.innerHTML = fechado
-    + (abertos.length ? `<div class="ui2-rot" style="margin-top:0">${esc(tr('Jogos abertos'))}</div><div class="list">${abertos.map(g => `<div class="rel" style="margin-top:0"><div class="lbl"><span>${esc(g.casa)} x ${esc(g.fora)}</span><span style="color:var(--dim);font-weight:600">${dataCurta(g.dia)} · ${g.hora.slice(0, 5)}</span></div>
-      <div class="grelha" style="grid-template-columns:repeat(3,1fr)">${[['1', g.odd1, 'Casa'], ['X', g.oddx, 'Empate'], ['2', g.odd2, 'Fora']].map(([k, o, t]) => `<button data-ap="${g.id}:${k}:${o}" style="justify-content:center;flex-direction:column;gap:0"><b>${k}</b><small>${esc(tr(t))} · ${fmtTaxa(o)}</small></button>`).join('')}</div></div>`).join('')}</div>` : `<div class="empty">${esc(tr('Não há jogos abertos agora.'))}</div>`)
-    + (aps.length ? `<div class="ui2-rot">${esc(tr('As tuas apostas'))}</div><div class="ui2-caixa">${aps.slice(0, 10).map(a => `<div class="ui2-nota"><span class="t"><b>${esc(nomeJogo(a.jogo_id))} · ${esc(a.escolha)}</b><small>${fmtMt(a.valor)} @ ${fmtTaxa(a.odd)}${(g => g ? ' · ' + (g.golos_casa != null ? g.golos_casa + '-' + g.golos_fora : dataCurta(g.dia) + ' ' + g.hora.slice(0, 5)) : '')(jogos.find(x => x.id === a.jogo_id))}</small></span><b class="ui2-val" style="color:${a.premio == null ? 'var(--muted)' : a.premio > 0 ? 'var(--green)' : 'var(--red)'}">${a.premio == null ? esc(tr('A decorrer')) : a.premio > 0 ? '+' + fmtMt(a.premio) : esc(tr('Perdeste'))}</b></div>`).join('')}</div>` : '')
-    + (res.length ? `<div class="ui2-rot">${esc(tr('Resultados'))}</div><div class="ui2-caixa">${res.slice().reverse().map(g => `<div class="ui2-nota"><span class="t"><b>${esc(g.casa)} ${g.golos_casa}-${g.golos_fora} ${esc(g.fora)}</b><small>${dataCurta(g.dia)}</small></span></div>`).join('')}</div>` : '')
+  const minha = (id, k) => aps.some(a => a.jogo_id === id && a.escolha === k && a.premio == null);
+  const jogo = g => `<div class="ap-jogo"><div class="ap-eq"><b>${esc(g.casa)}</b><span>x</span><b>${esc(g.fora)}</b></div><small class="ap-data">${esc(dataCurta(g.dia))} · ${g.hora.slice(0, 5)}</small>
+      <div class="ap-odds">${[['1', g.odd1, 'Casa'], ['X', g.oddx, 'Empate'], ['2', g.odd2, 'Fora']].map(([k, o, t]) => `<button data-ap="${g.id}:${k}:${o}" class="${minha(g.id, k) ? 'ap-on' : ''}"><b>${k}</b><small>${esc(tr(t))} · ${fmtTaxa(o)}</small></button>`).join('')}</div></div>`;
+  const aposta = a => { const g = jogos.find(x => x.id === a.jogo_id), nome = g ? `${g.casa} x ${g.fora}` : (s.nomesAp?.[a.jogo_id] || tr('Jogo de {0}').replace('{0}', dataCurta((a.criado_em || '').slice(0, 10)))); return `<div class="ui2-nota"><span class="t"><b>${esc(nome)}</b><small>${esc(tr('Aposta'))} ${esc(a.escolha)} · ${fmtMt(a.valor)} @ ${fmtTaxa(a.odd)}${g?.golos_casa != null ? ' · ' + g.golos_casa + '-' + g.golos_fora : ''}</small></span><b class="ui2-val" style="color:${a.premio == null ? 'var(--muted)' : a.premio > 0 ? 'var(--green)' : 'var(--red)'}">${a.premio == null ? esc(tr('A decorrer')) : a.premio > 0 ? '+' + fmtMt(a.premio) : esc(tr('Perdeste'))}</b></div>`; };
+  const vazio = (ic, t, sub) => `<div class="empty lj-vazio"><span class="lj-ic grande">${icone(ic, 30)}</span><b>${esc(tr(t))}</b><small>${esc(sub)}</small></div>`;
+  let h;
+  if (apFiltro === 'minhas') h = aps.length ? `<div class="ui2-caixa">${aps.slice(0, 15).map(aposta).join('')}</div>` : vazio('bola', 'Ainda não apostaste', tr('Escolhe um jogo e põe o teu palpite.'));
+  else if (apFiltro === 'res') h = res.length ? `<div class="ui2-caixa">${res.slice().reverse().map(g => `<div class="ui2-nota"><span class="t"><b>${esc(g.casa)} ${g.golos_casa}-${g.golos_fora} ${esc(g.fora)}</b><small>${esc(dataCurta(g.dia))}</small></span></div>`).join('')}</div>` : vazio('bola', 'Sem resultados ainda', tr('Os resultados aparecem depois dos jogos.'));
+  else h = `<div class="ui2-rot" style="margin-top:0">${esc(tr('Liga de Moçambique'))}</div>` + (abertos.length ? abertos.map(jogo).join('') : vazio('bola', 'Não há jogos abertos agora', tr('Volta mais tarde.')));
+  body.innerHTML = fechado + ui2Chips([['jogos', 'Jogos'], ['minhas', 'As minhas'], ['res', 'Resultados']], apFiltro, 'af') + h
     + `<p class="m">${esc(tr('Liga de Moçambique: aposta no vencedor (1), no empate (X) ou no visitante (2). Se acertares, recebes o valor vezes a odd. Aposta mínima 71 MT, máximo 36.000 MT por dia. Joga só o que podes perder.'))}</p>`;
+  body.querySelectorAll('[data-af]').forEach(b => b.onclick = () => { apFiltro = b.dataset.af; ui2Apostas(body, s); });
   body.querySelectorAll('[data-ap]').forEach(b => b.onclick = () => {
     const [id, esc_, odd] = b.dataset.ap.split(':'); const g = jogos.find(x => x.id === +id);
     pedirValor(`Apostar em ${esc_ === '1' ? esc(g.casa) : esc_ === '2' ? esc(g.fora) : 'empate'} · @ ${fmtTaxa(odd)}`, `${esc(g.casa)} x ${esc(g.fora)}, ${g.hora.slice(0, 5)}. Se acertares, recebes o valor × ${fmtTaxa(odd)}.`, 1000,
@@ -836,11 +841,11 @@ function bjDesenhar(body, s, est, mao, anima) {
   if (!body.isConnected) return;
   const ativa = mao?.estado === 'ativa', fim = mao?.estado === 'fim', fechado = !!J?.comprou_kz;
   const liquido = fim ? mao.premio - mao.aposta : 0;
-  const titulo = !fim ? '' : { blackjack: '🃏 Blackjack!', ganhou: '🎉 Ganhaste', empate: '🤝 Empate', perdeu: '😔 Perdeste', estourou: '💥 Passaste de 21' }[mao.resultado] || '';
+  const titulo = !fim ? '' : { blackjack: 'Blackjack!', ganhou: 'Ganhaste', empate: 'Empate', perdeu: 'Perdeste', estourou: 'Passaste de 21' }[mao.resultado] || '';
   const cartasBanca = !mao ? '' : mao.banca.map((c, i) => bjCarta(c, anima ? i : 0)).join('') + (ativa ? bjVerso(anima ? 1 : 0) : '');
   const cartasTu = !mao ? '' : mao.cartas.map((c, i) => bjCarta(c, anima ? i : 0)).join('');
   const fichas = [36, 180, 360, 710, 1800, 3600].filter(v => v <= est.max);
-  body.innerHTML = ui2Voltar4('Sorte', 'Blackjack') + (fechado ? `<div class="row lock sem-jogos"><span class="e">🚫</span><div class="t"><b>${esc(tr('Os jogos a dinheiro estão fechados para ti'))}</b><small>${esc(tr('Compraste MT (nesta conta ou noutra do mesmo aparelho). Quem compra MT não pode jogar a dinheiro.'))}</small></div></div>` : '') + `
+  body.innerHTML = ui2Voltar4('Sorte', 'Blackjack') + (fechado ? `<div class="row lock sem-jogos"><span class="lj-ic">${icone('cadeado', 20)}</span><div class="t"><b>${esc(tr('Os jogos a dinheiro estão fechados para ti'))}</b><small>${esc(tr('Compraste MT (nesta conta ou noutra do mesmo aparelho). Quem compra MT não pode jogar a dinheiro.'))}</small></div></div>` : '') + `
     <div class="bj-mesa">
       <div class="bj-lado"><span class="bj-nome">${esc(tr('Banca'))}${mao ? ` · <b>${mao.total_banca}${ativa ? '+' : ''}</b>` : ''}</span><div class="bj-mao">${cartasBanca || '<i class="bj-carta bj-vazio"></i><i class="bj-carta bj-vazio"></i>'}</div></div>
       <div class="bj-centro">${fim ? `<div class="bj-res ${mao.resultado}"><b>${esc(tr(titulo))}</b><small>${liquido > 0 ? '+' + fmtMt(liquido) : liquido < 0 ? '−' + fmtMt(-liquido) : esc(tr('Aposta devolvida'))}</small></div>` : ativa ? `<small class="bj-aposta">${esc(tr('Aposta'))} ${fmtMt(mao.aposta)}${mao.dobrou ? ' ×2' : ''}</small>` : `<small class="bj-aposta">${esc(tr('Escolhe a aposta e dá as cartas'))}</small>`}</div>
@@ -893,15 +898,14 @@ function ui2Lavras(body, data, noCampo, mult, chuvas, col) {
 /* ---------- 📻 Rádio: o leitor em grande, as estações em botões ---------- */
 function ui2Radio(body, lista) {
   const m = musicaAtual() || ESTACOES[0], aTocar = !!musicaAtual() && !leitor().paused;
-  ui2Pilula(body, aTocar ? tr('AO VIVO') : '');
-  body.innerHTML = `<div class="ui2-leitor"><span class="ui2-capa">${m.capa ? `<img src="${esc(m.capa)}" alt="">` : '🎵'}</span>
-      <small>${esc(tr(aTocar ? 'A tocar agora' : 'Pronto a tocar'))}${m.gen ? ' · ' + esc(m.gen) : ''}</small><b ${m.gen ? '' : 'data-sem-traducao'}>${esc(m.gen ? tr(m.titulo) : m.titulo)}</b><small ${m.gen ? '' : 'data-sem-traducao'}>${esc(m.gen ? tr(m.artista) : m.artista)}</small>
-      <span class="ui2-ctl">${aTocar && radio.lista.length > 1 ? `<button data-rm="next" aria-label="${esc(tr('Seguinte'))}">⏭</button>` : ''}<button class="pp" data-musica="${m.id}" data-lista="radio" aria-label="${esc(tr(aTocar ? 'Pausa' : 'Tocar'))}">${aTocar ? '⏸' : '▶️'}</button>${aTocar ? `<button data-rm="x" aria-label="${esc(tr('Parar'))}">⏹</button>` : ''}</span>
+  body.innerHTML = `<div class="ui2-leitor"><span class="ui2-capa">${m.capa ? `<img src="${esc(m.capa)}" alt="">` : icone('musica', 56)}</span>
+      <small>${aTocar ? `<i class="ui2-tag ao-vivo">${esc(tr('AO VIVO'))}</i> ` : ''}${esc(tr(aTocar ? 'A tocar agora' : 'Pronto a tocar'))}${m.gen ? ' · ' + esc(m.gen) : ''}</small><b ${m.gen ? '' : 'data-sem-traducao'}>${esc(m.gen ? tr(m.titulo) : m.titulo)}</b><small ${m.gen ? '' : 'data-sem-traducao'}>${esc(m.gen ? tr(m.artista) : m.artista)}</small>
+      <span class="ui2-ctl">${aTocar && radio.lista.length > 1 ? `<button data-rm="next" aria-label="${esc(tr('Seguinte'))}">${icone('proximo', 22)}</button>` : ''}<button class="pp" data-musica="${m.id}" data-lista="radio" aria-label="${esc(tr(aTocar ? 'Pausa' : 'Tocar'))}">${icone(aTocar ? 'pausa' : 'play', 28)}</button>${aTocar ? `<button data-rm="x" aria-label="${esc(tr('Parar'))}">${icone('parar', 20)}</button>` : ''}</span>
       <small>${esc(tr('Continua a tocar enquanto andas pela cidade'))}</small></div>
     <p class="ui2-q">${esc(tr('Estações'))}</p>
     <div class="ui2-tres3">${ESTACOES.map(e => `<button class="ui2-tile ui2-est${musicaAtual()?.id === e.id ? ' on' : ''}" data-musica="${e.id}" data-lista="radio"><b>${esc(e.gen[0].toUpperCase() + e.gen.slice(1))}</b><small>${esc(tr(e.titulo))}</small></button>`).join('')}</div>
     ${lista.length ? `<div class="ui2-rot">${esc(tr('Música dos artistas'))}</div><div class="list">${lista.map(x => linhaMusica(x, 'radio')).join('')}</div><p class="adPub">${esc(tr('Músicas promovidas pelos artistas'))}</p>` : ''}
-    <a class="row ui2-fundar" href="mailto:${CONTACTO_MUSICA}?subject=${encodeURIComponent('Promover música no Vida na Banda')}"><span class="ui2-ic">🎤</span><div class="t"><b>${esc(tr('És artista?'))}</b><small>${esc(tr('Põe a tua música na rádio e nas discotecas'))}</small></div><span class="dest-preco">›</span></a>`;
+    <a class="row ui2-fundar" href="mailto:${CONTACTO_MUSICA}?subject=${encodeURIComponent('Promover música no Vida na Banda')}"><span class="ui2-ic">${icone('megafone', 22)}</span><div class="t"><b>${esc(tr('És artista?'))}</b><small>${esc(tr('Põe a tua música na rádio e nas discotecas'))}</small></div><span class="dest-preco">›</span></a>`;
   const atualizar = () => { if (telSub === 'radio' && body.isConnected) ui2Radio(body, musicasPara('radio')); };
   if (radio.audio) { radio.audio.onplay = atualizar; radio.audio.onpause = atualizar; }
   body.querySelectorAll('[data-musica], [data-rm]').forEach(b => b.addEventListener('click', () => setTimeout(atualizar, 150)));

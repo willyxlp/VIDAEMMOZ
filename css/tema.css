@@ -1119,3 +1119,21 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 #telefone .ui2-secj.jn-ativa { border: 0 !important; box-shadow: inset 0 0 0 2px #2dd4bf !important; }
 #telefone .ui2-secj .dest-foto .e svg { stroke-width: 1.8; }
 #telefone .ou-tag.jn-teu { background: rgba(45, 212, 191, .16); color: #2dd4bf; }
+
+/* ===== Lazer ===== */
+#telefone .ui2-capa svg { stroke: #2b1650; }
+#telefone .ui2-ctl button { display: grid; place-items: center; }
+#telefone .ui2-ctl .pp { background: #fff; color: #141216; }
+#telefone .ui2-ctl .pp svg { fill: currentColor; }
+#telefone .ui2-leitor .ao-vivo { background: #e0313f; color: #fff; font-style: normal; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 99px; margin-right: 4px; }
+#telefone .ui2-est.on { background: color-mix(in srgb, #2dd4bf 10%, transparent); color: inherit; border-color: transparent; box-shadow: inset 0 0 0 2px #2dd4bf; }
+#telefone .ui2-est.on small { color: var(--muted); }
+#telefone .ap-jogo { padding: 12px; margin-bottom: 10px; border-radius: 16px; background: var(--card, rgba(255,255,255,.06)); }
+#telefone .ap-eq { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+#telefone .ap-eq span { color: var(--muted); font-size: 12px; }
+#telefone .ap-data { display: block; color: var(--muted); margin: 2px 0 8px; }
+#telefone .ap-odds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+#telefone .ap-odds button { display: grid; justify-items: center; gap: 0; padding: 7px 4px; border-radius: 12px; border: 1px solid rgba(255,255,255,.12); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+#telefone .ap-odds button b { font-size: 15px; }
+#telefone .ap-odds button small { font-size: 11px; color: var(--muted); }
+#telefone .ap-odds button.ap-on { border-color: transparent; box-shadow: inset 0 0 0 2px #2dd4bf; background: color-mix(in srgb, #2dd4bf 10%, transparent); }
