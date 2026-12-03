@@ -69,7 +69,7 @@ function avisoDoErro(m) {   // m vem do servidor sempre em português; o texto m
       acoes: [{ ic: 'fome', cat: 'corpo', nome: tr('Comer'), sub: tr('Aqui perto'), fn: () => { fecharSheets?.(); comerPerto(); } }] });
     return true;
   }
-  if (/kumbu|dinheiro suficiente|não tens dinheiro|faltam/i.test(m) && !/conta do casal/i.test(m)) {
+  if (/kumbu|dinheiro suficiente|não tens dinheiro|faltam/i.test(m) && !/conta do casal|adotar|adoção/i.test(m)) {
     janelaAviso({ titulo: tr('Falta kumbu'), texto: t,
       acoes: [{ ic: 'vagas', cat: 'trabalho', nome: tr('Trabalhar'), sub: tr('Ver vagas'), fn: () => abrirTelemovel('vagas') },
               { ic: 'banco', cat: 'dinheiro', nome: tr('Banco'), sub: tr('Poupanças e empréstimos'), fn: () => abrirTelemovel('banco') }] });
