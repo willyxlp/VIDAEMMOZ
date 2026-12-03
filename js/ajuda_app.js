@@ -58,7 +58,7 @@ function renderAjudaNova(body) {
     <label class="aj-busca">${icone('procurar', 18)}<input type="search" id="ajBusca" placeholder="${esc(tr('Escreve a tua dúvida (ex: casar, emprego, Ouro)'))}" aria-label="${esc(tr('Procurar na ajuda'))}" autocomplete="off"></label>
     <div id="ajRes"></div>
     <div id="ajInicio">
-      ${agora.length ? `<div class="aj-rot">${esc(tr('O que fazer agora'))}</div>${agora.map(([e, t, s], i) => `<button class="aj-agora" data-ag="${i}"><span aria-hidden="true">${e}</span><div><b>${esc(t)}</b><small>${esc(s)}</small></div></button>`).join('')}` : ''}
+      ${agora.length ? `<div class="aj-rot">${esc(tr('O que fazer agora'))}</div>${agora.map(([e, t, s], i) => `<button class="aj-agora" data-ag="${i}"><span aria-hidden="true">${typeof ui2AgoraIc === 'function' ? ui2AgoraIc(e) : e}</span><div><b>${esc(t)}</b><small>${esc(s)}</small></div></button>`).join('')}` : ''}
       ${Object.keys(T).length ? `<div class="aj-rot">${esc(tr('Temas'))}</div>` : ''}
       <div class="aj-temas">${Object.entries(T).map(([k, [e, n]]) => `<button class="aj-tema${ajTema === k ? ' on' : ''}" data-tema="${k}" aria-pressed="${ajTema === k}"><span aria-hidden="true">${e}</span>${esc(tr(n))}</button>`).join('')}</div>
       ${Object.keys(T).length ? `<div class="aj-rot" id="ajListaRot">${esc(ajTema ? tr(T[ajTema][1]) : tr('Perguntas mais comuns'))}</div>` : ''}
