@@ -960,3 +960,7 @@ html[data-tema="b"] #telefone .ap-fone { background: rgba(20, 32, 43, .05); box-
 #telefone .ap-tq em, #telefone .ap-linha em { font-style: normal; opacity: .6; font-size: 10px; }
 #telefone .ap-play { width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .16); color: inherit; font-size: 11px; cursor: pointer; flex: none; }
 #telefone .aj-ver { display: block; text-align: center; margin-top: 8px; opacity: .5; font-size: 11px; }
+#telefone .def-ic { color: #fff; }
+#telefone .def-ic svg { width: 18px; height: 18px; stroke: #fff; fill: none; }
+#telefone .def-sw input:checked + i::after { background: var(--tel-on, #141012); }
+#telefone .def-sw i::after { box-shadow: 0 0 0 1px rgba(0, 0, 0, .25), 0 1px 3px rgba(0, 0, 0, .35); }
