@@ -99,18 +99,17 @@ function ui2VagasLigar(body) {
 
 /* ---------- 🏦 Banco ---------- */
 function ui2Banco(body, cr, irt, atraso, prazo) {
-  const card = (op, ic, nome, sub, des) => `<button class="ui2-acao" data-b="${op}" ${des ? 'disabled' : ''}><span class="ui2-ic">${ic}</span><b>${esc(tr(nome))}</b><small>${sub}</small></button>`;
+  const lin = (op, ic, cor, nome, sub, des) => `<button class="def-row" data-b="${op}" ${des ? 'disabled' : ''}>${defIc(ic, cor)}<div class="t"><b>${esc(tr(nome))}</b><small>${sub}</small></div><span class="def-go">›</span></button>`;
   const podePedir = cr ? fmtMt(Math.max(0, cr.limite - J.divida)) : '…';
   body.innerHTML = `<div class="ui2-saldo"><small>${esc(tr('Carteira'))}</small><b>${saldoMt()}</b>
       <div class="ui2-tres"><span><small>${esc(tr('Poupança'))}</small><b style="color:var(--green)">${fmtMt(J.poupanca)}</b></span><span><small>${esc(tr('Dívida'))}</small><b style="color:${J.divida ? 'var(--red)' : 'inherit'}">${fmtMt(J.divida)}</b></span><span><small>${esc(tr('IRPS esta semana'))}</small><b>${irt ? irt.taxa : 0}%</b></span></div>
       ${J.divida ? `<small class="ui2-aviso${atraso ? ' mau' : ''}">${esc(atraso ? tr('📞 Em atraso! Os cobradores levam 30% da carteira por dia e, ao fim de 7 dias, penhoram um imóvel.') : tr('Prazo: {0} dias.').replace('{0}', prazo))}</small>` : ''}</div>
-    <p class="ui2-q">${esc(tr('O que queres fazer?'))}</p>
-    <div class="ui2-grid">
-      ${card('depositar', '🐷', 'Pôr na poupança', esc(tr('Rende 0,5% por dia, até 71.000 MT')))}
-      ${card('levantar', '🏧', 'Levantar', esc(tr('Volta para a carteira')))}
-      ${J.divida ? card('pagar', '💳', 'Pagar dívida', fmtMt(J.divida)) : ''}
-      ${card('emprestar', '🏦', 'Pedir empréstimo', esc(tr('Até {0}').replace('{0}', podePedir)) + (J.bairro !== 'baixa' ? ' · ' + esc(tr('só ao balcão, na Baixa')) : ''), J.bairro !== 'baixa')}
-      ${cr ? `<div class="ui2-acao"><span class="ui2-ic">📊</span><b>${esc(tr('Património'))}</b><small>${fmtMt(cr.patrimonio)}</small></div>` : ''}
+    ${defSec('O que queres fazer')}<div class="def-list">
+      ${lin('depositar', 'dolares', '#3fcf9f', 'Pôr na poupança', esc(tr('Rende 0,5% por dia, até 71.000 MT')))}
+      ${lin('levantar', 'kumbu', '#f19a62', 'Levantar', esc(tr('Volta para a carteira')))}
+      ${J.divida ? lin('pagar', 'ok', '#e5484d', 'Pagar dívida', fmtMt(J.divida)) : ''}
+      ${lin('emprestar', 'banco', '#5aa0f0', 'Pedir empréstimo', (cr ? esc(tr('Até {0}').replace('{0}', podePedir)) : esc(tr('Indisponível agora'))) + (J.bairro !== 'baixa' ? ' · ' + esc(tr('só ao balcão, na Baixa')) : ''), J.bairro !== 'baixa' || !cr)}
+      ${cr ? `<div class="def-row">${defIc('ranking', '#9b6bff')}<div class="t"><b>${esc(tr('Património'))}</b><small>${fmtMt(cr.patrimonio)}</small></div></div>` : ''}
     </div>
     <p class="m">💡 ${esc(tr('Podes pedir até {0}. O limite sobe com a reputação, o estudo, o salário e os imóveis que tens. Comissão de 5% e 7 dias para pagar.').replace('{0}', podePedir))}</p>
     <p class="m">🧾 ${esc(tr('IRPS: o salário paga imposto por escalões da semana (segunda a domingo): até 117.000 MT não paga, depois 10%, 17% acima de 350.000, 20% acima de 1.050.000 e 32% acima de 3.150.000. Retido em cada turno.'))}${irt ? ' ' + esc(tr('Salário da semana: {0}.').replace('{0}', fmtMt(irt.bruto))) : ''}</p>`;
@@ -609,26 +608,20 @@ function ui2Empresas(body, minhas, nOutras) {
 /* ---------- 💵 Câmbio: os teus dólares, depois onde trocar ---------- */
 let cambioOnde = null, cambioUsd = 100;
 function ui2Dolares(body, c) {
-  const h = c.historico || [], ini = h[0]?.oficial, fim = h[h.length - 1]?.oficial, varia = ini ? ((fim / ini - 1) * 100) : 0;
   const naBaixa = J.bairro === 'baixa', semCambistas = ['sommerschield', 'bairro_central'].includes(J.bairro);
-  const W = 300, H = 64, vals = h.flatMap(x => [x.oficial, x.rua]), mn = Math.min(...vals), mx = Math.max(...vals);
-  const pt = (v, i) => `${(i / Math.max(1, h.length - 1)) * W},${H - ((v - mn) / Math.max(1, mx - mn)) * (H - 8) - 4}`, linha = k => h.map((x, i) => pt(x[k], i)).join(' ');
   if (!cambioOnde) cambioOnde = naBaixa ? 'banco' : 'cambista';
-  ui2Pilula(body, `1 $ = ${fmtTaxa(c.banco_compra)} MT`);
   const pode = cambioOnde === 'banco' ? naBaixa : !semCambistas;
   const compra = cambioOnde === 'banco' ? c.banco_compra : c.kinguila_compra, venda = cambioOnde === 'banco' ? c.banco_venda : c.kinguila_venda;
-  const card = (k, foto, nome, sub, taxa, selo, ok) => `<button class="row dest-card ui2-c4${cambioOnde === k ? ' ui2-sel' : ''}" data-co="${k}"><div class="dest-foto"><img src="img/bairros/${foto}.webp" alt="" loading="lazy" draggable="false">${selo ? `<i class="ui2-selo${k === 'banco' ? ' verde' : ''}">${esc(tr(selo))}</i>` : ''}</div>
-    <div class="t"><b>${esc(tr(nome))}</b><small>${esc(sub)}</small></div><span class="dest-preco"${ok ? '' : ' style="color:var(--muted)"'}>1 $ = ${fmtTaxa(taxa)} ›</span></button>`;
-  body.innerHTML = `<div class="ui2-estado ui2-usd"><div><small>${esc(tr('Os teus dólares'))}</small><span class="ui2-l"><b style="font-size:28px;color:var(--green)">${fmtUsd(J.dolares)}</b><small>≈ ${fmtMt(J.dolares * c.oficial)}</small></span>
-      ${h.length > 1 ? `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:64px" aria-hidden="true"><polyline points="${linha('oficial')}" fill="none" stroke="#5aa7e0" stroke-width="2.5"/><polyline points="${linha('rua')}" fill="none" stroke="#f5b81c" stroke-width="2.5"/></svg>` : ''}
-      <span class="ui2-l"><small><b style="color:#5aa7e0">━</b> ${esc(tr('Banco'))} · <b style="color:#f5b81c">━</b> ${esc(tr('Rua'))}</small><small style="color:${varia > 0 ? 'var(--red)' : 'var(--green)'}">${esc(tr('Dólar {0}% em {1} dias').replace('{0}', (varia >= 0 ? '+' : '') + varia.toFixed(1)).replace('{1}', h.length))}</small></span></div></div>
-    <p class="ui2-q">${esc(tr('Onde queres trocar?'))}</p>
-    <div class="dest-grelha">${card('banco', 'baixa', 'Banco BCI / Millennium', naBaixa ? tr('Até {0} por dia').replace('{0}', fmtUsd(200)) : tr('Só ao balcão, na Baixa'), c.banco_compra, 'Melhor preço', naBaixa)}
-      ${card('cambista', 'polana_canico', 'Cambistas informais', semCambistas ? tr('Não há aqui') : tr('Quanto quiseres, mais caro'), c.kinguila_compra, 'Na rua', !semCambistas)}</div>
-    <div class="ui2-troca"><span class="ui2-l"><b>${esc(tr(cambioOnde === 'banco' ? 'Banco' : 'Cambistas'))}</b><small>${cambioOnde === 'banco' && naBaixa ? esc(tr('Hoje ainda: {0}').replace('{0}', fmtUsd(c.limite_banco))) : !pode ? esc(tr(cambioOnde === 'banco' ? 'Vai à Baixa para trocar no banco' : 'Não há cambistas neste bairro')) : ''}</small></span>
+  const op = (k, ic, cor, nome, sub, taxa, selo, ok) => `<button class="def-row cw-op${cambioOnde === k ? ' sel' : ''}" data-co="${k}">${defIc(ic, cor)}<div class="t"><b>${esc(tr(nome))}${selo ? ` <i class="ui2-selo${k === 'banco' ? ' verde' : ''}">${esc(tr(selo))}</i>` : ''}</b><small>${esc(sub)}</small></div><span class="cw-taxa"${ok ? '' : ' style="opacity:.5"'}>1 $ = ${fmtTaxa(taxa)} MT</span></button>`;
+  body.innerHTML = `<div class="ui2-saldo cw-usd"><small>${esc(tr('Os teus dólares'))}</small><b style="color:var(--green)">${fmtUsd(J.dolares)}</b><small>≈ ${fmtMt(J.dolares * c.oficial)}</small></div>
+    ${defSec('Onde queres trocar?')}<div class="def-list">
+      ${op('banco', 'banco', '#5aa0f0', 'Banco BCI / Millennium', naBaixa ? tr('Até {0} por troca').replace('{0}', fmtUsd(200)) : tr('Só ao balcão, na Baixa'), c.banco_compra, 'Melhor preço', naBaixa)}
+      ${op('cambista', 'pin', '#f19a62', 'Cambistas informais', semCambistas ? tr('Não há aqui') : tr('Quanto quiseres, mais caro'), c.kinguila_compra, 'Na rua', !semCambistas)}
+    </div>
+    <div class="ui2-troca"><span class="ui2-l"><b>${esc(tr(cambioOnde === 'banco' ? 'Banco' : 'Cambistas'))}</b><small>${!pode ? esc(tr(cambioOnde === 'banco' ? 'Vai à Baixa para trocar no banco' : 'Não há cambistas neste bairro')) : ''}</small></span>
       <span class="ui2-qts">${[50, 100, 200].map(v => `<button class="${cambioUsd === v ? 'on' : ''}" data-usd="${v}">$ ${v}</button>`).join('')}<button class="${[50, 100, 200].includes(cambioUsd) ? '' : 'on'}" data-usd="">${[50, 100, 200].includes(cambioUsd) ? esc(tr('Outro')) : '$ ' + cambioUsd}</button></span>
-      <span class="ui2-dois" style="margin:0"><button class="btn" data-t="comprar" ${pode && !(cambioOnde === 'banco' && c.limite_banco <= 0) ? '' : 'disabled'}>${esc(tr('Comprar'))} · ${fmtMt(Math.round(cambioUsd * compra))}</button><button class="btn ghost" data-t="vender" ${pode ? '' : 'disabled'}>${esc(tr('Vender'))} · ${fmtMt(Math.round(cambioUsd * venda))}</button></span></div>
-    <p class="m">${esc(tr('O metical pode desvalorizar: guardar em dólares protege-te. O banco BCI ou Millennium tem o melhor câmbio, mas só vende 200 $ por dia e só ao balcão, na Baixa. Os cambistas informais vendem quanto quiseres, mais caro — às vezes com notas falsas.'))}</p>`;
+      <span class="ui2-dois" style="margin:0"><button class="btn" data-t="comprar" ${pode ? '' : 'disabled'}>${esc(tr('Comprar'))} · ${fmtMt(Math.round(cambioUsd * compra))}</button><button class="btn ghost" data-t="vender" ${pode ? '' : 'disabled'}>${esc(tr('Vender'))} · ${fmtMt(Math.round(cambioUsd * venda))}</button></span></div>
+    <p class="m">${esc(tr('O metical pode desvalorizar: guardar em dólares protege-te. O banco BCI ou Millennium tem o melhor câmbio, mas só vende até 200 $ de cada vez e só ao balcão, na Baixa. Os cambistas informais vendem quanto quiseres, mais caro — às vezes com notas falsas.'))}</p>`;
   body.querySelectorAll('[data-co]').forEach(b => b.onclick = () => { cambioOnde = b.dataset.co; ui2Dolares(body, c); });
   body.querySelectorAll('[data-usd]').forEach(b => b.onclick = () => {
     if (b.dataset.usd) { cambioUsd = +b.dataset.usd; return ui2Dolares(body, c); }
@@ -639,12 +632,12 @@ function ui2Dolares(body, c) {
 }
 
 /* ---------- 💸 Transferir: para quem, quanto, e um botão que diz tudo ---------- */
-let kumbuPara = '', kumbuVal = 5000;
+let kumbuPara = '', kumbuVal = 500;
 async function ui2Kumbu(body, extra, nomes, recentes) {
   if (extra) kumbuPara = extra;
-  ui2Pilula(body, tr('Tens {0}').replace('{0}', ui2CurtoMt(J.kumbu)));
   const desenhar = () => {
     const ok = kumbuPara.trim() && kumbuVal >= 1 && kumbuVal <= J.kumbu;
+    body.querySelector('#kvVal').innerHTML = `<b>${(kumbuVal || 0).toLocaleString('pt-PT')}</b><span>MT</span>`;
     body.querySelector('#ui2Env').textContent = kumbuPara.trim() ? tr('Enviar {0} a {1}').replace('{0}', fmtMt(kumbuVal || 0)).replace('{1}', kumbuPara.trim()) : tr('Escolhe para quem');
     body.querySelector('#ui2Env').disabled = !ok;
     body.querySelector('#ui2Fica').textContent = kumbuVal > J.kumbu ? tr('Não tens tanto kumbu') : tr('Ficas com {0}').replace('{0}', fmtMt(J.kumbu - (kumbuVal || 0)));
@@ -654,20 +647,24 @@ async function ui2Kumbu(body, extra, nomes, recentes) {
   body.innerHTML = `<p class="ui2-q">${esc(tr('Para quem?'))}</p>
     ${nomes.length ? `<div class="ui2-fila ui2-kfila">${nomes.slice(0, 8).map(n => `<button type="button" data-kn="${esc(n)}"><span class="ui2-av"><b>${esc(n.slice(0, 2).toUpperCase())}</b></span><span data-sem-traducao>${esc(n)}</span></button>`).join('')}</div>` : ''}
     <label class="ui2-busca">${icone('procurar', 18)}<input id="ui2Para" maxlength="16" autocomplete="off" placeholder="${esc(tr('Nome do jogador'))}" aria-label="${esc(tr('Nome do jogador'))}" value="${esc(kumbuPara)}"></label>
-    <p class="ui2-q" style="margin-top:14px">${esc(tr('Quanto?'))}</p>
-    <label class="ui2-valor"><input id="ui2Val" type="number" min="1" step="1" inputmode="numeric" value="${kumbuVal}" aria-label="${esc(tr('Quanto?'))}"><span>MT</span></label><small class="ui2-fica" id="ui2Fica"></small>
-    <div class="ui2-qts">${[1000, 5000, 10000, 50000].map(v => `<button type="button" data-kv="${v}">${v.toLocaleString('pt-PT')}</button>`).join('')}</div>
+    <div class="kp-valor" id="kvVal" aria-live="polite"></div><small class="ui2-fica kp-fica" id="ui2Fica"></small>
+    <div class="ui2-qts kp-chips">${[100, 500, 1000, 5000].map(v => `<button type="button" data-kv="${v}">${v.toLocaleString('pt-PT')}</button>`).join('')}</div>
+    <div class="kp-teclas">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0', '⌫'].map(k => `<button type="button" data-kp="${k}" aria-label="${k === '⌫' ? esc(tr('Apagar')) : k}">${k}</button>`).join('')}</div>
     <button class="btn full ui2-grande" id="ui2Env" style="justify-content:center"></button>
     <small class="ui2-fica">${esc(tr('Chega na hora, sem taxas.'))}</small>`;
-  const ip = body.querySelector('#ui2Para'), iv = body.querySelector('#ui2Val');
+  const ip = body.querySelector('#ui2Para');
   ip.oninput = () => { kumbuPara = ip.value; desenhar(); };
-  iv.oninput = () => { kumbuVal = parseInt(iv.value, 10) || 0; desenhar(); };
   body.querySelectorAll('[data-kn]').forEach(b => b.onclick = () => { kumbuPara = ip.value = b.dataset.kn; desenhar(); });
-  body.querySelectorAll('[data-kv]').forEach(b => b.onclick = () => { kumbuVal = +b.dataset.kv; iv.value = kumbuVal; desenhar(); });
+  body.querySelectorAll('[data-kv]').forEach(b => b.onclick = () => { kumbuVal = +b.dataset.kv; desenhar(); });
+  body.querySelectorAll('[data-kp]').forEach(b => b.onclick = () => {
+    const k = b.dataset.kp;
+    kumbuVal = k === '⌫' ? Math.floor((kumbuVal || 0) / 10) : Math.min(999999999, parseInt(String(kumbuVal || '') + k, 10) || 0);
+    desenhar();
+  });
   body.querySelector('#ui2Env').onclick = async e => {
     const nome = kumbuPara.trim(); e.target.disabled = true;
     const r = await acao('enviar_kumbu', { p_nome: nome, p_valor: kumbuVal });
-    if (r) { ls.set('vel_env_' + uid, [nome, ...recentes.filter(x => x.toLowerCase() !== nome.toLowerCase())].slice(0, 5)); kumbuPara = ''; renderKumbu(body); } else desenhar();
+    if (r) { ls.set('vel_env_' + uid, [nome, ...recentes.filter(x => x.toLowerCase() !== nome.toLowerCase())].slice(0, 5)); kumbuPara = ''; kumbuVal = 500; renderKumbu(body); } else desenhar();
   };
   desenhar();
 }
@@ -677,7 +674,6 @@ let ouroSec = null;
 function ui2Ouro(body) {
   if (Date.now() - (ui2Ouro.t || 0) > 60000) ouroSec = null;
   ui2Ouro.t = Date.now();
-  ui2Pilula(body, tr('{0} Ouro').replace('{0}', (J.ouro || 0).toLocaleString('pt-PT')));
   // partes do ecrã antigo, pela ordem dos títulos (.sec)
   // cada parte = um título (.sec) e o que vem a seguir; a chave sai do que lá está dentro (não do texto, que pode estar traduzido)
   const filhos = [...body.children], grupos = [[]];
@@ -695,17 +691,18 @@ function ui2Ouro(body) {
   const precoMin = l => l.length ? Math.min(...l) : 0;
   const pVip = precoMin([...(typeof VANTAGENS !== 'undefined' ? VANTAGENS.map(v => +v[1]) : []), ...(typeof PASSES_DIA !== 'undefined' ? PASSES_DIA.map(v => +v[1]) : [])]);
   const pExt = precoMin([...D.itens.filter(i => i.preco_ouro != null).map(i => i.preco_ouro), ...D.moveis.filter(m => m.preco_ouro != null).map(m => m.preco_ouro)]);
+  const ouroT = (k, ic, cor, nome, sub, preco) => `<button type="button" class="ouro-t" data-os="${k}">${defIc(ic, cor)}<b>${esc(nome)}</b><small>${esc(sub)}</small><em>${preco}</em></button>`;
   const casa = document.createElement('div');
-  casa.innerHTML = `<div class="ui2-estado ui2-ourocard"><span class="ui2-ic">🪙</span><div><b style="font-size:24px;color:var(--gold)">${esc(tr('{0} Ouro').replace('{0}', (J.ouro || 0).toLocaleString('pt-PT')))}</b><small>${esc(tr('É teu para sempre, mesmo se a personagem morrer'))}</small></div></div>
+  casa.innerHTML = `<div class="ui2-estado ui2-ourocard"><span class="ui2-ic">${icone('ouro', 26)}</span><div><b style="font-size:24px;color:var(--gold)">${esc(tr('{0} Ouro').replace('{0}', (J.ouro || 0).toLocaleString('pt-PT')))}</b><small>${esc(tr('É teu para sempre, mesmo se a personagem morrer'))}</small></div></div>
     <button class="btn full ui2-grande" data-os="comprar">${esc(tr('Comprar Ouro'))}<span>${esc(tr('Ver pacotes'))} ›</span></button>
     <p class="ui2-q">${esc(tr('O que queres com o teu Ouro?'))}</p>
-    <div class="dest-grelha">
-      ${ui2Card('data-os="vip"', '', '💎', '#ffcb00', tr('Passes'), tr('Proteção, salário +10% e mais'), pVip ? `${esc(tr('desde'))} ${pVip} ›` : '›')}
-      ${ui2Card('data-os="casas"', 'img/bairros/ilha.webp', '🏙️', '', tr('Casas VIP'), tr('Penthouse e Costa do Sol'), `${esc(tr('desde'))} 5.000 ›`)}
-      ${ui2Card('data-os="extras"', '', '🦜', '#8fa8ff', tr('Móveis, animais e carros'), tr('Piano, trono, papagaio…'), pExt ? `${esc(tr('desde'))} ${pExt} ›` : '›')}
-      ${ui2Card('data-os="protecao"', '', '🛡️', '#4cc38a', tr('Proteção'), tr('Contra roubos'), esc(tr('Ver')) + ' ›')}
+    <div class="ouro-grelha">
+      ${ouroT('vip', 'coroa', '#e0a800', tr('Passes'), tr('Proteção, salário +10% e mais'), pVip ? `${esc(tr('desde'))} ${pVip} ›` : '›')}
+      ${ouroT('casas', 'casa', '#3fcf9f', tr('Casas VIP'), tr('Penthouse e Costa do Sol'), `${esc(tr('desde'))} 5.000 ›`)}
+      ${ouroT('extras', 'sofa', '#8a7bff', tr('Móveis, animais e carros'), tr('Piano, trono, papagaio…'), pExt ? `${esc(tr('desde'))} ${pExt} ›` : '›')}
+      ${ouroT('protecao', 'admin', '#e5484d', tr('Proteção'), tr('Contra roubos'), esc(tr('Ver')) + ' ›')}
     </div>
-    <div class="ui2-eu" id="ui2PagarOuro" style="cursor:pointer"><span class="t"><b>${esc(tr('Pagar compras com Ouro'))}</b><small>${esc(tr('1 Ouro = 100 MT nas lojas'))}</small></span><span class="ui2-sw${pagarComOuro() ? ' on' : ''}" role="switch" aria-checked="${pagarComOuro()}"><i></i></span></div>`;
+    <div class="ui2-eu" id="ui2PagarOuro" style="cursor:pointer"><span class="t"><b>${esc(tr('Pagar compras com Ouro'))}</b><small>${esc(tr('1 Ouro = 100 MT nas lojas'))}</small></span><span class="def-sw" role="switch" aria-checked="${pagarComOuro()}"><input type="checkbox" tabindex="-1" style="pointer-events:none" ${pagarComOuro() ? 'checked' : ''}><i></i></span></div>`;
   body.prepend(casa);
   casa.querySelectorAll('[data-os]').forEach(b => b.onclick = () => {
     if (b.dataset.os === 'casas') { const el = sheet(`<h3>${esc(tr('Casas VIP'))}</h3><p class="m">${esc(tr('A Penthouse VIP fica na Marginal, no Bairro Central. A vivenda VIP fica na Costa do Sol. Vai lá e toca no prédio para comprar com Ouro.'))}</p><button class="btn full" data-ir-paragem>${esc(tr('Ir à paragem'))}</button>`); el.querySelector('[data-ir-paragem]').onclick = () => { fecharSheets(); irParaParagem(); }; return; }

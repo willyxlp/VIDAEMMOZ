@@ -965,3 +965,28 @@ html[data-tema="b"] #telefone .ap-fone { background: rgba(20, 32, 43, .05); box-
 #telefone .def-sw input:checked + i::after { background: var(--tel-on, #141012); }
 #telefone .def-sw i::after { box-shadow: 0 0 0 1px rgba(0, 0, 0, .25), 0 1px 3px rgba(0, 0, 0, .35); }
 .aj .aj-agora > span svg { width: 24px; height: 24px; color: var(--tel-acc, var(--accent, #2fd6c0)); stroke: currentColor; fill: none; }
+
+/* ===== Carteira (redesenho) ===== */
+#telefone .def-go { opacity: .5; font-size: 20px; }
+#telefone .def-row:disabled { opacity: .5; cursor: default; }
+#telefone .cw-op .t b { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+#telefone .cw-taxa { font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+#telefone .cw-usd b { font-size: 30px; }
+#telefone .kp-valor { display: flex; align-items: baseline; justify-content: center; gap: 8px; margin: 14px 0 2px; }
+#telefone .kp-valor b { font-size: 42px; font-weight: 700; letter-spacing: -.02em; }
+#telefone .kp-valor span { font-size: 18px; opacity: .6; font-weight: 600; }
+#telefone .kp-fica { display: block; text-align: center; margin-bottom: 8px; }
+#telefone .kp-chips { justify-content: center; }
+#telefone .kp-teclas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+#telefone .kp-teclas button { height: 48px; border: 0; border-radius: 14px; background: rgba(255, 255, 255, .09); color: inherit; font: inherit; font-size: 21px; font-weight: 600; cursor: pointer; }
+#telefone .kp-teclas button:active { background: color-mix(in srgb, var(--tel-acc, #2fd6c0) 35%, transparent); }
+html[data-tema="b"] #telefone .kp-teclas button { background: rgba(20, 32, 43, .08); }
+#telefone[data-fone="1"] .kp-teclas button { height: 42px; }
+#telefone .ouro-grelha { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#telefone .ouro-t { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 13px; text-align: left; color: inherit; font: inherit; border: 0; border-radius: 16px; cursor: pointer; background: rgba(255, 255, 255, .07); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .12); }
+html[data-tema="b"] #telefone .ouro-t { background: rgba(20, 32, 43, .05); box-shadow: inset 0 0 0 .5px rgba(20, 32, 43, .12); }
+#telefone .ouro-t .def-ic { width: 38px; height: 38px; margin-bottom: 8px; }
+#telefone .ouro-t b { font-size: 14.5px; font-weight: 650; line-height: 1.2; }
+#telefone .ouro-t small { font-size: 11.5px; opacity: .65; line-height: 1.3; }
+#telefone .ouro-t em { font-style: normal; font-size: 12px; font-weight: 700; margin-top: 6px; color: var(--tel-acc, #2fd6c0); }
+#telefone .ui2-ourocard .ui2-ic svg { stroke: currentColor; fill: none; }

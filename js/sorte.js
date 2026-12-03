@@ -10,6 +10,7 @@ async function renderDolares(body) {
   body.innerHTML = '<div class="empty">A carregar…</div>';
   const { data: c, error } = await sb.rpc('cambio_hoje');
   if (error) { body.innerHTML = '<div class="empty">Esta parte ainda está a ser instalada no servidor. Tenta mais tarde!</div>'; return; }
+  if (c && c.USD && c.banco_compra == null) { const u = c.USD; Object.assign(c, { oficial: +u.compra, banco_compra: +u.venda, banco_venda: +u.compra, kinguila_compra: +(u.venda * 1.03).toFixed(2), kinguila_venda: +u.compra, limite_banco: 200 }); }   // o servidor devolve USD/EUR/ZAR: adapta ao ecrã
   const h = c.historico || [], ini = h[0]?.oficial, fim = h[h.length - 1]?.oficial;
   const varia = ini ? ((fim / ini - 1) * 100) : 0;
   if (typeof ui2 === 'function' && ui2()) return ui2Dolares(body, c);   // 8 nov: redesenho (teste)
