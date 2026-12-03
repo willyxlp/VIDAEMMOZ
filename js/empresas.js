@@ -33,6 +33,7 @@ const TIPOS_EMP = {
 /* ---------- carreira (📱 → Perfil) ---------- */
 let minhaEmpresaTrab = null;
 let empAcabada = null;   // 9 nov: o negócio que acabaste de abrir (para o convite «Entrar»)
+const COR_TIPO = { cantina: '#fb923c', salao: '#ff6fb1', loja: '#4ade80', candongueiros: '#facc15', discoteca: '#c08cff', construtora: '#f97316', importadora: '#4aa8ff', petrolifera: '#64748b', porto: '#2dd4bf', telecom: '#22d3ee' };
 const TY_ENTRAR = { cantina: 'Entrar na cantina', discoteca: 'Entrar na discoteca', salao: 'Entrar no salão', loja: 'Entrar na loja' };
 function blocoCarreira() {
   if (J.cargo_nivel == null) return '';
@@ -100,23 +101,23 @@ const custoCampanha = (e, k) => Math.max(1000, Math.floor(diaNormalEmp(e) * CAMP
 function blocoMelhorias(e, todas = []) {
   const camp = e.marketing_ate && e.marketing_ate >= new Date(Date.now() + 3600e3).toISOString().slice(0, 10) ? CAMPANHAS[e.marketing] : null;
   return `<div class="chips" style="margin-top:8px">${e.gerente ? '<span class="chip">👔 Gerente</span>' : ''}${e.gerador ? '<span class="chip">🔌 Gerador</span>' : ''}${e.seguranca ? '<span class="chip">💂 Segurança</span>' : ''}${e.cao ? '<span class="chip">🐕 Cão</span>' : ''}${e.cameras ? '<span class="chip">📹 Câmaras</span>' : ''}<span class="chip">${PRECO_EMP[e.preco || 'justo'][0]}</span>${camp ? `<span class="chip">📣 ${tr(camp[1])} · ${tr('até')} <span data-sem-traducao>${e.marketing_ate.slice(8, 10)}/${e.marketing_ate.slice(5, 7)}</span></span>` : ''}</div>
-    <div class="grelha">
+    <div class="grelha g-m">
       <button data-m="${e.gerente ? 'sem_gerente' : 'gerente'}"><span class="e">👔</span><span>${e.gerente ? 'Despedir o gerente' : 'Contratar gerente'}<small style="display:block;font-weight:600;color:var(--dim);font-size:11px">${e.gerente ? '' : tr('15% das vendas da semana')}</small></span></button>
       ${e.gerador ? '' : `<button data-m="gerador"><span class="e">🔌</span><span>Comprar gerador<small style="display:block;font-weight:600;color:var(--dim);font-size:11px" data-sem-traducao>${fmtMt(custoGerador(e))}</small></span></button>`}
       <button data-m="preco"><span class="e">🏷️</span><span>Mudar os preços</span></button>
       ${camp ? '' : `<button data-m="marketing"><span class="e">📣</span><span>Fazer publicidade</span></button>`}
     </div>
-    <div class="sub2" style="margin-top:12px">Contra assaltos</div>
-    <small style="display:block;color:var(--muted);font-size:12px">Os ladrões só aparecem a quem já tem 50 milhões de MT ou mais.</small>
-    <div class="grelha">
+    <div class="sub2 sc-a" style="margin-top:12px">Contra assaltos</div>
+    <details class="em-info"><summary>${icone('ajuda', 14)} ${esc(tr('Quando aparecem os ladrões?'))}</summary><small>${esc(tr('Os ladrões só aparecem a quem já tem 50 milhões de MT ou mais.'))}</small></details>
+    <div class="grelha g-a">
       <button data-m="${e.seguranca ? 'sem_seguranca' : 'seguranca'}"><span class="e">💂</span><span>${e.seguranca ? 'Dispensar o segurança' : 'Contratar segurança'}<small style="display:block;font-weight:600;color:var(--dim);font-size:11px">${e.seguranca ? '' : tr('3% das vendas da semana')}</small></span></button>
       ${e.cao ? '' : `<button data-m="cao"><span class="e">🐕</span><span>Cão de guarda<small style="display:block;font-weight:600;color:var(--dim);font-size:11px" data-sem-traducao>${fmtMt(2100)}</small></span></button>`}
       ${e.cameras ? '' : `<button data-m="cameras"><span class="e">📹</span><span>Câmaras<small style="display:block;font-weight:600;color:var(--dim);font-size:11px" data-sem-traducao>${fmtMt(custoCameras(e))}</small></span></button>`}
     </div>
     ${e.matriz ? '' : (() => { const fil = todas.filter(x => x.matriz === e.id), aqui = [e, ...fil].some(x => x.bairro === J.bairro);
-      return `<div class="sub2" style="margin-top:12px">Filiais <span data-sem-traducao>${fil.length}/4</span></div><div id="filPronto"></div>
+      return `<div class="sub2 sc-f" style="margin-top:12px">Filiais <span data-sem-traducao>${fil.length}/4</span></div><div id="filPronto"></div>
       ${fil.length ? `<small style="display:block;color:var(--muted);font-size:12px" data-sem-traducao>${fil.map(x => esc(bairro(x.bairro)?.nome || x.bairro)).join(' · ')}</small>` : ''}
-      ${fil.length < 4 ? `<div class="grelha"><button data-m="filial" ${aqui ? 'disabled' : ''}><span class="e">🏪</span><span>${aqui ? tr('Vai a outro bairro para abrir uma filial') : `${tr('Abrir filial em')} ${esc(bairro(J.bairro)?.nome || '')}`}<small style="display:block;font-weight:600;color:var(--dim);font-size:11px" data-sem-traducao>${fmtMt((TIPOS_EMP[e.tipo]?.custo || 0) + 1800)}</small></span></button></div>` : ''}`; })()}`;
+      ${fil.length < 4 ? `<div class="grelha g-f"><button data-m="filial" ${aqui ? 'disabled' : ''}><span class="e">🏪</span><span>${aqui ? tr('Vai a outro bairro para abrir uma filial') : `${tr('Abrir filial em')} ${esc(bairro(J.bairro)?.nome || '')}`}<small style="display:block;font-weight:600;color:var(--dim);font-size:11px" data-sem-traducao>${fmtMt((TIPOS_EMP[e.tipo]?.custo || 0) + 1800)}</small></span></button></div>` : ''}`; })()}`;
 }
 // 9 nov (dono: «Let's do 1»): antes de levantar, mostra o IRPC — o que é capital teu (sem imposto), o lucro, o imposto e o que recebes
 // cartões de dicas com setas (‹ ›) e deslizar — um ponto de cada vez
@@ -254,30 +255,35 @@ async function renderEmpresas(body) {
       return `<div class="rel" data-e="${e.id}"><div class="lbl"><span>${t.e} ${esc(e.nome)}${e.matriz ? ` <small style="color:var(--dim)">· ${tr('filial')}</small>` : ''}</span><span style="color:var(--dim);font-weight:600">${TAM_EMP[e.tamanho] || TAM_EMP.quiosque} · 📍 ${esc(bairro(e.bairro)?.nome || '')}</span></div>
         ${espera ? `<p class="m" style="margin:6px 0 0">📄 À espera da licença…</p>` : ''}
         ${tycoonTem(e.tipo) ? `<button type="button" class="btn full ty-entrar" data-g="tycoon"><span>🎮 ${tr(TY_ENTRAR[e.tipo] || 'Entrar e gerir')}</span><small>${tr('Serve os clientes tu mesmo/a: a caixa e a barra das filiais enchem mais depressa.')}</small></button>` : ''}
-        <div class="lbl" style="margin-top:8px"><span>💼 Caixa</span><span class="price" style="color:${e.caixa < 0 ? 'var(--red)' : 'var(--gold)'}">${fmtMt(e.caixa)}</span></div>
+        <div class="lbl em-caixa"><span>💼 Caixa</span><span class="price" style="color:${e.caixa < 0 ? 'var(--red)' : 'var(--gold)'}">${fmtMt(e.caixa)}</span></div>
         ${e.ultimo_dia ? `<small style="display:block;color:var(--muted);font-size:12px"><span>Último fecho (18:00)</span>: <span data-sem-traducao>${fmtMt(e.ultimas_vendas || 0)}</span> · <span>${esc(e.ultima_nota || '')}</span></small>` : `<small style="display:block;color:var(--muted);font-size:12px">As primeiras vendas entram hoje às 18:00.</small>`}
         <div class="contasEmp" data-contas="${e.id}"></div>
         <div class="chips" style="margin-top:8px"><span class="chip">👥 Equipa completa: tu + ${e.staff} ajudante${e.staff === 1 ? '' : 's'}${reais.length ? ` + ${reais.length} jogador${reais.length === 1 ? '' : 'es'}` : ''}</span><span class="chip">⭐ Fama ${e.reputacao}</span>${e.sonegar ? `<span class="chip">🤫 A fugir aos impostos</span>` : ''}${e.vaga_salario ? `<span class="chip">📢 Vaga: ${fmtMt(e.vaga_salario)}/turno</span>` : ''}</div>
         ${reais.length ? `<div class="list" style="margin-top:8px">${reais.map(f => `<div class="row"><span class="e">🧑</span><div class="t"><b>${esc(nomes[f.jogador_id] || '?')}</b><small>${fmtMt(f.salario)}/turno · ${f.turnos} turnos</small></div><button class="btn sm ghost" data-desp="${f.jogador_id}">Despedir</button></div>`).join('')}</div>` : ''}
-        <div class="sub2" style="margin-top:12px">Melhorias</div>${blocoMelhorias(e, minhas)}
-        <div class="sub2" style="margin-top:12px">Gerir</div>
-        <div class="grelha">
+        <div class="sub2 sc-m" style="margin-top:12px">Melhorias</div>${blocoMelhorias(e, minhas)}
+        <div class="sub2 sc-g" style="margin-top:12px">Gerir</div>
+        <div class="grelha g-g">
           ${e.bairro === J.bairro && !espera ? `<button data-g="trabalhar"><span class="e">💪</span><span>Trabalhar aqui</span></button>` : ''}
           <button data-g="injetar"><span class="e">💼</span><span>Pôr dinheiro</span></button>
           <button data-g="levantar"><span class="e">💵</span><span>Levantar lucro</span></button>
           <button data-g="vaga"><span class="e">📢</span><span>${e.vaga_salario ? 'Mudar o salário da vaga' : 'Abrir vaga a jogadores'}</span></button>
           ${e.vaga_salario ? `<button data-g="fecharvaga"><span class="e">✋</span><span>Fechar a vaga</span></button>` : ''}
           ${e.tamanho !== 'plaza' ? `<button data-g="expandir"><span class="e">📈</span><span>${e.tamanho === 'loja' ? 'Crescer para plaza' : 'Crescer para loja'} · ${fmtMt(Math.floor((t.custo || 0) * (e.tamanho === 'loja' ? 5 : 2) * 1.6))}</span></button>` : ''}
-          ${e.sonegar === undefined ? '' : e.sonegar ? `<button data-g="impostos"><span class="e">🧾</span><span>Voltar a pagar impostos</span></button>` : `<button data-g="impostos" class="perigo"><span class="e">🤫</span><span>Fugir aos impostos</span></button>`}
+          ${e.sonegar ? `<button data-g="impostos"><span class="e">🧾</span><span>Voltar a pagar impostos</span></button>` : ''}
+        </div>
+        <details class="em-risco"><summary>${icone('aviso', 15)} ${esc(tr('Zona de risco'))}</summary><div class="grelha g-r">
+          ${e.sonegar === undefined || e.sonegar ? '' : `<button data-g="impostos" class="perigo"><span class="e">🤫</span><span>Fugir aos impostos</span></button>`}
           <button data-g="fechar" class="perigo"><span class="e">🔒</span><span>Fechar o negócio</span></button>
-        </div></div>`;
+        </div></details></div>`;
     }).join('')}
     ${`<div class="sub2">Abrir um negócio em ${esc(bairro(J.bairro)?.nome || '')}</div>${extra ? `<p class="m">🪙 <span>Já tens 3 negócios: este custa também</span> <b data-sem-traducao>${OURO_EMP_EXTRA}</b> <span>Ouro.</span> <span data-sem-traducao>(${J.ouro || 0} 🪙)</span></p>` : ''}
-    <form id="fEmp"><label>Tipo</label><select class="inp" id="eTipo">${Object.entries(TIPOS_EMP).map(([k, t]) => { const falta = t.pede && !minhas.some(m => m.tipo === t.pede && !m.falida);
-      return `<option value="${k}" ${falta ? 'disabled' : ''}>${t.e} ${t.nome} · ${fmtMt(t.custo)}${falta ? ` · ${tr('precisa de')} ${tr(TIPOS_EMP[t.pede].nome)}` : ''}</option>`; }).join('')}</select>
+    <form id="fEmp"><label>Tipo</label>
+      <input type="hidden" id="eTipo" value="${Object.entries(TIPOS_EMP).find(([, t]) => !(t.pede && !minhas.some(m => m.tipo === t.pede && !m.falida)))?.[0] || 'cantina'}">
+      <div class="em-tipos">${Object.entries(TIPOS_EMP).map(([k, t], i) => { const falta = t.pede && !minhas.some(m => m.tipo === t.pede && !m.falida), sel = !falta && Object.entries(TIPOS_EMP).findIndex(([, x]) => !(x.pede && !minhas.some(m => m.tipo === x.pede && !m.falida))) === i;
+        return `<button type="button" class="em-tipo${sel ? ' sel' : ''}" data-tipo="${k}" style="--c:${COR_TIPO[k] || '#8b5cf6'}" ${falta ? 'disabled' : ''}><span class="lj-ic">${icone(icDoEmoji(t.e) || 'empresas', 20)}</span><span class="t"><b>${esc(tr(t.nome))}</b><small>${falta ? `${icone('cadeado', 11)} ${tr('precisa de')} ${esc(tr(TIPOS_EMP[t.pede].nome))}` : fmtMt(t.custo)}</small></span></button>`; }).join('')}</div>
       <label>Nome</label><input class="inp" id="eNome" maxlength="40" required placeholder="ex: Cantina da Mãe Rosa">
-      <label class="maior"><input type="checkbox" id="eGasosa"> Gasosa de 3.600 MT: licença na hora (25% de risco de multa)</label>
-      <small style="display:block;color:var(--dim);font-size:12px;margin-top:6px">+2.100 MT de licença (demora 2 horas). Ajudantes incluídos.</small>
+      <label class="em-gasosa"><input type="checkbox" id="eGasosa"><i class="em-sw"></i><span class="t"><b>Gasosa · 3.600 MT</b><small>Licença na hora, com 25% de risco de multa. Sem gasosa, a licença custa 2.100 MT e demora 2 horas.</small></span></label>
+      <div class="em-resumo" id="emResumo"></div>
       <button class="btn full" type="submit">Abrir</button>${minhas.length ? '' : `<p class="m credito-dica">🏦 ${tr('Sem dinheiro? O banco empresta para o teu 1.º negócio.')}</p>`}</form>`}
     <div class="sub2">Negócios de Maputo <small style="color:var(--dim);font-weight:600" data-sem-traducao>(${outras.length})</small></div>
     ${outras.length ? `<input class="inp" id="empBusca" type="search" autocomplete="off" placeholder="${esc(tr('Pesquisar por nome, tipo, dono ou bairro'))}" style="margin-bottom:6px">
@@ -285,7 +291,7 @@ async function renderEmpresas(body) {
     <div class="list" id="empOutras">${outras.length ? '' : '<div class="empty">Ainda ninguém abriu um negócio. Sê o primeiro!</div>'}</div>`;
   // 6 nov (jogadores: «coloca só uma aba de pesquisa nas empresas por favor»): 981 negócios numa lista → pesquisa + filtros + 40 de cada vez
   const linhaOutra = e => { const t = TIPOS_EMP[e.tipo] || {}; const cheio = nStaff(e.id) >= e.nivel * 2 - 1;
-      return `<div class="row"><span class="e">${t.e}</span><div class="t"><b>${esc(e.nome)}</b><small>${t.nome} de ${esc(nomes[e.dono] || '?')} · 📍 ${esc(bairro(e.bairro)?.nome || '')}</small>${e.vaga_salario && !cheio ? `<small>📢 Contrata: ${fmtMt(e.vaga_salario)} por turno${(t.req || [0, 0])[0] || (t.req || [0, 0])[1] ? ` · ${esc(tr('pede estudo {0} e reputação {1}').replace('{0}', t.req[0]).replace('{1}', t.req[1]))}` : ''}</small>` : ''}</div>
+      return `<div class="row em-lin" style="--c:${COR_TIPO[e.tipo] || '#8b5cf6'}"><span class="e">${t.e}</span><div class="t"><b>${esc(e.nome)}</b><small>${t.nome} de ${esc(nomes[e.dono] || '?')} · 📍 ${esc(bairro(e.bairro)?.nome || '')}</small>${e.vaga_salario && !cheio ? `<small>📢 Contrata: ${fmtMt(e.vaga_salario)} por turno${(t.req || [0, 0])[0] || (t.req || [0, 0])[1] ? ` · ${esc(tr('pede estudo {0} e reputação {1}').replace('{0}', t.req[0]).replace('{1}', t.req[1]))}` : ''}</small>` : ''}</div>
         ${e.vaga_salario && !cheio && J.empresa_id !== e.id ? `<button class="btn sm ${J.estudo >= (t.req || [0, 0])[0] && J.reputacao >= (t.req || [0, 0])[1] ? '' : 'ghost'}" data-cand="${e.id}">Candidatar</button>` : J.empresa_id === e.id ? '<span class="price">Trabalhas aqui</span>' : ''}</div>`;
   };
   const semAcento = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -347,6 +353,13 @@ async function renderEmpresas(body) {
     g('fechar')?.addEventListener('click', () => confirmar(`Fechar ${esc(e.nome)}?`, `Recebes a caixa e 30% do que investiste. Os funcionários ficam sem trabalho.`, 'Fechar', () => gerir('fechar')));
     el.querySelectorAll('[data-desp]').forEach(b => b.onclick = () => confirmar('Despedir?', 'Fica sem trabalho e recebe a notícia.', 'Despedir', async () => { if (await acao('despedir', { p_jogador: b.dataset.desp })) depois(); }));
   }
+  const resumoEmp = () => {
+    const el = body.querySelector('#emResumo'); if (!el) return;
+    const t = TIPOS_EMP[body.querySelector('#eTipo').value], gas = body.querySelector('#eGasosa').checked;
+    el.innerHTML = `<span class="ou-tag">${esc(tr(t.nome))} · ${fmtMt(t.custo)}</span><span class="ou-tag">${tr(gas ? 'Gasosa' : 'Licença')} · ${fmtMt(gas ? 3600 : 2100)}</span>${extra ? `<span class="ou-tag" style="color:var(--gold)">+ ${OURO_EMP_EXTRA} Ouro</span>` : ''}<small class="m">${esc(tr('O total aparece no passo seguinte, antes de confirmares.'))}</small>`;
+  };
+  body.querySelectorAll('.em-tipo').forEach(b => b.onclick = () => { body.querySelector('#eTipo').value = b.dataset.tipo; body.querySelectorAll('.em-tipo').forEach(x => x.classList.toggle('sel', x === b)); resumoEmp(); });
+  body.querySelector('#eGasosa')?.addEventListener('change', resumoEmp); resumoEmp();
   body.querySelector('#fEmp')?.addEventListener('submit', e => {
     e.preventDefault();
     const tipo = body.querySelector('#eTipo').value, nome = body.querySelector('#eNome').value, gas = body.querySelector('#eGasosa').checked, t = TIPOS_EMP[tipo];

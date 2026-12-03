@@ -692,7 +692,6 @@ let empSec = null;
 function ui2Empresas(body, minhas, nOutras) {
   if (Date.now() - (ui2Empresas.t || 0) > 60000) empSec = null;   // volta ao princípio se a app foi aberta de novo
   ui2Empresas.t = Date.now();
-  ui2Pilula(body, minhas.length ? tr(minhas.length === 1 ? '1 negócio' : '{0} negócios').replace('{0}', minhas.length) : '');
   const filhos = [...body.children], form = body.querySelector('#fEmp');
   const iForm = filhos.indexOf(form), iAbrir = filhos.findIndex((el, i) => i < iForm && el.classList.contains('sub2') && filhos.slice(i + 1, iForm).every(x => !x.classList.contains('sub2')));
   const iLista = filhos.findIndex((el, i) => i > iForm && el.classList.contains('sub2'));
@@ -709,9 +708,9 @@ function ui2Empresas(body, minhas, nOutras) {
   rels.forEach(el => el.hidden = true); filhos.slice(iAbrir < 0 ? iForm : iAbrir, iForm + 1).forEach(el => el.hidden = true);
   const T = id => TIPOS_EMP[id] || {};
   const casa = document.createElement('div');
-  casa.innerHTML = `${minhas.length ? `<div class="ui2-rot" style="margin-top:0">${esc(tr('Os teus negócios'))}</div><div class="dest-grelha">${minhas.map(e => { const espera = new Date(e.licenca_ate) > new Date();
+  casa.innerHTML = `${minhas.length ? `<div class="ui2-rot" style="margin-top:0">${esc(tr('Os teus negócios'))} <span class="ou-tag">${tr(minhas.length === 1 ? '1 negócio' : '{0} negócios').replace('{0}', minhas.length)}</span></div><div class="dest-grelha">${minhas.map(e => { const espera = new Date(e.licenca_ate) > new Date();
       return `<button class="row dest-card ui2-c4" data-emp="${e.id}"><div class="dest-foto"><img src="img/bairros/${esc(e.bairro)}.webp" alt="" loading="lazy" draggable="false">${typeof tycoonTem === 'function' && tycoonTem(e.tipo) ? `<span class="ui2-jogar" role="button" tabindex="0" data-tyemp="${e.id}">🎮 ${esc(tr('Jogar'))}</span>` : ''}<i class="ui2-selo${espera ? ' ouro' : ''}">${esc(espera ? tr('À espera da licença') : (TAM_EMP[e.tamanho] || TAM_EMP.quiosque).replace(/^\S+\s/, ''))}</i></div>
-        <div class="t"><b>${T(e.tipo).e || ''} ${esc(e.nome)}</b><small>${e.ultimo_dia ? esc(tr('Último fecho: {0}').replace('{0}', fmtMt(e.ultimas_vendas || 0))) : esc(tr('Primeiras vendas às 18:00'))}</small></div>
+        <div class="t"><b>${T(e.tipo).e || ''} ${esc(e.nome)}</b><small>${e.ultimo_dia ? esc(tr('Último fecho: {0}').replace('{0}', fmtMt(e.ultimas_vendas || 0))) : esc(tr('Primeiras vendas às 18:00'))}</small><span class="es-pips" title="${esc(tr('Nível'))}">${[1, 2, 3].map(n => `<i class="${n <= ({ quiosque: 1, loja: 2, plaza: 3 }[e.tamanho] || 1) ? 'on' : ''}"></i>`).join('')}</span></div>
         <span class="dest-preco" style="color:${e.caixa < 0 ? 'var(--red)' : ''}">${esc(tr('Caixa'))} ${ui2CurtoMt(e.caixa)} ›</span></button>`; }).join('')}</div>` : ''}
     <button class="row ui2-fundar" data-emp="abrir"><span class="ui2-ic">＋</span><div class="t"><b>${esc(tr('Abrir um negócio'))}</b><small>${esc(tr('Aqui em {0}').replace('{0}', bairro(J.bairro)?.nome || ''))} · ${esc(tr('{0} tipos').replace('{0}', Object.keys(TIPOS_EMP).length))}</small></div><span class="dest-preco">${esc(tr('desde'))} ${ui2CurtoMt(Math.min(...Object.values(TIPOS_EMP).map(t => t.custo || 1e12)))} ›</span></button>`;
   const ancora = filhos[iLista] || null;
@@ -936,10 +935,9 @@ function bjDesenhar(body, s, est, mao, anima) {
 
 /* ---------- 🌱 Lavras: as tuas em cartões, plantar, armazém ---------- */
 function ui2Lavras(body, data, noCampo, mult, chuvas, col) {
-  ui2Pilula(body, tr(chuvas ? 'Época das chuvas' : 'Cacimbo'));
   const agora = Date.now(), sacos = Object.entries(CULTURAS).reduce((s, [k]) => s + (col[k] || 0), 0);
   const FOTO = b => ['maxaquene', 'magoanine', 'costa_do_sol', 'catembe'].includes(b) ? b : 'maxaquene';
-  body.innerHTML = `${data.length ? `<div class="ui2-rot" style="margin-top:0">${esc(tr('As tuas lavras'))}</div><div class="dest-grelha">${data.map(l => {
+  body.innerHTML = `<div class="es-tags lv-epoca"><span class="ou-tag">${icone(chuvas ? 'chuva' : 'sol', 12)} ${esc(tr(chuvas ? 'Época das chuvas' : 'Cacimbo'))}</span></div>${data.length ? `<div class="ui2-rot" style="margin-top:0">${esc(tr('As tuas lavras'))}</div><div class="dest-grelha">${data.map(l => {
       const c = CULTURAS[l.cultura], pronta = new Date(l.pronta_em) <= agora, h = Math.max(0, Math.ceil((new Date(l.pronta_em) - agora) / 3600e3)), aqui = l.bairro === J.bairro;
       const pct = Math.max(4, Math.min(100, 100 - h / c.horas * 100));
       return `<div class="row dest-card ui2-lavra${pronta ? ' pronta' : ''}"><div class="dest-foto"><img src="img/bairros/${FOTO(l.bairro)}.webp" alt="" loading="lazy" draggable="false"><i class="ui2-selo${pronta ? ' verde' : ''}">${esc(pronta ? tr('Pronta') : tr('Faltam {0} h').replace('{0}', h))}</i></div>
