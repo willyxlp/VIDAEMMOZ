@@ -157,7 +157,7 @@ function telHome() {
     <div id="telRes"></div>
     ${novo ? '' : widgetHoje()}
     <div class="grade">${lista.map(iconeApp).join('')}</div>
-    ${novo ? agoraHTML() : ''}
+    ${''}
     <div class="dock">${DOCK.map(id => iconeApp(appHome(id))).join('')}</div>`;
   ecra.querySelectorAll('[data-app]').forEach(b => b.onclick = () => abrirTelemovel(b.dataset.app));
   { const ag = ecra.querySelector('#telAgora'); if (ag) ag.onclick = () => agoraInfo()?.ir?.(); }
