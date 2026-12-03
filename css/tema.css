@@ -990,3 +990,7 @@ html[data-tema="b"] #telefone .ouro-t { background: rgba(20, 32, 43, .05); box-s
 #telefone .ouro-t small { font-size: 11.5px; opacity: .65; line-height: 1.3; }
 #telefone .ouro-t em { font-style: normal; font-size: 12px; font-weight: 700; margin-top: 6px; color: var(--tel-acc, #2fd6c0); }
 #telefone .ui2-ourocard .ui2-ic svg { stroke: currentColor; fill: none; }
+#telefone .cw-op .ui2-selo { position: static; display: inline-block; margin: 0; padding: 2px 7px; border-radius: 99px; font-size: 10px; font-weight: 700; font-style: normal; line-height: 1.3; background: rgba(255, 255, 255, .16); color: inherit; }
+#telefone .cw-op .ui2-selo.verde { background: #2fbf71; color: #08170f; }
+#telefone .ui2-troca .ui2-dois .btn { white-space: nowrap; font-size: 14px; padding-left: 8px; padding-right: 8px; }
+#telefone .kp-teclas button { height: 44px; }
