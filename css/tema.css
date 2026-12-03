@@ -1043,3 +1043,13 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 #telefone .app-body .ui2-cab { flex-wrap: wrap; min-width: 0; }
 #telefone .app-body .ui2-cab > b { min-width: 0; }
 #telefone .lj-saldo { white-space: nowrap; margin-left: auto; }
+
+/* ===== Telemóvel Imperial: preto e ouro ===== */
+#telefone .row.tel-imp { position: relative; overflow: hidden; background: linear-gradient(135deg, #1c1608 0%, #2b2108 55%, #1a1407 100%) !important; box-shadow: inset 0 0 0 1px rgba(245, 197, 66, .55), 0 0 18px rgba(245, 197, 66, .14) !important; }
+#telefone .row.tel-imp::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255, 224, 138, .16) 50%, transparent 65%); background-size: 250% 100%; animation: impBrilho 4.5s ease-in-out infinite; pointer-events: none; }
+@keyframes impBrilho { 0% { background-position: 130% 0; } 60%, 100% { background-position: -130% 0; } }
+#telefone .row.tel-imp .lj-ic { background: linear-gradient(145deg, #ffe08a, #e0a800); color: #2b2000; box-shadow: 0 0 12px rgba(245, 197, 66, .45); }
+#telefone .row.tel-imp .t b { color: #ffe08a; letter-spacing: .02em; }
+#telefone .row.tel-imp .t small { color: #c9b26a; }
+#telefone .row.tel-imp .btn:not(.ghost) { background: linear-gradient(135deg, #ffe08a, #e0a800); color: #2b2000; }
+@media (prefers-reduced-motion: reduce) { #telefone .row.tel-imp::after { animation: none; } }
