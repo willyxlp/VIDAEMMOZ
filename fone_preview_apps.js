@@ -117,6 +117,30 @@
       <div class="sms-item"><div class="de"><b>Mola-Pay</b><small>2 d</small></div><div class="bolha">A tua conta Mola-Pay foi bloqueada. Envia 570 MT para a desbloquear hoje.</div><div class="est">🚩 Denunciada</div></div></div>`);
   }
 
+
+  // Definições: corre as funções REAIS de js/telemovel2.js (e js/ajuda_app.js). ?app=defconta|defap|defsons|defajuda
+  const dq = new URLSearchParams(location.search), df = dq.get('app');
+  if (/^def(conta|ap|sons|ajuda)$/.test(df || '')) {
+    const w = window, tnum = +(dq.get('t') || 4), tname = ['budget', 'okay', 'good', 'flagship', 'imperial'][tnum - 1];
+    w.esc = x => String(x ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); w.tr = x => x;
+    w.J = { nome: 'will123', esconder_ricos: false, energia: 70 }; w.horaTexto = () => '14:32'; w.icone = () => ''; w.lingua = 'pt'; w.m3dPedido = false; w.m3dFalhou = '';
+    w.ui2Av = j => `<span class="ui2-av"><b>${j.nome[0].toUpperCase()}</b></span>`;
+    w.seletorTemaHTML = () => '<label class="lingua"><select><option>Automático</option></select></label>'; w.seletorLinguaHTML = () => '<label class="lingua"><select data-lingua><option>Português</option></select></label>';
+    w.TEL = { tier: tname, ecra: 0, custom: { papel: dq.get('papel') || 'mar', cor: dq.get('cor') || 'mar', icones: dq.get('ic') || 'redondo', toque: 'sino' } };
+    w.telCarregar = async () => w.TEL; w.acao = async () => true; w.aplicarCascaTel = () => { }; w.abrirTelemovel = () => { }; w.AJUDA_DADOS = { temas: [], perguntas: [] }; w.ajTema = null;
+    const x = new XMLHttpRequest(); x.open('GET', 'js/telemovel2.js?x=' + Date.now(), false); x.send(); const src = x.responseText;
+    const x2 = new XMLHttpRequest(); x2.open('GET', 'js/ajuda_app.js?x=' + Date.now(), false); x2.send();
+    (0, eval)(src.slice(src.indexOf('const TIERS'), src.indexOf('async function telCarregar')) + src.slice(src.indexOf('function telCustom'), src.indexOf('// aplica a casca')) + src.slice(src.indexOf('const TIER_NOME_MIN'), src.indexOf('/* ---------- 🛒')) + '\nwindow.renderConta=renderConta;window.renderAparencia=renderAparencia;window.renderSons=renderSons;');
+    (0, eval)(x2.responseText + '\nwindow.renderAjudaNova=renderAjudaNova;');
+    (async () => {
+      const b = document.createElement('div'), tabs = ['Conta', 'Aparência', 'Sons', 'Ajuda'], i = { defconta: 0, defap: 1, defsons: 2, defajuda: 3 }[df];
+      w.matchMedia = () => ({ matches: false });
+      if (df === 'defconta') w.renderConta(b); if (df === 'defap') await w.renderAparencia(b); if (df === 'defsons') await w.renderSons(b); if (df === 'defajuda') w.renderAjudaNova(b);
+      D[df] = pg('definicoes', '⚙️', 'Definições', tabs, i, b.innerHTML);
+      const ec = document.querySelector('#telefone .ecra'); if (ec) ec.outerHTML = D[df];
+    })();
+  }
+
   // Início: gera o cartão «Agora» com o código REAL de js/telemovel.js e põe-no antes do dock. ?agora=sms|dm|turno|nada
   const ag = new URLSearchParams(location.search).get('agora');
   if (ag) {
