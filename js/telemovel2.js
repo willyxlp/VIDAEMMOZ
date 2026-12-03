@@ -72,6 +72,7 @@ function ligarRelogioTel(ecra) {
 async function renderTel2(sub, body) {
   if (sub === 'aparencia') { await renderAparencia(body); return true; }
   if (sub === 'conta') { renderConta(body); return true; }
+  if (sub === 'sons') { await renderSons(body); return true; }
   if (sub === 'telemoveis') { await renderTelemoveis(body); return true; }
   if (sub === 'mexericos') { await renderMexericos(body); return true; }
   if (sub === 'eleicoes_jornal') { await renderEleicoesJornal(body); return true; }
@@ -79,29 +80,50 @@ async function renderTel2(sub, body) {
   return false;
 }
 
-/* ---------- ⚙️ Definições › Aparência ---------- */
+/* ---------- ⚙️ Definições (redesenho: ícones, interruptores, perfil, pré-visualização, Sons) ---------- */
+const TIER_NOME_MIN = { 1: 'Budget', 2: 'Okay', 3: 'Good', 4: 'Flagship', 5: 'Imperial' };
+const TIER_DESBLOQUEIA = { 2: 'Mais fundos e cores de destaque.', 3: 'Forma dos ícones e toques à escolha.', 4: 'Tudo, e podes esconder o relógio.', 5: 'Preto e ouro: só se compra com Ouro.' };
+const PAPEL_BG = { padrao: 'linear-gradient(165deg,#0e1736,#2a1348)', marrabenta: 'linear-gradient(160deg,#1d3c2e,#1f7a52 55%,#7fd6b0)', mar: 'linear-gradient(180deg,#0b3a5b,#1e7fb5 60%,#8fd3f4)', noite: 'linear-gradient(180deg,#05070f,#1a1f3a)', baobab: 'linear-gradient(180deg,#f2a65a,#7a3e1d 70%,#2b1a0f)', capulana: 'repeating-linear-gradient(45deg,#1f7a52 0 6px,#8fd6e0 6px 12px,#1d3c4a 12px 18px)', savana: 'linear-gradient(180deg,#ffd78a,#c58a3a 65%,#6b7a2e)', ilha: 'linear-gradient(180deg,#7fe0d8,#2aa6a0 55%,#f6e2b0)', aurora: 'linear-gradient(200deg,#0d1b3d,#2d8a6e 50%,#b46bd6)', dourado: 'radial-gradient(70% 60% at 80% 8%,rgba(212,175,55,.6),transparent 65%),linear-gradient(170deg,#0a0a0c,#1b1608 60%,#050505)' };
+const defIc = (e, cor) => `<span class="def-ic" style="background:${cor}" aria-hidden="true">${e}</span>`;
+const defSw = (id, on) => `<span class="def-sw"><input type="checkbox" id="${id}" ${on ? 'checked' : ''}><i></i></span>`;
+const defSec = t => `<div class="def-sec">${esc(tr(t))}</div>`;
+const defMin = m => `${TIER_NOME_MIN[m]}+`;
+
+function defPreviewHTML(c, T) {
+  const forma = c.icones === 'quadrado' ? '22%' : c.icones === 'circulo' ? '50%' : '34%';
+  const cores = ['#6b7cff', '#3fcf9f', '#5aa0f0', '#cdbf9a', '#8a93a8', '#5f7390', '#b98457', '#f19a62'];
+  return `<div class="ap-prev" style="--acc:${CORES[c.cor]}"><div class="ap-tela" style="background:${PAPEL_BG[c.papel] || PAPEL_BG.padrao}">
+    ${c.esconde_relogio === 'sim' ? '' : `<b class="ap-h">${esc(horaTexto())}</b>`}<span class="ap-pill">Hoje</span>
+    <div class="ap-g">${cores.map(k => `<i style="background:${k};border-radius:${forma}"></i>`).join('')}</div><div class="ap-d"></div></div></div>`;
+}
 async function renderAparencia(body) {
   const T = await telCarregar(true); if (!T) { body.innerHTML = `<div class="empty">${esc(tr('Esta parte ainda está a ser instalada no servidor. Tenta mais tarde!'))}</div>`; return; }
   const r = telRank(T.tier), c = telCustom(T);
   const chip = (chave, valor, nome, min, extra = '') => { const bloq = r < min; return `<button type="button" class="btn sm ${c[chave] === valor || (!c[chave] && valor === 'padrao') ? '' : 'ghost'}" data-tc="${chave}" data-tv="${valor}" ${bloq ? 'disabled' : ''}>${bloq ? '🔒 ' : ''}${extra}${esc(tr(nome))}</button>`; };
   const animOn = !document.documentElement.dataset.semAnim;
-  const visualHTML = `<div class="sub2">✨ ${esc(tr('Visual do jogo'))}</div><div class="list">
-    <label class="row" style="text-align:left;cursor:pointer"><span class="e">🎞️</span><div class="t"><b>${esc(tr('Animações'))}</b><small>${esc(tr('Transições ao abrir apps, ondas ao tocar e gestos. Desliga se o telemóvel for lento.'))}</small></div><input type="checkbox" id="aAnim" ${animOn ? 'checked' : ''} style="width:22px;height:22px"></label>
-    <div class="row"><span class="e">${icone('tema', 22)}</span><div class="t"><b>${esc(tr('Tema'))}</b><small>${esc(tr('Noite, Dia ou automático'))}</small></div>${typeof seletorTemaHTML === 'function' ? seletorTemaHTML() : ''}</div>
-    ${typeof temWebGL === 'function' && temWebGL() ? `<div class="row"><span class="e">🧊</span><div class="t"><b>${esc(tr('Gráficos 3D'))}</b><small>${m3dFalhou ? esc(tr(m3dFalhou)) : m3dPedido ? (window.M3D ? esc(tr('Ligado — ruas e casas em 3D, a câmara roda')) : esc(tr('A carregar…'))) : esc(tr('Desligado — o desenho clássico (mais leve)'))}</small></div><button class="btn sm ${m3dPedido ? '' : 'ghost'}" id="b3d">${esc(tr(m3dPedido ? 'Desligar' : 'Ligar'))}</button></div>` : ''}
-  </div>`;
-  body.innerHTML = `${visualHTML}<div class="rel" style="margin-top:14px"><b>${TIERS[T.tier][1]} ${esc(TIERS[T.tier][0])}</b><p class="m" style="margin:4px 0 0">${esc(tr('O teu telemóvel só muda o aspeto: as apps e a velocidade são iguais para toda a gente.'))}</p></div>
-    <div class="sub2">🖼️ ${esc(tr('Fundo'))}</div><div style="display:flex;flex-wrap:wrap;gap:6px">${PAPEIS.map(([v, n, m]) => chip('papel', v, n, m)).join('')}</div>
-    <div class="sub2">🎨 ${esc(tr('Cor de destaque'))} <small>(Okay+)</small></div><div style="display:flex;flex-wrap:wrap;gap:6px">${Object.keys(CORES).map(k => chip('cor', k, k[0].toUpperCase() + k.slice(1), 2, `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${CORES[k]};margin-right:4px"></span>`)).join('')}</div>
-    <div class="sub2">⬛ ${esc(tr('Forma dos ícones'))} <small>(Good+)</small></div><div style="display:flex;flex-wrap:wrap;gap:6px">${[['redondo', 'Redondo'], ['quadrado', 'Quadrado'], ['circulo', 'Círculo']].map(([v, n]) => chip('icones', v, n, 3)).join('')}</div>
-    <div class="sub2">🔔 ${esc(tr('Toque'))} <small>(Good+)</small></div><div style="display:flex;flex-wrap:wrap;gap:6px">${[['marrabenta', 'Marrabenta'], ['chapa', 'Chapa'], ['sino', 'Sino'], ['silencio', 'Silêncio'], ['imperial', '👑 Imperial']].map(([v, n]) => chip('toque', v, n, v === 'imperial' ? 5 : 3)).join('')}</div>
-    <div class="sub2">🕐 ${esc(tr('Relógio no ecrã inicial'))} <small>(Flagship)</small></div><div style="display:flex;gap:6px">${chip('esconde_relogio', 'nao', 'Mostrar', 4)}${chip('esconde_relogio', 'sim', 'Esconder', 4)}</div>
-    <p class="m" style="margin-top:12px">${esc(tr('Para ter mais opções, compra um telemóvel melhor na Loja › Telemóveis.'))}</p>`;
+  const wp = PAPEIS.map(([v, n, m]) => { const bloq = r < m, on = c.papel === v; return `<button type="button" class="ap-wp ${on ? 'on' : ''}" data-tc="papel" data-tv="${v}" ${bloq ? 'disabled' : ''}><span style="background:${PAPEL_BG[v]}">${bloq ? '🔒' : on ? '✓' : ''}</span><small>${esc(tr(n))}${bloq ? `<em>${esc(defMin(m))}</em>` : ''}</small></button>`; }).join('');
+  const prox = TIER_ORDEM[r] || null, proxN = r + 1;
+  const cartao = `<div class="ap-fone"><span class="ap-fe">${TIERS[T.tier][1]}</span><div class="t"><b>${esc(TIERS[T.tier][0])}</b><small>${prox ? `${esc(tr('Próximo'))}: ${esc(TIERS[prox][0])} — ${esc(tr(TIER_DESBLOQUEIA[proxN]))}` : esc(tr('Tens o melhor telemóvel. Todas as opções estão abertas.'))}</small></div>${prox ? `<button class="btn sm" id="aLoja">${esc(tr('Ver na Loja'))}</button>` : ''}</div>
+    <p class="m" style="margin:6px 2px 0">${esc(tr('O telemóvel só muda o aspeto: as apps e a velocidade são iguais para toda a gente.'))}</p>`;
+  const toques = [['marrabenta', 'Marrabenta'], ['chapa', 'Chapa'], ['sino', 'Sino'], ['silencio', 'Silêncio'], ['imperial', '👑 Imperial']].map(([v, n]) => { const min = v === 'imperial' ? 5 : 3, bloq = r < min && v !== 'sino' && v !== 'silencio' && v !== 'marrabenta' && v !== 'chapa' ? true : r < min; return `<div class="ap-tq"><button type="button" class="btn sm ${c.toque === v ? '' : 'ghost'}" data-tc="toque" data-tv="${v}" ${bloq ? 'disabled' : ''}>${bloq ? '🔒 ' : ''}${esc(tr(n))}${bloq ? ` <em>${esc(defMin(min))}</em>` : ''}</button>${v !== 'silencio' && !bloq ? `<button type="button" class="ap-play" data-play="${v}" aria-label="${esc(tr('Ouvir'))}">▶</button>` : ''}</div>`; }).join('');
+  body.innerHTML = `${defPreviewHTML(c, T)}${cartao}
+    ${defSec('Fundo')}<div class="ap-wps">${wp}</div>
+    ${defSec('Cor de destaque')}<div class="ap-cores">${Object.keys(CORES).map(k => { const bloq = r < 2, on = c.cor === k; return `<button type="button" class="ap-cor ${on ? 'on' : ''}" data-tc="cor" data-tv="${k}" ${bloq ? 'disabled' : ''} aria-label="${esc(k)}" style="--k:${CORES[k]}">${bloq ? '🔒' : on ? '✓' : ''}</button>`; }).join('')}${r < 2 ? `<small class="m">${esc(defMin(2))}</small>` : ''}</div>
+    ${defSec('Forma dos ícones')}<div class="def-list"><div class="def-row">${defIc('⬛', '#6b7cff')}<div class="t"><b>${esc(tr('Forma dos ícones'))}</b><small>${r < 3 ? '🔒 ' + esc(defMin(3)) : esc(tr('Como os ícones aparecem no ecrã inicial'))}</small></div></div><div class="ap-linha">${[['redondo', 'Redondo'], ['quadrado', 'Quadrado'], ['circulo', 'Círculo']].map(([v, n]) => chip('icones', v, n, 3)).join('')}</div></div>
+    ${defSec('Ecrã inicial')}<div class="def-list"><div class="def-row">${defIc('🕐', '#f19a62')}<div class="t"><b>${esc(tr('Relógio'))}</b><small>${r < 4 ? '🔒 ' + esc(defMin(4)) : esc(tr('Mostrar ou esconder o relógio grande'))}</small></div></div><div class="ap-linha">${chip('esconde_relogio', 'nao', 'Mostrar', 4)}${chip('esconde_relogio', 'sim', 'Esconder', 4)}</div></div>
+    ${defSec('Toque')}<div class="ap-linha" style="padding:0">${toques}</div>
+    ${defSec('Visual do jogo')}<div class="def-list">
+      <label class="def-row">${defIc('🎞️', '#9b6bff')}<div class="t"><b>${esc(tr('Animações'))}</b><small>${esc(tr('Transições ao abrir apps. Desliga se o telemóvel for lento.'))}</small></div>${defSw('aAnim', animOn)}</label>
+      <div class="def-row">${defIc('🌗', '#5aa0f0')}<div class="t"><b>${esc(tr('Tema'))}</b><small>${esc(tr('Noite, Dia ou automático'))}</small></div>${typeof seletorTemaHTML === 'function' ? seletorTemaHTML() : ''}</div>
+      ${typeof temWebGL === 'function' && temWebGL() ? `<div class="def-row">${defIc('🧊', '#3fcf9f')}<div class="t"><b>${esc(tr('Gráficos 3D'))}</b><small>${m3dFalhou ? esc(tr(m3dFalhou)) : m3dPedido ? (window.M3D ? esc(tr('Ligado — ruas e casas em 3D, a câmara roda')) : esc(tr('A carregar…'))) : esc(tr('Desligado — o desenho clássico (mais leve)'))}</small></div><button class="btn sm ${m3dPedido ? '' : 'ghost'}" id="b3d">${esc(tr(m3dPedido ? 'Desligar' : 'Ligar'))}</button></div>` : ''}
+    </div>`;
   body.querySelector('#aAnim').onchange = ev => {
     const q = ev.currentTarget.checked;
     try { localStorage.setItem('vel_anim', q ? 'on' : 'off'); } catch { }
     if (q) delete document.documentElement.dataset.semAnim; else document.documentElement.dataset.semAnim = '1';
   };
+  body.querySelector('#aLoja')?.addEventListener('click', () => abrirTelemovel('telemoveis'));
+  body.querySelectorAll('[data-play]').forEach(b => b.onclick = () => tocarToque(b.dataset.play));
   body.querySelector('#b3d')?.addEventListener('click', () => { const ligar = !m3dPedido; try { localStorage.setItem('vel_3d', ligar ? '1' : '0'); localStorage.removeItem('vel_3d_auto'); } catch { } vigia.nivel = 0; vigia.t0 = null; m3dFalhou = ''; carregar3D(); abrirTelemovel('aparencia'); });
   body.querySelectorAll('[data-tc]').forEach(b => b.onclick = async () => {
     const r2 = await acao('tel_personalizar', { p_chave: b.dataset.tc, p_valor: b.dataset.tv }, { silencio: true });
@@ -109,19 +131,32 @@ async function renderAparencia(body) {
   });
 }
 
+/* ---------- ⚙️ Definições › Sons ---------- */
+const vibraLigada = () => { try { return localStorage.getItem('vel_vibra') !== 'off'; } catch { return true; } };
+async function renderSons(body) {
+  const T = await telCarregar(true); if (!T) { body.innerHTML = `<div class="empty">${esc(tr('Esta parte ainda está a ser instalada no servidor. Tenta mais tarde!'))}</div>`; return; }
+  const r = telRank(T.tier), c = telCustom(T), toques = [['sino', 'Sino', 1], ['chapa', 'Chapa', 3], ['marrabenta', 'Marrabenta', 3], ['imperial', '👑 Imperial', 5], ['silencio', 'Silêncio', 1]];
+  body.innerHTML = `${defSec('Toque das mensagens')}<div class="def-list">${toques.map(([v, n, m]) => { const bloq = r < m; return `<div class="def-row ${c.toque === v ? 'sel' : ''}">${defIc(v === 'silencio' ? '🔕' : '🔔', '#f5b942')}<div class="t"><b>${esc(tr(n))}</b>${bloq ? `<small>🔒 ${esc(defMin(m))}</small>` : c.toque === v ? `<small>${esc(tr('Em uso'))}</small>` : ''}</div>${v !== 'silencio' && !bloq ? `<button type="button" class="ap-play" data-play="${v}" aria-label="${esc(tr('Ouvir'))}">▶</button>` : ''}<button type="button" class="btn sm ${c.toque === v ? '' : 'ghost'}" data-tv="${v}" ${bloq || c.toque === v ? 'disabled' : ''}>${esc(tr(c.toque === v ? 'Ativo' : 'Usar'))}</button></div>`; }).join('')}</div>
+    ${defSec('Vibração')}<div class="def-list"><label class="def-row">${defIc('📳', '#3fcf9f')}<div class="t"><b>${esc(tr('Vibrar ao receber mensagens'))}</b><small>${esc(tr('Só em telemóveis que vibram.'))}</small></div>${defSw('sVibra', vibraLigada())}</label></div>
+    <button class="btn full" id="sTestar" style="margin-top:14px">🔔 ${esc(tr('Testar'))}</button>
+    <p class="m" style="margin-top:10px">${esc(tr('Para ouvir os avisos, toca no ecrã uma vez depois de abrires o jogo (o navegador exige isso).'))}</p>`;
+  body.querySelectorAll('[data-play]').forEach(b => b.onclick = () => tocarToque(b.dataset.play));
+  body.querySelector('#sVibra').onchange = ev => { try { localStorage.setItem('vel_vibra', ev.currentTarget.checked ? 'on' : 'off'); } catch { } if (ev.currentTarget.checked) try { navigator.vibrate?.(60); } catch { } };
+  body.querySelector('#sTestar').onclick = () => { tocarToque(); if (vibraLigada() && c.toque !== 'silencio') try { navigator.vibrate?.([120, 60, 120]); } catch { } };
+  body.querySelectorAll('[data-tv]').forEach(b => b.onclick = async () => { if (await acao('tel_personalizar', { p_chave: 'toque', p_valor: b.dataset.tv }, { silencio: true })) { await telCarregar(true); tocarToque(b.dataset.tv); renderSons(body); } });
+}
+
 /* ---------- ⚙️ Definições › Conta ---------- */
 function renderConta(body) {
-  body.innerHTML = `<div class="list">
-    <div class="row"><span class="e">🪪</span><div class="t"><b>${esc(J.nome)}</b><small>${esc(tr('Podes mudar o nome de 7 em 7 dias.'))}</small></div><button class="btn sm" id="cNome">${esc(tr('Mudar'))}</button></div>
-    <div class="row"><span class="e">🌍</span><div class="t"><b>${esc(tr('Idioma'))}</b></div>${typeof seletorLinguaHTML === 'function' ? seletorLinguaHTML() : ''}</div>
-    <label class="row" style="text-align:left;cursor:pointer"><span class="e">🙈</span><div class="t"><b>${esc(tr('Esconder-me da lista dos mais ricos'))}</b></div><input type="checkbox" id="cEsconder" ${J.esconder_ricos ? 'checked' : ''}></label>
-    <div class="row"><span class="e">💌</span><div class="t"><b>${esc(tr('Convidar amigos'))}</b><small>${esc(tr('Partilha o jogo com quem gostas.'))}</small></div><button class="btn sm" id="cConvidar">${esc(tr('Partilhar'))}</button></div>
-    <button class="row hide" data-instalar style="text-align:left"><span class="e">${icone('telefone', 22)}</span><div class="t"><b>${esc(tr('Instalar a app'))}</b><small>${esc(tr('Abre o jogo direto do ecrã do telemóvel'))}</small></div></button>
-    ${matchMedia('(pointer:fine)').matches ? `<button class="row" id="cAtalhos" style="text-align:left"><span class="e">⌨️</span><div class="t"><b>${esc(tr('Atalhos de teclado'))}</b><small>${esc(tr('Carrega em ? em qualquer altura'))}</small></div></button>` : ''}
-    <div class="row"><span class="e">📄</span><div class="t"><b>${esc(tr('Termos e privacidade'))}</b></div><a class="btn sm ghost" href="termos.html" target="_blank" rel="noopener">${esc(tr('Ler'))}</a></div>
-    <div class="row"><span class="e">🚪</span><div class="t"><b>${esc(tr('Terminar sessão'))}</b></div><button class="btn sm ghost" id="cSair">${esc(tr('Sair'))}</button></div>
-    <div class="row"><span class="e">🗑️</span><div class="t"><b>${esc(tr('Apagar conta'))}</b><small>${esc(tr('Apaga a personagem, o dinheiro, as casas e as empresas. Não dá para desfazer.'))}</small></div><button class="btn sm red" id="cApagar">${esc(tr('Apagar'))}</button></div>
-  </div>`;
+  const row = (e, cor, titulo, sub, dir, extra = '') => `<${extra ? 'button' : 'div'} class="def-row" ${extra}>${defIc(e, cor)}<div class="t"><b>${esc(tr(titulo))}</b>${sub ? `<small>${esc(tr(sub))}</small>` : ''}</div>${dir}</${extra ? 'button' : 'div'}>`;
+  body.innerHTML = `<div class="def-perfil">${typeof ui2Av === 'function' ? ui2Av(J) : ''}<div class="t"><b data-sem-traducao>${esc(J.nome)}</b><small>${esc(tr('Podes mudar o nome de 7 em 7 dias.'))}</small></div><button class="btn sm" id="cNome">${esc(tr('Mudar'))}</button></div>
+    ${defSec('Preferências')}<div class="def-list">${row('🌍', '#5aa0f0', 'Idioma', '', typeof seletorLinguaHTML === 'function' ? seletorLinguaHTML() : '')}</div>
+    ${defSec('Privacidade')}<div class="def-list"><label class="def-row">${defIc('🙈', '#8a93a8')}<div class="t"><b>${esc(tr('Esconder-me da lista dos mais ricos'))}</b></div>${defSw('cEsconder', J.esconder_ricos)}</label></div>
+    ${defSec('Convidar e instalar')}<div class="def-list">${row('💌', '#ff7aa8', 'Convidar amigos', 'Partilha o jogo com quem gostas.', `<button class="btn sm" id="cConvidar">${esc(tr('Partilhar'))}</button>`)}
+      <button class="def-row hide" data-instalar>${defIc('📲', '#3fcf9f')}<div class="t"><b>${esc(tr('Instalar a app'))}</b><small>${esc(tr('Abre o jogo direto do ecrã do telemóvel'))}</small></div></button>
+      ${matchMedia('(pointer:fine)').matches ? `<button class="def-row" id="cAtalhos">${defIc('⌨️', '#8a93a8')}<div class="t"><b>${esc(tr('Atalhos de teclado'))}</b><small>${esc(tr('Carrega em ? em qualquer altura'))}</small></div></button>` : ''}</div>
+    ${defSec('Legal')}<div class="def-list">${row('📄', '#8a93a8', 'Termos e privacidade', '', `<a class="btn sm ghost" href="termos.html" target="_blank" rel="noopener">${esc(tr('Ler'))}</a>`)}</div>
+    <div class="def-perigo">${row('🚪', '#8a93a8', 'Terminar sessão', '', `<button class="btn sm ghost" id="cSair">${esc(tr('Sair'))}</button>`)}${row('🗑️', '#e5484d', 'Apagar conta', 'Apaga a personagem, o dinheiro, as casas e as empresas. Não dá para desfazer.', `<button class="btn sm red" id="cApagar">${esc(tr('Apagar'))}</button>`)}</div>`;
   const sel = body.querySelector('select[data-lingua]'); if (sel) sel.value = lingua;
   body.querySelector('#cNome').onclick = () => {
     const el = sheet(`<h3>🪪 ${esc(tr('Mudar o nome'))}</h3><input class="inp" id="nNome" maxlength="20" value="${esc(J.nome)}"><button class="btn full" id="nOk" style="margin-top:8px">${esc(tr('Guardar'))}</button>`);
@@ -205,7 +240,7 @@ function tocarToque(nome) {
   }
 }
 // chamada quando chega uma mensagem (SMS ou conversa); no máximo uma vez a cada 2 s
-function toqueNotificacao() { if (Date.now() - _toqueEm < 2000) return; _toqueEm = Date.now(); try { tocarToque(); } catch (e) { console.warn('toque', e); } try { if ((TEL ? telCustom(TEL).toque : 'sino') !== 'silencio') navigator.vibrate?.([120, 60, 120]); } catch { } }
+function toqueNotificacao() { if (Date.now() - _toqueEm < 2000) return; _toqueEm = Date.now(); try { tocarToque(); } catch (e) { console.warn('toque', e); } try { if ((TEL ? telCustom(TEL).toque : 'sino') !== 'silencio' && vibraLigada()) navigator.vibrate?.([120, 60, 120]); } catch { } }
 
 let _lojaTelCat = 'telemoveis';
 const LOJA_CATS = [['telemoveis', '📱', 'Telemóveis'], ['sim', '📶', 'SIM e dados'], ['estudio', '📸', 'Câmara e estúdio'], ['protecao', '🛡️', 'Proteção']];

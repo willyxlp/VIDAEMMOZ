@@ -905,3 +905,58 @@ html[data-fone2] #telefone[data-fone="1"] .agora { border-radius: 10px; margin: 
 html[data-fone2] #telefone[data-fone="2"] .agora { order: 3; }
 /* o dock passa a ter nomes pequenos */
 html[data-fone2] #telefone .dock .nm { display: block; font-size: 10px; margin-top: 3px; opacity: .9; }
+
+/* ===== Definições (redesenho) ===== */
+#telefone .def-sec { margin: 18px 4px 7px; font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; opacity: .6; }
+#telefone .def-list, #telefone .def-perigo { border-radius: 16px; overflow: hidden; background: rgba(255, 255, 255, .07); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .12); }
+html[data-tema="b"] #telefone .def-list, html[data-tema="b"] #telefone .def-perigo { background: rgba(20, 32, 43, .05); box-shadow: inset 0 0 0 .5px rgba(20, 32, 43, .12); }
+#telefone .def-perigo { margin-top: 22px; }
+#telefone .def-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 13px; text-align: left; color: inherit; font: inherit; background: none; border: 0; cursor: pointer; }
+#telefone .def-row + .def-row { border-top: .5px solid rgba(255, 255, 255, .1); }
+html[data-tema="b"] #telefone .def-row + .def-row { border-top-color: rgba(20, 32, 43, .1); }
+#telefone .def-row .t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+#telefone .def-row .t b { font-size: 14px; font-weight: 600; }
+#telefone .def-row .t small { font-size: 11.5px; opacity: .65; line-height: 1.3; }
+#telefone .def-row.sel { background: color-mix(in srgb, var(--tel-acc, #2fd6c0) 14%, transparent); }
+#telefone .def-ic { flex: none; width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; font-size: 17px; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .15); }
+#telefone .def-sw { flex: none; position: relative; width: 46px; height: 28px; }
+#telefone .def-sw input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+#telefone .def-sw i { position: absolute; inset: 0; border-radius: 99px; background: rgba(255, 255, 255, .22); transition: background .18s; }
+#telefone .def-sw i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .35); transition: transform .18s; }
+#telefone .def-sw input:checked + i { background: var(--tel-acc, #2fd6c0); }
+#telefone .def-sw input:checked + i::after { transform: translateX(18px); }
+#telefone .def-sw input:disabled + i { opacity: .5; }
+#telefone .def-perfil { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 18px; background: linear-gradient(135deg, color-mix(in srgb, var(--tel-acc, #2fd6c0) 26%, transparent), rgba(255, 255, 255, .06)); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .16); }
+#telefone .def-perfil .ui2-av { width: 56px; height: 56px; flex: none; }
+#telefone .def-perfil .t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+#telefone .def-perfil .t b { font-size: 19px; font-weight: 700; }
+#telefone .def-perfil .t small { font-size: 11.5px; opacity: .7; }
+/* Aparência */
+#telefone .ap-prev { display: grid; place-items: center; padding: 6px 0 2px; }
+#telefone .ap-tela { position: relative; width: 132px; height: 230px; border-radius: 22px; border: 3px solid rgba(255, 255, 255, .85); box-shadow: 0 8px 22px rgba(0, 0, 0, .35); padding: 16px 10px 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; overflow: hidden; }
+#telefone .ap-h { font-size: 26px; font-weight: 300; line-height: 1; color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, .4); }
+#telefone .ap-pill { font-size: 8px; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: var(--acc); color: #101418; }
+#telefone .ap-g { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; width: 100%; margin-top: auto; }
+#telefone .ap-g i { aspect-ratio: 1; display: block; box-shadow: 0 1px 3px rgba(0, 0, 0, .35); }
+#telefone .ap-d { height: 22px; width: 100%; border-radius: 9px; background: rgba(255, 255, 255, .22); margin-top: 6px; }
+#telefone .ap-fone { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 13px; border-radius: 16px; background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .14); }
+html[data-tema="b"] #telefone .ap-fone { background: rgba(20, 32, 43, .05); box-shadow: inset 0 0 0 .5px rgba(20, 32, 43, .12); }
+#telefone .ap-fone .t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+#telefone .ap-fone .t b { font-size: 15px; } #telefone .ap-fone .t small { font-size: 11.5px; opacity: .7; line-height: 1.3; }
+#telefone .ap-fe { font-size: 26px; }
+#telefone .ap-wps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 8px; }
+#telefone .ap-wp { background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; text-align: center; }
+#telefone .ap-wp > span { display: grid; place-items: center; height: 64px; border-radius: 12px; font-weight: 700; color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); }
+#telefone .ap-wp.on > span { box-shadow: 0 0 0 2.5px var(--tel-acc, #2fd6c0); }
+#telefone .ap-wp small { display: block; margin-top: 4px; font-size: 11px; line-height: 1.2; } #telefone .ap-wp small em { display: block; font-style: normal; opacity: .6; font-size: 10px; }
+#telefone .ap-wp:disabled { opacity: .55; cursor: default; }
+#telefone .ap-cores { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 2px 4px; }
+#telefone .ap-cor { width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--k); color: #111; font-weight: 800; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3); }
+#telefone .ap-cor.on { box-shadow: 0 0 0 2px #1a1f2b, 0 0 0 4px var(--k); }
+#telefone .ap-cor:disabled { opacity: .5; cursor: default; }
+#telefone .ap-linha { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 13px 12px; }
+#telefone .def-list .ap-linha { padding-top: 0; }
+#telefone .ap-tq { display: flex; align-items: center; gap: 4px; }
+#telefone .ap-tq em, #telefone .ap-linha em { font-style: normal; opacity: .6; font-size: 10px; }
+#telefone .ap-play { width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .16); color: inherit; font-size: 11px; cursor: pointer; flex: none; }
+#telefone .aj-ver { display: block; text-align: center; margin-top: 8px; opacity: .5; font-size: 11px; }

@@ -51,7 +51,7 @@ const GRUPOS = {
   governo: { n: 'Governo', ic: 'governo', tom: 'k', e: '🏛️', c: ['#7fd09f', '#1f6b46'], tabs: [['governo', 'Local'], ['justica', 'Justiça'], ['eleicoes', 'Eleições']] },
   lazer: { n: 'Lazer', ic: 'sorte', tom: 'k', e: '🎲', c: ['#c08cff', '#6a2fc0'], tabs: [['radio', 'Rádio'], ['sorte', 'Sorte'], ['apostas', 'Apostas']] },
   loja: { n: 'Loja', ic: 'loja', tom: 'g', e: '🛒', c: ['#ffb07a', '#d9682b'], tabs: [['loja', 'Loja'], ['telemoveis', 'Telemóveis']] },
-  definicoes: { n: 'Definições', ic: 'ajuda', tom: 'k', e: '⚙️', c: ['#b5b5b5', '#5a5a5a'], tabs: [['conta', 'Conta'], ['aparencia', 'Aparência'], ['ajuda', 'Ajuda']] },
+  definicoes: { n: 'Definições', ic: 'definicoes', tom: 'k', e: '⚙️', c: ['#b5b5b5', '#5a5a5a'], tabs: [['conta', 'Conta'], ['aparencia', 'Aparência'], ['sons', 'Sons'], ['ajuda', 'Ajuda']] },
 };
 const SUB_GRUPO = {}; for (const [g, d] of Object.entries(GRUPOS)) for (const [sub] of d.tabs) SUB_GRUPO[sub] = g;
 // ícones do ecrã inicial: grupos + apps soltas (mesmos objetos de APPS para as apps soltas)

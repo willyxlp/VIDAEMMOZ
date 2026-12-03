@@ -59,14 +59,15 @@ function renderAjudaNova(body) {
     <div id="ajRes"></div>
     <div id="ajInicio">
       ${agora.length ? `<div class="aj-rot">${esc(tr('O que fazer agora'))}</div>${agora.map(([e, t, s], i) => `<button class="aj-agora" data-ag="${i}"><span aria-hidden="true">${e}</span><div><b>${esc(t)}</b><small>${esc(s)}</small></div></button>`).join('')}` : ''}
-      <div class="aj-rot">${esc(tr('Temas'))}</div>
+      ${Object.keys(T).length ? `<div class="aj-rot">${esc(tr('Temas'))}</div>` : ''}
       <div class="aj-temas">${Object.entries(T).map(([k, [e, n]]) => `<button class="aj-tema${ajTema === k ? ' on' : ''}" data-tema="${k}" aria-pressed="${ajTema === k}"><span aria-hidden="true">${e}</span>${esc(tr(n))}</button>`).join('')}</div>
-      <div class="aj-rot" id="ajListaRot">${esc(ajTema ? tr(T[ajTema][1]) : tr('Perguntas mais comuns'))}</div>
+      ${Object.keys(T).length ? `<div class="aj-rot" id="ajListaRot">${esc(ajTema ? tr(T[ajTema][1]) : tr('Perguntas mais comuns'))}</div>` : ''}
       <div class="aj-lista" id="ajLista"></div>
     </div>
     ${ajPerguntarHTML('')}
-    <div class="aj-fim"><a class="btn ghost full" href="${ajSite()}" target="_blank" rel="noopener">${esc(tr('Ver todas as perguntas no site'))}</a>
-      <button class="link" id="ajTudo">${esc(tr('Tudo o que se pode fazer no jogo'))}</button></div>
+    <div class="aj-fim"><button class="btn ghost full" id="ajReportar">🐞 ${esc(tr('Reportar um problema'))}</button><a class="btn ghost full" href="${ajSite()}" target="_blank" rel="noopener">${esc(tr('Ver todas as perguntas no site'))}</a>
+      <button class="link" id="ajTudo">${esc(tr('Tudo o que se pode fazer no jogo'))}</button>
+      <small class="aj-ver">Vida em Moz · ${esc(String(document.querySelector('meta[name="versao"]')?.content || ''))}</small></div>
   </div>`;
   const lista = body.querySelector('#ajLista');
   const desenharLista = () => {
@@ -78,7 +79,7 @@ function renderAjudaNova(body) {
   body.querySelectorAll('[data-tema]').forEach(b => b.onclick = () => {
     ajTema = ajTema === b.dataset.tema ? null : b.dataset.tema;
     body.querySelectorAll('[data-tema]').forEach(x => { x.classList.toggle('on', x.dataset.tema === ajTema); x.setAttribute('aria-pressed', x.dataset.tema === ajTema); });
-    body.querySelector('#ajListaRot').textContent = ajTema ? tr(T[ajTema][1]) : tr('Perguntas mais comuns');
+    const _rot = body.querySelector('#ajListaRot'); if (_rot) _rot.textContent = ajTema ? tr(T[ajTema][1]) : tr('Perguntas mais comuns');
     desenharLista();
   });
   const inp = body.querySelector('#ajBusca'), res = body.querySelector('#ajRes'), ini = body.querySelector('#ajInicio'), txt = body.querySelector('#ajTxt');
@@ -94,6 +95,7 @@ function renderAjudaNova(body) {
     res.querySelectorAll('[data-res]').forEach(b => b.onclick = () => abrirResultado(outros[+b.dataset.res]));
     if (!ps.length && (!txt.value || txt.value === ultima)) { txt.value = q; ultima = q; }
   };
+  body.querySelector('#ajReportar').onclick = () => { const t = body.querySelector('#ajTxt'); t.value = tr('Problema: '); t.scrollIntoView({ block: 'center' }); t.focus(); };
   body.querySelector('#ajTudo').onclick = () => { window._ajudaTudo = true; abrirTelemovel('ajuda'); };
   body.querySelector('#ajEnviar').onclick = async () => {
     const b = body.querySelector('#ajEnviar'), msg = body.querySelector('#ajMsg'), t = txt.value.trim();
