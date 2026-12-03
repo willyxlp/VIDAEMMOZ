@@ -32,7 +32,7 @@ const APPS = [
   { id: 'sorte', ic: 'sorte', tom: 'k', n: 'Sorte', e: '🎲', c: ['#c08cff', '#6a2fc0'] },
   { id: 'ranking', ic: 'ranking', tom: 'g', n: 'Ricos', e: '🏆', c: ['#ffc58a', '#d9772b'] },
   { id: 'tempo', ic: 'tempo', tom: 'k', n: 'Tempo', e: '⛅', c: ['#9fdcff', '#3a8fd0'] },
-  { id: 'noticias', ic: 'noticias', tom: 'r', n: 'Notícias', e: '🔔', c: ['#7fc4ff', '#2f6bd0'] },
+  { id: 'noticias', ic: 'noticias', tom: 'r', n: 'Notificações', e: '🔔', c: ['#7fc4ff', '#2f6bd0'] },
   { id: 'canal', ic: 'megafone', tom: 'r', n: 'Canal', e: '📢', c: ['#ffb98a', '#d9622b'] },   // 0cl (3 nov): publicações da equipa
   { id: 'ajuda', ic: 'ajuda', tom: 'k', n: 'Ajuda', e: '❓', c: ['#b5b5b5', '#5a5a5a'] },
   { id: 'admin', ic: 'admin', tom: 'k', n: 'Admin', e: '🛡️', c: ['#7a8599', '#2e3647'], admin: true },
@@ -99,7 +99,7 @@ function atualizarBarraTel() {
 setInterval(() => { if (telAberto) { atualizarBarraTel(); const w = document.querySelector('.widget .hora'); if (w) w.textContent = horaTexto(); } }, 15000);
 
 function iconeApp(a) {
-  const n = a.id === 'social' ? pedidosPendentes.length : a.id === 'noticias' ? naoLidas() : a.id === 'canal' ? (typeof canalNaoLidos === 'function' ? canalNaoLidos() : 0) : a.id === 'mensagens' ? smsNovas : (a.id === 'justica' || a.id === 'governo') ? (J.detencao ? 1 : 0) : a.id === 'objetivos' ? premiosPorRecolher() : 0;
+  const n = a.id === 'social' ? pedidosPendentes.length : a.id === 'noticias' ? naoLidas() : a.id === 'canal' ? (typeof canalNaoLidos === 'function' ? canalNaoLidos() : 0) : a.id === 'mensagens' ? (smsNovas || 0) + (typeof dmNaoLidas !== 'undefined' ? dmNaoLidas : 0) : (a.id === 'justica' || a.id === 'governo') ? (J.detencao ? 1 : 0) : a.id === 'objetivos' ? premiosPorRecolher() : 0;
   return `<button class="icapp" data-app="${a.id}"><span class="ic tom-${a.tom || 'k'}"${estiloMosaico(a)}>${emojiMosaico(a)}${icone(a.ic || 'ajuda', 28)}${n ? `<i class="badge">${n > 9 ? '9+' : n}</i>` : ''}</span><span class="nm">${a.n}</span></button>`;
 }
 // telemóvel C11: mosaico colorido com emoji (as cores vêm de a.c; o CSS esconde o emoji se o C11 estiver desligado)
@@ -116,6 +116,22 @@ async function carregarJogamHoje() {
   jogamHoje = data; jogamHojeEm = Date.now();
   const el = document.getElementById('wJogamHoje'); if (el) el.textContent = textoJogamHoje();
   return jogamHoje;
+}
+// 3 dez: cartão «Agora» no ecrã inicial — o que fazer a seguir + energia, humor e stress
+function agoraInfo() {
+  const sms = typeof smsNovas !== 'undefined' ? smsNovas : 0, dm = typeof dmNaoLidas !== 'undefined' ? dmNaoLidas : 0;
+  if (sms > 0) return { e: '✉️', t: sms === 1 ? '1 aviso novo' : `${sms} avisos novos`, s: 'Pode ser uma burla: lê antes de pagar.', ir: () => { msgAba = 'sms'; abrirTelemovel('mensagens'); } };
+  if (dm > 0) return { e: '💬', t: dm === 1 ? '1 mensagem por ler' : `${dm} mensagens por ler`, s: 'Alguém escreveu-te.', ir: () => { msgAba = 'conversas'; abrirTelemovel('mensagens'); } };
+  const a = typeof ui2AjudaAgora === 'function' ? ui2AjudaAgora()[0] : null;
+  if (a) return { e: a[0], t: a[1], s: a[2], ir: () => typeof abrirResultado === 'function' && abrirResultado(a[3]) };
+  return null;
+}
+function agoraHTML() {
+  const a = agoraInfo(), cl = v => Math.round(Math.max(0, Math.min(100, Number(v ?? 0))));
+  const b = (n, v, cor) => `<div class="ag-b"><span>${n}</span><i><u style="width:${cl(v)}%;background:${cor}"></u></i></div>`;
+  return `<button type="button" class="agora" id="telAgora"><span class="ag-lab">Agora</span>
+    ${a ? `<div class="ag-linha"><span class="ag-e">${a.e}</span><div class="t"><b>${esc(a.t)}</b><small>${esc(a.s)}</small></div><i class="ag-seta" aria-hidden="true">›</i></div>` : ''}
+    <div class="ag-barras">${b('Energia', J.energia, '#34c77b')}${b('Humor', J.felicidade ?? 50, '#f5b942')}${b('Stress', J.stress, '#ef6a5b')}</div></button>`;
 }
 function telHome() {
   carregarJogamHoje();
@@ -141,8 +157,10 @@ function telHome() {
     <div id="telRes"></div>
     ${novo ? '' : widgetHoje()}
     <div class="grade">${lista.map(iconeApp).join('')}</div>
+    ${novo ? agoraHTML() : ''}
     <div class="dock">${DOCK.map(id => iconeApp(appHome(id))).join('')}</div>`;
   ecra.querySelectorAll('[data-app]').forEach(b => b.onclick = () => abrirTelemovel(b.dataset.app));
+  { const ag = ecra.querySelector('#telAgora'); if (ag) ag.onclick = () => agoraInfo()?.ir?.(); }
   if (typeof ligarProcuraTel === 'function') ligarProcuraTel(ecra);
   if (typeof ligarRelogioTel === 'function') ligarRelogioTel(ecra);
 }
