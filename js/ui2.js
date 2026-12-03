@@ -486,8 +486,8 @@ function ui2Saude(body) {
   const card = (k, ic, c, nome, sub) => `<button class="sd-card${rec === k ? ' sd-rec' : ''}" data-tratar="${k}" ${pode[k] ? '' : 'disabled'}${rec === k ? ` title="${esc(tr('Recomendado'))}"` : ''}><span class="sd-ic" style="--c:${c}">${icone(ic, 26)}</span><b>${esc(nome)}</b><small>${esc(sub)}</small><em>${pr(k, preco[k])}</em></button>`;
   const lin = (k, ic, nome, sub, dir, off) => `<button class="row sd-lin" data-tratar="${k}" ${off ? 'disabled' : ''}><span class="lj-ic">${icone(ic, 22)}</span><span class="t"><b>${esc(nome)}</b><small>${esc(sub)}</small></span><b class="sd-dir">${dir}</b></button>`;
   const ateTxt = seguro ? new Date(J.seguro_ate).toLocaleDateString(typeof provLoc === 'function' ? provLoc() : 'pt-PT', { weekday: 'long' }) : '';
-  body.innerHTML = `<div class="ui2-estado"><span class="ui2-ic" style="--c:#ff8fa0">${icone(d ? 'saude' : 'vida', 24)}</span><div><span class="ui2-l"><b>${esc(tr(d ? d[1] : 'Estás de boa saúde'))}</b><b style="color:${cor}">${s} / 100</b></span>
-      <i><u style="width:${s}%;background:${cor}"></u></i><small>${esc(tr(d ? d[2] : 'Trabalha, come bem e dorme: a saúde aguenta-se sozinha.'))} <i class="ou-tag" style="color:${cor}">${esc(tr(estado))}</i></small></div></div>
+  body.innerHTML = `<div class="ui2-estado"><span class="ui2-ic" style="--c:#ff8fa0">${icone(d ? 'saude' : 'vida', 24)}</span><div><span class="ui2-l"><span style="display:flex;align-items:center;gap:8px;min-width:0"><b>${esc(tr(d ? d[1] : 'Estás de boa saúde'))}</b><span class="ou-tag" style="color:${cor}">${esc(tr(estado))}</span></span><b style="color:${cor}">${s} / 100</b></span>
+      <i><u style="width:${s}%;background:${cor}"></u></i><small>${esc(tr(d ? d[2] : 'Trabalha, come bem e dorme: a saúde aguenta-se sozinha.'))}</small></div></div>
     <p class="ui2-q">${esc(tr('Onde te queres tratar?'))}</p>
     <div class="sd-grelha">
       ${card('farmacia', 'pilula', '#4cc38a', tr('Farmácia'), tr(J.doenca === 'tifoide' ? 'A tifoide precisa de receita' : 'Medicamentos'))}
@@ -499,7 +499,7 @@ function ui2Saude(body) {
       ${lin('farmacia_online', 'mota', tr('Medicamentos ao domicílio'), tr('Chegam onde estiveres'), fmtMt(preco.farmacia + 140), !pode.farmacia_online)}
       ${lin('curandeiro', 'lavras', tr('Curandeiro'), pode.curandeiro ? tr('Chá de raízes · às vezes resulta') : tr('Em {0}').replace('{0}', onde('curandeiro')), pode.curandeiro ? fmtMt(140) : '', !pode.curandeiro)}
     </div>
-    <button class="row sd-seguro${seguro ? ' ativo' : ''}" id="bSeguro"><span class="lj-ic">${icone('admin', 22)}</span><span class="t"><b>${esc(tr('Seguro de saúde'))}${seguro ? ` <i class="ou-tag ou-best">${esc(tr('Ativo até {0}').replace('{0}', ateTxt))}</i>` : ''}</b><small>${esc(tr('Clínica grátis, hospital a 140 MT · 7 dias'))}</small></span><b class="sd-dir">${seguro ? esc(tr('Renovar')) + ' ' : ''}${fmtMt(1100)}</b></button>
+    <button class="row sd-seguro${seguro ? ' ativo' : ''}" id="bSeguro"><span class="lj-ic">${icone('admin', 22)}</span><span class="t"><b>${esc(tr('Seguro de saúde'))}</b><small>${seguro ? `<span style="color:var(--green);font-weight:700">${esc(tr('Ativo até {0}').replace('{0}', ateTxt))}</span> · ` : ''}${esc(tr('Clínica grátis, hospital a 140 MT'))}</small></span><b class="sd-dir">${seguro ? esc(tr('Renovar')) + ' ' : ''}${fmtMt(1100)}</b></button>
     <p class="m">${esc(tr(climaHoje?.epoca === 'chuvas' ? '🦟 Época das chuvas: muita malária. Casas melhores (conforto 3+) protegem.' : '🤧 Cacimbo: gripes. Manter a forma ajuda.'))} ${esc(tr('Casas muito fracas apanham febre tifoide.'))}</p>
     <p class="m">${esc(tr('Centro de saúde: grátis, mas a fila é longa e às vezes não há médico. O curandeiro dá chá de raízes: às vezes resulta… O seguro dura 7 dias.'))}</p>`;
   body.querySelectorAll('[data-tratar]').forEach(b => b.onclick = async () => { if (await acao('tratar', { p_onde: b.dataset.tratar })) abrirTelemovel('saude'); });

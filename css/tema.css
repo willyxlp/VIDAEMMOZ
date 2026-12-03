@@ -1093,3 +1093,4 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 #telefone .sd-seguro { margin-top: 12px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: var(--card); }
 #telefone .sd-seguro.ativo { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--green) 55%, transparent); }
 #telefone .sd-seguro .t { flex: 1; min-width: 0; }
+#telefone .ui2-estado .ou-tag { font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: color-mix(in srgb, currentColor 16%, transparent); }
