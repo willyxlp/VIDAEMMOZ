@@ -1768,7 +1768,18 @@ async function pulsar() {
   _pulsoSms = sms;
   // DMs por ler (o servidor conta no pulso): se subiu sem a ligação em tempo real ter avisado, avisa agora; se desceu, acerta o número
   if (typeof p.dm === 'number' && typeof dmNaoLidas !== 'undefined') {
-    if (p.dm > dmNaoLidas) { const n = p.dm - dmNaoLidas; dmNaoLidas = p.dm; atualizarPontoTel(); toast(`💬 ${tr(n === 1 ? 'Nova mensagem' : '{0} mensagens novas').replace('{0}', n)}`, 'info', 5000); if (typeof toqueNotificacao === 'function') toqueNotificacao(); if (telSub === 'mensagens' && msgAba === 'conversas') abrirTelemovel('mensagens'); }
+    if (p.dm > dmNaoLidas) {
+      const aberta = dmAberta?.ativa?.() ? dmAberta : null;   // estás numa conversa: não sais dela; as da pessoa com quem falas ficam lidas
+      if (aberta) {
+        aberta.render();
+        sb.rpc('ler_dms', { p_de: aberta.id }).then(async () => {
+          aberta.lido?.();
+          const { count } = await sb.from('dms').select('id', { count: 'exact', head: true }).eq('para', uid).eq('lida', false); const c = count || 0;
+          if (c > dmNaoLidas) { toast(`💬 ${tr('Nova mensagem')}`, 'info', 5000); if (typeof toqueNotificacao === 'function') toqueNotificacao(); }
+          dmNaoLidas = c; atualizarPontoTel();
+        });
+      } else { const n = p.dm - dmNaoLidas; dmNaoLidas = p.dm; atualizarPontoTel(); toast(`💬 ${tr(n === 1 ? 'Nova mensagem' : '{0} mensagens novas').replace('{0}', n)}`, 'info', 5000); if (typeof toqueNotificacao === 'function') toqueNotificacao(); if (telSub === 'mensagens' && msgAba === 'conversas') abrirTelemovel('mensagens'); }
+    }
     else if (p.dm < dmNaoLidas) { dmNaoLidas = p.dm; atualizarPontoTel(); }
   }
   if (_pulsoDil !== undefined && (p.dil ?? null) !== _pulsoDil && typeof carregarDilemas === 'function') carregarDilemas();

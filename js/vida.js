@@ -706,10 +706,10 @@ async function iniciarDMs() {
   const aoDm = async ({ new: m }) => {
     if (!m || m.para !== uid || vistosDm.has(m.id) || bloqueados.has(m.de)) return;
     vistosDm.add(m.id);
-    if (dmAberta?.id === m.de && dmAberta.ativa()) { dmAberta.render(); sb.rpc('ler_dms', { p_de: m.de }); return; }
+    if (dmAberta?.id === m.de && dmAberta.ativa()) { dmAberta.render(); sb.rpc('ler_dms', { p_de: m.de }).then(() => dmAberta?.lido?.()); return; }
     dmNaoLidas++; atualizarPontoTel(); if (typeof toqueNotificacao === 'function') toqueNotificacao();
     const nomes = await nomesDe([m.de]); toast(`💬 ${nomes[m.de] || '?'}: ${m.texto.slice(0, 60)}`, 'info', 6000);
-    if (telSub === 'mensagens' && msgAba === 'conversas') abrirTelemovel('mensagens');
+    if (telSub === 'mensagens' && msgAba === 'conversas' && !document.querySelector('#telefone .cv-ecra')) abrirTelemovel('mensagens');   // estás numa conversa: não te tira de lá
   };
   // 9 nov: pelo nosso servidor (canal pessoal); se falhar, o canal de reserva (postgres_changes) como antes
   const reservaDmRt = () => { if (dmCanal) { try { sb.removeChannel(dmCanal); } catch { } } dmCanal = sb.channel('dm-' + uid).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'dms', filter: 'para=eq.' + uid }, aoDm).subscribe(); };
@@ -801,7 +801,13 @@ async function abrirConversa(outro, nome) {
   const i = ecra.querySelector('#cvTxt'), env = ecra.querySelector('#cvEnv');
   try {   // «a escrever…»: sinal efémero entre os dois, só enquanto a conversa está aberta (não grava nada)
     const chave = 'tp-' + [uid, outro].sort().join('_');
-    tpCanal = sb.channel(chave, { config: { broadcast: { self: false } } }).on('broadcast', { event: 'tp' }, ({ payload }) => { if (payload?.de === outro && ativa()) marcarEscreve(!payload.fim); }).subscribe();
+    const avisaLido = () => { try { tpCanal?.send({ type: 'broadcast', event: 'tp', payload: { de: uid, lido: true } }); } catch { } };
+    tpCanal = sb.channel(chave, { config: { broadcast: { self: false } } }).on('broadcast', { event: 'tp' }, ({ payload }) => {
+      if (payload?.de !== outro || !ativa()) return;
+      if (payload.lido) { render(); return; }   // a outra pessoa abriu a conversa: os ✓✓ passam a azuis já
+      marcarEscreve(!payload.fim);
+    }).subscribe(st => { if (st === 'SUBSCRIBED') avisaLido(); });
+    dmAberta.lido = avisaLido;
   } catch { tpCanal = null; }
   i.oninput = () => {
     env.disabled = !i.value.trim();
