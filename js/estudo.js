@@ -42,13 +42,13 @@ async function estudoPainel(el, opts = {}) {
     if (bolVelhos.length) h += `<details class="ui2-como es-hist"><summary>${icone('relogio', 18)}<span>${esc(tr('Histórico'))} (${bolVelhos.length})</span><b aria-hidden="true">›</b></summary><div class="list" style="padding:0 12px 12px">${bolVelhos.map(bolLinha).join('')}</div></details>`;
   }
   if ((P.diplomas || []).length) {
-    h += `<div class="sec"><h4>${icone('estrela', 18)} ${esc(tr('Diplomas'))}</h4></div><div class="list">${P.diplomas.map(d => `<div class="row es-dip"><span class="lj-ic">${ic(emojiCurso(d.curso), 18)}</span><div class="t"><b>${esc(GRAU_NOME[d.grau] || d.grau)} · ${esc(CURSOS[d.curso] || d.curso)}</b><small>${esc((UNIVS[d.univ] || {}).nome || d.univ)} · ${esc(tr('Média'))} ${d.nota}/20</small></div></div>`).join('')}</div>`;
+    h += `<div class="sec"><h4>${icone('estrela', 18)} ${esc(tr('Diplomas'))}</h4></div><div class="es-dips">${P.diplomas.map(d => `<div class="es-dip-c" title="${esc((UNIVS[d.univ] || {}).nome || d.univ)}"><span class="lj-ic">${ic(emojiCurso(d.curso), 16)}</span><b>${esc(CURSOS[d.curso] || d.curso)}</b><small>${esc(GRAU_NOME[d.grau] || d.grau)} · ${d.nota}/20</small></div>`).join('')}</div>`;
   }
   const per = Object.entries(P.pericias || {}).filter(([, v]) => v > 0);
   if (per.length) h += `<div class="chips" style="margin:6px 0">${per.map(([k, v]) => `<span class="chip">${icone('estrela', 13)} ${esc(PERICIA_NOME[k] || k)} ${k === 'carta' ? '✔' : Number(v).toFixed(1)}</span>`).join('')}</div>`;
   const AREAS = { saude: ['medicina', 'enfermagem'], direito: ['direito'], negocios: ['gestao', 'economia', 'financas', 'contabilidade', 'turismo', 'gastronomia'], tecnologia: ['engenharia', 'informatica', 'petroleo', 'arquitetura'] };
   const areaDe = cid => Object.entries(AREAS).find(([, l]) => l.includes(cid))?.[0] || 'outros';
-  if (!filtro) h += ui2Chips([['todas', 'Todas'], ['saude', 'Saúde'], ['direito', 'Direito'], ['negocios', 'Negócios'], ['tecnologia', 'Tecnologia'], ['outros', 'Outros']], estArea, 'ea');
+  if (!filtro) h += `<div class="sec"><h4>${icone('capelo', 18)} ${esc(tr('Faculdades'))}</h4></div>` + ui2Chips([['todas', 'Todas'], ['saude', 'Saúde'], ['direito', 'Direito'], ['negocios', 'Negócios'], ['tecnologia', 'Tecnologia'], ['outros', 'Outros']], estArea, 'ea');
   const unis = Object.keys(UNIVS).filter(id => !filtro || id === filtro);
   for (const id of unis) {
     const u = UNIVS[id], publica = ['uem', 'upe', 'isaf'].includes(id);
@@ -69,12 +69,15 @@ async function estudoPainel(el, opts = {}) {
         <div class="es-tags"><span class="ou-tag">${c.semestres} ${esc(tr('semestres'))}</span>${publica ? `<span class="ou-tag">${esc(tr('exame mín.'))} ${c.exame_min}</span>` : ''}${c.mestrado ? `<span class="ou-tag" style="color:#c08cff">${esc(tr('tem mestrado'))}</span>` : ''}${lic ? `<span class="ou-tag" style="color:var(--green)">${icone('ok', 11)} ${esc(tr('Licenciado'))}</span>` : ''}${mest ? `<span class="ou-tag" style="color:var(--gold)">${esc(tr('Mestre'))}</span>` : ''}${admOk ? `<span class="ou-tag" style="color:var(--green)">${esc(tr('admitido'))}</span>` : adm && adm.dia ? `<span class="ou-tag">${esc(tr('última nota'))} ${adm.nota}</span>` : ''}</div>
         <div class="es-vagas">${bar(Math.max(0, vagasL), c.vagas, vagasL <= 0 ? 'var(--red)' : '#2dd4bf')}<small>${esc(tr('vagas'))} ${Math.max(0, vagasL)}/${c.vagas}</small></div></div>${btns}</div>`;
     }
-    h += `<details class="ui2-como es-uni" ${filtro || estArea !== 'todas' ? 'open' : ''}><summary><span class="lj-ic">${icone('capelo', 18)}</span><span class="es-un"><b>${esc(u.nome)}</b><small>${publica ? esc(tr('Pública')) : esc(tr('Privada'))} · ${icone('pin', 11)} ${esc(bairro(u.bairro)?.nome || '')} · ${cs.length} ${esc(tr('cursos'))}</small></span><b aria-hidden="true">›</b></summary><div class="list" style="padding:0 12px 12px">${linhas}</div></details>`;
+    h += `<details class="es-uni" ${filtro || estArea !== 'todas' ? 'open' : ''}><summary><span class="lj-ic">${icone('capelo', 18)}</span><span class="es-un"><strong>${esc(u.nome)}</strong><small>${publica ? esc(tr('Pública')) : esc(tr('Privada'))} · ${icone('pin', 11)} ${esc(bairro(u.bairro)?.nome || '')} · ${cs.length} ${esc(tr('cursos'))}</small></span><b aria-hidden="true">›</b></summary><div class="list" style="padding:0 12px 12px">${linhas}</div></details>`;
   }
   if (!filtro && (P.curtos || []).length) {
-    h += `<div class="sec"><h4>${icone('estrela', 18)} ${esc(tr('Cursos curtos'))}</h4></div><p class="m" style="margin:0 0 8px">${esc(tr('Dão perícias que melhoram empregos e entrevistas'))}</p><div class="list">${P.curtos.map(c => `<div class="row es-curto"><span class="lj-ic">${ic(c.emoji, 18)}</span><div class="t"><b>${esc(c.nome)}</b><small>${esc(PERICIA_NOME[c.pericia] || c.pericia)} ${c.pericia === 'carta' ? '' : esc(tr('nível')) + ' ' + c.nivel + '/3'} · ${fmtMt(c.custo_aula)}/${esc(tr('aula'))} · ${icone('pin', 11)} ${esc(bairro(c.bairro)?.nome || '')}</small>
-      <div class="es-vagas">${bar(c.feitas, c.aulas)}<small>${c.feitas}/${c.aulas} ${esc(tr('aulas'))}</small></div></div>
-      <button class="btn sm" data-ecurto="${c.id}|0">${esc(tr('Ir'))}</button>${c.online ? `<button class="btn sm ghost es-online" data-ecurto="${c.id}|1" ${P.sem_luz ? 'disabled' : ''} aria-label="${esc(tr('À distância'))}">${icone('laptop', 16)}</button>` : ''}</div>`).join('')}</div>`;
+    h += `<div class="sec"><h4>${icone('estrela', 18)} ${esc(tr('Cursos curtos'))}</h4></div><p class="m" style="margin:0 0 10px">${esc(tr('Aulas rápidas que dão uma perícia. A perícia melhora empregos e entrevistas.'))}</p><div class="es-curtos">${P.curtos.map(c => {
+      const lic = c.pericia === 'carta';
+      return `<div class="es-curto"><div class="es-curto-cab"><span class="lj-ic">${ic(c.emoji, 20)}</span><div class="t"><b>${esc(c.nome)}</b><small>${esc(tr('Perícia'))}: ${esc(PERICIA_NOME[c.pericia] || c.pericia)}</small></div>${lic ? `<span class="ou-tag">${esc(tr('Licença'))}</span>` : `<span class="es-pips" title="${esc(tr('nível'))} ${c.nivel}/3">${[1, 2, 3].map(n => `<i class="${n <= c.nivel ? 'on' : ''}"></i>`).join('')}</span>`}</div>
+        <div class="es-vagas">${bar(c.feitas, c.aulas, '#fb923c')}<small>${c.feitas}/${c.aulas} ${esc(tr('aulas'))}</small></div>
+        <div class="es-curto-pe"><span class="ou-tag">${fmtMt(c.custo_aula)}/${esc(tr('aula'))}</span><span class="ou-tag">${icone('pin', 11)} ${esc(bairro(c.bairro)?.nome || '')}</span></div>
+        <div class="es-btns"><button class="btn sm" data-ecurto="${c.id}|0">${icone('pin', 15)} ${esc(tr('Ir à aula'))}</button>${c.online ? `<button class="btn sm ghost" data-ecurto="${c.id}|1" ${P.sem_luz ? 'disabled' : ''}>${icone('laptop', 15)} ${esc(tr(P.sem_luz ? 'Sem luz' : 'Online'))}</button>` : ''}</div></div>`; }).join('')}</div>`;
   }
   el.innerHTML = h;
   const faz = async (fn, args) => { const r = await acao(fn, args); if (r) depois(); };

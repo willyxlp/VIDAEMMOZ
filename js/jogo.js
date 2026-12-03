@@ -2443,6 +2443,21 @@ function requisitos(e) {
   if (e.item_req && !tem(e.item_req)) f.push(tr('ter') + ' ' + tr(D.itens.find(x => x.id === e.item_req)?.nome || e.item_req));
   return f;
 }
+function requisitosTodos(e) {
+  const r = [], add = (ok, t) => r.push([!!ok, t]);
+  if (e.estudo_min) add(J.estudo >= e.estudo_min, tr('estudo') + ' ' + e.estudo_min);
+  if (e.reputacao_min) add(J.reputacao >= e.reputacao_min, tr('reputação') + ' ' + e.reputacao_min);
+  const cr = e.curso_req || EMP_CURSOS[e.id], nomes = cr ? cr.map(c => CURSOS[c] || c).join(' / ') : '';
+  if (cr && e.grau_min) {
+    const dips = (J.diplomas || []).filter(d => cr.includes(d.curso) && (e.grau_min === 'mestrado' ? d.grau === 'mestrado' : true));
+    add(dips.length, tr(e.grau_min === 'mestrado' ? 'mestrado' : 'licenciatura') + ' ' + nomes);
+    if (e.media_min) add(Math.max(...(J.diplomas || []).filter(d => cr.includes(d.curso) && d.grau === 'licenciatura').map(d => d.nota), 0) >= e.media_min, tr('média') + ' ' + e.media_min);
+  } else if (cr) add(cr.some(c => modulosNoCurso(c) >= Math.min(3, Math.max(1, e.estudo_min || 1))), tr('curso') + ' ' + nomes);
+  if (e.pericias_min) for (const [k, v] of Object.entries(e.pericias_min)) add(((J.pericias || {})[k] || 0) >= v, k + ' ' + v);
+  if (e.publico) add(!((J.cadastro || 0) > 0), tr('sem cadastro criminal'));
+  if (e.item_req) add(tem(e.item_req), tr('ter') + ' ' + tr(D.itens.find(x => x.id === e.item_req)?.nome || e.item_req));
+  return r;
+}
 // 8 nov (FILA 0ey, pedido de um jogador): «que os trabalhadores vejam qnts turnos já fizeram» — total (nunca volta a 0) e no cargo
 function turnosFeitosHTML() {
   const t = J.turnos_total ?? J.turnos ?? 0;

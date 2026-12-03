@@ -81,7 +81,7 @@ function ui2Vagas(body) {
   if (vagasFiltro === 'paga') lista = [...lista].sort((a, z) => z.salario - a.salario);
   const cartao = e => {
     const f = requisitos(e), onde = e.bairro ? bairro(e.bairro)?.nome || '' : tr('Qualquer bairro');
-    return `<div class="row dest-card ui2-vaga${f.length ? ' lock' : ''}"><div class="dest-foto${e.bairro ? '' : ' obj'}">${e.bairro ? `<img src="img/bairros/${esc(e.bairro)}.webp" alt="" loading="lazy" draggable="false">` : ''}<span class="ui2-arte">${arteListaHTML('emprego', e.id, e.emoji)}</span></div>
+    return `<div class="row dest-card ui2-vaga${f.length ? ' lock' : ''}" data-vaga="${e.id}" role="button" tabindex="0"><div class="dest-foto${e.bairro ? '' : ' obj'}">${e.bairro ? `<img src="img/bairros/${esc(e.bairro)}.webp" alt="" loading="lazy" draggable="false">` : ''}<span class="ui2-arte">${arteListaHTML('emprego', e.id, e.emoji)}</span></div>
       <div class="t"><b>${esc(tr(e.nome))}</b><span class="ui2-paga">${fmtMt(e.salario)}<small> / ${esc(tr('turno'))}</small></span><small class="vg-onde">${icone('pin', 12)} ${esc(onde)}</small>
       ${f.length ? `<div class="vg-req">${f.map(x => `<span class="ou-tag vg-nao">${icone('cadeado', 11)} ${esc(x)}</span>`).join('')}</div>` : `<div class="vg-req"><span class="ou-tag vg-sim">${icone('ok', 11)} ${esc(tr('Podes aceitar'))}</span></div>`}</div>
       <button class="btn sm" data-a="escolher_emprego" data-v="${e.id}" ${f.length ? 'disabled' : ''}>${esc(tr(f.length ? 'Ainda não' : 'Aceitar'))}</button></div>`;
@@ -93,8 +93,30 @@ function ui2Vagas(body) {
     ${atual ? `<button class="btn ghost full vg-desp" id="bDemitir">${icone('porta', 16)} ${esc(tr('Despedir-me deste emprego'))}</button>` : ''}`;
   body.querySelectorAll('[data-vf]').forEach(b => b.onclick = () => { vagasFiltro = b.dataset.vf; ui2Vagas(body); ui2VagasLigar(body); });
 }
+function abrirVaga(id) {
+  const e = D.empregos.find(x => x.id === id); if (!e) return;
+  const reqs = requisitosTodos(e), falta = reqs.filter(r => !r[0]).length;
+  const onde = e.bairros?.length ? nomesBairrosEmp(e) : (e.bairro ? bairro(e.bairro)?.nome : tr('Qualquer bairro'));
+  const per = e.pericia || e.pericia_ganha, cur = e.curso_req || EMP_CURSOS[e.id] || [];
+  const par = D.empregos.filter(x => x.id !== e.id && ((per && (x.pericia || x.pericia_ganha) === per) || (cur.length && (x.curso_req || EMP_CURSOS[x.id] || []).some(c => cur.includes(c))))).sort((a, z) => a.salario - z.salario).slice(0, 6);
+  const degraus = CARGOS.map((c, i) => `<div class="vg-deg${i === 0 ? ' ini' : ''}"><b>${esc(tr(c))}</b><small>${fmtMt(Math.round(e.salario * (1 + .25 * i)))}</small></div>`).join('<span class="vg-seta">›</span>');
+  const el = sheet(`<div class="vg-folha"><div class="vg-cab"><span class="lj-ic grande">${arteListaHTML('emprego', e.id, e.emoji)}</span><div class="t"><h3>${esc(tr(e.nome))}</h3><span class="ui2-paga">${fmtMt(e.salario)}<small> / ${esc(tr('turno'))}</small></span></div></div>
+    <p class="m">${esc(e.descricao || '')}</p>
+    <div class="vg-info"><span class="ou-tag">${icone('pin', 12)} ${esc(onde)}</span><span class="ou-tag">${icone('energia', 12)} −${e.energia} ${esc(tr('energia'))}</span>${e.horario_ini != null ? `<span class="ou-tag">${icone('relogio', 12)} ${e.horario_ini}h–${e.horario_fim}h</span>` : ''}${e.vagas_max ? `<span class="ou-tag">${icone('pessoas', 12)} ${e.vagas_max} ${esc(tr('vagas'))}</span>` : ''}${e.publico ? `<span class="ou-tag">${icone('governo', 12)} ${esc(tr('Função pública'))}</span>` : ''}</div>
+    <div class="ui2-rot">${esc(tr('Requisitos'))}</div>
+    ${reqs.length ? `<div class="vg-reqs">${reqs.map(([ok, t]) => `<span class="ou-tag ${ok ? 'vg-sim' : 'vg-nao'}">${icone(ok ? 'ok' : 'cadeado', 11)} ${esc(t)}</span>`).join('')}</div>` : `<p class="m">${esc(tr('Sem requisitos: podes começar já.'))}</p>`}
+    <div class="ui2-rot">${esc(tr('Carreira neste emprego'))}</div>
+    <div class="vg-degraus">${degraus}</div>
+    <small class="m">${esc(tr('Cada promoção dá +25% de salário. Fazes turnos, manténs o desempenho e pedes a promoção no Perfil.'))}</small>
+    ${par.length ? `<div class="ui2-rot">${esc(tr('Carreiras ligadas'))}</div><div class="vg-par">${par.map(x => `<div class="vg-par-l"><span class="t"><b>${esc(tr(x.nome))}</b></span><span class="ui2-paga">${fmtMt(x.salario)}</span><span class="ou-tag ${x.salario > e.salario ? 'vg-sim' : ''}">${x.salario > e.salario ? '↑' : '↓'}</span></div>`).join('')}</div>` : ''}
+    <div class="vg-acoes">${falta && reqs.some(r => !r[0] && /estudo|licenciatura|mestrado|curso|média/i.test(r[1])) ? `<button class="btn ghost full" id="vgEstudos">${icone('capelo', 16)} ${esc(tr('Ir para Estudos'))}</button>` : ''}
+    ${J.emprego === e.id ? '' : `<button class="btn full" id="vgAceitar" ${falta ? 'disabled' : ''}>${esc(tr(falta ? 'Ainda não cumpres os requisitos' : 'Aceitar este emprego'))}</button>`}</div></div>`);
+  el.querySelector('#vgEstudos')?.addEventListener('click', () => { fecharSheets(); abrirTelemovel('universidade'); });
+  el.querySelector('#vgAceitar')?.addEventListener('click', async () => { const r = await acao('escolher_emprego', { p_emprego: e.id }); if (r) { fecharSheets(); abrirTelemovel('vagas'); } });
+}
 function ui2VagasLigar(body) {
   ligarBotoes(body, () => abrirTelemovel('vagas'));
+  body.querySelectorAll('.ui2-vaga[data-vaga]').forEach(c => { const abre = ev => { if (ev.target.closest('button')) return; abrirVaga(c.dataset.vaga); }; c.addEventListener('click', abre); c.addEventListener('keydown', ev => { if (ev.key === 'Enter') abre(ev); }); });
   body.querySelectorAll('[data-irtrab]').forEach(b => b.onclick = irTrabalhar);
   body.querySelector('#bDemitir')?.addEventListener('click', async () => { if (!await perguntar('Despedir-te deste emprego? Deixas de receber salário.')) return; if (await acao('demitir_me')) abrirTelemovel('vagas'); });
   ui2Como(body, 'Como funcionam os empregos e os turnos');

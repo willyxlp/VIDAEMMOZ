@@ -448,6 +448,8 @@ function rotuloFamilia(r, outroId, outroNome) {
   const nome = { tio: 'tio/tia', pai: 'pai/mãe', avo: 'avô/avó' }[r.familia] || 'padrinho/madrinha';
   return r.familia_de === outroId ? `${esc(outroNome)} é teu ${nome}` : `És ${nome} de ${esc(outroNome)}`;
 }
+const lvDe = r => r.romance === 'casados' ? 'casados' : r.romance === 'namoro' ? 'namoro' : r.romance === 'paquera' ? 'paquera' : r.familia ? 'familia' : (r.nivel ?? 0) >= 80 ? 'melhor' : (r.nivel ?? 0) >= 40 ? 'amigo' : (r.nivel ?? 0) <= -30 ? 'inimigo' : 'conhecido';
+const LEGENDA_LV = [['conhecido', 'Conhecido/a'], ['amigo', 'Amigo/a'], ['melhor', 'Melhor amigo/a'], ['familia', 'Família'], ['paquera', 'A conhecer-se'], ['namoro', 'Namoro'], ['casados', 'Casados'], ['inimigo', 'Inimigo/a']];
 function rotuloRelacao(r, outroId, outroNome) {
   const n = r?.nivel ?? 0;
   if (r?.romance && ROMANCE[r.romance] && r.romance !== 'ex') return estadoRomance(r);
@@ -669,8 +671,9 @@ async function renderSocial(body) {
     ${pedidosPendentes.length ? `<div class="sub2" style="margin-top:0">Pedidos para ti</div><div class="list">${pedidosPendentes.map(p => `<div class="row mine"><div class="t"><b>${esc(p.nome)}</b><small>${NOME_PEDIDO[p.tipo] || p.tipo}${(p.tipo === 'encontro' || p.tipo === 'saida') && localSaida(p.grau) ? ': ' + localSaida(p.grau).e + ' ' + localSaida(p.grau).nome + (localSaida(p.grau).preco ? ' (paga ' + esc(p.nome) + ')' : '') : p.tipo === 'filho' ? ' · nome: ' + esc(p.grau) : p.grau ? ' · ' + GRAU[p.grau] : ''}</small></div>
       <button class="btn sm" data-sim="${p.id}">Aceitar</button><button class="btn sm ghost" data-nao="${p.id}">Recusar</button></div>`).join('')}</div>` : ''}
     <div class="sub2" data-ui2="p" ${pedidosPendentes.length ? '' : 'style="margin-top:0"'}>As tuas pessoas</div>
-    ${lista.length ? `<div class="list" data-ui2="p">${lista.map(r => { const o = outro(r), [e, t] = rotuloRelacao(r, o, nomes[o]); return `<div class="row" data-o="${o}"><span class="e">${e}</span><div class="t"><b>${esc(nomes[o])}</b><small>${t}</small></div><span class="price" style="color:${r.nivel >= 0 ? 'var(--green)' : 'var(--red)'}">${r.nivel > 0 ? '+' : ''}${r.nivel}</span>${['namoro', 'casados', 'paquera'].includes(r.romance) ? `<button class="btn sm ghost" data-fim="${o}" data-nome="${esc(nomes[o])}" data-cas="${r.romance === 'casados' ? 1 : ''}">💔</button>` : ''}</div>`; }).join('')}</div>`
+    ${lista.length ? `<div class="list" data-ui2="p">${lista.map(r => { const o = outro(r), [e, t] = rotuloRelacao(r, o, nomes[o]); return `<div class="row" data-o="${o}" data-lv="${lvDe(r)}"><span class="e">${e}</span><div class="t"><b>${esc(nomes[o])}</b><small>${t}</small></div><span class="price" style="color:${r.nivel >= 0 ? 'var(--green)' : 'var(--red)'}">${r.nivel > 0 ? '+' : ''}${r.nivel}</span>${['namoro', 'casados', 'paquera'].includes(r.romance) ? `<button class="btn sm ghost" data-fim="${o}" data-nome="${esc(nomes[o])}" data-cas="${r.romance === 'casados' ? 1 : ''}">💔</button>` : ''}</div>`; }).join('')}</div>`
       : '<div class="empty" data-ui2="p">Ainda não conheces ninguém. Toca noutros jogadores na rua para conversar! 👋</div>'}
+    <details class="ui2-como lv-legenda" data-ui2="p"><summary>${icone('ajuda', 18)}<span>${esc(tr('O que significam as cores'))}</span><b aria-hidden="true">›</b></summary><div class="lv-chips">${LEGENDA_LV.map(([k, n]) => `<span class="ou-tag" data-lv="${k}"><i></i>${esc(tr(n))}</span>`).join('')}</div></details>
     <div class="sub2" data-ui2="f">Fofocas de Maputo 👀</div>
     <div class="feed" data-ui2="f">${fofocas.length ? fofocas.slice(0, 20).map(f => `<div class="ev">${esc(f.texto)}<time>${tempoRel(f.criado_em)}</time></div>`).join('') : `<div class="empty lj-vazio"><span class="lj-ic grande">${icone('mensagens', 30)}</span><b>${esc(tr('Está tudo calmo'))}</b><small>${esc(tr('Ninguém está a falar de ninguém, por enquanto.'))}</small></div>`}</div>`;
   ligarProcurar(body);

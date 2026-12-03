@@ -1327,10 +1327,6 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 #telefone .ecra:is(.ui2-radio, .ui2-sorte, .ui2-apostas) .app-body .btn:not(.ghost):not(.red):not(:disabled) { background: linear-gradient(135deg, #c08cff, #8b5cf6) !important; color: #fff !important; box-shadow: 0 3px 14px rgba(139,92,246,.35); }
 #telefone .ecra:is(.ui2-radio, .ui2-sorte, .ui2-apostas) .lj-ic { background: linear-gradient(145deg, rgba(192,140,255,.32), rgba(255,111,177,.12)); color: #d9b8ff; }
 /* Social */
-#telefone .ecra.ui2-social .app-body .ui2-pessoas .row.on { background: linear-gradient(135deg, rgba(74,222,128,.16), #17141a 65%) !important; box-shadow: inset 0 0 0 1px rgba(74,222,128,.32) !important; }
-#telefone .ecra.ui2-social .ui2-av { box-shadow: 0 0 0 2px rgba(255,111,177,.55), 0 0 14px rgba(255,111,177,.25); }
-#telefone .ecra.ui2-social .app-body .ui2-pessoas .row.on .ui2-av { box-shadow: 0 0 0 2px rgba(74,222,128,.7), 0 0 14px rgba(74,222,128,.3); }
-#telefone .ecra.ui2-social .ui2-tag { background: color-mix(in srgb, #ff8fb1 18%, transparent); color: #ff8fb1; border-radius: 10px; padding: 3px 7px; }
 #telefone .ecra.ui2-social .app-body .btn:not(.ghost):not(.red):not(:disabled) { background: linear-gradient(135deg, #ff6fb1, #c7306b) !important; color: #fff !important; box-shadow: 0 3px 14px rgba(255,111,177,.3); }
 /* Trabalho: requisitos das vagas totalmente visíveis */
 #telefone .ui2-vaga .t small { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; line-height: 1.3; }
@@ -1392,3 +1388,68 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 #telefone .es-online { padding: 8px 10px; }
 #telefone .es-curso .btn, #telefone .es-curto .btn { align-self: center; }
 #telefone .es-dip .lj-ic { background: linear-gradient(145deg, rgba(245,197,66,.35), rgba(245,197,66,.08)); color: #f5c542; }
+
+/* ===== Social: cor da relação ===== */
+#telefone [data-lv=conhecido] { --lv: #7cb7ff; }
+#telefone [data-lv=amigo] { --lv: #4ade80; }
+#telefone [data-lv=melhor] { --lv: #a3e635; }
+#telefone [data-lv=familia] { --lv: #2dd4bf; }
+#telefone [data-lv=paquera] { --lv: #c08cff; }
+#telefone [data-lv=namoro] { --lv: #ff6fb1; }
+#telefone [data-lv=casados] { --lv: #ff4d6d; }
+#telefone [data-lv=inimigo] { --lv: #f97316; }
+#telefone .ui2-pessoas > .row[data-lv] { background: linear-gradient(160deg, color-mix(in srgb, var(--lv) 14%, #17141a), #17141a 62%) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lv) 38%, transparent) !important; }
+#telefone .ui2-pessoas > .row[data-lv] > .ui2-av { box-shadow: 0 0 0 2px var(--lv), 0 0 16px color-mix(in srgb, var(--lv) 35%, transparent) !important; border-color: var(--lv) !important; }
+#telefone .ui2-pessoas > .row[data-lv] > .ui2-tag { background: color-mix(in srgb, var(--lv) 22%, #17141a) !important; color: var(--lv) !important; }
+#telefone .ui2-pessoas > .row[data-lv] > .price { color: var(--lv) !important; }
+#telefone .lv-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 14px; }
+#telefone .lv-chips .ou-tag { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); font-size: 11px; }
+#telefone .lv-chips .ou-tag i { width: 9px; height: 9px; border-radius: 50%; background: var(--lv); box-shadow: 0 0 8px var(--lv); }
+/* ===== Vaga: folha de informação ===== */
+.vg-folha { display: grid; gap: 10px; }
+.vg-cab { display: flex; gap: 12px; align-items: center; }
+.vg-cab h3 { margin: 0 0 2px; }
+.vg-cab .lj-ic.grande { width: 56px; height: 56px; flex: none; overflow: hidden; }
+.vg-cab .lj-ic img { width: 100%; height: 100%; object-fit: contain; }
+.vg-info, .vg-reqs { display: flex; flex-wrap: wrap; gap: 6px; }
+.vg-folha .ou-tag { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 99px; background: rgba(255,255,255,.1); display: inline-flex; align-items: center; gap: 4px; }
+.vg-folha .ou-tag.vg-sim { color: #4ade80; background: rgba(74,222,128,.14); }
+.vg-folha .ou-tag.vg-nao { color: #ff9b9b; background: rgba(255,107,107,.14); }
+.vg-folha .ui2-paga { color: #4ade80; font-weight: 800; }
+.vg-folha .ui2-paga small { color: var(--muted); }
+.vg-degraus { display: flex; align-items: stretch; gap: 4px; overflow-x: auto; padding-bottom: 2px; }
+.vg-deg { flex: 1 0 auto; min-width: 74px; display: grid; gap: 2px; text-align: center; padding: 8px 6px; border-radius: 12px; background: rgba(255,255,255,.06); }
+.vg-deg.ini { background: linear-gradient(160deg, rgba(45,212,191,.25), rgba(45,212,191,.06)); }
+.vg-deg b { font-size: 11.5px; } .vg-deg small { color: #4ade80; font-weight: 700; font-size: 11px; }
+.vg-seta { align-self: center; color: var(--muted); }
+.vg-par { display: grid; gap: 6px; }
+.vg-par-l { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,.06); }
+.vg-par-l .t { flex: 1; font-size: 13px; }
+.vg-acoes { display: grid; gap: 8px; margin-top: 4px; }
+.vg-acoes .btn:not(.ghost):not(:disabled) { background: linear-gradient(135deg, #2dd4bf, #22a6e0); color: #03221f; }
+#telefone .ui2-vaga { cursor: pointer; }
+/* ===== Estudos: cores por tipo, diplomas compactos, faculdades, cursos curtos ===== */
+#telefone .es-dips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+#telefone .es-dip-c { display: flex; align-items: center; gap: 8px; padding: 7px 12px 7px 7px; border-radius: 14px; background: linear-gradient(135deg, rgba(245,197,66,.22), #17141a 80%); box-shadow: inset 0 0 0 1px rgba(245,197,66,.3); }
+#telefone .es-dip-c .lj-ic { width: 28px; height: 28px; color: #f5c542; background: rgba(245,197,66,.18); }
+#telefone .es-dip-c b { font-size: 13px; } #telefone .es-dip-c small { color: var(--muted); font-size: 11.5px; }
+#telefone .es-uni { border-radius: 16px; background: #17141a; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); margin-bottom: 8px; }
+#telefone .es-uni > summary { list-style: none; display: flex; align-items: center; gap: 12px; padding: 10px 12px; cursor: pointer; }
+#telefone .es-uni > summary::-webkit-details-marker { display: none; }
+#telefone .es-uni > summary > b { color: var(--muted); font-size: 18px; transition: transform .15s; }
+#telefone .es-uni[open] > summary > b { transform: rotate(90deg); }
+#telefone .es-uni .es-un { display: grid; gap: 2px; flex: 1; min-width: 0; writing-mode: horizontal-tb; }
+#telefone .es-uni .es-un strong { color: var(--ink); font-size: 14px; font-weight: 700; }
+#telefone .es-uni > summary .lj-ic { background: linear-gradient(145deg, rgba(45,212,191,.35), rgba(45,212,191,.1)); color: #2dd4bf; }
+#telefone .es-curso .lj-ic { background: linear-gradient(145deg, rgba(139,92,246,.35), rgba(139,92,246,.1)); color: #c4a8ff; }
+#telefone .es-bol .lj-ic { background: linear-gradient(145deg, rgba(124,183,255,.35), rgba(124,183,255,.1)); color: #7cb7ff; }
+#telefone .es-curtos { display: grid; gap: 10px; }
+#telefone .es-curto { display: grid; gap: 8px; padding: 12px; border-radius: 16px; background: linear-gradient(160deg, rgba(251,146,60,.14), #17141a 55%); box-shadow: inset 0 0 0 1px rgba(251,146,60,.28); }
+#telefone .es-curto-cab { display: flex; align-items: center; gap: 12px; }
+#telefone .es-curto-cab .t { flex: 1; display: grid; gap: 2px; min-width: 0; }
+#telefone .es-curto-cab small { color: var(--muted); }
+#telefone .es-curto .lj-ic { background: linear-gradient(145deg, rgba(251,146,60,.4), rgba(251,146,60,.1)); color: #fdba74; }
+#telefone .es-pips { display: flex; gap: 4px; } #telefone .es-pips i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.14); } #telefone .es-pips i.on { background: #fb923c; box-shadow: 0 0 8px rgba(251,146,60,.6); }
+#telefone .es-curto-pe { display: flex; flex-wrap: wrap; gap: 5px; }
+#telefone .es-curto-pe .ou-tag { display: inline-flex; align-items: center; gap: 4px; }
+#telefone .es-curto .es-btns .btn:not(.ghost):not(:disabled) { background: linear-gradient(135deg, #fb923c, #f97316) !important; color: #2b1200 !important; }
