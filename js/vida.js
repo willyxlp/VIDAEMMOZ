@@ -777,17 +777,19 @@ async function abrirConversa(outro, nome) {
     <div class="cv-msgs" id="cvMsgs"><div class="empty">A carregar…</div></div>
     <form class="cv-entrada" id="cvForm" autocomplete="off"><input id="cvTxt" maxlength="500" placeholder="Mensagem" enterkeyhint="send"><button type="submit" id="cvEnv" disabled aria-label="Enviar">${icone('voltar', 20)}</button></form>`;
   const box = () => ecra.querySelector('#cvMsgs');
-  let dados = [], timer = null;
-  const parar = () => { clearInterval(timer); if (dmAberta?.id === outro) dmAberta = null; };
+  let dados = [], timer = null, escreve = false, escT = null, tpCanal = null, tpUlt = 0;
+  const quemTxt = () => { const q = ecra.querySelector('.cv-quem small'); if (q) q.textContent = escreve ? 'a escrever…' : (on ? 'online' : perfil?.visto_em ? 'visto ' + tempoRel(perfil.visto_em) : ''); q?.classList.toggle('esc', escreve); };
+  const marcarEscreve = v => { escreve = v; clearTimeout(escT); if (v) escT = setTimeout(() => { escreve = false; quemTxt(); pintar(false); }, 4500); quemTxt(); pintar(false); };
+  const parar = () => { clearInterval(timer); clearTimeout(escT); if (tpCanal) { try { sb.removeChannel(tpCanal); } catch { } tpCanal = null; } if (dmAberta?.id === outro) dmAberta = null; };
   const voltar = () => { parar(); abrirTelemovel('mensagens'); };
   ecra.querySelector('.voltar').onclick = voltar;
   const ativa = () => !!(box() && box().isConnected && ecra.classList.contains('cv-ecra'));
-  const pintar = fim => { const b = box(); if (!b) return; const perto = fim || b.scrollHeight - b.scrollTop - b.clientHeight < 80; b.innerHTML = cvHTML(dados); if (perto) b.scrollTop = b.scrollHeight; };
+  const pintar = fim => { const b = box(); if (!b) return; const perto = fim || b.scrollHeight - b.scrollTop - b.clientHeight < 80; b.innerHTML = cvHTML(dados) + (escreve ? '<div class="cv-b el fim cv-digita"><span class="cv-t cv-pts"><i></i><i></i><i></i></span></div>' : ''); if (perto) b.scrollTop = b.scrollHeight; };
   const render = async () => {
     if (!ativa()) { parar(); return; }
     const { data } = await sb.from('dms').select('*').or(`de.eq.${outro},para.eq.${outro}`).order('criado_em', { ascending: false }).limit(60);
     if (!ativa()) { parar(); return; }
-    dados = (data || []).reverse(); pintar(false);
+    const n0 = dados.length; dados = (data || []).reverse(); if (escreve && dados.length > n0 && dados[dados.length - 1].de === outro) { escreve = false; clearTimeout(escT); quemTxt(); } pintar(false);
   };
   dmAberta = { id: outro, render, ativa };
   await render(); const b0 = box(); if (b0) b0.scrollTop = b0.scrollHeight;
@@ -795,10 +797,17 @@ async function abrirConversa(outro, nome) {
   const antes = dmNaoLidas; await sb.rpc('ler_dms', { p_de: outro });
   const { count } = await sb.from('dms').select('id', { count: 'exact', head: true }).eq('para', uid).eq('lida', false); dmNaoLidas = count || 0; if (antes !== dmNaoLidas) atualizarPontoTel();
   const i = ecra.querySelector('#cvTxt'), env = ecra.querySelector('#cvEnv');
-  i.oninput = () => { env.disabled = !i.value.trim(); };
+  try {   // «a escrever…»: sinal efémero entre os dois, só enquanto a conversa está aberta (não grava nada)
+    const chave = 'tp-' + [uid, outro].sort().join('_');
+    tpCanal = sb.channel(chave, { config: { broadcast: { self: false } } }).on('broadcast', { event: 'tp' }, ({ payload }) => { if (payload?.de === outro && ativa()) marcarEscreve(!payload.fim); }).subscribe();
+  } catch { tpCanal = null; }
+  i.oninput = () => {
+    env.disabled = !i.value.trim();
+    if (tpCanal && i.value.trim() && Date.now() - tpUlt > 2500) { tpUlt = Date.now(); try { tpCanal.send({ type: 'broadcast', event: 'tp', payload: { de: uid } }); } catch { } }
+  };
   ecra.querySelector('#cvForm').onsubmit = async e => {
     e.preventDefault(); const t = i.value.trim(); if (!t || env.disabled) return;
-    i.value = ''; env.disabled = true;
+    i.value = ''; env.disabled = true; tpUlt = 0; try { tpCanal?.send({ type: 'broadcast', event: 'tp', payload: { de: uid, fim: true } }); } catch { }
     dados.push({ id: 'x' + Date.now(), de: uid, para: outro, texto: t, lida: false, criado_em: new Date().toISOString(), _env: true }); pintar(true);
     const { error } = await sb.rpc('enviar_dm', { p_para: outro, p_texto: t });
     if (error) { toast(limparErro(error.message), 'mau'); i.value = t; env.disabled = false; dados = dados.filter(m => !m._env); pintar(true); return; }
