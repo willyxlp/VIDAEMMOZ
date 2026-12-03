@@ -1108,3 +1108,4 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 #telefone .ui2-eleicao { border: 0 !important; box-shadow: inset 0 0 0 2px #2dd4bf, 0 0 16px rgba(45, 212, 191, .2) !important; }
 #telefone .gv-dica { margin-top: 12px; border: 0 !important; box-shadow: none !important; }
 #telefone .ui2-stat .gv-n svg { flex: none; width: 16px; height: 16px; }
+#telefone .ui2-eleicao.ui2-mun { box-shadow: none !important; margin-top: 12px; }
