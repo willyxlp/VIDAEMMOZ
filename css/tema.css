@@ -1666,3 +1666,41 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 .cm-barra { display: flex; align-items: center; gap: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.08); }
 .cm-barra input { flex: 1; min-width: 0; height: 40px; border: 0; border-radius: 99px; padding: 0 16px; background: rgba(255,255,255,.08); color: var(--ink); font: inherit; font-size: 14px; outline: none; }
 .cm-barra button { flex: none; border: 0; background: none; color: #2dd4bf; font: inherit; font-weight: 800; font-size: 14px; padding: 8px 4px; cursor: pointer; } .cm-barra button:disabled { color: var(--dim); cursor: default; }
+
+/* ===== Glam geral: o mesmo toque do Perfil/Social/Negócios nas restantes apps (cor própria por app; mais discreto na Carteira e no Governo) ===== */
+#telefone .ecra:is(.ui2-mensagens, .ui2-grupos, .ui2-canal) { --ac: #4ade80; --gl: 18%; }
+#telefone .ecra:is(.ui2-noticias) { --ac: #4aa8ff; --gl: 18%; }
+#telefone .ecra:is(.ui2-objetivos) { --ac: #2dd4bf; --gl: 20%; }
+#telefone .ecra:is(.ui2-jornal) { --ac: #e8c98a; --gl: 14%; }
+#telefone .ecra:is(.ui2-saude) { --ac: #34d399; --gl: 18%; }
+#telefone .ecra:is(.ui2-loja, .ui2-telemoveis) { --ac: #fb923c; --gl: 20%; }
+#telefone .ecra:is(.ui2-conta, .ui2-aparencia, .ui2-sons, .ui2-ajuda) { --ac: #c08cff; --gl: 12%; }
+#telefone .ecra:is(.ui2-vagas, .ui2-dinheiro, .ui2-universidade) { --ac: #60a5fa; --gl: 16%; }
+#telefone .ecra:is(.ui2-imoveis, .ui2-empregados) { --ac: #e0a96d; --gl: 16%; }
+/* sérias: Carteira e Governo, só um sopro */
+#telefone .ecra:is(.ui2-banco, .ui2-kumbu, .ui2-dolares, .ui2-ouro) { --ac: #22d3ee; --gl: 7%; }
+#telefone .ecra:is(.ui2-ouro) { --ac: #f5c542; }
+#telefone .ecra:is(.ui2-governo, .ui2-justica, .ui2-eleicoes) { --ac: #7fb89a; --gl: 6%; }
+#telefone .ecra:is(.ui2-mensagens, .ui2-grupos, .ui2-canal, .ui2-noticias, .ui2-objetivos, .ui2-jornal, .ui2-saude, .ui2-loja, .ui2-telemoveis, .ui2-conta, .ui2-aparencia, .ui2-sons, .ui2-ajuda, .ui2-vagas, .ui2-dinheiro, .ui2-universidade, .ui2-imoveis, .ui2-empregados, .ui2-banco, .ui2-kumbu, .ui2-dolares, .ui2-ouro, .ui2-governo, .ui2-justica, .ui2-eleicoes) {
+  background: var(--bg) !important; box-shadow: none !important; border: 0 !important;
+}
+/* títulos de secção com barra colorida */
+#telefone .ecra:is(.ui2-mensagens, .ui2-grupos, .ui2-canal, .ui2-noticias, .ui2-objetivos, .ui2-jornal, .ui2-saude, .ui2-loja, .ui2-telemoveis, .ui2-conta, .ui2-aparencia, .ui2-sons, .ui2-ajuda, .ui2-vagas, .ui2-dinheiro, .ui2-universidade, .ui2-imoveis, .ui2-empregados, .ui2-banco, .ui2-kumbu, .ui2-dolares, .ui2-ouro, .ui2-governo, .ui2-justica, .ui2-eleicoes) :is(.sub2, .ui2-rot, .sec h4) {
+  display: flex; align-items: center; gap: 8px;
+}
+#telefone .ecra:is(.ui2-mensagens, .ui2-grupos, .ui2-canal, .ui2-noticias, .ui2-objetivos, .ui2-jornal, .ui2-saude, .ui2-loja, .ui2-telemoveis, .ui2-conta, .ui2-aparencia, .ui2-sons, .ui2-ajuda, .ui2-vagas, .ui2-dinheiro, .ui2-universidade, .ui2-imoveis, .ui2-empregados, .ui2-banco, .ui2-kumbu, .ui2-dolares, .ui2-ouro, .ui2-governo, .ui2-justica, .ui2-eleicoes) :is(.sub2, .ui2-rot, .sec h4)::before {
+  content: ''; flex: none; width: 4px; height: 15px; border-radius: 3px; background: var(--ac) !important; opacity: .9;
+}
+/* cartões principais com gradiente suave na cor da app */
+#telefone .ecra:is(.ui2-mensagens, .ui2-grupos, .ui2-canal, .ui2-noticias, .ui2-objetivos, .ui2-jornal, .ui2-saude, .ui2-loja, .ui2-telemoveis, .ui2-conta, .ui2-aparencia, .ui2-sons, .ui2-ajuda, .ui2-vagas, .ui2-dinheiro, .ui2-universidade, .ui2-imoveis, .ui2-empregados, .ui2-banco, .ui2-kumbu, .ui2-dolares, .ui2-ouro, .ui2-governo, .ui2-justica, .ui2-eleicoes) .app-body :is(.ui2-heroi, .ui2-acao, .jn-calmo, .ui2-seq, .ui2-ourocard, .ui2-fundar, .ui2-pessoa, .ui2-saldo, .ui2-topo, .dest-card):not(.lock) {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--ac) var(--gl), #17141a), #17141a 72%) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ac) calc(var(--gl) * 1.8), rgba(255,255,255,.04)) !important; border: 0 !important;
+}
+/* cartões normais pretos, com fio fino */
+#telefone .ecra:is(.ui2-mensagens, .ui2-grupos, .ui2-canal, .ui2-noticias, .ui2-objetivos, .ui2-jornal, .ui2-saude, .ui2-loja, .ui2-telemoveis, .ui2-conta, .ui2-aparencia, .ui2-sons, .ui2-ajuda, .ui2-vagas, .ui2-dinheiro, .ui2-universidade, .ui2-imoveis, .ui2-empregados, .ui2-banco, .ui2-kumbu, .ui2-dolares, .ui2-ouro, .ui2-governo, .ui2-justica, .ui2-eleicoes) .app-body :is(.rel, .row, .pacote, .ui2-como):not(.lock):not(.on):not(.ui2-heroi) {
+  background: #17141a !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07) !important; border: 0 !important;
+}
+/* ícones em quadrados com a cor da app */
+#telefone .ecra:is(.ui2-mensagens, .ui2-grupos, .ui2-canal, .ui2-noticias, .ui2-objetivos, .ui2-jornal, .ui2-saude, .ui2-loja, .ui2-telemoveis, .ui2-conta, .ui2-aparencia, .ui2-sons, .ui2-ajuda, .ui2-vagas, .ui2-dinheiro, .ui2-universidade, .ui2-imoveis, .ui2-empregados, .ui2-banco, .ui2-kumbu, .ui2-dolares, .ui2-ouro, .ui2-governo, .ui2-justica, .ui2-eleicoes) .app-body :is(.lj-ic, .ui2-ic):not([style*="background"]) {
+  background: color-mix(in srgb, var(--ac) calc(var(--gl) * 1.5), transparent) !important; color: var(--ac); border-radius: 12px; clip-path: none !important;
+}
