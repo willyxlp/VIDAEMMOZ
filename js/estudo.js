@@ -1,4 +1,5 @@
 /* ---------- 🎓 Estudo: licenciaturas, mestrados, exames, cursos curtos (servidor: univ_painel & co) ---------- */
+let estArea = 'todas';
 const GRAU_NOME = { licenciatura: 'Licenciatura', mestrado: 'Mestrado' };
 const PERICIA_NOME = { ingles: 'Inglês', informatica: 'Informática', lideranca: 'Liderança', carta: 'Carta de condução', cozinha: 'Cozinha', vendas: 'Vendas', conducao: 'Condução', contabilidade: 'Contabilidade' };
 async function estudoPainel(el, opts = {}) {
@@ -10,56 +11,74 @@ async function estudoPainel(el, opts = {}) {
   const ativa = P.ativa, filtro = opts.univ || null;
   const tem = (curso, grau) => (P.diplomas || []).some(d => d.curso === curso && (grau === 'mestrado' ? d.grau === 'mestrado' : true));
   const mediaDe = curso => ((P.diplomas || []).find(d => d.curso === curso && d.grau === 'licenciatura') || {}).nota;
-  let h = `<div class="sec"><h4>🎓 ${esc(tr('Estudo'))} ${J.estudo}/12</h4><span>${esc(tr('hoje {0}/{1}').replace('{0}', P.hoje).replace('{1}', P.limite))}</span></div>`;
+  const ic = (emoji, t = 18) => icone(icDoEmoji(emoji || '') || 'livro', t);
+  const emojiCurso = cid => ((P.cursos || []).find(c => c.curso === cid) || {}).emoji;
+  const bar = (v, max, cor) => `<i class="gv-bar"><u style="width:${Math.max(3, Math.min(100, max ? v / max * 100 : 0))}%;background:${cor || '#2dd4bf'}"></u></i>`;
+  const prog = (nome, v, max, txt) => `<div class="es-prog"><div class="lbl"><span>${esc(nome)}</span><b>${txt ?? `${v}/${max}`}</b></div>${bar(v, max)}</div>`;
+  let h = `<div class="sec es-topo"><h4>${icone('capelo', 18)} ${esc(tr('Estudo'))} ${J.estudo}/12</h4><span class="ou-tag">${esc(tr('hoje {0}/{1}').replace('{0}', P.hoje).replace('{1}', P.limite))}</span></div>`;
   if (ativa) {
-    const u = UNIVS[ativa.univ] || {};
-    h += `<div class="list"><div class="row mine"><div class="t"><b>${esc(ativa.nome || ativa.curso)} · ${esc(GRAU_NOME[ativa.grau] || ativa.grau)}</b>
-      <small>${esc(u.nome || ativa.univ)} · ${esc(tr('Semestre'))} ${ativa.semestre + 1}/${ativa.total_semestres} · ${esc(tr('Aulas'))} ${ativa.aulas}/3${ativa.media != null ? ' · ' + esc(tr('Média')) + ' ' + ativa.media : ''}${ativa.bolsa ? ' · 🏅 ' + esc(tr('Bolsa −50%')) : ''}${ativa.reprovacoes ? ' · ' + esc(tr('Reprovações')) + ' ' + ativa.reprovacoes : ''}</small>
-      <div class="lbl"><span>🧠 ${esc(tr('Confiança'))} ${ativa.confianca}% · +${ativa.bonus_confianca} ${esc(tr('pontos no exame'))}</span><span class="price">${esc(tr('Chance de passar'))}: ${ativa.chance_exame}%</span></div><div class="meter"><u style="left:0;width:${ativa.confianca}%;background:var(--green)"></u></div>
-      <small>${esc(tr('A chance sobe com estudo em casa, descanso, barriga cheia e pouco stress. Cursos difíceis (Medicina, Direito, Engenharia) e mestrados são mais duros.'))}</small>
-      <small>📍 ${esc(bairro(ativa.cfg.bairro)?.nome || '')} · ${esc(tr('Aula'))} ${fmtMt(ativa.custo_aula)} (${esc(tr('à distância'))} −25%)</small></div></div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">
-      <button class="btn sm" data-eaula="0" ${ativa.aulas >= 3 ? 'disabled' : ''}>📚 ${esc(tr('Aula presencial'))}</button>
-      <button class="btn sm ghost" data-eaula="1" ${ativa.aulas >= 3 || P.sem_luz ? 'disabled' : ''}>💻 ${esc(tr(P.sem_luz ? 'Sem luz' : 'À distância'))}</button>
-      <button class="btn sm ghost" data-eestudar ${ativa.confianca >= 100 || ativa.estudos_hoje >= 4 ? 'disabled' : ''}>📖 ${esc(tr('Estudar em casa'))} ${ativa.estudos_hoje}/4</button>
-      <button class="btn sm" data-eexame ${ativa.aulas < 3 ? 'disabled' : ''}>📝 ${esc(tr('Exame'))} · 60 MT</button>
-      <button class="btn sm red" data-edesistir>${esc(tr('Desistir'))}</button></div></div>`;
+    const u = UNIVS[ativa.univ] || {}, ch = ativa.chance_exame, corCh = ch >= 70 ? 'var(--green)' : ch >= 40 ? 'var(--gold)' : 'var(--red)';
+    h += `<div class="es-ativa"><div class="es-cab"><span class="lj-ic grande">${ic(emojiCurso(ativa.curso), 26)}</span><div class="t"><b>${esc(ativa.nome || ativa.curso)} · ${esc(GRAU_NOME[ativa.grau] || ativa.grau)}</b><small>${esc(u.nome || ativa.univ)} · ${icone('pin', 12)} ${esc(bairro(ativa.cfg.bairro)?.nome || '')}</small></div></div>
+      <div class="es-tags"><span class="ou-tag" style="color:${corCh}">${icone('ok', 12)} ${esc(tr('Chance de passar'))}: ${ch}%</span><span class="ou-tag">+${ativa.bonus_confianca} ${esc(tr('pontos no exame'))}</span>${ativa.media != null ? `<span class="ou-tag">${esc(tr('Média'))} ${ativa.media}</span>` : ''}${ativa.bolsa ? `<span class="ou-tag" style="color:var(--gold)">${esc(tr('Bolsa −50%'))}</span>` : ''}${ativa.reprovacoes ? `<span class="ou-tag" style="color:var(--red)">${esc(tr('Reprovações'))} ${ativa.reprovacoes}</span>` : ''}</div>
+      ${prog(tr('Semestre'), ativa.semestre + 1, ativa.total_semestres)}${prog(tr('Aulas'), ativa.aulas, 3)}${prog(tr('Confiança'), ativa.confianca, 100, ativa.confianca + '%')}${prog(tr('Estudo em casa hoje'), ativa.estudos_hoje, 4)}
+      <small class="m">${esc(tr('Aula'))} ${fmtMt(ativa.custo_aula)} (${esc(tr('à distância'))} −25%)</small>
+      <div class="es-btns">
+        <button class="btn sm" data-eaula="0" ${ativa.aulas >= 3 ? 'disabled' : ''}>${icone('livro', 16)} ${esc(tr('Aula presencial'))}</button>
+        <button class="btn sm ghost" data-eaula="1" ${ativa.aulas >= 3 || P.sem_luz ? 'disabled' : ''}>${icone('laptop', 16)} ${esc(tr(P.sem_luz ? 'Sem luz' : 'À distância'))}</button>
+        <button class="btn sm ghost" data-eestudar ${ativa.confianca >= 100 || ativa.estudos_hoje >= 4 ? 'disabled' : ''}>${icone('documento', 16)} ${esc(tr('Estudar em casa'))} ${ativa.estudos_hoje}/4</button>
+        <button class="btn sm es-exame" data-eexame ${ativa.aulas < 3 ? 'disabled' : ''}>${icone('ok', 16)} ${esc(tr('Exame'))} · 60 MT</button>
+      </div>
+      <details class="es-dica"><summary>${esc(tr('Como subir a chance de passar'))}</summary><p class="m">${esc(tr('A chance sobe com estudo em casa, descanso, barriga cheia e pouco stress. Cursos difíceis (Medicina, Direito, Engenharia) e mestrados são mais duros.'))}</p></details>
+      <button class="es-desistir" data-edesistir>${esc(tr('Desistir do curso'))}</button></div>`;
   }
-  if ((BOL || []).length) {
-    h += `<div class="sec"><h4>📋 ${esc(tr('Boletim de notas'))}</h4></div><div class="list">${BOL.map(m => `<div class="row ${m.estado === 'ativa' ? 'mine' : ''}"><div class="t"><b>${esc(m.nome || CURSOS[m.curso] || m.curso)} · ${esc(GRAU_NOME[m.grau] || m.grau)}</b>
-      <small>${esc((UNIVS[m.univ] || {}).nome || m.univ)} · ${m.estado === 'concluida' ? '🎓 ' + esc(tr('Concluído')) : m.estado === 'desistiu' ? esc(tr('Desistiu')) : esc(tr('A decorrer'))} · ${esc(tr('Média'))} ${m.media ?? '—'}${m.reprovacoes ? ' · ' + esc(tr('Reprovações')) + ' ' + m.reprovacoes : ''}</small>
-      <small>${(m.historico || []).length ? m.historico.map(x => `<span style="color:${x.passou ? (x.nota >= 15 ? 'var(--gold)' : 'var(--green)') : 'var(--red)'}">S${x.sem}: ${x.nota}${x.passou ? '' : ' ✗'}</span>`).join(' · ') : esc(tr('Ainda sem exames'))}</small></div></div>`).join('')}</div>`;
+  const bolAtivos = (BOL || []).filter(m => m.estado === 'ativa' || m.estado === 'concluida'), bolVelhos = (BOL || []).filter(m => m.estado !== 'ativa' && m.estado !== 'concluida');
+  const bolLinha = m => `<div class="row es-bol ${m.estado === 'ativa' ? 'mine' : ''}"><span class="lj-ic">${ic(emojiCurso(m.curso), 18)}</span><div class="t"><b>${esc(m.nome || CURSOS[m.curso] || m.curso)} · ${esc(GRAU_NOME[m.grau] || m.grau)}</b>
+      <small>${esc((UNIVS[m.univ] || {}).nome || m.univ)}</small>
+      <div class="es-tags"><span class="ou-tag" style="color:${m.estado === 'concluida' ? 'var(--green)' : m.estado === 'ativa' ? '#2dd4bf' : 'var(--muted)'}">${esc(m.estado === 'concluida' ? tr('Concluído') : m.estado === 'desistiu' ? tr('Desistiu') : m.estado === 'ativa' ? tr('A decorrer') : tr('Arquivada'))}</span><span class="ou-tag">${esc(tr('Média'))} ${m.media ?? '—'}</span>${m.reprovacoes ? `<span class="ou-tag" style="color:var(--red)">${esc(tr('Reprovações'))} ${m.reprovacoes}</span>` : ''}</div>
+      <small>${(m.historico || []).length ? m.historico.map(x => `<span style="color:${x.passou ? (x.nota >= 15 ? 'var(--gold)' : 'var(--green)') : 'var(--red)'}">S${x.sem}: ${x.nota}${x.passou ? '' : ' ✗'}</span>`).join(' · ') : esc(tr('Ainda sem exames'))}</small></div></div>`;
+  if (bolAtivos.length || bolVelhos.length) {
+    h += `<div class="sec"><h4>${icone('documento', 18)} ${esc(tr('Boletim de notas'))}</h4></div>`;
+    if (bolAtivos.length) h += `<div class="list">${bolAtivos.map(bolLinha).join('')}</div>`;
+    if (bolVelhos.length) h += `<details class="ui2-como es-hist"><summary>${icone('relogio', 18)}<span>${esc(tr('Histórico'))} (${bolVelhos.length})</span><b aria-hidden="true">›</b></summary><div class="list" style="padding:0 12px 12px">${bolVelhos.map(bolLinha).join('')}</div></details>`;
   }
   if ((P.diplomas || []).length) {
-    h += `<div class="sec"><h4>📜 ${esc(tr('Diplomas'))}</h4></div><div class="list">${P.diplomas.map(d => `<div class="row"><div class="t"><b>${esc(GRAU_NOME[d.grau] || d.grau)} · ${esc(CURSOS[d.curso] || d.curso)}</b><small>${esc((UNIVS[d.univ] || {}).nome || d.univ)} · ${esc(tr('Média'))} ${d.nota}/20</small></div></div>`).join('')}</div>`;
+    h += `<div class="sec"><h4>${icone('estrela', 18)} ${esc(tr('Diplomas'))}</h4></div><div class="list">${P.diplomas.map(d => `<div class="row es-dip"><span class="lj-ic">${ic(emojiCurso(d.curso), 18)}</span><div class="t"><b>${esc(GRAU_NOME[d.grau] || d.grau)} · ${esc(CURSOS[d.curso] || d.curso)}</b><small>${esc((UNIVS[d.univ] || {}).nome || d.univ)} · ${esc(tr('Média'))} ${d.nota}/20</small></div></div>`).join('')}</div>`;
   }
   const per = Object.entries(P.pericias || {}).filter(([, v]) => v > 0);
-  if (per.length) h += `<div class="chips" style="margin:6px 0">${per.map(([k, v]) => `<span class="chip">⭐ ${esc(PERICIA_NOME[k] || k)} ${k === 'carta' ? '✔' : Number(v).toFixed(1)}</span>`).join('')}</div>`;
+  if (per.length) h += `<div class="chips" style="margin:6px 0">${per.map(([k, v]) => `<span class="chip">${icone('estrela', 13)} ${esc(PERICIA_NOME[k] || k)} ${k === 'carta' ? '✔' : Number(v).toFixed(1)}</span>`).join('')}</div>`;
+  const AREAS = { saude: ['medicina', 'enfermagem'], direito: ['direito'], negocios: ['gestao', 'economia', 'financas', 'contabilidade', 'turismo', 'gastronomia'], tecnologia: ['engenharia', 'informatica', 'petroleo', 'arquitetura'] };
+  const areaDe = cid => Object.entries(AREAS).find(([, l]) => l.includes(cid))?.[0] || 'outros';
+  if (!filtro) h += ui2Chips([['todas', 'Todas'], ['saude', 'Saúde'], ['direito', 'Direito'], ['negocios', 'Negócios'], ['tecnologia', 'Tecnologia'], ['outros', 'Outros']], estArea, 'ea');
   const unis = Object.keys(UNIVS).filter(id => !filtro || id === filtro);
   for (const id of unis) {
-    const u = UNIVS[id], cs = (P.cursos || []).filter(c => c.univ === id), publica = ['uem', 'upe', 'isaf'].includes(id);
-    h += `<div class="sec"><h4>${esc(u.nome)}</h4><span>${publica ? esc(tr('Pública')) : esc(tr('Privada'))} · 📍 ${esc(bairro(u.bairro)?.nome || '')}</span></div><div class="list">`;
+    const u = UNIVS[id], publica = ['uem', 'upe', 'isaf'].includes(id);
+    const cs = (P.cursos || []).filter(c => c.univ === id && (filtro || estArea === 'todas' || areaDe(c.curso) === estArea));
+    if (!cs.length) continue;
+    let linhas = '';
     for (const c of cs) {
       const adm = (P.admissoes || {})[id + ':' + c.curso], admOk = adm && adm.passou && adm.ate && new Date(adm.ate) > new Date();
       const lic = tem(c.curso), mest = tem(c.curso, 'mestrado'), vagasL = c.vagas - c.ocupadas, vagasM = Math.max(1, Math.ceil(c.vagas / 2)) - c.ocupadas_m;
       let btns = '';
       if (!ativa) {
         if (!lic) {
-          if (publica && !admOk) btns += `<button class="btn sm ghost" data-eadm="${id}|${c.curso}">📝 ${esc(tr('Exame de admissão'))} · 200 MT</button>`;
+          if (publica && !admOk) btns += `<button class="btn sm ghost" data-eadm="${id}|${c.curso}">${icone('documento', 14)} ${esc(tr('Exame de admissão'))} · 200 MT</button>`;
           else btns += `<button class="btn sm" data-emat="${id}|${c.curso}|licenciatura" ${vagasL <= 0 ? 'disabled' : ''}>${esc(tr('Matricular'))}</button>`;
         } else if (c.mestrado && !mest && (mediaDe(c.curso) || 0) >= 12) btns += `<button class="btn sm" data-emat="${id}|${c.curso}|mestrado" ${vagasM <= 0 ? 'disabled' : ''}>${esc(tr('Mestrado'))}</button>`;
       }
-      h += `<div class="row ${lic ? 'mine' : ''}"><div class="t"><b>${c.emoji || ''} ${esc(c.nome)}${lic ? ' ✔' : ''}${mest ? ' 🎓🎓' : ''}</b>
-        <small>${c.semestres} ${esc(tr('semestres'))} · ${esc(tr('vagas'))} ${Math.max(0, vagasL)}/${c.vagas}${publica ? ' · ' + esc(tr('exame mín.')) + ' ' + c.exame_min : ''}${c.mestrado ? ' · ' + esc(tr('tem mestrado')) : ''}${admOk ? ' · ✅ ' + esc(tr('admitido')) : adm && adm.dia ? ' · ' + esc(tr('última nota')) + ' ' + adm.nota : ''}</small></div>${btns}</div>`;
+      linhas += `<div class="row es-curso ${lic ? 'mine' : ''}"><span class="lj-ic">${ic(c.emoji, 18)}</span><div class="t"><b>${esc(c.nome)}</b>
+        <div class="es-tags"><span class="ou-tag">${c.semestres} ${esc(tr('semestres'))}</span>${publica ? `<span class="ou-tag">${esc(tr('exame mín.'))} ${c.exame_min}</span>` : ''}${c.mestrado ? `<span class="ou-tag" style="color:#c08cff">${esc(tr('tem mestrado'))}</span>` : ''}${lic ? `<span class="ou-tag" style="color:var(--green)">${icone('ok', 11)} ${esc(tr('Licenciado'))}</span>` : ''}${mest ? `<span class="ou-tag" style="color:var(--gold)">${esc(tr('Mestre'))}</span>` : ''}${admOk ? `<span class="ou-tag" style="color:var(--green)">${esc(tr('admitido'))}</span>` : adm && adm.dia ? `<span class="ou-tag">${esc(tr('última nota'))} ${adm.nota}</span>` : ''}</div>
+        <div class="es-vagas">${bar(Math.max(0, vagasL), c.vagas, vagasL <= 0 ? 'var(--red)' : '#2dd4bf')}<small>${esc(tr('vagas'))} ${Math.max(0, vagasL)}/${c.vagas}</small></div></div>${btns}</div>`;
     }
-    h += `</div>`;
+    h += `<details class="ui2-como es-uni" ${filtro || estArea !== 'todas' ? 'open' : ''}><summary><span class="lj-ic">${icone('capelo', 18)}</span><span class="es-un"><b>${esc(u.nome)}</b><small>${publica ? esc(tr('Pública')) : esc(tr('Privada'))} · ${icone('pin', 11)} ${esc(bairro(u.bairro)?.nome || '')} · ${cs.length} ${esc(tr('cursos'))}</small></span><b aria-hidden="true">›</b></summary><div class="list" style="padding:0 12px 12px">${linhas}</div></details>`;
   }
   if (!filtro && (P.curtos || []).length) {
-    h += `<div class="sec"><h4>🏅 ${esc(tr('Cursos curtos'))}</h4><span>${esc(tr('Dão perícias que melhoram empregos e entrevistas'))}</span></div><div class="list">${P.curtos.map(c => `<div class="row"><div class="t"><b>${c.emoji || ''} ${esc(c.nome)}</b><small>${esc(PERICIA_NOME[c.pericia] || c.pericia)} ${c.pericia === 'carta' ? '' : esc(tr('nível')) + ' ' + c.nivel + '/3'} · ${c.feitas}/${c.aulas} ${esc(tr('aulas'))} · ${fmtMt(c.custo_aula)}/${esc(tr('aula'))} · 📍 ${esc(bairro(c.bairro)?.nome || '')}</small></div>
-      <button class="btn sm" data-ecurto="${c.id}|0">${esc(tr('Ir'))}</button>${c.online ? `<button class="btn sm ghost" data-ecurto="${c.id}|1" ${P.sem_luz ? 'disabled' : ''}>💻</button>` : ''}</div>`).join('')}</div>`;
+    h += `<div class="sec"><h4>${icone('estrela', 18)} ${esc(tr('Cursos curtos'))}</h4></div><p class="m" style="margin:0 0 8px">${esc(tr('Dão perícias que melhoram empregos e entrevistas'))}</p><div class="list">${P.curtos.map(c => `<div class="row es-curto"><span class="lj-ic">${ic(c.emoji, 18)}</span><div class="t"><b>${esc(c.nome)}</b><small>${esc(PERICIA_NOME[c.pericia] || c.pericia)} ${c.pericia === 'carta' ? '' : esc(tr('nível')) + ' ' + c.nivel + '/3'} · ${fmtMt(c.custo_aula)}/${esc(tr('aula'))} · ${icone('pin', 11)} ${esc(bairro(c.bairro)?.nome || '')}</small>
+      <div class="es-vagas">${bar(c.feitas, c.aulas)}<small>${c.feitas}/${c.aulas} ${esc(tr('aulas'))}</small></div></div>
+      <button class="btn sm" data-ecurto="${c.id}|0">${esc(tr('Ir'))}</button>${c.online ? `<button class="btn sm ghost es-online" data-ecurto="${c.id}|1" ${P.sem_luz ? 'disabled' : ''} aria-label="${esc(tr('À distância'))}">${icone('laptop', 16)}</button>` : ''}</div>`).join('')}</div>`;
   }
   el.innerHTML = h;
   const faz = async (fn, args) => { const r = await acao(fn, args); if (r) depois(); };
+  el.querySelectorAll('[data-ea]').forEach(b => b.onclick = () => { estArea = b.dataset.ea; depois(); });
   el.querySelectorAll('[data-eaula]').forEach(b => b.onclick = () => faz('univ_aula', { p_online: b.dataset.eaula === '1' }));
   el.querySelectorAll('[data-eestudar]').forEach(b => b.onclick = () => faz('univ_estudar'));
   el.querySelectorAll('[data-eexame]').forEach(b => b.onclick = () => faz('univ_exame'));

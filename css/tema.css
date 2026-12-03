@@ -1335,3 +1335,60 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 /* Trabalho: requisitos das vagas totalmente visíveis */
 #telefone .ui2-vaga .t small { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; line-height: 1.3; }
 #telefone .ui2-vaga.lock .t small:last-child { color: #ff9b9b; }
+
+/* ===== Trabalho (Vagas · Guia · Estudos): preto, cor e brilho ===== */
+#telefone .ecra:is(.ui2-vagas, .ui2-dinheiro, .ui2-universidade) { background: var(--bg) !important; box-shadow: none !important; border: 0 !important; }
+#telefone .ecra:is(.ui2-vagas, .ui2-dinheiro, .ui2-universidade) .app-body :is(.row, .rel, .ui2-como, .gd-passo, .es-ativa) { background: #17141a !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06) !important; border: 0 !important; }
+#telefone .ecra:is(.ui2-vagas, .ui2-dinheiro, .ui2-universidade) .sec h4 { display: flex; align-items: center; gap: 8px; }
+#telefone .ecra:is(.ui2-vagas, .ui2-dinheiro, .ui2-universidade) .sec h4::before { content: ''; width: 4px; height: 15px; border-radius: 3px; background: linear-gradient(#8b5cf6, #2dd4bf); }
+#telefone .ecra:is(.ui2-vagas, .ui2-universidade) .chips .chip, #telefone .ecra:is(.ui2-vagas, .ui2-universidade) .ui2-chips button:not(.on) { background: #17141a !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+/* Vagas */
+#telefone .ecra.ui2-vagas .app-body > .list:first-child > .row { background: linear-gradient(135deg, rgba(139,92,246,.28), rgba(45,212,191,.16) 65%, #17141a) !important; box-shadow: inset 0 0 0 1px rgba(139,92,246,.4), 0 8px 22px rgba(139,92,246,.16) !important; }
+#telefone .ui2-vaga .ui2-paga { color: var(--green) !important; font-weight: 800; }
+#telefone .ui2-vaga .ui2-paga small { color: var(--muted); font-weight: 600; }
+#telefone .ui2-vaga .vg-onde { display: flex; align-items: center; gap: 4px; }
+#telefone .ui2-vaga .vg-req { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+#telefone .ui2-vaga .ou-tag.vg-nao { color: #ff9b9b; background: rgba(255,107,107,.14); white-space: normal; display: inline-flex; align-items: center; gap: 4px; text-align: left; line-height: 1.25; }
+#telefone .ui2-vaga .ou-tag.vg-sim { color: var(--green); background: rgba(74,222,128,.14); display: inline-flex; align-items: center; gap: 4px; }
+#telefone .ui2-vaga.lock { opacity: 1 !important; }
+#telefone .ui2-vaga.lock .dest-foto { opacity: .4; }
+#telefone .ui2-vaga.lock .t > b { color: var(--muted); }
+#telefone .ui2-vaga:not(.lock) .btn { background: linear-gradient(135deg, #2dd4bf, #22a6e0) !important; color: #03221f !important; }
+#telefone .vg-desp { margin-top: 12px; color: #ff9b9b !important; display: flex; align-items: center; justify-content: center; gap: 8px; }
+/* Guia */
+#telefone .guia-din .gd-passo.gd-1 .gd-ic { background: linear-gradient(145deg, rgba(139,92,246,.4), rgba(139,92,246,.1)); color: #c4a8ff; }
+#telefone .guia-din .gd-passo.gd-2 .gd-ic { background: linear-gradient(145deg, rgba(34,166,224,.4), rgba(34,166,224,.1)); color: #7cd0f5; }
+#telefone .guia-din .gd-passo.gd-3 .gd-ic { background: linear-gradient(145deg, rgba(251,146,60,.4), rgba(251,146,60,.1)); color: #ffbf8a; }
+#telefone .guia-din .gd-passo.gd-4 .gd-ic { background: linear-gradient(145deg, rgba(74,222,128,.4), rgba(74,222,128,.1)); color: #8df0b4; }
+#telefone .guia-din .gd-passo.feito .gd-ic { background: rgba(74,222,128,.2) !important; color: var(--green) !important; }
+#telefone .ecra .guia-din .gd-passo.feito { opacity: .75; }
+#telefone .ecra .guia-din .gd-passo.agora { box-shadow: inset 0 0 0 2px #2dd4bf, 0 0 18px rgba(45,212,191,.2) !important; }
+#telefone .guia-din .gd-passo .btn { background: linear-gradient(135deg, #2dd4bf, #22a6e0) !important; color: #03221f !important; }
+/* Estudos */
+#telefone .es-topo { display: flex; justify-content: space-between; align-items: center; }
+#telefone .es-ativa { border-radius: 18px; padding: 14px; margin: 8px 0 12px; display: grid; gap: 10px; background: linear-gradient(135deg, rgba(139,92,246,.26), rgba(45,212,191,.12) 70%, #17141a) !important; box-shadow: inset 0 0 0 1px rgba(139,92,246,.4), 0 8px 22px rgba(139,92,246,.16) !important; }
+#telefone .es-cab { display: flex; gap: 12px; align-items: center; }
+#telefone .es-cab .t { display: grid; gap: 2px; min-width: 0; }
+#telefone .es-cab small { color: var(--muted); display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+#telefone .es-tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 3px 0; }
+#telefone .es-tags .ou-tag { display: inline-flex; align-items: center; gap: 4px; }
+#telefone .es-prog .lbl { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; }
+#telefone .es-prog .gv-bar { margin: 0; }
+#telefone .es-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#telefone .es-btns .btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 11px 8px; min-height: 0; white-space: normal; line-height: 1.2; }
+#telefone .es-btns .btn:not(.ghost):not(:disabled) { background: linear-gradient(135deg, #2dd4bf, #22a6e0) !important; color: #03221f !important; }
+#telefone .es-btns .es-exame:not(:disabled) { background: linear-gradient(135deg, #f5c542, #e0a800) !important; color: #2b2000 !important; }
+#telefone .es-dica summary { cursor: pointer; font-size: 12.5px; color: var(--muted); }
+#telefone .es-dica p { margin: 6px 0 0; }
+#telefone .es-desistir { justify-self: center; background: none; border: 0; color: #ff9b9b; font: inherit; font-size: 12.5px; text-decoration: underline; cursor: pointer; padding: 4px 8px; }
+#telefone .es-bol, #telefone .es-curso, #telefone .es-curto, #telefone .es-dip { align-items: flex-start; }
+#telefone .es-bol .t, #telefone .es-curso .t, #telefone .es-curto .t { display: grid; gap: 3px; min-width: 0; flex: 1; }
+#telefone .es-vagas { display: flex; align-items: center; gap: 8px; }
+#telefone .es-vagas .gv-bar { flex: 1; margin: 0; height: 5px; }
+#telefone .es-vagas small { white-space: nowrap; color: var(--muted); font-size: 11px; }
+#telefone .es-uni > summary { display: flex; align-items: center; gap: 12px; }
+#telefone .es-un { display: grid; gap: 2px; flex: 1; min-width: 0; }
+#telefone .es-un small { color: var(--muted); display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+#telefone .es-online { padding: 8px 10px; }
+#telefone .es-curso .btn, #telefone .es-curto .btn { align-self: center; }
+#telefone .es-dip .lj-ic { background: linear-gradient(145deg, rgba(245,197,66,.35), rgba(245,197,66,.08)); color: #f5c542; }

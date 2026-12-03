@@ -35,23 +35,24 @@ function renderGuiaDinheiro(body) {
   const { melhor, proximo, semEstudo } = empregosParaMim();
   const nm = e => e ? tr(e.nome) : '';
   const passos = [
-    ['💼', tr('1. Arranja um emprego'),
+    [icone('vagas', 22), tr('1. Arranja um emprego'),
       melhor ? tr('O melhor que podes ter agora: {0}, {1} por turno.').replace('{0}', nm(melhor)).replace('{1}', fmtMt(melhor.salario))
              : tr('Sem estudos já há trabalho: até {0} por turno.').replace('{0}', fmtMt(semEstudo?.salario || 680)),
       tr('Os 2 primeiros turnos do dia pagam tudo; a partir do 3.º pagam menos.'), 'vagas', tr('Ver vagas')],
-    ['🎓', tr('2. Estuda para ganhar mais'),
+    [icone('capelo', 22), tr('2. Estuda para ganhar mais'),
       proximo ? tr('Com estudo nível {0}: {1}, {2} por turno.').replace('{0}', proximo.estudo_min).replace('{1}', nm(proximo)).replace('{2}', fmtMt(proximo.salario)) : tr('Já tens o estudo máximo. Doutor!'),
       tr('O próximo módulo custa {0} (até 3 por dia).').replace('{0}', fmtMt(custoModulo())), 'universidade', tr('Universidade')],
-    ['🍲', tr('3. Abre o teu primeiro negócio'),
+    [icone('fome', 22), tr('3. Abre o teu primeiro negócio'),
       tr('Uma Cantina custa {0} com a licença e vende todos os dias às 18:00, mesmo quando não jogas.').replace('{0}', fmtMt(custoCantina())),
       tr('Sem dinheiro? O banco empresta e pagas com uma parte do que o negócio faturar. Ou paga o que falta com Ouro.'), 'empresas', tr('Abrir negócio')],
-    ['📈', tr('4. Faz o negócio crescer'),
+    [icone('grafico', 22), tr('4. Faz o negócio crescer'),
       tr('Passa de quiosque a loja e a plaza, abre filiais noutros bairros e depois negócios maiores: candongueiros (500 mil) e discoteca (800 mil).'),
       tr('Guarda o lucro no banco: os ladrões não roubam o que está no banco.'), 'empresas', tr('Os meus negócios')],
   ];
+  const feitos = [!!J.emprego, !proximo, false, false], atualPasso = feitos.indexOf(false);
   body.innerHTML = `<div class="guia-din">
     <p class="m">${esc(tr('Do primeiro turno ao teu próprio negócio, passo a passo.'))}</p>
-    ${passos.map(([ic, t, a, b, app, bt]) => `<div class="gd-passo"><span class="gd-ic" aria-hidden="true">${ic}</span><div class="gd-t"><b>${esc(t)}</b><p>${esc(a)}</p><small>${esc(b)}</small>
+    ${passos.map(([ic, t, a, b, app, bt], i) => `<div class="gd-passo gd-${i + 1}${feitos[i] ? ' feito' : i === atualPasso ? ' agora' : ''}"><span class="gd-ic" aria-hidden="true">${feitos[i] ? icone('ok', 22) : ic}</span><div class="gd-t"><b>${esc(t)}</b><p>${esc(a)}</p><small>${esc(b)}</small>
       <button class="btn sm" data-gd="${app}">${esc(bt)}</button></div></div>`).join('')}
     <div class="gd-fim"><a class="btn ghost full" href="${guiaDinheiroUrl()}" target="_blank" rel="noopener">${esc(tr('Ver o guia completo'))}</a>
       <a class="btn ghost full" href="https://wa.me/?text=${encodeURIComponent(tr('Como ganhar kumbu no Vida na Banda:') + ' ' + guiaDinheiroUrl())}" target="_blank" rel="noopener">${esc(tr('Partilhar no WhatsApp'))}</a></div>

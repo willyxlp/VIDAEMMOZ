@@ -82,13 +82,15 @@ function ui2Vagas(body) {
   const cartao = e => {
     const f = requisitos(e), onde = e.bairro ? bairro(e.bairro)?.nome || '' : tr('Qualquer bairro');
     return `<div class="row dest-card ui2-vaga${f.length ? ' lock' : ''}"><div class="dest-foto${e.bairro ? '' : ' obj'}">${e.bairro ? `<img src="img/bairros/${esc(e.bairro)}.webp" alt="" loading="lazy" draggable="false">` : ''}<span class="ui2-arte">${arteListaHTML('emprego', e.id, e.emoji)}</span></div>
-      <div class="t"><b>${esc(tr(e.nome))}</b><span class="ui2-paga">${fmtMt(e.salario)}<small> / ${esc(tr('turno'))}</small></span><small>${f.length ? esc(tr('Precisas') + ': ' + f.join(', ')) : '📍 ' + esc(onde)}</small></div>
+      <div class="t"><b>${esc(tr(e.nome))}</b><span class="ui2-paga">${fmtMt(e.salario)}<small> / ${esc(tr('turno'))}</small></span><small class="vg-onde">${icone('pin', 12)} ${esc(onde)}</small>
+      ${f.length ? `<div class="vg-req">${f.map(x => `<span class="ou-tag vg-nao">${icone('cadeado', 11)} ${esc(x)}</span>`).join('')}</div>` : `<div class="vg-req"><span class="ou-tag vg-sim">${icone('ok', 11)} ${esc(tr('Podes aceitar'))}</span></div>`}</div>
       <button class="btn sm" data-a="escolher_emprego" data-v="${e.id}" ${f.length ? 'disabled' : ''}>${esc(tr(f.length ? 'Ainda não' : 'Aceitar'))}</button></div>`;
   };
-  body.innerHTML = (atual ? `<div class="list" style="margin-bottom:12px">${blocoEmprego(atual)}<div class="row" style="justify-content:flex-end"><button class="btn sm ghost" id="bDemitir">${esc(tr('Despedir-me'))}</button></div></div>` : '') +
+  body.innerHTML = (atual ? `<div class="list" style="margin-bottom:12px">${blocoEmprego(atual)}</div>` : '') +
     ui2Chips([['todas', 'Todas'], ['posso', 'Posso aceitar'], ['perto', 'Perto de ti'], ['paga', 'Pagam mais']], vagasFiltro, 'vf') +
     `<div class="dest-grelha">${lista.map(cartao).join('') || `<div class="empty">${esc(tr('Nenhuma vaga aqui.'))}</div>`}</div>
-    <p class="m">${esc(tr('Aceita um emprego aqui e depois vai ao local de trabalho fazer turnos. O estudo e a reputação abrem empregos melhores.'))}</p>`;
+    <p class="m">${esc(tr('Aceita um emprego aqui e depois vai ao local de trabalho fazer turnos. O estudo e a reputação abrem empregos melhores.'))}</p>
+    ${atual ? `<button class="btn ghost full vg-desp" id="bDemitir">${icone('porta', 16)} ${esc(tr('Despedir-me deste emprego'))}</button>` : ''}`;
   body.querySelectorAll('[data-vf]').forEach(b => b.onclick = () => { vagasFiltro = b.dataset.vf; ui2Vagas(body); ui2VagasLigar(body); });
 }
 function ui2VagasLigar(body) {
