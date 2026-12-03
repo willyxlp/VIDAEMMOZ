@@ -371,6 +371,12 @@ function ui2Jornal(body, noticias, coroas, virais) {
     barra = voltar('Esta semana');
     const agora = COROAS.map(([t, e, nome]) => { const l = (coroas?.agora || {})[t] || []; return l.length ? `<div class="nota"><span>${e}</span><div><b>${nome}</b><small>${l.map((p, i) => `${i + 1}. ${esc(p.nome)} — ${t === 'rico' ? fmtMt(p.valor) : fmtN(p.valor)}`).join(' · ')}</small></div></div>` : ''; }).join('');
     h = (agora || vazio('grafico', 'Ainda ninguém pontuou', tr('Sê o primeiro a pontuar esta semana.'))) + regra;
+  } else if (jornalSec === 'mexericos') {
+    barra = voltar('Mexericos');
+    h = `<p class="m">${esc(tr('Aparecem sozinhos, conforme as pessoas vivem a cidade. Não se escrevem. Mostram o nome de utilizador, e um casamento só aparece se os dois quiserem.'))}</p>`
+      + (virais.length ? `<div class="ui2-rot">${esc(tr('Viral no Mbilu'))}</div><div class="list">${virais.map(p => `<div class="row"><span class="lj-ic">${icone('fogo', 20)}</span><div class="t"><b>"${esc(p.texto.slice(0, 70))}"</b><small>${esc(p.nome)} · ${fmtN(gostosDe(p))} ${esc(tr('gostos'))}</small></div></div>`).join('')}</div>` : '')
+      + (noticias.length ? `<div class="ui2-rot">${esc(tr('Últimas'))}</div><div class="list">${noticias.map(n => `<div class="row"><span class="lj-ic">${icone('mensagens', 20)}</span><div class="t"><b>${esc(corpo(n.texto))}</b><small>${esc(bairro(n.bairro)?.nome || 'Maputo')} · ${esc(tr('há'))} ${esc(tempoRel(n.criado_em))}</small></div></div>`).join('')}</div>`
+        : vazio('mensagens', 'Ainda não há mexericos', tr('Vai viver a cidade!')));
   } else if (jornalSec === 'eleicoes') {
     barra = voltar('Eleições');
     h = '<div id="jnEl"></div>';
@@ -388,17 +394,20 @@ function ui2Jornal(body, noticias, coroas, virais) {
         ${sec('semana', 'grafico', '#8fa8ff', 'Esta semana', tr('Quem vai à frente'), tr('Ver tabela'))}
         ${sec('mexericos', 'mensagens', '#ff8fb1', 'Mexericos', tr('O que se diz nos bairros'), fof24 ? tr('{0} novos').replace('{0}', fof24) : tr('Ler'))}
         ${sec('eleicoes', 'governo', '#4cc38a', 'Eleições', tr('Quem se candidata nos municípios'), el ? tr('Fecha {0}').replace('{0}', new Date(el.fecha_em).toLocaleDateString(loc, { weekday: 'long', timeZone: 'Africa/Maputo' })) : tr('Ver'), !!el)}
-      </div>`;
+      </div>
+      <p class="m"><b>${esc(tr('Coroas'))}:</b> ${esc(tr('Todas as semanas há sete coroas: o/a mais rico/a, o/a mais popular, o/a melhor cozinheiro/a, condutor/a, o/a mais trabalhador/a, o rei ou a rainha do Jet Ski e a melhor crew. Ganha-se vivendo o jogo, sem votação: contam o dinheiro, os gostos, os pratos, as viagens, os turnos e os pontos da semana. Fecha domingo à meia-noite, as coroas saem à segunda e quem ganhar leva a coroa e +5 de reputação.'))}</p>
+      <p class="m"><b>${esc(tr('Esta semana'))}:</b> ${esc(tr('A tabela provisória: quem vai à frente em cada coroa até agora. Muda ao longo da semana.'))}</p>
+      <p class="m"><b>${esc(tr('Mexericos'))}:</b> ${esc(tr('O que acontece nos bairros, com o nome de utilizador. Aparece sozinho conforme as pessoas vivem a cidade, não se escreve. Um casamento só aparece se os dois quiserem.'))}</p>
+      <p class="m"><b>${esc(tr('Eleições'))}:</b> ${esc(tr('Quem se candidata a administrador de cada município e como vão os votos. Para votar vais ao Governo.'))}</p>`;
   }
   body.innerHTML = h;
   if (barra) body.prepend(barra);
   body.querySelectorAll('[data-js]').forEach(b => b.onclick = () => {
-    if (b.dataset.js === 'mexericos') return abrirTelemovel('mexericos');
     jornalSec = b.dataset.js || null; ui2Jornal(body, noticias, coroas, virais); body.scrollTop = 0;
   });
   if (jornalSec === 'coroas') ligarCoroas(coroas);
   if (jornalSec === 'eleicoes') renderEleicoesJornal(body.querySelector('#jnEl'));
-  if (!jornalSec) ui2Como(body, 'Como se ganha uma coroa');
+  if (!jornalSec) ui2Como(body, 'Como funciona o Jornal');
 }
 
 /* ---------- 📢 Canal: a última novidade em grande, as outras em cartões ---------- */
