@@ -41,18 +41,18 @@ function diarioHTML() {
   const marcos = [[7, '1 Ouro + 1 gelo'], [30, '3 Ouro + 1 gelo'], [100, '10 Ouro'], [365, '30 Ouro']];
   const prox = dia.proximo || 365, ant = [0, 7, 30, 100, 365].filter(m => m < prox).pop() || 0, pct = Math.max(4, Math.min(100, (dia.dias - ant) / (prox - ant) * 100));
   return `<div class="rel diario-cartao">
-      <div class="chama">🔥</div><div class="dias"><b>${dia.dias}</b><small>${dia.dias === 1 ? 'dia seguido' : 'dias seguidos'}</small></div>
+      <div class="chama">${icone('fogo', 46)}</div><div class="dias"><b>${dia.dias}</b><small>${dia.dias === 1 ? 'dia seguido' : 'dias seguidos'}</small></div>
       <div class="meter" style="margin-top:10px"><u style="left:0;width:${pct}%;background:var(--gold)"></u></div>
-      <small class="m">${tr('Próximo marco')}: ${prox} ${tr('dias')} · ${tr('Melhor')}: ${dia.melhor} · 🧊 ${dia.gelos}/2</small>
+      <small class="m">${tr('Faltam')} ${Math.max(0, prox - dia.dias)} ${tr('dias para o próximo marco')} (${prox}) · ${tr('Melhor')}: ${dia.melhor}</small>
     </div>
     <div class="list" style="margin-top:10px">
-      <div class="row ${dia.bau ? '' : 'mine'}"><span class="e">🎁</span><div class="t"><b>Baú do dia</b><small>${dia.bau ? `${tr('Hoje')}: +${fmtMt(dia.premio.kz)}${dia.premio.ouro ? ` · 🏆 +${dia.premio.ouro} Ouro` : ''}` : `${tr('Aberto. Volta daqui a')} ${faltaAmanha()}`}</small></div>${dia.bau ? '<button class="btn sm" id="bBau">Abrir</button>' : '<span class="price">✅</span>'}</div>
+      <div class="row ${dia.bau ? 'ob-ativo' : 'mine'}"><span class="lj-ic">${icone('presente', 22)}</span><div class="t"><b>Baú do dia</b><small>${dia.bau ? `${tr('Hoje')}: +${fmtMt(dia.premio.kz)}${dia.premio.ouro ? ` · 🏆 +${dia.premio.ouro} Ouro` : ''}` : `${tr('Aberto. Volta daqui a')} ${faltaAmanha()}`}</small></div>${dia.bau ? '<button class="btn sm" id="bBau">Abrir</button>' : `<span class="price ob-feito">${icone('ok', 18)}</span>`}</div>
     </div>
     <div class="roda-caixa">${rodaSVG(dia.premios_roda)}
-      <button class="btn ${dia.roda ? '' : 'ghost'}" id="bRoda" ${dia.roda ? '' : 'disabled'}>${dia.roda ? '🎡 Rodar (grátis)' : `${tr('Volta daqui a')} ${faltaAmanha()}`}</button></div>
+      <button class="btn ${dia.roda ? '' : 'ghost'}" id="bRoda" ${dia.roda ? '' : 'disabled'}>${dia.roda ? icone('sorte', 18) + ' Rodar (grátis)' : `${tr('Volta daqui a')} ${faltaAmanha()}`}</button></div>
     <div class="list" style="margin-top:12px">
-      <div class="row"><span class="e">🧊</span><div class="t"><b>Gelos</b><small>Se falhares um dia, um gelo salva a tua sequência. Tens ${dia.gelos} de 2.</small></div>${dia.gelos < 2 ? `<button class="btn sm ghost" id="bGelo">1 Ouro</button>` : ''}</div>
-      ${marcos.map(([m, p]) => `<div class="row ${dia.melhor >= m ? 'mine' : 'lock'}"><span class="e">${dia.melhor >= m ? '🏆' : '🔒'}</span><div class="t"><b>${m} ${tr('dias seguidos')}</b><small>${p}</small></div></div>`).join('')}
+      <div class="row"><span class="lj-ic">${icone('gelo', 22)}</span><div class="t"><b>Gelos</b><small>Se falhares um dia, um gelo salva a tua sequência. Tens ${dia.gelos} de 2.</small></div>${dia.gelos < 2 ? `<button class="btn sm ghost" id="bGelo">1 Ouro</button>` : ''}</div>
+      ${marcos.map(([m, p]) => `<div class="row ${dia.melhor >= m ? 'mine' : m === prox ? 'ob-ativo' : 'lock'}"><span class="lj-ic ${dia.melhor >= m ? 'ob-feito' : ''}">${icone(dia.melhor >= m ? 'ok' : 'cadeado', 20)}</span><div class="t"><b>${m} ${tr('dias seguidos')}</b><small>${p}${dia.melhor >= m ? '' : ' · ' + tr('faltam') + ' ' + Math.max(0, m - dia.dias) + ' ' + tr('dias')}</small></div></div>`).join('')}
     </div>`;
 }
 function ligarDiario(body) {
@@ -146,8 +146,8 @@ function desenharObjetivos(body) {
   if (objAba === 'hoje') {
     const t = obj.hoje, rec = t.recolhidas || [], todas = rec.length === t.lista.length;
     h += `<p class="m">Três tarefas novas todos os dias. Cada uma dá kumbu e bom humor; as três juntas dão um bónus.</p><div class="list">
-      ${t.lista.map((x, i) => { const ok = x.feito >= x.n, r = rec.includes(i); return `<div class="row ${r ? 'mine' : ''}"><span class="e">${ok ? '✅' : x.e}</span><div class="t"><b>${esc(x.t)}</b><small>${r ? 'Prémio recolhido' : ok ? 'Feito! Recolhe o prémio' : x.n > 1 ? `${x.feito}/${x.n}` : 'Por fazer'}</small></div>${ok && !r ? `<button class="btn sm" data-rec="tarefa" data-i="${i}">🎁 Recolher</button>` : ''}</div>`; }).join('')}
-      <div class="row ${t.bonus ? 'mine' : todas ? '' : 'lock'}"><span class="e">🌟</span><div class="t"><b>Bónus do dia</b><small>${t.bonus ? 'Recolhido. Volta amanhã!' : 'Faz as três: 360 MT e +1 reputação'}</small></div>${todas && !t.bonus ? '<button class="btn sm" data-rec="bonus">🎁 Recolher</button>' : ''}</div>
+      ${t.lista.map((x, i) => ({ x, i })).sort((p, q) => ((q.x.feito >= q.x.n && !rec.includes(q.i)) - (p.x.feito >= p.x.n && !rec.includes(p.i))) || ((rec.includes(p.i)) - (rec.includes(q.i)))).map(({ x, i }) => { const ok = x.feito >= x.n, r = rec.includes(i); return `<div class="row ${r ? 'mine' : ok ? 'ob-ativo' : ''}">${ok ? `<span class="lj-ic ob-feito">${icone('ok', 20)}</span>` : `<span class="e">${x.e}</span>`}<div class="t"><b>${esc(x.t)}</b><small>${r ? 'Prémio recolhido' : ok ? 'Feito! Recolhe o prémio' : x.n > 1 ? `${x.feito}/${x.n}` : 'Por fazer'}</small></div>${ok && !r ? `<button class="btn sm" data-rec="tarefa" data-i="${i}">${icone('presente', 16)} Recolher</button>` : ''}</div>`; }).join('')}
+      <div class="row ${t.bonus ? 'mine' : todas ? '' : 'lock'}"><span class="lj-ic">${icone('estrela', 20)}</span><div class="t"><b>Bónus do dia</b><small>${t.bonus ? 'Recolhido. Volta amanhã!' : `${t.lista.filter(z => z.feito >= z.n).length} de ${t.lista.length} feitas · 360 MT e +1 reputação`}</small></div>${todas && !t.bonus ? `<button class="btn sm" data-rec="bonus">${icone('presente', 16)} Recolher</button>` : ''}</div>
     </div>`;
   }
 
@@ -157,10 +157,10 @@ function desenharObjetivos(body) {
       h += escolherAmbicaoHTML();
     } else {
       const marcos = obj.marcos || [], feitos = marcos.filter(m => m.feito).length;
-      h += `<div class="rel" style="margin-top:0;text-align:center"><div style="font-size:44px">${a.e}</div><h3 style="margin:2px 0">${esc(a.nome)}</h3><p class="m" style="margin:0">${esc(a.descricao)}</p>
+      h += `<div class="rel" style="margin-top:0;text-align:center"><div class="lj-ic grande" style="margin:0 auto 6px">${a.e}</div><h3 style="margin:2px 0">${esc(a.nome)}</h3><p class="m" style="margin:0">${esc(a.descricao)}</p>
           <div class="meter" style="margin-top:12px"><u style="left:0;width:${feitos / 4 * 100}%;background:var(--gold)"></u></div><small class="m">${feitos} de 4 marcos</small></div>
-        <div class="list" style="margin-top:10px">${marcos.map(m => `<div class="row ${m.recolhido ? 'mine' : m.feito ? '' : 'lock'}"><span class="e">${m.recolhido ? '✅' : m.feito ? '🎁' : ['①', '②', '③', '④'][m.i - 1]}</span><div class="t"><b>${esc(m.texto)}</b><small>${m.recolhido ? 'Cumprido' : 'Prémio: ' + fmtMt(m.premio)}</small></div>${m.feito && !m.recolhido ? `<button class="btn sm" data-rec="marco" data-i="${m.i}">Recolher</button>` : ''}</div>`).join('')}</div>
-        <button class="btn ghost full" id="bMudarAmb" style="margin-top:12px">Mudar de ambição</button>`;
+        <div class="list" style="margin-top:10px">${marcos.map(m => `<div class="row ${m.recolhido ? 'mine' : m.feito ? 'ob-ativo' : 'lock'}"><span class="lj-ic ${m.recolhido ? 'ob-feito' : ''}">${icone(m.recolhido ? 'ok' : m.feito ? 'presente' : 'cadeado', 20)}</span><div class="t"><b>${esc(marcoTxt(m.texto))}</b><small>${m.recolhido ? 'Recolhido' : (m.feito ? 'Por recolher' : 'Por conseguir') + ' · Prémio: ' + fmtMt(m.premio)}</small></div>${m.feito && !m.recolhido ? `<button class="btn sm" data-rec="marco" data-i="${m.i}">Recolher</button>` : ''}</div>`).join('')}</div>
+        <button class="ob-mudar" id="bMudarAmb">Mudar de ambição</button>`;
     }
   }
 
@@ -168,7 +168,7 @@ function desenharObjetivos(body) {
 
   if (objAba === 'conquistas') {
     const cs = obj.conquistas || [], tem = cs.filter(c => c.tem).length;
-    h += `<p class="m">${tem} de ${cs.length} conquistas.</p><div class="conq">${cs.map(c => `<div class="cq ${c.tem ? 'tem' : ''}"><div class="ce">${c.tem ? c.e : '🔒'}</div><b>${esc(c.nome)}</b><small>${esc(c.descricao)}</small>${!c.tem && c.alvo > 1 ? `<div class="meter" style="margin:4px 0 2px"><u style="left:0;width:${Math.min(100, Math.round(c.atual / c.alvo * 100))}%;background:var(--gold)"></u></div><small data-sem-traducao>${c.alvo >= 1000 ? fmtMt(c.atual).replace(' MT', '') : c.atual} / ${c.alvo >= 1000 ? fmtMt(c.alvo).replace(' MT', '') : c.alvo}</small>` : ''}${c.tem && !c.recolhida ? `<button class="btn sm" data-rec="conquista" data-id="${c.id}">🎁 ${fmtMt(c.premio)}</button>` : c.tem ? '<small style="color:var(--green)">✓</small>' : c.premio ? `<small>🎁 ${fmtMt(c.premio)}</small>` : ''}</div>`).join('')}</div>`;
+    h += `<p class="m">${tem} de ${cs.length} conquistas.</p><div class="conq">${cs.map(c => `<div class="cq ${c.tem ? 'tem' : ''}"><div class="ce">${c.tem ? c.e : icone('cadeado', 24)}</div><b>${esc(c.nome)}</b><small>${esc(c.descricao)}</small>${!c.tem && c.alvo > 1 ? `<div class="meter" style="margin:4px 0 2px"><u style="left:0;width:${Math.min(100, Math.round(c.atual / c.alvo * 100))}%;background:#2dd4bf"></u></div><small data-sem-traducao>${c.alvo >= 1000 ? fmtMt(c.atual).replace(' MT', '') : c.atual} / ${c.alvo >= 1000 ? fmtMt(c.alvo).replace(' MT', '') : c.alvo}</small>` : ''}${c.tem && !c.recolhida ? `<button class="btn sm" data-rec="conquista" data-id="${c.id}">${icone('presente', 16)} ${fmtMt(c.premio)}</button>` : c.tem ? `<span class="ou-tag" style="color:var(--green)">Conseguido</span>` : c.premio ? `<small>${icone('presente', 12)} ${fmtMt(c.premio)}</small>` : ''}</div>`).join('')}</div>`;
   }
 
   body.innerHTML = h;
@@ -188,9 +188,10 @@ function desenharObjetivos(body) {
     if (r) { festejar(b); await carregarObjetivos(); desenharObjetivos(body); } else b.disabled = false;
   });
 }
+const marcoTxt = t => String(t).replace(/(\d{1,3}(?:,\d{3})+)/g, n => n.replace(/,/g, '.')).replace(/\s*\(MT\)\s*([\d.]+)/, ' $1 MT');
 function escolherAmbicaoHTML() {
-  return `<p class="m">Qual é o teu sonho? Cada ambição tem 4 marcos com prémios cada vez maiores. Podes mudar quando quiseres.</p>
-    <div class="list">${(obj.ambicoes || []).map(a => `<div class="row ${a.id === obj.ambicao ? 'mine' : ''}"><span class="e">${a.e}</span><div class="t"><b>${esc(a.nome)}</b><small>${esc(a.descricao)}</small></div>${a.id === obj.ambicao ? '<span class="price">Atual</span>' : `<button class="btn sm" data-amb="${a.id}">Escolher</button>`}</div>`).join('')}</div>`;
+  return `<p class="m">Qual é o teu sonho? Cada ambição tem 4 marcos com prémios cada vez maiores. Podes mudar quando quiseres e os prémios já recolhidos ficam contigo.</p>
+    <div class="list">${(obj.ambicoes || []).map(a => `<div class="row ${a.id === obj.ambicao ? 'mine' : ''}"><span class="lj-ic">${a.e}</span><div class="t"><b>${esc(a.nome)}</b><small>${esc(a.descricao)}</small></div>${a.id === obj.ambicao ? '<span class="ou-tag jn-teu">Atual</span>' : `<button class="btn sm" data-amb="${a.id}">Escolher</button>`}</div>`).join('')}</div>`;
 }
 // pequena chuva de estrelas ao recolher um prémio
 function festejar(el) {

@@ -84,6 +84,7 @@ const ICONES = {
   cadeado: 'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4M12 15v2',
   chave: 'M4 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0zM12 12h9M18 12v3M21 12v3',
   bilhete: 'M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zM14 7v10',
+  bandeira: 'M5 21V4M5 4h11l-2 4 2 4H5',
   play: 'M8 5l11 7-11 7z',
   pausa: 'M8 5v14M16 5v14',
   proximo: 'M6 5l9 7-9 7zM18 5v14',

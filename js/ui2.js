@@ -285,34 +285,35 @@ const ui2Badge = n => n ? `<i class="ui2-badge">${n}</i>` : '';
 let objCasa = true;
 function ui2Objetivos(body, contar) {
   const ks = ['diario', 'hoje', 'ambicao', 'conquistas'], tot = ks.reduce((s, k) => s + contar(k), 0);
-  ui2Pilula(body, tot ? tr('{0} por recolher').replace('{0}', tot) : '');
   const h = obj.hoje, feitas = h.lista.filter(t => t.feito >= t.n).length;
   const a = (obj.ambicoes || []).find(x => x.id === obj.ambicao), marcos = obj.marcos || [];
   const cs = obj.conquistas || [], tem = cs.filter(c => c.tem).length;
   const prox = dia ? dia.proximo || 365 : 7, ant = dia ? [0, 7, 30, 100, 365].filter(m => m < prox).pop() || 0 : 0;
   const pct = dia ? Math.max(4, Math.min(100, (dia.dias - ant) / (prox - ant) * 100)) : 4;
-  const card = (k, ic, nome, sub, extra) => `<button class="ui2-acao" data-objk="${k}">${ui2Badge(contar(k))}<span class="ui2-ic">${ic}</span><b>${esc(tr(nome))}</b><small>${sub}</small>${extra ? `<small class="ui2-ouro">${extra}</small>` : ''}</button>`;
-  body.innerHTML = `${dia ? `<button class="ui2-seq" data-objk="diario"><span class="e">🔥</span><div><b>${dia.dias} ${esc(tr(dia.dias === 1 ? 'dia seguido' : 'dias seguidos'))}</b>
-      <i><u style="width:${pct}%"></u></i><small>${esc(tr('Próximo prémio aos {0} dias').replace('{0}', prox))} · ${esc(tr('melhor'))}: ${dia.melhor}</small></div></button>` : ''}
+  const faltam = dia ? Math.max(0, prox - dia.dias) : 0;
+  const maisCheio = ks.map(k => [k, contar(k)]).sort((x, y) => y[1] - x[1])[0];
+  const card = (k, ic, nome, sub, extra) => `<button class="ui2-acao${contar(k) ? ' ob-pend' : ''}" data-objk="${k}">${ui2Badge(contar(k))}<span class="ui2-ic">${ic}</span><b>${esc(tr(nome))}</b><small>${sub}</small>${extra ? `<small class="ui2-ouro">${extra}</small>` : ''}</button>`;
+  body.innerHTML = `${dia ? `<div class="ui2-seq info"><span class="lj-ic">${icone('fogo', 26)}</span><div><b>${dia.dias} ${esc(tr(dia.dias === 1 ? 'dia seguido' : 'dias seguidos'))}</b>
+      <i><u style="width:${pct}%"></u></i><small>${esc(tr('Faltam {0} dias para o próximo prémio').replace('{0}', faltam))} · ${esc(tr('melhor'))}: ${dia.melhor}</small></div></div>` : ''}
+    ${tot ? `<button class="jn-calmo ob-rec" data-objk="${maisCheio[0]}"><span class="lj-ic">${icone('presente', 22)}</span><span class="t"><b>${esc(tr(tot === 1 ? 'Tens 1 prémio por recolher' : 'Tens {0} prémios por recolher').replace('{0}', tot))}</b><small>${esc(tr('Toca para recolher'))}</small></span><b class="ui2-val">›</b></button>` : ''}
     <p class="ui2-q">${esc(tr('O que queres ver?'))}</p>
     <div class="ui2-grid">
-      ${card('diario', '🎁', 'Diário', esc(tr('Baú e roda')), dia && (dia.bau || dia.roda) ? esc(tr('Por abrir')) : '')}
-      ${card('hoje', '⭐', 'Hoje', esc(tr('{0} de {1} tarefas').replace('{0}', feitas).replace('{1}', h.lista.length)), h.bonus ? '✓' : '+' + fmtMt(360))}
-      ${card('ambicao', a ? a.e : '✨', 'Ambição', a ? `${esc(a.nome)} · ${marcos.filter(m => m.feito).length} ${esc(tr('de'))} 4` : esc(tr('Escolhe a tua ambição')))}
-      ${card('conquistas', '🏆', 'Conquistas', esc(tr('{0} de {1}').replace('{0}', tem).replace('{1}', cs.length)))}
+      ${card('diario', icone('presente', 22), 'Diário', esc(tr('Baú e roda')), dia && (dia.bau || dia.roda) ? esc(tr('Por abrir')) : '')}
+      ${card('hoje', icone('relogio', 22), 'Hoje', esc(tr('{0} de {1} tarefas').replace('{0}', feitas).replace('{1}', h.lista.length)), h.bonus ? esc(tr('Completo')) : '+' + fmtMt(360))}
+      ${card('ambicao', a ? a.e : icone('bandeira', 22), 'Ambição', a ? `${esc(a.nome)} · ${marcos.filter(m => m.feito).length} ${esc(tr('de'))} 4` : esc(tr('Escolhe a tua ambição')))}
+      ${card('conquistas', icone('ranking', 22), 'Conquistas', esc(tr('{0} de {1}').replace('{0}', tem).replace('{1}', cs.length)))}
     </div>
     <p class="m">${esc(tr('Todos os dias: abre o baú, roda a roda e faz as três tarefas do dia. A ambição é o teu grande objetivo de vida, com quatro marcos. As conquistas vêm sozinhas, à medida que jogas. Cada prémio recolhe-se aqui.'))}</p>`;
   body.querySelectorAll('[data-objk]').forEach(b => b.onclick = () => { objAba = b.dataset.objk; objCasa = false; desenharObjetivos(body); body.scrollTop = 0; });
   ui2Como(body, 'Como funciona');
 }
-// dentro de uma secção: as abas dão lugar a «‹ Objetivos»
+// dentro de uma secção: as abas dão lugar a uma barra «‹ Objetivos» sempre à vista
 function ui2ObjVoltar(body) {
   if (!ui2()) return;
   const ab = body.querySelector(':scope > .abas'); if (!ab) return;
   const nomes = { diario: 'Diário', hoje: 'Hoje', ambicao: 'Ambição', escolher: 'Ambição', conquistas: 'Conquistas' };
-  const c = document.createElement('div'); c.className = 'ui2-cab';
-  c.innerHTML = `<button class="ui2-volta">‹ ${esc(tr('Objetivos'))}</button><b>${esc(tr(nomes[objAba] || ''))}</b>`;
-  c.querySelector('button').onclick = () => { objCasa = true; desenharObjetivos(body); };
+  const c = document.createElement('div'); c.className = 'lj-fixo'; c.innerHTML = ui2Voltar4('Objetivos', nomes[objAba] || '');
+  c.querySelector('[data-ui2v]').onclick = () => { objCasa = true; desenharObjetivos(body); };
   ab.replaceWith(c); ui2Pilula(body, '');
   ui2Como(body, 'Como funciona');
 }
