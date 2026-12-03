@@ -823,3 +823,6 @@ html[data-sem-anim] #telefone, html[data-sem-anim] #telefone *, html[data-sem-an
 .sms-item.nova .de b::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--tel-acc, #ffcb00); margin-right: 6px; vertical-align: 1px; }
 .sms-item .acoes { padding: 0 2px; }
 .sms-item .est { display: inline-block; margin: 6px 4px 0; padding: 2px 9px; border-radius: 10px; background: color-mix(in srgb, var(--ink, #fff) 8%, transparent); font-size: 11.5px; }
+#telefone .sms-item.nova .bolha { background: var(--card2, #2a2427); border: 0; box-shadow: 0 0 0 1.5px var(--tel-acc, #ffcb00); }
+#telefone .sms-item .bolha { border: 0; }
+#telefone[data-fone="1"] .cv-entrada { padding-bottom: 10px; }
