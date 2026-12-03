@@ -213,9 +213,15 @@ function mudarHandle(depois, primeira) {
 async function abrirComentarios(p, depois) {
   const { data } = await sb.from('mbilu_comentarios').select('*').eq('post_id', p.id).order('criado_em').limit(50);
   const lista = (data || []).filter(x => !bloqueados.has(x.autor));
-  const el = sheet(`<h3>💬 Comentários</h3><p class="m">@${esc(p.handle || p.nome)}: "${esc(p.texto.slice(0, 80))}"</p>
-    <div class="coms">${lista.length ? lista.map(x => `<div class="com"><b data-sem-traducao>@${esc(x.handle || x.nome)}</b> <span data-sem-traducao>${esc(x.texto)}</span><small>${tempoRel(x.criado_em)}</small></div>`).join('') : '<div class="empty">Sem comentários ainda.</div>'}</div>
-    <div style="display:flex;gap:6px;margin-top:10px"><input class="inp" id="cTxt" maxlength="160" placeholder="Escreve um comentário…" style="margin:0"><button class="btn sm" id="cEnv">Enviar</button></div>`);
+  await carregarPerfisMbilu([uid, p.autor, ...lista.map(x => x.autor)]);
+  const el = sheet(`<div class="cm-topo"><b>${esc(tr('Comentários'))}</b><span class="ou-tag">${lista.length}</span></div>
+    <div class="cm-post">${rostoMb(p.autor, p.nome, p.handle)}<p><b data-sem-traducao>@${esc(p.handle || p.nome)}</b> <span data-sem-traducao>${esc(p.texto.slice(0, 90))}</span></p></div>
+    <div class="coms cm-lista">${lista.length ? lista.map(x => `<div class="cm-item">${rostoMb(x.autor, x.nome, x.handle)}<div class="cm-c"><p><b data-sem-traducao>@${esc(x.handle || x.nome)}</b> <span data-sem-traducao>${esc(x.texto)}</span></p><small>${tempoRel(x.criado_em)}${x.autor === uid ? ' · ' + esc(tr('tu')) : ''}</small></div></div>`).join('') : `<div class="cm-vazio">${icone('mensagens', 28)}<b>${esc(tr('Ainda sem comentários'))}</b><small>${esc(tr('Sê o primeiro a comentar.'))}</small></div>`}</div>
+    <div class="cm-barra">${rostoMb(uid, J.nome, J.handle)}<input id="cTxt" maxlength="160" placeholder="${esc(tr('Adiciona um comentário…'))}" autocomplete="off"><button id="cEnv" disabled>${esc(tr('Publicar'))}</button></div>`);
+  const ci = el.querySelector('#cTxt'), ce = el.querySelector('#cEnv');
+  ci.addEventListener('input', () => { ce.disabled = !ci.value.trim(); });
+  ci.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ci.value.trim()) ce.click(); });
+  const cl = el.querySelector('.cm-lista'); if (cl) cl.scrollTop = cl.scrollHeight;
   el.querySelector('#cEnv').onclick = async () => {
     const t = el.querySelector('#cTxt').value.trim(); if (!t) return;
     const { error } = await sb.rpc('comentar', { p_post: p.id, p_texto: t }); if (error) return toast(limparErro(error.message), 'mau');
@@ -239,7 +245,7 @@ async function renderMuxEu(c, body) {
       <div class="row ${fas >= FAS_RECEITA ? '' : 'lock'}"><span class="e">💸</span><div class="t"><b>Receita diária</b><small>${fas >= FAS_RECEITA ? `${(J.tel_melhorias || []).includes('dados') ? 4 : 3} MT por fã (${fmtMt((J.tel_melhorias || []).includes('dados') ? Math.min(20000, fas * 4) : Math.min(14000, fas * 3))} hoje). Precisas de ter publicado nos últimos 2 dias.` : `A partir de ${FAS_RECEITA} fãs (faltam ${FAS_RECEITA - fas})`}</small>${fas < FAS_RECEITA ? `<i class="gv-bar"><u style="width:${Math.round(fas / FAS_RECEITA * 100)}%"></u></i>` : ''}</div><button class="btn sm" data-inf="receita" ${fas >= FAS_RECEITA && J.influencer_dia !== hoje ? '' : 'disabled'}>${J.influencer_dia === hoje ? 'Recebido' : 'Receber'}</button></div>
       <div class="row ${fas >= FAS_PATROCINIO ? '' : 'lock'}"><span class="e">🤝</span><div class="t"><b>Post patrocinado</b><small>${fas >= FAS_PATROCINIO ? `Uma marca paga-te ${fmtMt((J.tel_melhorias || []).includes('estudio') ? 300 : 180)} por um post (1 por dia).` : `A partir de ${FAS_PATROCINIO} fãs (faltam ${fmtN(FAS_PATROCINIO - fas)})`}</small>${fas < FAS_PATROCINIO ? `<i class="gv-bar"><u style="width:${Math.round(fas / FAS_PATROCINIO * 100)}%"></u></i>` : ''}</div><button class="btn sm" data-inf="patrocinio" ${fas >= FAS_PATROCINIO && J.patrocinio_dia !== hoje ? '' : 'disabled'}>${J.patrocinio_dia === hoje ? 'Feito' : 'Aceitar'}</button></div>
     </div>
-    ${(J.tel_melhorias || []).length ? `<div class="es-tags mb-melh">${(J.tel_melhorias || []).map(x => ({ sim: '📶 SIM 1', sim2: '📶 SIM 2', sim3: '📶 SIM 3', memoria: '💾 Memória', camara: '📸 Câmara', estudio: '🎙️ Estúdio', dados: '📡 Dados' })[x]).filter(Boolean).map(t => `<span class="ou-tag">${t}</span>`).join('')}</div>` : '<p class="m" style="margin-top:8px">✨ Compra melhorias para o Mbilu nas lojas de telemóveis (SIM, memória, câmara…): mais fãs e mais dinheiro.</p>'}
+    
     <details class="em-info"><summary>${icone('ajuda', 14)} ${esc(tr('Como ganho fãs?'))}</summary><small>${esc(tr('Ganhas fãs a publicar (com foto é melhor), quando gostam, comentam ou te seguem. De vez em quando um post fica viral.'))}</small></details>
     <div class="sub2">Os meus posts</div>${(posts || []).length ? posts.map(postHTML).join('') : '<div class="empty">Ainda não publicaste nada.</div>'}`;
   c.querySelectorAll('[data-inf]').forEach(b => b.onclick = async () => { b.disabled = true; if (await acao('influencer', { p_tipo: b.dataset.inf })) { const { data } = await sb.rpc('estado'); if (data) setJogador(data.jogador); renderMuxima(body); } else b.disabled = false; });
