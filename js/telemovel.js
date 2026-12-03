@@ -63,7 +63,12 @@ const horaTexto = () => new Date(Date.now() + 7200e3).toISOString().slice(11, 16
 const dataTexto = () => { try { const t = new Date().toLocaleDateString(typeof lingua !== 'undefined' && lingua !== 'pt' ? lingua : 'pt-MZ', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Maputo' }); return t.charAt(0).toUpperCase() + t.slice(1); } catch { return ''; } };
 function naoLidas() { const l = ls.get('vel_lido_' + uid) || ''; return (eventos || []).filter(e => e.criado_em > l).length; }
 function marcarLidas() { ls.set('vel_lido_' + uid, new Date().toISOString()); atualizarPontoTel(); }
-function atualizarPontoTel() { $('#telDot')?.classList.toggle('hide', !(pedidosPendentes.length || (typeof dmNaoLidas !== 'undefined' && dmNaoLidas) || naoLidas() || (typeof canalNaoLidos === 'function' && canalNaoLidos()) || (typeof smsNovas !== 'undefined' && smsNovas) || J?.detencao || (typeof premiosPorRecolher === 'function' && premiosPorRecolher()))); }
+function atualizarPontoTel() {
+  const d = $('#telDot'); if (!d) return;
+  const v = x => typeof x === 'number' ? x : x ? 1 : 0;
+  const n = (pedidosPendentes.length || 0) + v(typeof dmNaoLidas !== 'undefined' ? dmNaoLidas : 0) + v(naoLidas()) + v(typeof canalNaoLidos === 'function' ? canalNaoLidos() : 0) + v(typeof smsNovas !== 'undefined' ? smsNovas : 0) + (J?.detencao ? 1 : 0) + v(typeof premiosPorRecolher === 'function' ? premiosPorRecolher() : 0);
+  d.textContent = n > 9 ? '9+' : n ? String(n) : ''; d.classList.toggle('hide', !n);
+}
 
 function garantirTelefone() {
   let v = document.getElementById('telVeil');

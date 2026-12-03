@@ -17,10 +17,14 @@ async function carregarDiario() {
 function atualizarPillDiario() {
   let b = document.getElementById('bDiario');
   const n = dia ? (dia.bau ? 1 : 0) + (dia.roda ? 1 : 0) : 0;
-  if (!n || !J) { b?.remove(); return; }
-  if (!b) { b = document.createElement('button'); b.id = 'bDiario'; b.className = 'pill-diario'; b.onclick = () => { objAba = 'diario'; window._objDireto = true; abrirTelemovel('objetivos'); }; document.body.appendChild(b); }
-  b.innerHTML = `🔥 ${dia.dias || 0} <span>${dia.bau ? '🎁' : '🎡'}</span>`; b.dataset.falta = dia.bau ? 'bau' : 'roda';
-  b.setAttribute('aria-label', tr('Prémio do dia'));
+  const casa = document.querySelector('#hud .avwrap');
+  if (!dia || !J || !casa || !(dia.dias || n)) { b?.remove(); return; }
+  if (!b) { b = document.createElement('button'); b.id = 'bDiario'; b.className = 'pill-diario'; b.onclick = e => { e.stopPropagation(); objAba = 'diario'; window._objDireto = true; abrirTelemovel('objetivos'); }; casa.appendChild(b); }
+  else if (b.parentElement !== casa) casa.appendChild(b);
+  b.classList.toggle('on', n > 0);   // só brilha quando há prémio por recolher
+  b.innerHTML = `${icone('fogo', 12)}<span>${dia.dias || 0}</span>`; b.dataset.falta = n ? (dia.bau ? 'bau' : 'roda') : '';
+  b.setAttribute('aria-label', tr(n ? 'Prémio do dia' : 'Dias seguidos'));
+  if (!atualizarPillDiario._v && dia.dias) { atualizarPillDiario._v = 1; toast(`${tr('Dia')} ${dia.dias} ${tr('seguido')}${n ? ' · ' + tr('prémio à espera') : ''}`, 'info', 4000); }
 }
 // quanto falta para a meia-noite de Maputo (o baú e a roda voltam)
 function faltaAmanha() { const t = Date.now() + 3600e3, m = 864e5 - (t % 864e5); const h = Math.floor(m / 36e5), mi = Math.floor(m % 36e5 / 6e4); return `${h}h ${String(mi).padStart(2, '0')}m`; }

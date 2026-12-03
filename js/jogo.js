@@ -81,16 +81,25 @@ function perguntar(texto, sim = 'Sim', nao = 'Cancelar') {
 }
 
 // 0bf (Cinnss, 1 nov): as mensagens ficam no ecrã pelo menos 5 minutos; no máximo 3 de cada vez (sai a mais antiga); tocar fecha.
-const TOAST_MIN = 6000, TOAST_LIM = 10000, TOAST_MAX = 3;   // dono 6 nov 20:16: «notifications should only stay for like 5-10 seconds» (eram 5 min)
+const TOAST_MIN = 4000, TOAST_LIM = 6000, TOAST_MAX = 2;   // 4 dez: avisos curtos, no máximo dois ao mesmo tempo
+const TOAST_IC = { bom: 'ok', mau: 'aviso', ouro: 'ouro', info: 'noticias' };
 function toast(txt, tipo = 'info', ms = 3400) {
   const caixa = $('#toast'); if (!caixa) return;
-  [...caixa.children].forEach(t => { if (t.textContent === String(txt)) t.remove(); });   // a mesma mensagem não aparece duas vezes
-  const el = document.createElement('div'); el.className = 'tst ' + tipo; el.textContent = txt;
+  if (tipo === 'info' && ls.get('vel_dnd')) return;   // «Não incomodar»: só passam os avisos importantes
+  const chave = String(txt), dur = Math.min(TOAST_LIM, Math.max(ms, TOAST_MIN));
+  const velho = [...caixa.children].find(t => t.dataset.k === chave);
+  if (velho) {   // a mesma mensagem junta-se: ×2, ×3…
+    const n = (+velho.dataset.n || 1) + 1; velho.dataset.n = n; velho.querySelector('.tn').textContent = '×' + n;
+    clearTimeout(velho._t); velho._t = setTimeout(() => velho.remove(), dur); return;
+  }
+  const el = document.createElement('div'); el.className = 'tst ' + tipo; el.dataset.k = chave; el.dataset.n = 1;
+  el.innerHTML = `<span class="tic">${icone(TOAST_IC[tipo] || 'noticias', 18)}</span><span class="tx"></span><span class="tn"></span>`;
+  el.querySelector('.tx').textContent = txt;
   el.style.pointerEvents = 'auto'; el.style.cursor = 'pointer'; el.title = tr('Toca para fechar');
   el.addEventListener('click', () => el.remove());
   caixa.appendChild(el);
   while (caixa.children.length > TOAST_MAX) caixa.firstElementChild.remove();
-  setTimeout(() => el.remove(), Math.min(TOAST_LIM, Math.max(ms, TOAST_MIN)));
+  el._t = setTimeout(() => el.remove(), dur);
 }
 /* botão «voltar» do Android (e gesto de voltar): fecha o painel ou o telemóvel em vez de sair do jogo */
 let ignorarPop = 0;
@@ -1457,6 +1466,7 @@ function adicionarChatLog(nome, texto, t) {
   t = t || Date.now(); chatHist.push({ nome, texto, t }); const lim = Date.now() - CHAT_HORA; chatHist = chatHist.filter(m => m.t > lim).slice(-200);
   renderChatLog(); renderChatHist();
 }
+let chatVisto = Date.now();
 function ligarChatCtl() {
   if (ligarChatCtl._f || document.getElementById('chatBtn')) return;
   ligarChatCtl._f = true;   // evita recursão (renderChatLog ↔ ligarChatCtl)
@@ -1465,7 +1475,7 @@ function ligarChatCtl() {
   const hist = document.createElement('div'); hist.id = 'chatHist'; hist.className = 'hide'; hist.setAttribute('data-sem-traducao', '');
   const dock = document.createElement('div'); dock.id = 'chatDock'; log.before(dock); dock.append(hist, log, btn);   // tudo numa coluna: o espaço entre mensagens e botão é sempre o mesmo
   btn.onclick = async () => {
-    if (chatModo === 'cheio') chatModo = 'mini'; else { chatModo = 'cheio'; await recarregarHoraChat(); }
+    if (chatModo === 'cheio') chatModo = 'mini'; else { chatModo = 'cheio'; chatVisto = Date.now(); await recarregarHoraChat(); }
     renderChatLog(); renderChatHist();
   };
   renderChatLog(); renderChatHist();
@@ -1477,7 +1487,11 @@ function renderChatLog() {
   const html = vis.map(m => { const idade = agora - m.t, op = idade < 15000 ? 1 : Math.max(0, 1 - (idade - 15000) / 15000); return `<div style="animation:none;opacity:${op.toFixed(2)}"><b style="color:${corNomeChat(m.nome)}">${esc(m.nome)}:</b> ${esc(m.texto)}</div>`; }).join('');
   if (html !== _chatSig) { _chatSig = html; el.innerHTML = html; }
   const b = $('#chatBtn');
-  if (b) b.textContent = chatModo === 'cheio' ? '🙈 Esconder' : '💬 Mostrar';
+  if (chatModo === 'cheio') chatVisto = Date.now();
+  if (b) {
+    const nao = chatModo === 'cheio' ? 0 : chatHist.filter(m => m.t > chatVisto && m.nome !== J?.nome).length, k = chatModo + ':' + nao;
+    if (b.dataset.k !== k) { b.dataset.k = k; b.innerHTML = icone(chatModo === 'cheio' ? 'fechar' : 'mensagens', 20) + (nao ? `<i class="cb-n">${nao > 9 ? '9+' : nao}</i>` : ''); b.setAttribute('aria-label', tr(chatModo === 'cheio' ? 'Fechar o chat' : 'Abrir o chat')); }
+  }
 }
 function renderChatHist() {
   const h = $('#chatHist'); if (!h) return;
@@ -3141,6 +3155,43 @@ function abrirPintura() {
 // tocarPessoa está em js/vida.js
 
 $('#bTel').onclick = () => (telAberto ? fecharTelemovel() : abrirTelemovel());
+/* 4 dez: HUD novo — círculos com atalhos, comida mais perto, procurar no mapa, esconder a interface */
+function irComerPerto() {
+  if (cena?.tipo !== 'bairro') return toast(tr('Sai à rua para ir comer.'), 'info');
+  let melhor = null, md = 1e9;
+  for (const o of cena.objetos) {
+    if (!o.spec?.acao?.some(a => a.t === 'comida') || !o.porta) continue;
+    if (horarioLugar(o.spec)?.aberto === false) continue;
+    const d = Math.hypot(o.x + o.w / 2 - eu.x, o.y + o.d / 2 - eu.y); if (d < md) { md = d; melhor = o; }
+  }
+  if (!melhor) return toast(tr('Não há sítios de comida abertos aqui perto.'), 'info');
+  toast(tr('A caminho: {0}').replace('{0}', tr(melhor.spec.nome)), 'info', 3000);
+  tocarObjeto(melhor);
+}
+function anelAcao(k) {
+  const info = { energia: ['Energia', J.energia], fome: ['Barriga', J.fome], humor: ['Humor', J.felicidade], vida: ['Saúde', J.saude] }[k]; if (!info) return;
+  const acoes = { energia: [['casa', 'Ir descansar a casa', () => $('#bCasa').click()]], fome: [['fome', 'Ir ao sítio de comida mais perto', irComerPerto]], humor: [['sorte', 'Abrir o Lazer', () => abrirTelemovel('radio')]], vida: [['saude', 'Abrir a Saúde', () => abrirTelemovel('saude')]] }[k];
+  const el = sheet(`<h3>${esc(tr(info[0]))} · ${Math.round(info[1])}/100</h3><div class="rg-folha">${acoes.map(([ic, t], i) => `<button class="btn full ghost" data-ra="${i}">${icone(ic, 18)} ${esc(tr(t))}</button>`).join('')}</div>`);
+  el.querySelectorAll('[data-ra]').forEach(b => b.onclick = () => { fecharSheets(); acoes[+b.dataset.ra][2](); });
+}
+function procurarNoMapa() {
+  if (!cena?.objetos) return;
+  const lugares = cena.objetos.filter(o => o.spec?.nome && o.porta), norm = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const el = sheet(`<h3>${icone('procurar', 18)} ${esc(tr('Procurar no mapa'))}</h3><input class="inp" id="mpQ" placeholder="${esc(tr('ex.: Clínica, Cantina, Banco…'))}" autocomplete="off"><div class="list mp-res" id="mpR"></div>`);
+  const q = el.querySelector('#mpQ'), r = el.querySelector('#mpR');
+  const desenhar = () => {
+    const t = norm(q.value.trim()), l = lugares.filter(o => !t || norm(tr(o.spec.nome)).includes(t)).map(o => [o, Math.hypot(o.x + o.w / 2 - eu.x, o.y + o.d / 2 - eu.y)]).sort((a, b) => a[1] - b[1]).slice(0, 8);
+    r.innerHTML = l.length ? l.map(([o, d], i) => `<button class="row" data-mp="${i}"><span class="lj-ic">${icone(icDoEmoji(o.spec.emoji || '') || 'pin', 20)}</span><div class="t"><b>${esc(tr(o.spec.nome))}</b><small>${Math.round(d)} ${esc(tr('passos'))}</small></div></button>`).join('') : `<div class="empty">${esc(tr('Nada com esse nome aqui.'))}</div>`;
+    r.querySelectorAll('[data-mp]').forEach(b => b.onclick = () => { const o = l[+b.dataset.mp][0]; fecharSheets(); const [px, py] = o.porta; marcaToque = { x: px, y: py, ate: performance.now() + 2500 }; andarPara(eu, px, py); });
+  };
+  q.oninput = desenhar; desenhar(); q.focus();
+}
+$('#bars').addEventListener('click', e => { const r = e.target.closest('.rg'); if (r && J) anelAcao(r.dataset.k); });
+$('#hudChip').onclick = () => abrirTelemovel('eu');
+$('#hCash').onclick = () => abrirTelemovel('banco');
+$('#bComer').onclick = irComerPerto;
+$('#bMapaProc').onclick = procurarNoMapa;
+$('#bLimpar').onclick = () => { const l = document.body.classList.toggle('hud-limpo'); const b = $('#bLimpar'); b.setAttribute('aria-label', tr(l ? 'Mostrar a interface' : 'Esconder a interface')); b.classList.toggle('on', l); };
 $('#bCasa').onclick = () => {
   if (cena.tipo === 'casa' || cena.tipo === 'interior') return cena.saida ? andarPara(eu, cena.saida[0], cena.saida[1], sairDeCasa) : sairDeCasa();
   const lar = meuLar();
@@ -3495,8 +3546,10 @@ function hud() {
     if (kz.textContent !== txt) kz.textContent = txt; kz.title = saldoMt();
     if (typeof hud._kz === 'number' && v !== hud._kz && Math.abs(v - hud._kz) < 1e14) fluxoKz(v - hud._kz); hud._kz = v; }
   const barras = [['energia', J.energia, 'var(--b-energia)', 'Energia'], ['fome', J.fome, 'var(--b-fome)', 'Barriga'], ['humor', J.felicidade, 'var(--b-humor)', 'Humor'], ['vida', J.saude, 'var(--b-saude)', 'Saúde']];
-  const htmlBarras = barras.map(([n, v, c, rot]) => { const pc = Math.max(0, Math.min(100, v)), low = v < 25; return `<div class="rg${low ? ' low' : ''}" style="--v:${pc.toFixed(0)};--c:${c}" title="${esc(tr(rot))}: ${Math.round(v)}"><span class="rgi">${icone(n, 15)}</span>${low ? `<b>${Math.round(v)}</b>` : ''}</div>`; }).join('');
+  const htmlBarras = barras.map(([n, v, c, rot]) => { const pc = Math.max(0, Math.min(100, v)), low = v < 25; return `<div class="rg${low ? ' low' : ''}" data-k="${n}" style="--v:${pc.toFixed(0)};--c:${c}" title="${esc(tr(rot))}: ${Math.round(v)}"><span class="rgi">${icone(n, 15)}</span>${low ? `<b>${Math.round(v)}</b>` : ''}</div>`; }).join('');
   if (hud._barras !== lingua + htmlBarras) { $('#bars').innerHTML = htmlBarras; hud._barras = lingua + htmlBarras; }   // só refaz as barras quando os números mudam
+  { const o = $('#hOuro'), v = Number(J.ouro) || 0; if (o) { o.classList.toggle('hide', !v); const t = v >= 10000 ? (Math.round(v / 100) / 10).toLocaleString('pt-PT') + 'k' : v.toLocaleString('pt-PT'); if (o.dataset.v !== t) { o.dataset.v = t; o.innerHTML = icone('ouro', 14) + ' ' + t; } } }
+  { const bc = $('#bComer'); if (bc) bc.classList.toggle('hide', !(cena?.tipo === 'bairro' && J.fome < 35)); }
   const emCasa = cena?.tipo === 'casa' && podeMexer(cena.dono.id);
   $('#bDeco').classList.toggle('hide', !emCasa);
   {
