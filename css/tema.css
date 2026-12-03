@@ -1490,3 +1490,7 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 #telefone .ecra:is(.ui2-imoveis, .ui2-empregados) .sec h4 { display: flex; align-items: center; gap: 8px; }
 #telefone .ecra:is(.ui2-imoveis, .ui2-empregados) .sec h4::before { content: ''; width: 4px; height: 15px; border-radius: 3px; background: linear-gradient(#d9ab7b, #8b5cf6); }
 #telefone .ecra:is(.ui2-imoveis, .ui2-empregados) .ui2-como { background: #17141a !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06) !important; border: 0 !important; }
+#telefone .em-tag { display: inline-flex !important; flex-direction: row !important; align-items: center; gap: 5px; white-space: nowrap; padding: 5px 10px; border-radius: 99px; font-size: 11px; font-weight: 800; color: #4ade80; background: rgba(74,222,128,.14); }
+#telefone .em-tag svg { flex: none; } #telefone .em-tag span { line-height: 1; }
+#telefone .em-desp { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 12px; border: 0; font: inherit; font-size: 12.5px; font-weight: 700; color: #ff9b9b; background: rgba(255,107,107,.12); box-shadow: inset 0 0 0 1px rgba(255,107,107,.35); cursor: pointer; text-decoration: none; }
+#telefone .em-topo .ou-tag { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }

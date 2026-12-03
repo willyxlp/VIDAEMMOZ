@@ -665,19 +665,20 @@ function ui2Universidade(body) { renderUniversidade(body); }
 function ui2Empregados(body, meus) {
   const total = Object.entries(EMPREGADOS).filter(([k]) => meus.has(k)).reduce((s, [, v]) => s + v[2], 0);
   const c = J.casa ? casaDe(J.casa) : null, dias = total ? Math.floor(Math.max(0, J.kumbu || 0) / total) : 0;
+  const duracao = d => { const u = (n, a, b) => `${n} ${tr(n === 1 ? a : b)}`; if (d >= 36500) return tr('mais de 100 anos'); if (d >= 365) return u(Math.floor(d / 365), 'ano', 'anos'); if (d >= 30) return u(Math.floor(d / 30), 'mês', 'meses'); return u(d, 'dia', 'dias'); };
   const COR = { empregada: 'viol', cozinheiro: 'laranja', seguranca: 'verm', motorista: 'azul' };
   const cartao = ([k, [e, n, sal, txt]]) => {
     const [desc, ben] = String(txt).split(':').length > 1 ? [String(txt).split(':')[0], String(txt).split(':').slice(1).join(':')] : [txt, ''];
     const chips = ben.split(',').map(x => x.trim().replace(/\.$/, '')).filter(Boolean);
     const tem = meus.has(k);
-    return `<div class="em-card em-${COR[k] || 'viol'}${tem ? ' tem' : ''}"><div class="em-cab"><span class="lj-ic">${icone(icDoEmoji(e) || 'eu', 22)}</span><div class="t"><b>${esc(tr(n))}</b><small>${esc(tr(desc.trim()))}</small></div>${tem ? `<span class="ou-tag" style="color:var(--green)">${icone('ok', 11)} ${esc(tr('Em casa'))}</span>` : ''}</div>
+    return `<div class="em-card em-${COR[k] || 'viol'}${tem ? ' tem' : ''}"><div class="em-cab"><span class="lj-ic">${icone(icDoEmoji(e) || 'eu', 22)}</span><div class="t"><b>${esc(tr(n))}</b><small>${esc(tr(desc.trim()))}</small></div>${tem ? `<span class="em-tag">${icone('ok', 12)}<span>${esc(tr('Em casa'))}</span></span>` : ''}</div>
       ${chips.length ? `<div class="es-tags">${chips.map(x => `<span class="ou-tag em-ben">${esc(tr(x))}</span>`).join('')}</div>` : ''}
-      <div class="em-pe"><b class="em-sal">${fmtMt(sal)}<small>/${esc(tr('dia'))}</small></b>${tem ? `<button class="ui2-link" data-desp="${k}">${esc(tr('Despedir'))}</button>` : `<button class="btn sm" data-contr="${k}" ${J.casa ? '' : 'disabled'}>${esc(tr('Contratar'))}</button>`}</div></div>`;
+      <div class="em-pe"><b class="em-sal">${fmtMt(sal)}<small>/${esc(tr('dia'))}</small></b>${tem ? `<button class="em-desp" data-desp="${k}">${icone('porta', 14)}<span>${esc(tr('Despedir'))}</span></button>` : `<button class="btn sm" data-contr="${k}" ${J.casa ? '' : 'disabled'}>${esc(tr('Contratar'))}</button>`}</div></div>`;
   };
   const todos = Object.entries(EMPREGADOS), emCasa = todos.filter(([k]) => meus.has(k)), livres = todos.filter(([k]) => !meus.has(k));
   body.innerHTML = `<div class="ui2-estado em-topo">${c ? `<img src="img/bairros/${esc(c.bairro)}.webp" alt="">` : `<span class="ui2-ic">${icone('casa', 24)}</span>`}<div><small>${c ? esc(tr('A tua casa')) + ' · ' + esc(bairro(c.bairro)?.nome || '') : esc(tr('Sem casa'))}</small>
       <b style="font-size:18px">${c ? esc(tr('{0} por dia').replace('{0}', fmtMt(total))) : esc(tr('Primeiro precisas de uma casa'))}</b><small>${esc(tr(c ? 'Paga-se sozinho. Sem kumbu, vão-se embora.' : 'Arrenda ou compra em 📱 → Imóveis.'))}</small>
-      ${c ? `<div class="es-tags"><span class="ou-tag">${icone('pessoas', 12)} ${esc(tr('{0} em casa').replace('{0}', meus.size))}</span>${total ? `<span class="ou-tag" style="color:${dias >= 7 ? 'var(--green)' : dias >= 2 ? 'var(--gold)' : 'var(--red)'}">${icone('relogio', 12)} ${esc(tr('O teu saldo paga {0} dias').replace('{0}', dias))}</span>` : ''}</div>` : ''}</div></div>
+      ${c ? `<div class="es-tags"><span class="ou-tag">${icone('social', 12)} ${esc(tr('{0} em casa').replace('{0}', meus.size))}</span>${total ? `<span class="ou-tag" style="color:${dias >= 7 ? 'var(--green)' : dias >= 2 ? 'var(--gold)' : 'var(--red)'}">${icone('relogio', 12)} ${esc(tr('O teu saldo paga {0}').replace('{0}', duracao(dias)))}</span>` : ''}</div>` : ''}</div></div>
     ${emCasa.length ? `<div class="sec"><h4>${icone('casa', 18)} ${esc(tr('Em casa'))}</h4></div><div class="em-lista">${emCasa.map(cartao).join('')}</div>` : ''}
     ${livres.length ? `<div class="sec"><h4>${icone('mais', 18)} ${esc(tr('Contratar'))}</h4></div><div class="em-lista">${livres.map(cartao).join('')}</div>` : ''}
     <p class="m">${esc(tr('O salário sai sozinho da tua carteira todos os dias. Se não tiveres kumbu, vão-se embora. Podes despedir quando quiseres.'))}</p>`;
