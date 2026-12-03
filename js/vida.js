@@ -752,7 +752,8 @@ function cvDiaTxt(iso) {
   return new Date(iso).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long' });
 }
 function cvQuando(iso) { const k = cvDiaKey(iso); if (k === cvDiaKey(new Date())) return cvHM(iso); if (k === cvDiaKey(new Date(Date.now() - 864e5))) return 'Ontem'; return new Date(iso).toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit' }); }
-function cvHTML(msgs) {
+function cvCor(id) { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) % 360; return `hsl(${h} 65% 68%)`; }
+function cvHTML(msgs, grupo) {
   if (!msgs.length) return '<div class="cv-vazio">Diz olá! 👋</div>';
   let h = '', dia = '';
   msgs.forEach((m, i) => {
@@ -761,7 +762,7 @@ function cvHTML(msgs) {
     const mesmoProx = prox && prox.de === m.de && cvDiaKey(prox.criado_em) === cvDiaKey(m.criado_em) && new Date(prox.criado_em) - new Date(m.criado_em) < 5 * 60e3;
     const d = cvDiaKey(m.criado_em); if (d !== dia) { dia = d; h += `<div class="cv-dia"><span>${esc(cvDiaTxt(m.criado_em))}</span></div>`; }
     const tk = eu ? `<i class="cv-tk ${m.lida ? 'lida' : ''} ${m._env ? 'env' : ''}">${m._env ? '🕓' : m.lida ? '✓✓' : '✓'}</i>` : '';
-    h += `<div class="cv-b ${eu ? 'eu' : 'el'} ${mesmoAnt ? 'cola' : ''} ${mesmoProx ? '' : 'fim'}"><span class="cv-t" data-sem-traducao>${esc(m.texto)}</span>${mesmoProx ? '' : `<small>${cvHM(m.criado_em)} ${tk}</small>`}</div>`;
+    h += `<div class="cv-b ${eu ? 'eu' : 'el'} ${mesmoAnt ? 'cola' : ''} ${mesmoProx ? '' : 'fim'}">${grupo && !eu && !mesmoAnt ? `<small class="cv-nome" data-sem-traducao style="color:${cvCor(m.de)}">${esc(m.nome || '?')}</small>` : ''}<span class="cv-t" data-sem-traducao>${esc(m.texto)}</span>${mesmoProx ? '' : `<small>${cvHM(m.criado_em)} ${tk}</small>`}</div>`;
   });
   return h;
 }
@@ -773,7 +774,7 @@ async function abrirConversa(outro, nome) {
   const on = typeof ui2Online === 'function' && ui2Online(perfil);
   ecra.className = 'ecra app cv-ecra';
   { const hb = v.querySelector('.hbTxt'); if (hb) { hb.textContent = 'Ecrã inicial'; v.querySelector('.homebar').setAttribute('aria-label', 'Ecrã inicial'); } }
-  ecra.innerHTML = `<div class="cv-topo"><button class="voltar" aria-label="Voltar">${icone('voltar', 24)}</button>${typeof ui2Av === 'function' ? ui2Av(perfil || { nome }) : ''}<div class="cv-quem"><b data-sem-traducao>${esc(nome)}</b><small>${on ? 'online' : perfil?.visto_em ? 'visto ' + tempoRel(perfil.visto_em) : ''}</small></div></div>
+  ecra.innerHTML = `<div class="cv-topo"><button class="voltar" aria-label="Voltar">${icone('voltar', 24)}</button>${typeof ui2Av === 'function' ? ui2Av(perfil || { nome }) : ''}<div class="cv-quem"><b data-sem-traducao>${esc(nome)}</b><small>${on ? 'online' : perfil?.visto_em ? 'visto ' + tempoRel(perfil.visto_em) : ''}</small></div><button class="cv-mais" id="cvMais" aria-label="Mais opções">⋯</button></div>
     <div class="cv-msgs" id="cvMsgs"><div class="empty">A carregar…</div></div>
     <form class="cv-entrada" id="cvForm" autocomplete="off"><input id="cvTxt" maxlength="500" placeholder="Mensagem" enterkeyhint="send"><button type="submit" id="cvEnv" disabled aria-label="Enviar">${icone('voltar', 20)}</button></form>`;
   const box = () => ecra.querySelector('#cvMsgs');
@@ -783,6 +784,7 @@ async function abrirConversa(outro, nome) {
   const parar = () => { clearInterval(timer); clearTimeout(escT); if (tpCanal) { try { sb.removeChannel(tpCanal); } catch { } tpCanal = null; } if (dmAberta?.id === outro) dmAberta = null; };
   const voltar = () => { parar(); abrirTelemovel('mensagens'); };
   ecra.querySelector('.voltar').onclick = voltar;
+  ecra.querySelector('#cvMais').onclick = () => cvMenuDM({ id: outro, nome }, voltar);
   const ativa = () => !!(box() && box().isConnected && ecra.classList.contains('cv-ecra'));
   const pintar = fim => { const b = box(); if (!b) return; const perto = fim || b.scrollHeight - b.scrollTop - b.clientHeight < 80; b.innerHTML = cvHTML(dados) + (escreve ? '<div class="cv-b el fim cv-digita"><span class="cv-t cv-pts"><i></i><i></i><i></i></span></div>' : ''); if (perto) b.scrollTop = b.scrollHeight; };
   const render = async () => {
@@ -812,6 +814,101 @@ async function abrirConversa(outro, nome) {
     const { error } = await sb.rpc('enviar_dm', { p_para: outro, p_texto: t });
     if (error) { toast(limparErro(error.message), 'mau'); i.value = t; env.disabled = false; dados = dados.filter(m => !m._env); pintar(true); return; }
     render(); i.focus();
+  };
+  if (matchMedia('(pointer:fine)').matches) i.focus();
+}
+
+/* ---------- ⋯ menu da conversa (Ver perfil · Bloquear · Denunciar) ---------- */
+function cvMenuTel(titulo, itens) {
+  const el = sheetTel(`<h3 data-sem-traducao>${esc(titulo)}</h3><div class="cv-menu">${itens.map((x, k) => `<button type="button" class="${x.perigo ? 'perigo' : ''}" data-mi="${k}"><span class="e">${x.e}</span><b>${esc(x.t)}</b></button>`).join('')}</div>`);
+  el.querySelectorAll('[data-mi]').forEach(b => b.onclick = () => { el.closest('.tel-modal')?.remove(); itens[+b.dataset.mi].f(); });
+}
+function cvMenuDM(p, voltar) {
+  const bloq = bloqueados.has(p.id);
+  cvMenuTel(p.nome, [
+    { e: '👤', t: 'Ver perfil', f: () => { fecharTelemovel(); tocarPessoa({ id: p.id, nome: p.nome }); } },
+    bloq ? { e: '✅', t: 'Desbloquear', f: async () => { if (await acao('bloquear', { p_alvo: p.id, p_bloquear: false })) { bloqueados.delete(p.id); toast(`${p.nome} desbloqueado/a.`, 'bom'); } } }
+      : { e: '🚫', t: 'Bloquear', perigo: true, f: async () => { if (!await perguntar(`Bloquear ${p.nome}? Deixas de ver as mensagens e não podem falar contigo.`, 'Bloquear')) return; if (await acao('bloquear', { p_alvo: p.id, p_bloquear: true })) { bloqueados.add(p.id); toast(`${p.nome} bloqueado/a.`, 'info'); voltar(); } } },
+    { e: '🚩', t: 'Denunciar', perigo: true, f: () => denunciarTel(p) }]);
+}
+function denunciarTel(p) {
+  const motivos = [['insultos', 'Insultos ou ódio'], ['assedio', 'Assédio ou conversa sexual'], ['menor', 'Parece ter menos de 18 anos'], ['spam', 'Spam'], ['nome', 'Nome ofensivo'], ['outro', 'Outra coisa']];
+  const el = sheetTel(`<h3 data-sem-traducao>Denunciar ${esc(p.nome)} 🚩</h3><p class="m">Os administradores vão ver. Se 3 pessoas denunciarem no mesmo dia, fica silenciado/a automaticamente.</p>
+    <label>Motivo</label><select class="inp" id="dMot">${motivos.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select>
+    <label>O que aconteceu? (opcional)</label><textarea class="inp" id="dTxt" maxlength="300" rows="3"></textarea>
+    <button class="btn full red" id="dEnv" style="margin-top:10px">Enviar denúncia</button>`);
+  el.querySelector('#dEnv').onclick = async e => {
+    e.target.disabled = true;
+    if (await acao('denunciar', { p_alvo: p.id, p_motivo: el.querySelector('#dMot').value, p_texto: el.querySelector('#dTxt').value.trim() || null })) el.closest('.tel-modal')?.remove(); else e.target.disabled = false;
+  };
+}
+
+/* ---------- 👥 página do grupo: chat · membros · participar ---------- */
+async function abrirGrupo(gid) {
+  if (!J) return;
+  if (!telAberto || telSub !== 'grupos') await abrirTelemovel('grupos');
+  const v = document.getElementById('telefone'), ecra = v?.querySelector('.ecra'); if (!ecra) return;
+  const gs = await lerGrupos(); const g = (gs || []).find(x => x.id === gid);
+  if (!g) { toast('Esse grupo já não existe.', 'mau'); return abrirTelemovel('grupos'); }
+  const [emo] = TIPO_GRUPO[g.tipo] || ['👥'], membro = !!g.eu, aqui = g.bairro === J.bairro;
+  const verbo = g.tipo === 'igreja' ? 'Ir ao culto' : g.tipo === 'clube' ? 'Treinar' : 'Ir à reunião';
+  const fez = g.eu?.ultima_presenca && Date.now() - new Date(g.eu.ultima_presenca) < 6 * 3600e3;
+  ecra.className = 'ecra app cv-ecra';
+  { const hb = v.querySelector('.hbTxt'); if (hb) { hb.textContent = 'Ecrã inicial'; v.querySelector('.homebar').setAttribute('aria-label', 'Ecrã inicial'); } }
+  const bn = esc(bairro(g.bairro)?.nome || g.bairro);
+  ecra.innerHTML = `<div class="cv-topo"><button class="voltar" aria-label="Voltar">${icone('voltar', 24)}</button><span class="cv-gic e">${emo}</span>
+      <div class="cv-quem"><b data-sem-traducao>${esc(g.nome)}</b><small>${g.n} membro${g.n === 1 ? '' : 's'} · 📍 ${bn}</small></div><button class="cv-mais" id="cvMais" aria-label="Mais opções">⋯</button></div>
+    ${membro ? `<div class="cv-part"><span>${aqui ? (fez ? '✅ Já participaste hoje' : `${emo} Estás no bairro do grupo`) : `📍 Para participar vai a ${bn}`}</span>${aqui ? `<button class="btn sm" id="gPart" ${fez ? 'disabled' : ''}>${fez ? 'Feito hoje' : verbo}</button>` : ''}</div>` : ''}
+    ${membro ? `<div class="cv-msgs" id="cvMsgs"><div class="empty">A carregar…</div></div>
+      <form class="cv-entrada" id="cvForm" autocomplete="off"><input id="cvTxt" maxlength="500" placeholder="Mensagem para o grupo" enterkeyhint="send"><button type="submit" id="cvEnv" disabled aria-label="Enviar">${icone('voltar', 20)}</button></form>`
+      : `<div class="cv-msgs cv-info"><div class="cv-card"><span class="cv-gic grande e">${emo}</span><b data-sem-traducao>${esc(g.nome)}</b><small>${g.n} membro${g.n === 1 ? '' : 's'} · 📍 ${bn}</small>${g.descricao ? `<p data-sem-traducao>${esc(g.descricao)}</p>` : ''}
+        <button class="btn" id="gJuntar">Juntar-me ao grupo</button><small class="cv-nota">Só os membros veem e escrevem as mensagens.</small></div><div class="sub2">Membros</div><div id="gMembros"><div class="empty">A carregar…</div></div></div>`}`;
+  let timer = null, dados = [], ultimo = 0;
+  const box = () => ecra.querySelector('#cvMsgs');
+  const ativa = () => !!(box() && box().isConnected && ecra.classList.contains('cv-ecra'));
+  const parar = () => clearInterval(timer);
+  const voltar = () => { parar(); abrirTelemovel('grupos'); };
+  ecra.querySelector('.voltar').onclick = voltar;
+  const verMembros = async () => {
+    const { data } = await sb.rpc('grupo_membros', { p_grupo: gid }); const ms = data || [];
+    const ps = typeof ui2Perfis === 'function' ? await ui2Perfis(ms.map(m => m.id)) : {};
+    const el = sheetTel(`<h3>Membros · ${ms.length}</h3><div class="cv-membros">${ms.map(m => `<button type="button" class="cv-mem" data-m="${m.id}" data-nome="${esc(m.nome || '?')}">${typeof ui2Av === 'function' ? ui2Av(ps[m.id] || { nome: m.nome }) : ''}<div class="t"><b data-sem-traducao>${esc(m.nome || '?')}</b><small>${m.papel === 'lider' ? '👑 Líder' : 'Membro'}${m.id === uid ? ' · tu' : ''}</small></div></button>`).join('')}</div>`);
+    el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { if (b.dataset.m === uid) return; el.closest('.tel-modal')?.remove(); parar(); fecharTelemovel(); tocarPessoa({ id: b.dataset.m, nome: b.dataset.nome }); });
+  };
+  ecra.querySelector('#cvMais').onclick = () => cvMenuTel(g.nome, [
+    { e: '👥', t: 'Ver membros', f: verMembros },
+    ...(membro ? [{ e: '🚪', t: 'Sair do grupo', perigo: true, f: async () => { if (!await perguntar(`Sair de "${g.nome}"?`, 'Sair')) return; if (await acao('entrar_grupo', { p_grupo: gid, p_entrar: false })) voltar(); } }] : [])]);
+  ecra.querySelector('#gPart')?.addEventListener('click', async () => { if (await acao('participar', { p_grupo: gid })) abrirGrupo(gid); });
+  if (!membro) {
+    ecra.querySelector('#gJuntar').onclick = async e => { e.target.disabled = true; if (await acao('entrar_grupo', { p_grupo: gid, p_entrar: true })) abrirGrupo(gid); else e.target.disabled = false; };
+    const { data } = await sb.rpc('grupo_membros', { p_grupo: gid }); const l = ecra.querySelector('#gMembros'); if (!l) return;
+    const ms = data || [], ps = typeof ui2Perfis === 'function' ? await ui2Perfis(ms.map(m => m.id)) : {};
+    l.innerHTML = `<div class="cv-membros">${ms.slice(0, 20).map(m => `<div class="cv-mem">${typeof ui2Av === 'function' ? ui2Av(ps[m.id] || { nome: m.nome }) : ''}<div class="t"><b data-sem-traducao>${esc(m.nome || '?')}</b><small>${m.papel === 'lider' ? '👑 Líder' : 'Membro'}</small></div></div>`).join('')}</div>`;
+    return;
+  }
+  const visiveis = () => dados.filter(m => !bloqueados.has(m.de));
+  const pintar = fim => { const b = box(); if (!b) return; const perto = fim || b.scrollHeight - b.scrollTop - b.clientHeight < 80; b.innerHTML = cvHTML(visiveis(), true); if (perto) b.scrollTop = b.scrollHeight; };
+  const buscar = async primeira => {
+    if (!ativa()) { parar(); return; }
+    const { data, error } = await sb.rpc('grupo_mensagens', { p_grupo: gid, p_depois: primeira ? 0 : ultimo });
+    if (error) { if (primeira) box().innerHTML = `<div class="empty">${esc(limparErro(error.message))}</div>`; return; }
+    if (!ativa()) { parar(); return; }
+    const novas = data || []; if (!novas.length && !primeira) return;
+    dados = dados.filter(m => !m._env).concat(novas); ultimo = Math.max(ultimo, ...novas.map(m => m.id), 0);
+    pintar(primeira);
+    if (primeira) { const b = box(); if (b) b.scrollTop = b.scrollHeight; }
+  };
+  await buscar(true);
+  timer = setInterval(() => { if (!ativa()) return parar(); if (!document.hidden) buscar(false); }, 6e3);
+  const i = ecra.querySelector('#cvTxt'), env = ecra.querySelector('#cvEnv');
+  i.oninput = () => { env.disabled = !i.value.trim(); };
+  ecra.querySelector('#cvForm').onsubmit = async e => {
+    e.preventDefault(); const t = i.value.trim(); if (!t || env.disabled) return;
+    i.value = ''; env.disabled = true;
+    dados.push({ id: 1e12 + Date.now(), de: uid, nome: J.nome, texto: t, criado_em: new Date().toISOString(), _env: true }); pintar(true);
+    const { error } = await sb.rpc('grupo_enviar', { p_grupo: gid, p_texto: t });
+    if (error) { toast(limparErro(error.message), 'mau'); i.value = t; env.disabled = false; dados = dados.filter(m => !m._env); pintar(true); return; }
+    dados = dados.filter(m => !m._env); await buscar(false); pintar(true); i.focus();
   };
   if (matchMedia('(pointer:fine)').matches) i.focus();
 }

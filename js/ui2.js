@@ -225,19 +225,28 @@ function ui2Familia(body) {
 
 // 🤝 Grupos: primeiro o tipo, depois os grupos em cartões com foto; fundar abre uma janela
 let grupoTipo = '';
+let grupoAqui = false;
 function ui2Grupos(body, gs, fundou, formHTML, aoFundar) {
-  const filtra = l => grupoTipo ? l.filter(g => g.tipo === grupoTipo) : l;
+  const filtra = l => l.filter(g => (!grupoTipo || g.tipo === grupoTipo) && (!grupoAqui || g.bairro === J.bairro));
   const meus = filtra(gs.filter(g => g.eu)), outros = filtra(gs.filter(g => !g.eu));
-  const cartao = g => linhaGrupo(g).replace(/^<div class="row([^"]*)">/, `<div class="row dest-card$1"><div class="dest-foto"><img src="img/bairros/${esc(g.bairro)}.webp" alt="" loading="lazy" draggable="false"></div>`);
-  body.innerHTML = `<p class="ui2-q">${esc(tr('Menos stress, menos solidão, amigos novos. Escolhe um tipo de grupo.'))}</p>
+  const lin = g => {
+    const [e] = TIPO_GRUPO[g.tipo] || ['👥'], nb = esc(bairro(g.bairro)?.nome || g.bairro);
+    const u = g.eu && g.ultima, sub = u ? `${esc(u.de === uid ? tr('Tu') : (u.nome || '?'))}: ${esc(String(u.texto).slice(0, 48))}` : `📍 ${nb} · ${g.n} ${esc(tr(g.n === 1 ? 'membro' : 'membros'))}`;
+    const dir = g.eu ? `<div class="cv-dir">${u ? `<time>${cvQuando(u.em)}</time>` : ''}${g.novas ? `<span class="cv-n">${g.novas > 99 ? '99+' : g.novas}</span>` : ''}</div>` : `<button class="btn sm ghost" data-entrar-g="${g.id}">${esc(tr('Juntar-me'))}</button>`;
+    return `<div class="cv-lin gr-lin ${g.novas ? 'nova' : ''}" data-gr="${g.id}" role="button" tabindex="0"><span class="e gr-ic">${e}</span><div class="t"><b data-sem-traducao>${esc(g.nome)}</b><small data-sem-traducao>${sub}</small>${g.eu ? '' : `<small class="gr-mais" data-sem-traducao>${g.descricao ? esc(g.descricao) : nb}</small>`}</div>${dir}</div>`;
+  };
+  body.innerHTML = `<div class="gr-topo"><p class="ui2-q">${esc(tr('Menos stress, menos solidão, amigos novos. Escolhe um tipo de grupo.'))}</p>${fundou ? '' : `<button class="gr-novo" id="ui2Fundar" aria-label="${esc(tr('Fundar o teu grupo'))}" title="${esc(tr('Fundar o teu grupo'))} · ${fmtMt(3600)}">＋</button>`}</div>
     <div class="ui2-tres ui2-tipos">${[['', '✨', 'Todos'], ['clube', '⚽', 'Futebol'], ['igreja', '⛪', 'Igrejas'], ['associacao', '🤝', 'Associações']].map(([k, e, n]) => `<button class="ui2-mini${grupoTipo === k ? ' on' : ''}" data-gt="${k}"><span class="e">${e}</span><b>${esc(tr(n))}</b></button>`).join('')}</div>
-    ${meus.length ? `<div class="sub2">${esc(tr('Os teus grupos'))}</div><div class="dest-grelha">${meus.map(cartao).join('')}</div>` : ''}
-    <div class="sub2">${esc(tr('Outros grupos'))}</div>${outros.length ? `<div class="dest-grelha">${outros.map(cartao).join('')}</div>` : `<div class="empty">${esc(tr('Nenhum grupo aqui.'))}</div>`}
-    ${fundou ? '' : `<button class="row ui2-fundar" id="ui2Fundar"><span class="ui2-ic">＋</span><div class="t"><b>${esc(tr('Fundar o teu grupo'))}</b><small>${esc(tr('No bairro onde estás agora'))}</small></div><span class="dest-preco">${fmtMt(3600)}</span></button>`}
+    <div class="gr-filtro"><button class="ui2-pil${grupoAqui ? ' on' : ''}" data-gb>📍 ${esc(tr('Só no meu bairro'))}</button></div>
+    ${meus.length ? `<div class="sub2">${esc(tr('Os teus grupos'))}</div><div class="cv-lista">${meus.map(lin).join('')}</div>` : ''}
+    <div class="sub2">${esc(tr('Outros grupos'))}</div>${outros.length ? `<div class="cv-lista">${outros.map(lin).join('')}</div>` : `<div class="empty">${esc(tr('Nenhum grupo aqui.'))}</div>`}
     <p class="m">${esc(tr('Igrejas, equipas e associações: participar tira stress e solidão, e ficas amigo/a de quem lá estiver. Para participar tens de estar no bairro do grupo.'))}</p>`;
-  body.querySelectorAll('[data-gt]').forEach(b => b.onclick = () => { grupoTipo = b.dataset.gt; ui2Grupos(body, gs, fundou, formHTML, aoFundar); });
-  body.querySelector('#ui2Fundar')?.addEventListener('click', () => { const el = sheet(`<h3>${esc(tr('Fundar um grupo'))} · ${fmtMt(3600)}</h3>${formHTML}`); el.querySelector('#fGrupo')?.addEventListener('submit', e => { e.preventDefault(); aoFundar(el); }); });
+  const refaz = () => ui2Grupos(body, gs, fundou, formHTML, aoFundar);
+  body.querySelectorAll('[data-gt]').forEach(b => b.onclick = () => { grupoTipo = b.dataset.gt; refaz(); });
+  body.querySelector('[data-gb]')?.addEventListener('click', () => { grupoAqui = !grupoAqui; refaz(); });
+  body.querySelector('#ui2Fundar')?.addEventListener('click', () => { const el = sheetTel(`<h3>${esc(tr('Fundar um grupo'))} · ${fmtMt(3600)}</h3>${formHTML}`); el.querySelector('#fGrupo')?.addEventListener('submit', e => { e.preventDefault(); aoFundar(el); }); });
   ligarGrupos(body, () => abrirTelemovel('grupos'));
+  body.querySelectorAll('[data-gr]').forEach(r => { const ir = ev => { if (ev.target.closest('button')) return; abrirGrupo(+r.dataset.gr); }; r.onclick = ir; r.onkeydown = ev => { if (ev.key === 'Enter') ir(ev); }; });
   ui2Como(body, 'Como funcionam os grupos');
 }
 
@@ -373,13 +382,14 @@ function ui2Canal(body) {
   const st = p => canalTexto(p).proprio ? ' data-sem-traducao' : '';
   const curto = (t, n) => t.length > n ? t.slice(0, n - 1) + '…' : t;
   const [p0, ...resto] = canalPosts, dois = resto.slice(0, 2), antes = resto.slice(2);
-  body.innerHTML = `<p class="ui2-q">${esc(tr('Novidades, eventos e avisos da equipa.'))}</p>` + (p0 ? `
+  const cab = `<div class="cn-cab"><span class="cn-logo">V</span><div><b>Vida em Moz <i class="cn-ok" title="${esc(tr('Equipa oficial'))}">✓</i></b><small>${esc(tr('Canal oficial · novidades, eventos e avisos'))}</small></div></div>`;
+  body.innerHTML = cab + (p0 ? `
     <button class="ui2-post" data-cp="0"><img src="${esc(p0.imagem || 'img/bairros/mutamba.webp')}" alt="" loading="lazy" draggable="false"><span>
       <span class="ui2-quando">${tag(p0)}<small>${quando(p0)}</small></span><b${st(p0)}>${esc(canalTexto(p0).titulo)}</b><small${st(p0)}>${esc(curto(canalTexto(p0).texto, 120))}</small></span></button>
     ${dois.length ? `<div class="dest-grelha">${dois.map((p, i) => `<button class="row dest-card" data-cp="${i + 1}"><div class="dest-foto">${p.imagem ? `<img src="${esc(p.imagem)}" alt="" loading="lazy" draggable="false">` : `<span class="e">${p.patrocinado ? '🤝' : '📢'}</span>`}</div>
       <div class="t"><b${st(p)}>${esc(curto(canalTexto(p).titulo, 50))}</b><small>${quando(p)}</small></div><span class="dest-preco">${esc(tr('Ler'))} ›</span></button>`).join('')}</div>` : ''}
     ${antes.length ? `<div class="ui2-rot">${esc(tr('Anteriores'))}</div><div class="ui2-caixa">${antes.map((p, i) => `<button class="ui2-nota" data-cp="${i + 3}"><span class="t"><b${st(p)}>${esc(curto(canalTexto(p).titulo, 60))}</b><small>${quando(p)}</small></span><span class="dest-preco">›</span></button>`).join('')}</div>` : ''}`
-    : `<div class="empty">${esc(tr('Ainda não há publicações.'))}</div>`);
+    : `<div class="cn-vazio"><span>📢</span><b>${esc(tr('Ainda não há publicações'))}</b><small>${esc(tr('Quando a equipa tiver novidades, eventos ou sorteios, aparecem aqui.'))}</small></div>`);
   const appNome = id => (APPS.find(a => a.id === id) || {}).n;
   body.querySelectorAll('[data-cp]').forEach(b => b.onclick = () => {
     const p = canalPosts[+b.dataset.cp], c = canalTexto(p), s = st(p);
