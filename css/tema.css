@@ -964,3 +964,4 @@ html[data-tema="b"] #telefone .ap-fone { background: rgba(20, 32, 43, .05); box-
 #telefone .def-ic svg { width: 18px; height: 18px; stroke: #fff; fill: none; }
 #telefone .def-sw input:checked + i::after { background: var(--tel-on, #141012); }
 #telefone .def-sw i::after { box-shadow: 0 0 0 1px rgba(0, 0, 0, .25), 0 1px 3px rgba(0, 0, 0, .35); }
+.aj .aj-agora > span svg { width: 24px; height: 24px; color: var(--tel-acc, var(--accent, #2fd6c0)); stroke: currentColor; fill: none; }

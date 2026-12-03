@@ -860,6 +860,8 @@ const AJUDA_TEMAS = {
   amigos: ['💞', '#ff8fb1', 'Amigos e amor', 'Conversar, namorar, casar', ['Fazer amigos', 'Mensagens privadas', 'Visitar a casa de um amigo', 'Namorar', 'Casar', 'Ter um bebé ou adotar']],
   energia: ['⚡', '#ff8fa0', 'Energia e saúde', 'Comer, dormir, stress', ['Comer', 'Dormir e recuperar energia', 'Dormir fora (pensão ou hotel)', 'Ir à praia', 'Rezar ou ir ao culto', 'Viajar para outro bairro']],
 };
+const AGORA_IC = { '🍲': 'fome', '😴': 'energia', '🏥': 'saude', '💼': 'vagas', '🏠': 'casa', '😰': 'humor', '🎁': 'presente', '🛠️': 'martelo', '⭐': 'estrela' };
+const ui2AgoraIc = e => AGORA_IC[e] ? icone(AGORA_IC[e], 24) : e;
 function ui2AjudaAgora() {
   const g = t => indiceProcura().find(e => e.tipo === 'guia' && e.t === t);
   const lugar = q => procurarNoJogo(q).find(e => e.tipo === 'lugar' && e.bairro === J.bairro);
@@ -891,7 +893,7 @@ function ui2Ajuda(body) {
   }
   const agora = ui2AjudaAgora();
   body.innerHTML = `<div class="ui2-rot" style="margin-top:0">${esc(tr('O que fazer agora'))}</div>
-    ${agora.map(([e, t, s], i) => `<button class="ui2-eu${i ? '' : ' ui2-ouro-l'} ui2-agora-${i}" data-ag="${i}" style="margin:0 0 10px"><span class="ui2-pos" style="font-size:22px;width:auto">${e}</span><span class="t"><b>${esc(t)}</b><small>${esc(s)}</small></span><b class="ui2-val">${esc(agora[i][4])} ›</b></button>`).join('')}
+    ${agora.map(([e, t, s], i) => `<button class="ui2-eu${i ? '' : ' ui2-ouro-l'} ui2-agora-${i}" data-ag="${i}" style="margin:0 0 10px"><span class="ui2-pos" style="font-size:22px;width:auto">${ui2AgoraIc(e)}</span><span class="t"><b>${esc(t)}</b><small>${esc(s)}</small></span><b class="ui2-val">${esc(agora[i][4])} ›</b></button>`).join('')}
     <label class="ui2-busca" style="margin-top:6px">${icone('procurar', 18)}<input type="search" id="ui2AjBusca" placeholder="${esc(tr('Como faço para… (ex: casar, comprar casa)'))}" aria-label="${esc(tr('Procurar na ajuda'))}" autocomplete="off"></label>
     <div id="ui2AjRes"></div>
     <div id="ui2AjTemas" class="ui2-grid">${Object.entries(AJUDA_TEMAS).map(([k, [e, cor, n, sub]]) => `<button class="ui2-acao" data-tema="${k}"><span class="ui2-ic" style="background:color-mix(in srgb,${cor} 16%,transparent)">${e}</span><b>${esc(tr(n))}</b><small>${esc(tr(sub))}</small></button>`).join('')}</div>
