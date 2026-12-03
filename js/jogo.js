@@ -1470,10 +1470,11 @@ function ligarChatCtl() {
   };
   renderChatLog(); renderChatHist();
 }
+const corNomeChat = n => { let h = 0; for (const ch of String(n || '')) h = (h * 31 + ch.charCodeAt(0)) % 360; return `hsl(${h},75%,72%)`; };
 function renderChatLog() {
   ligarChatCtl(); const el = $('#chatLog'); if (!el) return; const agora = Date.now();
   const vis = chatModo !== 'mini' ? [] : chatHist.filter(m => agora - m.t < CHAT_VISIVEL).slice(-8);
-  const html = vis.map(m => { const idade = agora - m.t, op = idade < 15000 ? 1 : Math.max(0, 1 - (idade - 15000) / 15000); return `<div style="animation:none;opacity:${op.toFixed(2)}"><b>${esc(m.nome)}:</b> ${esc(m.texto)}</div>`; }).join('');
+  const html = vis.map(m => { const idade = agora - m.t, op = idade < 15000 ? 1 : Math.max(0, 1 - (idade - 15000) / 15000); return `<div style="animation:none;opacity:${op.toFixed(2)}"><b style="color:${corNomeChat(m.nome)}">${esc(m.nome)}:</b> ${esc(m.texto)}</div>`; }).join('');
   if (html !== _chatSig) { _chatSig = html; el.innerHTML = html; }
   const b = $('#chatBtn');
   if (b) b.textContent = chatModo === 'cheio' ? '🙈 Esconder' : '💬 Mostrar';
@@ -1483,7 +1484,7 @@ function renderChatHist() {
   h.classList.toggle('hide', chatModo !== 'cheio'); if (chatModo !== 'cheio') { h._v = 0; return; }
   const lim = Date.now() - CHAT_HORA, l = chatHist.filter(m => m.t > lim);
   const baixo = h.scrollTop + h.clientHeight >= h.scrollHeight - 30;
-  h.innerHTML = `<small class="m">Última hora · ${l.length} mensagem${l.length === 1 ? '' : 's'}</small>` + (l.length ? l.map(m => `<div><small>${chatHora(m.t)}</small> <b>${esc(m.nome)}:</b> ${esc(m.texto)}</div>`).join('') : '<div class="m">Ninguém falou na última hora.</div>');
+  h.innerHTML = `<small class="m">Última hora · ${l.length} mensagem${l.length === 1 ? '' : 's'}</small>` + (l.length ? l.map(m => `<div><small>${chatHora(m.t)}</small> <b style="color:${corNomeChat(m.nome)}">${esc(m.nome)}:</b> ${esc(m.texto)}</div>`).join('') : '<div class="m">Ninguém falou na última hora.</div>');
   if (baixo || !h._v) { h.scrollTop = h.scrollHeight; h._v = 1; }
 }
 async function recarregarHoraChat() { if (chatBairro) await carregarHistoricoChat(chatBairro, true); }
@@ -1837,7 +1838,7 @@ function desenhaOutdoor(o, noite, ctx = cv.getContext('2d')) {
     // painel desenhado: a marca (sem imagem) ou "Anuncia aqui"
     const VW = 360, VH = 140;
     ctx.transform(ux / VW, uy / VW, 0, alto / VH, ox, oy);
-    ctx.fillStyle = ad ? '#f7ecdc' : '#ffcb00'; ctx.fillRect(0, 0, VW, VH);
+    ctx.fillStyle = ad ? '#f7ecdc' : '#9a7c16'; ctx.fillRect(0, 0, VW, VH);
     ctx.fillStyle = '#1c1405'; ctx.textAlign = 'center';
     // escreve centrado, encolhendo a letra até caber no painel
     const cabe = (txt, peso, tam, yy) => {
@@ -2141,7 +2142,8 @@ function sobreposicoes(t, ecraDe) {
     const o = it.o;
     if (o.spec && (o.kind === 'edificio' || o.kind === 'paragem' || o.kind === 'barraca')) {
       const [sx, sy] = ecraDe(o.x + o.w / 2, o.y + o.d / 2, o.h + 14);
-      etiqueta(sx, sy, cam.z >= 0.75 ? o.spec.nome : '', o.spec.acao?.some(a => a.t === 'casa' && a.id === meuLar()?.casa), icDoEmoji(o.spec.emoji || '') || 'ponto');
+      const minhaCasa = o.spec.acao?.some(a => a.t === 'casa' && a.id === meuLar()?.casa), perto = Math.hypot(sx - innerWidth / 2, sy - innerHeight / 2) < Math.min(innerWidth, innerHeight) * 0.55;
+      etiqueta(sx, sy, cam.z >= 0.75 && (perto || minhaCasa) ? o.spec.nome : '', minhaCasa, icDoEmoji(o.spec.emoji || '') || 'ponto');
     }
     // lá dentro: um marcador a saltitar por cima de cada estação (onde se faz alguma coisa)
     if (cena.tipo === 'interior' && o.estacao && cena.objetos.find(x => x.rotulo === o.rotulo) === o) {
@@ -3476,6 +3478,11 @@ function tutorial() {
 }
 
 /* ---------- HUD ---------- */
+function fluxoKz(d) {
+  const c = document.querySelector('#hud .cash'); if (!c) return;
+  const e = document.createElement('span'); e.className = 'kz-flux ' + (d > 0 ? 'mais' : 'menos'); e.textContent = (d > 0 ? '+' : '−') + fmtMt(Math.abs(d));
+  c.appendChild(e); setTimeout(() => e.remove(), 1800);
+}
 function hud() {
   if (typeof vozBotao === 'function') vozBotao();   // 9 nov: botão da voz só nas salas privadas
   if (!J) return;
@@ -3484,9 +3491,11 @@ function hud() {
   const gente = outros.size;
   const prov = cena?.tipo === 'bairro' ? bairro(J.bairro)?.provincia : null;
   $('#hLoc').textContent = `📍 ${onde}${cena?.tipo === 'bairro' && typeof salaAtiva !== 'undefined' && salaAtiva ? ' · ' + (typeof nomeSala === 'function' ? nomeSala(salaAtual) : tr('Sala {0}').replace('{0}', salaAtual)) : ''}${prov && prov !== onde ? ' · ' + prov : ''}${gente ? ` · 👥 ${gente + 1}` : ''} · ${cena?.tipo === 'bairro' ? tempoEmoji() : ''}${semLuzAqui() ? '🕯️' : ''}${humor()[0]} ${preso() ? '⛓️ Preso/a · ' + tempoFalta(J.preso_ate) : J.detencao ? '🚔 Detido/a!' : J.emprego ? (emprego(J.emprego)?.nome || J.emprego) : 'Desempregado'}`;
-  $('#hKz').textContent = saldoMt();
+  { const kz = $('#hKz'), v = Number(J.kumbu) || 0, txt = v >= 1e7 && !(J.admin && v >= 1e15) && typeof ui2CurtoMt === 'function' ? ui2CurtoMt(v) : saldoMt();
+    if (kz.textContent !== txt) kz.textContent = txt; kz.title = saldoMt();
+    if (typeof hud._kz === 'number' && v !== hud._kz && Math.abs(v - hud._kz) < 1e14) fluxoKz(v - hud._kz); hud._kz = v; }
   const barras = [['energia', J.energia, 'var(--b-energia)', 'Energia'], ['fome', J.fome, 'var(--b-fome)', 'Barriga'], ['humor', J.felicidade, 'var(--b-humor)', 'Humor'], ['vida', J.saude, 'var(--b-saude)', 'Saúde']];
-  const htmlBarras = barras.map(([n, v, c, rot]) => `<div class="bar ${v < 25 ? 'low' : ''}"><small><span class="bl" style="color:${c}">${icone(n, 13)}<span class="bn">${rot}</span></span><span>${Math.round(v)}</span></small><i><u style="width:${Math.max(0, Math.min(100, v))}%;background:${c}"></u></i></div>`).join('');
+  const htmlBarras = barras.map(([n, v, c, rot]) => { const pc = Math.max(0, Math.min(100, v)), low = v < 25; return `<div class="rg${low ? ' low' : ''}" style="--v:${pc.toFixed(0)};--c:${c}" title="${esc(tr(rot))}: ${Math.round(v)}"><span class="rgi">${icone(n, 15)}</span>${low ? `<b>${Math.round(v)}</b>` : ''}</div>`; }).join('');
   if (hud._barras !== lingua + htmlBarras) { $('#bars').innerHTML = htmlBarras; hud._barras = lingua + htmlBarras; }   // só refaz as barras quando os números mudam
   const emCasa = cena?.tipo === 'casa' && podeMexer(cena.dono.id);
   $('#bDeco').classList.toggle('hide', !emCasa);

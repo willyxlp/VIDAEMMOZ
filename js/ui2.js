@@ -1100,3 +1100,6 @@ function ui2Pessoa(el) {
   [...d.querySelectorAll('.grelha')].forEach(x => { if (!x.children.length) { x.previousElementSibling?.matches('.sub2') && x.previousElementSibling.remove(); x.remove(); } });
   g.after(d);
 }
+
+// toque leve nos botões principais (só onde o aparelho suporta e o jogador não pediu menos movimento)
+document.addEventListener('click', e => { try { if (!navigator.vibrate || matchMedia('(prefers-reduced-motion: reduce)').matches) return; if (e.target.closest?.('.baixo button, #telefone .btn, #telefone .grelha button')) navigator.vibrate(8); } catch { } }, true);

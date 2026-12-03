@@ -766,7 +766,7 @@ function _pintarAnuncio(c, ad) {
     cabe(ad.marca, 900, ad.texto ? 150 : 190, ad.texto ? 175 : 235, '#ffffff');
     if (ad.texto) cabe(ad.texto, 600, 62, 275, 'rgba(255,255,255,.95)');
   } else {                                                        // livre: convite a anunciar
-    g.fillStyle = '#ffcb00'; g.fillRect(0, 0, PW, PH);
+    g.fillStyle = '#8f7414'; g.fillRect(0, 0, PW, PH);
     g.fillStyle = '#1c1405'; for (let i = 0; i < 14; i++) { g.beginPath(); g.moveTo(i * 78, 0); g.lineTo(i * 78 + 38, 0); g.lineTo(i * 78 - 20, 34); g.lineTo(i * 78 - 58, 34); g.fill(); g.beginPath(); g.moveTo(i * 78 + 38, PH); g.lineTo(i * 78 + 76, PH); g.lineTo(i * 78 + 18, PH - 34); g.lineTo(i * 78 - 20, PH - 34); g.fill(); }
     cabe('ANUNCIA AQUI', 900, 150, 188, '#1c1405');
     cabe('A tua marca vista por toda a cidade', 700, 52, 262, '#3a2a05');
