@@ -1055,7 +1055,7 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 @media (prefers-reduced-motion: reduce) { #telefone .row.tel-imp::after { animation: none; } }
 
 /* ===== Social: cartões e perfil do jogador ===== */
-.ui2-pessoas > .row > .ui2-av img { object-fit: contain; object-position: center; }
+.ui2-pessoas > .row > .ui2-av img { object-fit: cover; object-position: center; }
 .ui2-pessoas > .row > .price { align-self: flex-start; padding: 2px 9px; border-radius: 99px; background: color-mix(in srgb, currentColor 16%, transparent); font-weight: 800; }
 .ui2-pessoas > .row .t small { color: var(--muted); }
 .ui2-pessoa h3 { font-size: 24px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
@@ -1066,3 +1066,14 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 .lj-vazio { display: grid; justify-items: center; gap: 8px; padding: 36px 20px; text-align: center; }
 .lj-vazio small { color: var(--muted); }
 .lj-ic.grande { width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center; background: color-mix(in srgb, #2dd4bf 14%, transparent); color: #2dd4bf; }
+
+/* Social: topo arrumado (amigos online, sala privada, pesquisa, filtros) */
+.salas-amigos { margin-bottom: 22px; }
+.salas-amigos .list { margin-bottom: 12px; }
+.salas-amigos .row { padding: 12px 14px; }
+.salas-amigos .ui2-av { width: 44px; height: 44px; border-radius: 50%; }
+.salas-amigos [data-privada] { width: 100%; justify-content: center; margin: 0; padding: 12px; display: inline-flex; align-items: center; gap: 8px; }
+#telefone .app-body .procurar { margin: 0 0 18px !important; }
+#telefone .app-body .procurar #pqRes { margin-top: 10px; }
+#telefone .app-body .ui2-chips { margin: 0 0 8px; }
+#telefone .app-body .ui2-chips + .sub2 { margin-top: 12px; }

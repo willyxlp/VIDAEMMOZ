@@ -163,8 +163,17 @@ function ui2Retrato(j) {
   const ap = typeof apVisivel === 'function' ? apVisivel(j.aparencia || {}, j.idade ?? idadeDe(j)) : (j.aparencia || {});
   const k = JSON.stringify(ap); if (_ui2Retratos.has(k)) return _ui2Retratos.get(k);
   const W = 120, H = 120, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  try { desenhaPessoa(cv.getContext('2d'), W / 2, H + 8, ap, 0.3, false, 1, false, 2.4); } catch (e) { /* sem desenho */ }
+  try { desenhaPessoa(cv.getContext('2d'), W / 2, H + 45, ap, 0.3, false, 1, false, 2.4); } catch (e) { /* sem desenho */ }
   const u = cv.toDataURL(); _ui2Retratos.set(k, u); return u;
+}
+// retrato largo para os cartões da Social: cabeça e ombros inteiros (o quadrado cortava a cara)
+const _ui2RetratosC = new Map();
+function ui2RetratoCartao(j) {
+  const ap = typeof apVisivel === 'function' ? apVisivel(j.aparencia || {}, j.idade ?? idadeDe(j)) : (j.aparencia || {});
+  const k = JSON.stringify(ap); if (_ui2RetratosC.has(k)) return _ui2RetratosC.get(k);
+  const W = 240, H = 112, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  try { desenhaPessoa(cv.getContext('2d'), W / 2, 170, ap, 0.3, false, 1, false, 2.4); } catch (e) { /* sem desenho */ }
+  const u = cv.toDataURL(); _ui2RetratosC.set(k, u); return u;
 }
 async function ui2Perfis(ids) {
   ids = [...new Set(ids)].filter(Boolean); if (!ids.length) return {};
@@ -172,7 +181,7 @@ async function ui2Perfis(ids) {
   return Object.fromEntries((data || []).map(j => [j.id, j]));
 }
 const ui2Online = j => !!(j?.visto_em && Date.now() - new Date(j.visto_em) < 300e3);
-const ui2Av = j => `<span class="ui2-av">${j?.aparencia ? `<img src="${ui2Retrato(j)}" alt="" draggable="false">` : `<b>${esc((j?.nome || '?').slice(0, 1).toUpperCase())}</b>`}${ui2Online(j) ? `<i class="ui2-on" title="${esc(tr('online'))}"></i>` : ''}</span>`;
+const ui2Av = (j, largo) => `<span class="ui2-av">${j?.aparencia ? `<img src="${(largo ? ui2RetratoCartao(j) : ui2Retrato(j))}" alt="" draggable="false">` : `<b>${esc((j?.nome || '?').slice(0, 1).toUpperCase())}</b>`}${ui2Online(j) ? `<i class="ui2-on" title="${esc(tr('online'))}"></i>` : ''}</span>`;
 
 // 💞 Social: as tuas pessoas em cartões com cara; pílulas «As tuas pessoas · Online · Fofocas»
 let socialFiltro = 'pessoas';
@@ -200,7 +209,7 @@ async function ui2Social(body, n) {
   rows.forEach(r => {
     const j = ps[r.dataset.o]; if (!j) return;
     const e = r.querySelector(':scope > .e'); const tag = e?.textContent || '';
-    e?.insertAdjacentHTML('beforebegin', ui2Av(j)); e?.classList.add('ui2-tag');
+    e?.insertAdjacentHTML('beforebegin', ui2Av(j, true)); e?.classList.add('ui2-tag');
     r.classList.toggle('on', ui2Online(j));
     r.style.cursor = 'pointer';
     aplicar();

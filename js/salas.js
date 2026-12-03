@@ -61,9 +61,10 @@ async function salasSocial(body) {
   const caixa = document.createElement('div'); caixa.className = 'salas-amigos';
   caixa.innerHTML = `<div class="sub2" style="margin-top:0">${esc(tr('Amigos online agora'))}</div><div class="list">${data.map(f => {
     const aqui = f.bairro === J.bairro, mesma = aqui && f.sala === salaAtual && cena?.tipo === 'bairro';
-    return `<div class="row"><span class="e">🟢</span><div class="t"><b data-sem-traducao>${esc(f.nome)}</b><small>${esc(bairro(f.bairro)?.nome || f.bairro)} · ${esc((f.sala >= 1000 ? tr('Sala privada') : tr('Sala {0}')).replace('{0}', f.sala))}</small></div>
+    return `<div class="row"><span class="e" data-av="${f.id}">${icone('social', 20)}</span><div class="t"><b data-sem-traducao>${esc(f.nome)}</b><small>${esc(bairro(f.bairro)?.nome || f.bairro)} · ${esc((f.sala >= 1000 ? tr('Sala privada') : tr('Sala {0}')).replace('{0}', f.sala))}</small></div>
       ${mesma ? `<span class="price">${esc(tr('Na tua sala'))}</span>` : `<button class="btn sm" data-juntar="${f.id}" data-b="${esc(f.bairro)}" data-n="${esc(f.nome)}">${esc(tr(aqui ? 'Juntar-me' : 'Ir ter com'))}</button>`}</div>`; }).join('')}</div>`;
-  caixa.insertAdjacentHTML('beforeend', `<button class="btn sm ghost" data-privada style="margin-top:8px">＋ ${esc(tr('Começar uma sala privada'))}</button>`);
+  caixa.insertAdjacentHTML('beforeend', `<button class="btn ghost" data-privada>${icone('mais', 16)} ${esc(tr('Começar uma sala privada'))}</button>`);
+  if (typeof ui2Perfis === 'function') ui2Perfis(data.map(f => f.id)).then(ps => caixa.querySelectorAll('[data-av]').forEach(e => { const j = ps[e.dataset.av]; if (j && e.isConnected) e.outerHTML = ui2Av(j); }));
   caixa.querySelector('[data-privada]').onclick = criarSalaPrivada;
   body.prepend(caixa);
   caixa.querySelectorAll('[data-juntar]').forEach(b => b.onclick = () => {
