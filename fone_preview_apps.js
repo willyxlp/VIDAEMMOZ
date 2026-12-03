@@ -116,5 +116,17 @@
       <div class="sms-item"><div class="de"><b>M-Kumbu</b><small>1 d</small></div><div class="bolha">Recebeste 3.500 MT por engano! Devolve 570 MT de taxa para desbloquear o saldo.</div><div class="est">💸 Pagaste</div></div>
       <div class="sms-item"><div class="de"><b>Mola-Pay</b><small>2 d</small></div><div class="bolha">A tua conta Mola-Pay foi bloqueada. Envia 570 MT para a desbloquear hoje.</div><div class="est">🚩 Denunciada</div></div></div>`);
   }
+
+  // Início: gera o cartão «Agora» com o código REAL de js/telemovel.js e põe-no antes do dock. ?agora=sms|dm|turno|nada
+  const ag = new URLSearchParams(location.search).get('agora');
+  if (ag) {
+    const w = window; w.esc = x => String(x ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    w.J = { energia: 72, felicidade: 64, stress: 38, emprego: 'x' }; w.smsNovas = ag === 'sms' ? 2 : 0; w.dmNaoLidas = ag === 'dm' ? 3 : 0; w.tr = x => x;
+    w.ui2AjudaAgora = () => ag === 'nada' ? [] : [['🛠️', 'Faz o teu turno', 'Cada turno dá salário e reputação.']];
+    const x = new XMLHttpRequest(); x.open('GET', 'js/telemovel.js?x=' + Date.now(), false); x.send(); const src = x.responseText;
+    (0, eval)(src.slice(src.indexOf('function agoraInfo'), src.indexOf('function telHome')) + '\nwindow.agoraHTML=agoraHTML;');
+    const poe = () => { const dock = document.querySelector('#telefone .ecra.home .dock'); if (!dock || document.getElementById('telAgora')) return !!dock; dock.insertAdjacentHTML('beforebegin', w.agoraHTML()); return true; };
+    const t = setInterval(() => { if (poe()) clearInterval(t); }, 150); setTimeout(() => clearInterval(t), 4000);
+  }
   window.DEMO = D;
 })();
