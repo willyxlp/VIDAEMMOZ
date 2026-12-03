@@ -1118,3 +1118,4 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 #telefone .jn-calmo small { color: var(--muted); }
 #telefone .ui2-secj.jn-ativa { border: 0 !important; box-shadow: inset 0 0 0 2px #2dd4bf !important; }
 #telefone .ui2-secj .dest-foto .e svg { stroke-width: 1.8; }
+#telefone .ou-tag.jn-teu { background: rgba(45, 212, 191, .16); color: #2dd4bf; }
