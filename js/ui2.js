@@ -292,15 +292,15 @@ function ui2Objetivos(body, contar) {
   const pct = dia ? Math.max(4, Math.min(100, (dia.dias - ant) / (prox - ant) * 100)) : 4;
   const faltam = dia ? Math.max(0, prox - dia.dias) : 0;
   const maisCheio = ks.map(k => [k, contar(k)]).sort((x, y) => y[1] - x[1])[0];
-  const card = (k, ic, nome, sub, extra) => `<button class="ui2-acao${contar(k) ? ' ob-pend' : ''}" data-objk="${k}">${ui2Badge(contar(k))}<span class="ui2-ic">${ic}</span><b>${esc(tr(nome))}</b><small>${sub}</small>${extra ? `<small class="ui2-ouro">${extra}</small>` : ''}</button>`;
-  body.innerHTML = `${dia ? `<div class="ui2-seq info"><span class="lj-ic">${icone('fogo', 26)}</span><div><b>${dia.dias} ${esc(tr(dia.dias === 1 ? 'dia seguido' : 'dias seguidos'))}</b>
+  const card = (k, ic, nome, sub, extra) => `<button class="ui2-acao ob-c-${k}${contar(k) ? ' ob-pend' : ''}" data-objk="${k}">${ui2Badge(contar(k))}<span class="ui2-ic">${ic}</span><b>${esc(tr(nome))}</b><small>${sub}</small>${extra ? `<small class="ui2-ouro">${extra}</small>` : ''}</button>`;
+  body.innerHTML = `${dia ? `<div class="ui2-seq info"><span class="lj-ic ob-chama">${icone('fogo', 30)}</span><div><b>${dia.dias} ${esc(tr(dia.dias === 1 ? 'dia seguido' : 'dias seguidos'))}</b>
       <i><u style="width:${pct}%"></u></i><small>${esc(tr('Faltam {0} dias para o próximo prémio').replace('{0}', faltam))} · ${esc(tr('melhor'))}: ${dia.melhor}</small></div></div>` : ''}
     ${tot ? `<button class="jn-calmo ob-rec" data-objk="${maisCheio[0]}"><span class="lj-ic">${icone('presente', 22)}</span><span class="t"><b>${esc(tr(tot === 1 ? 'Tens 1 prémio por recolher' : 'Tens {0} prémios por recolher').replace('{0}', tot))}</b><small>${esc(tr('Toca para recolher'))}</small></span><b class="ui2-val">›</b></button>` : ''}
     <p class="ui2-q">${esc(tr('O que queres ver?'))}</p>
     <div class="ui2-grid">
       ${card('diario', icone('presente', 22), 'Diário', esc(tr('Baú e roda')), dia && (dia.bau || dia.roda) ? esc(tr('Por abrir')) : '')}
       ${card('hoje', icone('relogio', 22), 'Hoje', esc(tr('{0} de {1} tarefas').replace('{0}', feitas).replace('{1}', h.lista.length)), h.bonus ? esc(tr('Completo')) : '+' + fmtMt(360))}
-      ${card('ambicao', a ? a.e : icone('bandeira', 22), 'Ambição', a ? `${esc(a.nome)} · ${marcos.filter(m => m.feito).length} ${esc(tr('de'))} 4` : esc(tr('Escolhe a tua ambição')))}
+      ${card('ambicao', a ? ambIc(a, 22) : icone('bandeira', 22), 'Ambição', a ? `${esc(a.nome)} · ${marcos.filter(m => m.feito).length} ${esc(tr('de'))} 4` : esc(tr('Escolhe a tua ambição')))}
       ${card('conquistas', icone('ranking', 22), 'Conquistas', esc(tr('{0} de {1}').replace('{0}', tem).replace('{1}', cs.length)))}
     </div>
     <p class="m">${esc(tr('Todos os dias: abre o baú, roda a roda e faz as três tarefas do dia. A ambição é o teu grande objetivo de vida, com quatro marcos. As conquistas vêm sozinhas, à medida que jogas. Cada prémio recolhe-se aqui.'))}</p>`;

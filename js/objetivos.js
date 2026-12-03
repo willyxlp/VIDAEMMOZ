@@ -36,6 +36,15 @@ function rodaSVG(premios) {
       <g transform="rotate(${mid} ${R} ${R})"><text x="${R}" y="34" text-anchor="middle" font-size="19">${p.e}</text><text x="${R}" y="56" text-anchor="middle" font-size="13" font-weight="900" fill="${tinta[i % 8]}">${curto(p)}</text></g>`;
   }).join('')}</g><circle cx="100" cy="100" r="16" fill="#141012" stroke="#FFCB00" stroke-width="4"/><path d="M100,-4 L90,14 L110,14 Z" fill="#fff" stroke="#141012" stroke-width="2"/></svg>`;
 }
+// 3 dez: a roda deu lugar a um rolo horizontal (como a abertura de caixas): o prémio pára debaixo da marca
+const ROLO_L = 84, ROLO_G = 8, ROLO_REP = 9;
+function roloHTML(premios) {
+  const cores = ['#f5c542', '#e0313f', '#ffe28a', '#8b8794', '#f5c542', '#e0313f', '#ffe28a', '#3b82f6'];
+  const itens = [];
+  for (let r = 0; r < ROLO_REP; r++) premios.forEach((p, i) => itens.push(`<div class="rolo-i" style="--c:${cores[i % 8]}"><span>${icone(p.kz ? 'dinheiro' : p.ouro ? 'ouro' : p.energia ? 'energia' : p.humor ? 'humor' : 'fome', 28)}</span><b>${curto(p)}</b></div>`));
+  const n = premios.length;
+  return `<div class="rolo"><div class="rolo-faixa" id="roloF" data-n="${n}" style="transform:translateX(${-(n * 2 * (ROLO_L + ROLO_G))}px)">${itens.join('')}</div><i class="rolo-marca"></i><i class="rolo-fade e"></i><i class="rolo-fade d"></i></div>`;
+}
 function diarioHTML() {
   if (!dia) return '<div class="empty">A carregar…</div>';
   const marcos = [[7, '1 Ouro + 1 gelo'], [30, '3 Ouro + 1 gelo'], [100, '10 Ouro'], [365, '30 Ouro']];
@@ -48,7 +57,7 @@ function diarioHTML() {
     <div class="list" style="margin-top:10px">
       <div class="row ${dia.bau ? 'ob-ativo' : 'mine'}"><span class="lj-ic">${icone('presente', 22)}</span><div class="t"><b>Baú do dia</b><small>${dia.bau ? `${tr('Hoje')}: +${fmtMt(dia.premio.kz)}${dia.premio.ouro ? ` · 🏆 +${dia.premio.ouro} Ouro` : ''}` : `${tr('Aberto. Volta daqui a')} ${faltaAmanha()}`}</small></div>${dia.bau ? '<button class="btn sm" id="bBau">Abrir</button>' : `<span class="price ob-feito">${icone('ok', 18)}</span>`}</div>
     </div>
-    <div class="roda-caixa">${rodaSVG(dia.premios_roda)}
+    <div class="roda-caixa">${roloHTML(dia.premios_roda)}
       <button class="btn ${dia.roda ? '' : 'ghost'}" id="bRoda" ${dia.roda ? '' : 'disabled'}>${dia.roda ? icone('sorte', 18) + ' Rodar (grátis)' : `${tr('Volta daqui a')} ${faltaAmanha()}`}</button></div>
     <div class="list" style="margin-top:12px">
       <div class="row"><span class="lj-ic">${icone('gelo', 22)}</span><div class="t"><b>Gelos</b><small>Se falhares um dia, um gelo salva a tua sequência. Tens ${dia.gelos} de 2.</small></div>${dia.gelos < 2 ? `<button class="btn sm ghost" id="bGelo">1 Ouro</button>` : ''}</div>
@@ -69,10 +78,11 @@ function ligarDiario(body) {
     const btn = e.target; if (btn.disabled) return; btn.disabled = true;
     const r = await acao('diario_roda', {}, { silencio: true });
     if (!r) { btn.disabled = false; return; }
-    const g = body.querySelector('#rodaG'), n = dia.premios_roda.length, seg = 360 / n;
-    const alvo = 360 * 5 + (360 - (r.i * seg + seg / 2));
-    g.style.transition = 'transform 3.6s cubic-bezier(.12,.75,.12,1)'; g.style.transform = `rotate(${alvo}deg)`;
-    setTimeout(async () => { toast(r.msg, 'bom', 4500); festejar(btn); await carregarDiario(); if (telSub === 'objetivos' && body.isConnected) desenharObjetivos(body); }, window.__rodaRapida ? 50 : 3800);
+    const f = body.querySelector('#roloF'), n = dia.premios_roda.length, passo = ROLO_L + ROLO_G, cw = f.parentElement.clientWidth;
+    const alvo = (n * 6 + r.i) * passo + ROLO_L / 2 - cw / 2 + (Math.random() - .5) * ROLO_L * .6;
+    f.getBoundingClientRect(); f.style.transition = 'transform 5.2s cubic-bezier(.08,.62,.1,1)'; f.style.transform = `translateX(${-alvo}px)`;
+    f.children[n * 6 + r.i]?.classList.add('rolo-alvo');
+    setTimeout(async () => { toast(r.msg, 'bom', 4500); festejar(btn); await carregarDiario(); if (telSub === 'objetivos' && body.isConnected) desenharObjetivos(body); }, window.__rodaRapida ? 50 : 5400);
   });
 }
 
@@ -157,7 +167,7 @@ function desenharObjetivos(body) {
       h += escolherAmbicaoHTML();
     } else {
       const marcos = obj.marcos || [], feitos = marcos.filter(m => m.feito).length;
-      h += `<div class="rel" style="margin-top:0;text-align:center"><div class="lj-ic grande" style="margin:0 auto 6px">${a.e}</div><h3 style="margin:2px 0">${esc(a.nome)}</h3><p class="m" style="margin:0">${esc(a.descricao)}</p>
+      h += `<div class="rel" style="margin-top:0;text-align:center"><div class="amb-topo">${ambIc(a, 38)}</div><h3 style="margin:2px 0">${esc(a.nome)}</h3><p class="m" style="margin:0">${esc(a.descricao)}</p>
           <div class="meter" style="margin-top:12px"><u style="left:0;width:${feitos / 4 * 100}%;background:var(--gold)"></u></div><small class="m">${feitos} de 4 marcos</small></div>
         <div class="list" style="margin-top:10px">${marcos.map(m => `<div class="row ${m.recolhido ? 'mine' : m.feito ? 'ob-ativo' : 'lock'}"><span class="lj-ic ${m.recolhido ? 'ob-feito' : ''}">${icone(m.recolhido ? 'ok' : m.feito ? 'presente' : 'cadeado', 20)}</span><div class="t"><b>${esc(marcoTxt(m.texto))}</b><small>${m.recolhido ? 'Recolhido' : (m.feito ? 'Por recolher' : 'Por conseguir') + ' · Prémio: ' + fmtMt(m.premio)}</small></div>${m.feito && !m.recolhido ? `<button class="btn sm" data-rec="marco" data-i="${m.i}">Recolher</button>` : ''}</div>`).join('')}</div>
         <button class="ob-mudar" id="bMudarAmb">Mudar de ambição</button>`;
@@ -168,12 +178,21 @@ function desenharObjetivos(body) {
 
   if (objAba === 'conquistas') {
     const cs = obj.conquistas || [], tem = cs.filter(c => c.tem).length;
-    h += `<p class="m">${tem} de ${cs.length} conquistas.</p><div class="conq">${cs.map(c => `<div class="cq ${c.tem ? 'tem' : ''}"><div class="ce">${c.tem ? c.e : icone('cadeado', 24)}</div><b>${esc(c.nome)}</b><small>${esc(c.descricao)}</small>${!c.tem && c.alvo > 1 ? `<div class="meter" style="margin:4px 0 2px"><u style="left:0;width:${Math.min(100, Math.round(c.atual / c.alvo * 100))}%;background:#2dd4bf"></u></div><small data-sem-traducao>${c.alvo >= 1000 ? fmtMt(c.atual).replace(' MT', '') : c.atual} / ${c.alvo >= 1000 ? fmtMt(c.alvo).replace(' MT', '') : c.alvo}</small>` : ''}${c.tem && !c.recolhida ? `<button class="btn sm" data-rec="conquista" data-id="${c.id}">${icone('presente', 16)} ${fmtMt(c.premio)}</button>` : c.tem ? `<span class="ou-tag" style="color:var(--green)">Conseguido</span>` : c.premio ? `<small>${icone('presente', 12)} ${fmtMt(c.premio)}</small>` : ''}</div>`).join('')}</div>`;
+    const cartao = c => `<div class="cq ${c.tem ? 'tem' : 'falta'}">
+        <span class="cq-ic">${c.e}</span>${c.tem ? `<i class="cq-ok">${icone('ok', 14)}</i>` : `<i class="cq-lock">${icone('cadeado', 13)}</i>`}
+        <b>${esc(c.nome)}</b><small>${esc(c.descricao)}</small>
+        ${!c.tem && c.alvo > 1 ? `<div class="cq-bar"><u style="width:${Math.max(3, Math.min(100, Math.round(c.atual / c.alvo * 100)))}%"></u></div><small class="cq-n" data-sem-traducao>${c.alvo >= 1000 ? fmtMt(c.atual).replace(' MT', '') : c.atual} / ${c.alvo >= 1000 ? fmtMt(c.alvo).replace(' MT', '') : c.alvo}</small>` : ''}
+        ${c.tem && !c.recolhida ? `<button class="btn sm" data-rec="conquista" data-id="${c.id}">${icone('presente', 16)} ${fmtMt(c.premio)}</button>` : c.tem ? `<span class="cq-tag">${icone('ok', 12)} Conseguido</span>` : c.premio ? `<small class="cq-p">${icone('presente', 12)} ${fmtMt(c.premio)}</small>` : ''}</div>`;
+    const feitas = cs.filter(c => c.tem), faltam = cs.filter(c => !c.tem);
+    h += `<div class="cq-topo"><div><b>${tem} de ${cs.length}</b><small>${esc(tr('conquistas conseguidas'))}</small></div><i><u style="width:${cs.length ? Math.round(tem / cs.length * 100) : 0}%"></u></i></div>`
+      + (feitas.length ? `<div class="ui2-rot">${esc(tr('Conseguidas'))}</div><div class="conq">${feitas.map(cartao).join('')}</div>` : '')
+      + (faltam.length ? `<div class="ui2-rot">${esc(tr('Por conseguir'))}</div><div class="conq">${faltam.map(cartao).join('')}</div>` : '');
   }
 
   body.innerHTML = h;
   if (typeof ui2ObjVoltar === 'function') ui2ObjVoltar(body);   // 8 nov: redesenho (teste)
   if (objAba === 'diario') ligarDiario(body);
+  body.querySelectorAll('.row, .cq').forEach(r => { if (!r.querySelector('button, a, input')) r.classList.add('ob-estatico'); });
   body.querySelectorAll('[data-aba]').forEach(b => b.onclick = () => { objAba = b.dataset.aba; desenharObjetivos(body); });
   body.querySelector('#bMudarAmb')?.addEventListener('click', () => { objAba = 'escolher'; desenharObjetivos(body); });
   body.querySelectorAll('[data-amb]').forEach(b => b.onclick = async () => {
@@ -188,10 +207,12 @@ function desenharObjetivos(body) {
     if (r) { festejar(b); await carregarObjetivos(); desenharObjetivos(body); } else b.disabled = false;
   });
 }
+const AMB_IC = [[/magnat/i, 'dinheiro', '#f5c542'], [/agricult/i, 'lavras', '#4cc38a'], [/festa/i, 'festa', '#ff8fb1'], [/empres/i, 'empresas', '#a78bfa'], [/fam[ií]lia/i, 'familia', '#2dd4bf']];
+const ambIc = (a, tam = 22) => { const m = AMB_IC.find(([re]) => re.test(a.id + ' ' + a.nome)); return m ? `<span class="amb-ic" style="--c:${m[2]}">${icone(m[1], tam)}</span>` : a.e; };
 const marcoTxt = t => String(t).replace(/(\d{1,3}(?:,\d{3})+)/g, n => n.replace(/,/g, '.')).replace(/\s*\(MT\)\s*([\d.]+)/, ' $1 MT');
 function escolherAmbicaoHTML() {
   return `<p class="m">Qual é o teu sonho? Cada ambição tem 4 marcos com prémios cada vez maiores. Podes mudar quando quiseres e os prémios já recolhidos ficam contigo.</p>
-    <div class="list">${(obj.ambicoes || []).map(a => `<div class="row ${a.id === obj.ambicao ? 'mine' : ''}"><span class="lj-ic">${a.e}</span><div class="t"><b>${esc(a.nome)}</b><small>${esc(a.descricao)}</small></div>${a.id === obj.ambicao ? '<span class="ou-tag jn-teu">Atual</span>' : `<button class="btn sm" data-amb="${a.id}">Escolher</button>`}</div>`).join('')}</div>`;
+    <div class="list">${(obj.ambicoes || []).map(a => `<div class="row ${a.id === obj.ambicao ? 'mine' : ''}"><span class="lj-ic amb-lj">${ambIc(a, 24)}</span><div class="t"><b>${esc(a.nome)}</b><small>${esc(a.descricao)}</small></div>${a.id === obj.ambicao ? '<span class="ou-tag jn-teu">Atual</span>' : `<button class="btn sm" data-amb="${a.id}">Escolher</button>`}</div>`).join('')}</div>`;
 }
 // pequena chuva de estrelas ao recolher um prémio
 function festejar(el) {

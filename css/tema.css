@@ -1171,3 +1171,59 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 #telefone .cq { text-align: left; }
 #telefone .cq .ce { margin-bottom: 4px; }
 #telefone .ob-mudar { display: block; margin: 14px auto 0; background: none; border: 0; color: var(--muted); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
+
+/* ===== Objetivos · v2 ===== */
+#telefone .amb-ic { display: grid; place-items: center; color: var(--c, #2dd4bf); }
+#telefone .amb-topo { width: 72px; height: 72px; margin: 0 auto 8px; border-radius: 20px; display: grid; place-items: center; background: color-mix(in srgb, var(--c, #2dd4bf) 16%, transparent); }
+#telefone .amb-topo .amb-ic { width: 100%; height: 100%; }
+#telefone .lj-ic.amb-lj { background: transparent; padding: 0; }
+#telefone .lj-ic.amb-lj .amb-ic { width: 44px; height: 44px; border-radius: 12px; background: color-mix(in srgb, var(--c) 16%, transparent); }
+#telefone .ob-estatico { pointer-events: none; cursor: default; }
+/* painel */
+#telefone .ui2-seq.info { background: linear-gradient(135deg, rgba(255,122,138,.28), rgba(255,170,90,.14) 55%, rgba(120,90,255,.12)); box-shadow: inset 0 0 0 1px rgba(255,150,120,.25) !important; padding: 16px; }
+#telefone .ui2-seq.info b { font-size: 20px; }
+#telefone .ui2-seq.info .ob-chama { width: 54px; height: 54px; border-radius: 16px; background: rgba(255,122,138,.2); color: #ff8a7a; box-shadow: 0 0 22px rgba(255,122,138,.45); }
+#telefone .ui2-seq.info i { background: rgba(255,255,255,.14); }
+#telefone .ui2-seq.info i u { background: linear-gradient(90deg, #ff8a5a, #ff4f8b); }
+#telefone .ui2-acao { position: relative; overflow: hidden; border: 0 !important; }
+#telefone .ui2-acao .ui2-ic { color: var(--ac); background: color-mix(in srgb, var(--ac) 20%, transparent); }
+#telefone .ui2-acao .ui2-ic svg, #telefone .ui2-acao .ui2-ic .amb-ic { color: var(--ac); }
+#telefone .ob-c-diario { --ac: #ff9a5a; background: linear-gradient(150deg, rgba(255,154,90,.24), rgba(255,154,90,.05) 70%), var(--card, #1c1a20); }
+#telefone .ob-c-hoje { --ac: #2dd4bf; background: linear-gradient(150deg, rgba(45,212,191,.24), rgba(45,212,191,.05) 70%), var(--card, #1c1a20); }
+#telefone .ob-c-ambicao { --ac: #4cc38a; background: linear-gradient(150deg, rgba(120,110,255,.26), rgba(120,110,255,.05) 70%), var(--card, #1c1a20); }
+#telefone .ob-c-conquistas { --ac: #f5c542; background: linear-gradient(150deg, rgba(245,197,66,.24), rgba(245,197,66,.05) 70%), var(--card, #1c1a20); }
+#telefone .ob-c-ambicao .ui2-ic { --ac: #a78bfa; }
+#telefone .ui2-acao.ob-pend { box-shadow: inset 0 0 0 1.5px rgba(45,212,191,.75) !important; }
+/* rolo do diário */
+#telefone .roda-caixa { display: grid; gap: 12px; justify-items: center; }
+#telefone .rolo { position: relative; width: 100%; height: 118px; overflow: hidden; border-radius: 16px; background: #0f0d12; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+#telefone .rolo-faixa { display: flex; gap: 8px; padding: 12px 0; will-change: transform; width: max-content; }
+#telefone .rolo-i { flex: none; width: 84px; height: 94px; border-radius: 12px; display: grid; place-items: center; align-content: center; gap: 4px; background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02)); border-bottom: 4px solid var(--c); }
+#telefone .rolo-i span { font-size: 26px; line-height: 1; }
+#telefone .rolo-i b { font-size: 14px; color: var(--c); }
+#telefone .rolo-i.rolo-alvo { box-shadow: 0 0 0 2px #2dd4bf; }
+#telefone .rolo-marca { position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: #2dd4bf; box-shadow: 0 0 12px #2dd4bf; z-index: 2; }
+#telefone .rolo-marca::before { content: ''; position: absolute; left: -5px; top: 0; border: 6.5px solid transparent; border-top-color: #2dd4bf; border-bottom: 0; }
+#telefone .rolo-fade { position: absolute; top: 0; bottom: 0; width: 56px; z-index: 1; pointer-events: none; }
+#telefone .rolo-fade.e { left: 0; background: linear-gradient(90deg, #0f0d12, transparent); }
+#telefone .rolo-fade.d { right: 0; background: linear-gradient(-90deg, #0f0d12, transparent); }
+/* conquistas */
+#telefone .cq-topo { display: grid; gap: 8px; padding: 14px; border-radius: 18px; background: linear-gradient(135deg, rgba(245,197,66,.2), rgba(120,110,255,.14)); margin-bottom: 4px; }
+#telefone .cq-topo b { font-size: 22px; }
+#telefone .cq-topo small { display: block; color: var(--muted); }
+#telefone .cq-topo i { display: block; height: 8px; border-radius: 99px; background: rgba(255,255,255,.14); overflow: hidden; }
+#telefone .cq-topo u { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #f5c542, #4cc38a); }
+#telefone .conq { display: grid; grid-template-columns: repeat(2, 1fr) !important; gap: 10px; }
+#telefone .cq { position: relative; display: grid; gap: 3px; align-content: start; text-align: left; padding: 14px 12px 12px; border-radius: 16px; min-height: 128px; }
+#telefone .cq.tem { background: linear-gradient(150deg, rgba(76,195,138,.28), rgba(76,195,138,.06) 70%), var(--card, #1c1a20); box-shadow: inset 0 0 0 1.5px rgba(76,195,138,.55); }
+#telefone .cq.falta { background: var(--card, #1c1a20); box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+#telefone .cq .cq-ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 4px; background: rgba(255,255,255,.1); }
+#telefone .cq.falta .cq-ic { filter: grayscale(1); opacity: .5; }
+#telefone .cq .cq-ok, #telefone .cq .cq-lock { position: absolute; top: 10px; right: 10px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; }
+#telefone .cq .cq-ok { background: #4cc38a; color: #08210f; }
+#telefone .cq .cq-lock { background: rgba(255,255,255,.08); color: var(--muted); }
+#telefone .cq.falta b, #telefone .cq.falta small { opacity: .75; }
+#telefone .cq .cq-bar { height: 6px; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; margin-top: 6px; }
+#telefone .cq .cq-bar u { display: block; height: 100%; background: #2dd4bf; border-radius: 99px; }
+#telefone .cq .cq-tag { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; font-size: 11px; font-weight: 800; color: #4cc38a; }
+#telefone .cq .cq-p { display: flex; align-items: center; gap: 4px; margin-top: 4px; }
