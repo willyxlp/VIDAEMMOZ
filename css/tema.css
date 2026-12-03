@@ -1019,3 +1019,23 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 #telefone .ou-abas button { border: 0; border-radius: 99px; padding: 6px 13px; font: inherit; font-size: 12.5px; font-weight: 600; color: inherit; background: rgba(255, 255, 255, .09); cursor: pointer; }
 #telefone .ou-abas button.on { background: linear-gradient(135deg, #ffe08a, #e0a800); color: #2b2000; }
 #ouExtras > [hidden] { display: none !important; }
+
+/* ===== Loja: barra fixa, ícones, armazém, etiquetas ===== */
+#telefone .app-body .lj-fixo { position: sticky; top: 0; z-index: 6; background: var(--bg); padding: 4px 0 6px; margin-bottom: 8px; box-shadow: -24px 0 0 var(--bg), 24px 0 0 var(--bg), 0 -24px 0 var(--bg); }
+#telefone .app-body .lj-fixo .ui2-cab { margin-bottom: 8px; }
+#telefone .app-body .lj-fixo .ui2-chips { margin-bottom: 0; }
+#telefone .app-body .lj-fixo .ui2-volta { display: inline-flex; align-items: center; gap: 2px; }
+#telefone .lj-saldo { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; font-size: 13px; color: var(--ink); background: color-mix(in srgb, var(--ink, #fff) 10%, transparent); padding: 5px 10px; border-radius: 99px; }
+#telefone .lj-saldo svg { color: #2dd4bf; }
+#telefone .lj-ic { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, #2dd4bf 14%, transparent); color: #2dd4bf; }
+#telefone .lj-ic.grande { width: 64px; height: 64px; border-radius: 18px; }
+#telefone .lj-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
+#telefone .lj-bar { display: block; height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--ink, #fff) 14%, transparent); margin-top: 6px; overflow: hidden; }
+#telefone .lj-bar > i { display: block; height: 100%; border-radius: 99px; background: #2dd4bf; }
+#telefone .lj-arm { margin-bottom: 10px; }
+#telefone .lj-como { margin-bottom: 10px; }
+#telefone .lj-vazio { display: grid; justify-items: center; gap: 8px; padding: 36px 20px; text-align: center; }
+#telefone .lj-vazio small { color: var(--muted); }
+#telefone .lj-nota { color: var(--muted); font-size: 13px; text-align: center; margin: 14px 0; }
+#telefone .app-body .sub2 { display: flex; align-items: center; gap: 6px; }
+#telefone .app-body .sub2 svg { color: #2dd4bf; }

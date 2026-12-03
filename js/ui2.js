@@ -16,6 +16,7 @@ const ui2Chips = (lista, atual, attr) => `<div class="ui2-chips">${lista.map(([k
 
 /* ---------- 🛒 Loja: passo 1, escolher a secção ---------- */
 let lojaSecoes = true, lojaSala = null;
+const LOJA_IC = { casa: 'sofa', moda: 'roupa', veiculo: 'carro', aviao: 'aviao', animal: 'pata', outros: 'tv', telemovel: 'telefone' };
 const UI2_SEC = {
   casa: ['img/lojas/casa.webp', 0], moda: ['img/lojas/loja_moda.webp', 0],
   veiculo: ['img/modelos/suv_luxo_r0.webp', 1], aviao: ['img/modelos/jato_privado_r0.webp', 1],
@@ -29,22 +30,22 @@ function ui2Desde(k) {
 }
 function ui2CurtoMt(v) { return v >= 1e6 ? (Math.round(v / 1e5) / 10).toLocaleString('pt-PT') + 'M MT' : fmtMt(v); }
 function linhaMovelLoja(m) {
-  return `<div class="row">${miniaturaHTML('movel', m.id)}<div class="t"><b>${esc(m.nome)} ${m.preco >= 90000 ? '💎' : ''}</b><small>${esc(m.efeito)} · na loja ${fmtMt(m.preco)}</small></div><button class="btn sm" data-a="comprar_online" data-v="${m.id}">${fmtMt(lojaOnline(m.preco))}</button></div>`;
+  return `<div class="row">${miniaturaHTML('movel', m.id)}<div class="t"><b>${esc(m.nome)}${m.preco >= 90000 ? ` <i class="ou-tag">${icone('gema', 11)} ${esc(tr('Estilo'))}</i>` : ''}</b><small>${esc(m.efeito)} · na loja ${fmtMt(m.preco)}</small></div><button class="btn sm" data-a="comprar_online" data-v="${m.id}">${fmtMt(lojaOnline(m.preco))}</button></div>`;
 }
 function ui2LojaSecoes(body) {
   const guardados = minhaMobilia.filter(m => m.x == null).length, lim = 60 + (J.armazem_extra || 0);
   const grande = k => {
     const [img, objeto] = UI2_SEC[k], d = ui2Desde(k);
     const sub = k === 'casa' ? tr('Móveis · {0}/{1} guardados').replace('{0}', guardados).replace('{1}', lim) : tr(UI2_SEC_SUB[k]);
-    return `<button class="row dest-card" data-sec="${k}"><div class="dest-foto${objeto ? ' obj' : ''}"><span class="e">${CATS[k][0]}</span><img src="${img}" alt="" loading="lazy" draggable="false"></div>
+    return `<button class="row dest-card" data-sec="${k}"><div class="dest-foto${objeto ? ' obj' : ''}"><span class="e">${icone(LOJA_IC[k], 18)}</span><img src="${img}" alt="" loading="lazy" draggable="false"></div>
       <div class="t"><b>${esc(tr(CATS[k][1]))}</b><small>${esc(sub)}</small></div><span class="dest-preco">${d ? `${esc(tr('desde'))} ${ui2CurtoMt(d)}` : ''} ›</span></button>`;
   };
-  const pequeno = k => `<button class="ui2-mini" data-sec="${k}"><span class="e">${CATS[k][0]}</span><b>${esc(tr(CATS[k][1]))}</b></button>`;
+  const pequeno = k => `<button class="ui2-mini" data-sec="${k}"><span class="e">${icone(LOJA_IC[k], 20)}</span><b>${esc(tr(CATS[k][1]))}</b></button>`;
   body.innerHTML = `<p class="ui2-q">${esc(tr('O que vais comprar? Escolhe a secção.'))}</p>
     <label class="ui2-busca">${icone('procurar', 18)}<input type="search" id="ui2Busca" placeholder="${esc(tr('Procurar na loja toda'))}" aria-label="${esc(tr('Procurar na loja toda'))}" autocomplete="off"></label>
     <div id="ui2Res"></div>
     <div id="ui2Secs"><div class="dest-grelha">${['casa', 'moda', 'veiculo', 'aviao'].map(grande).join('')}</div>
-    <div class="ui2-tres">${['telemovel', 'animal', 'outros'].map(pequeno).join('')}</div></div>`;
+    <div class="ui2-tres">${['animal', 'outros'].map(pequeno).join('')}</div></div>`;
   body.querySelectorAll('[data-sec]').forEach(b => b.onclick = () => { lojaCat = b.dataset.sec; lojaSecoes = false; lojaSala = null; renderLoja(body); body.scrollTop = 0; });
   const inp = body.querySelector('#ui2Busca'), res = body.querySelector('#ui2Res'), secs = body.querySelector('#ui2Secs');
   inp.oninput = () => {
@@ -61,7 +62,7 @@ function ui2LojaSecoes(body) {
 // passo 2: cabeçalho com «‹ Secções» e, na Casa, as divisões em pílulas
 function ui2LojaTopo(k) {
   const salas = k === 'casa' ? ui2Chips([['', 'Tudo'], ...Object.entries(CAT_MOVEL).map(([s, [, n]]) => [s, n])], lojaSala || '', 'sala') : '';
-  return `<div class="ui2-cab"><button class="ui2-volta" data-secoes>‹ ${esc(tr('Secções'))}</button><b>${esc(tr(CATS[k][1]))}</b></div>${salas}`;
+  return `<div class="lj-fixo"><div class="ui2-cab"><button class="ui2-volta" data-secoes>${icone('voltar', 16)} ${esc(tr('Secções'))}</button><b>${esc(tr(CATS[k][1]))}</b><small class="lj-saldo">${icone('kumbu', 14)} ${saldoMt()}</small></div>${salas}</div>`;
 }
 function ui2LojaLigar(body) {
   if (!ui2()) return;

@@ -37,12 +37,18 @@ async function abrirPosesCarro(id) {
   window.STAND3D.abrir(carros, minhaAparencia(), { i: Math.max(0, lista.findIndex(i => i.id === id)) });
 }
 document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('[data-posar]'); if (el) { e.preventDefault(); abrirPosesCarro(el.dataset.posar); } });
+// itens sem desenho próprio (ou com o desenho errado) mostram um ícone de linha em vez do boneco/carro genérico
+const ITEM_IC = { oculos: 'olho', chapeu: 'roupa', brincos: 'estrela', colar: 'gema', relogio: 'relogio', auscultadores: 'som', ventoinha: 'rodar', laptop: 'documento', radio: 'radio', tv: 'tv', mochila: 'caixa', bicicleta: 'mota' };
+const iconeImg = nome => 'data:image/svg+xml;utf8,' + encodeURIComponent(icone(nome, 24).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace('viewBox="0 0 24 24"', 'viewBox="-6 -5 36 34"').replace('currentColor', '#2dd4bf').replace('stroke-width="2"', 'stroke-width="1.5"'));
+const miniItem = id => ITEM_IC[id] ? `<img class="mini" alt="" src="${iconeImg(ITEM_IC[id])}" draggable="false">` : miniaturaHTML('item', id);
+const preLoja = v => v >= 1e6 ? ui2CurtoMt(v) : fmtMt(v);
 function linhaItem(i, podeComprar) {
   const meu = tem(i.id);
-  const onde = tr(i.onde === 'stand' ? 'No Stand Automóvel (Sommerschield)' : i.onde === 'feira' ? 'Na Feira dos Animais (Magoanine)' : '');
-  const pose = posarCom(i);
-  return `<div class="row ${meu ? 'mine' : ''}">${pose ? `<button class="posar-mini" data-posar="${i.id}" aria-label="${esc(tr('Ver-me com este carro'))}">${miniaturaHTML('item', i.id)}<span>📸</span></button>` : miniaturaHTML('item', i.id)}<div class="t"${pose ? ` data-posar="${i.id}"` : ''}><b>${esc(tr(i.nome))} ${diamantes(i.nivel)}</b>${pose ? `<small class="posar-txt">📸 ${esc(tr('Ver-me com este carro'))}</small>` : ''}<small>${esc(tr(i.descricao))}${custoDiario(i) ? ' · <b class="custo-dia">' + esc(tr('Custa {0} por dia (piloto, seguro, manutenção)').replace('{0}', fmtMt(custoDiario(i)))) + '</b>' : ''}${!meu && !podeComprar && onde ? ' · ' + onde : ''}</small></div>
-    ${meu ? `<button class="btn sm ghost" data-vender="${i.id}">Vender ${fmtMt(Math.round(i.preco / 2))}</button>` : podeComprar ? `<button class="btn sm" data-a="comprar" data-v="${i.id}" ${J.kumbu < i.preco ? 'disabled' : ''}>${fmtMt(i.preco)}</button>` : i.onde === 'stand' ? (encomendados.has(i.id) ? `<span class="price">🚚 A caminho</span>` : `<button class="btn sm ghost" data-encomendar="${i.id}" ${J.kumbu < comEntrega(i.preco) ? 'disabled' : ''}>🚚 ${fmtMt(comEntrega(i.preco))}</button>`) : `<span class="price">${fmtMt(i.preco)}</span>`}</div>`;
+  const onde = i.onde === 'stand' ? tr('Só no stand') : i.onde === 'feira' ? tr('Só na feira') : '';
+  const pose = posarCom(i), cd = custoDiario(i);
+  const tags = (cd ? `<i class="ou-tag">${esc(preLoja(cd))}/${esc(tr('dia'))}</i>` : '') + (!meu && !podeComprar && onde ? `<i class="ou-tag">${esc(onde)}</i>` : '') + (i.nivel >= 3 ? `<i class="ou-tag">${icone('gema', 11)} ${esc(tr('Estilo'))} ${i.nivel}</i>` : '');
+  return `<div class="row ${meu ? 'mine' : ''}">${pose ? `<button class="posar-mini" data-posar="${i.id}" aria-label="${esc(tr('Ver-me com este carro'))}">${miniaturaHTML('item', i.id)}<span>${icone('olho', 14)}</span></button>` : miniItem(i.id)}<div class="t"${pose ? ` data-posar="${i.id}"` : ''}><b>${esc(tr(i.nome))}${meu ? ` <i class="ou-tag ou-best">${esc(tr('É teu'))}</i>` : ''}</b>${pose ? `<small class="posar-txt">${esc(tr('Ver-me com este carro'))}</small>` : ''}<small>${esc(tr(i.descricao))}</small>${tags ? `<small class="lj-tags">${tags}</small>` : ''}</div>
+    ${meu ? `<button class="btn sm ghost" data-vender="${i.id}">${esc(tr('Vender'))} ${preLoja(Math.round(i.preco / 2))}</button>` : podeComprar ? `<button class="btn sm" data-a="comprar" data-v="${i.id}" ${J.kumbu < i.preco ? 'disabled' : ''}>${preLoja(i.preco)}</button>` : i.onde === 'stand' ? (encomendados.has(i.id) ? `<span class="price">${icone('carro', 14)} ${esc(tr('A caminho'))}</span>` : `<button class="btn sm ghost" data-encomendar="${i.id}" ${J.kumbu < comEntrega(i.preco) ? 'disabled' : ''}>${icone('carro', 14)} ${preLoja(comEntrega(i.preco))}</button>`) : `<span class="price">${preLoja(i.preco)}</span>`}</div>`;
 }
 function ligarVender(el, depois) {
   el.querySelectorAll('[data-vender]').forEach(b => b.onclick = async () => {
@@ -57,9 +63,10 @@ function ligarVender(el, depois) {
 const CAT_MOVEL = { cozinha: ['🍳', 'Cozinha', ['fogao', 'frigorifico', 'microondas', 'bancada', 'maquina']], banho: ['🚿', 'Casa de banho', ['chuveiro', 'banheira', 'jacuzzi', 'sanita', 'lavatorio']],
   quarto: ['🛏️', 'Quarto', ['cama']], sala: ['🛋️', 'Sala', ['sofa', 'tv', 'som', 'mesa', 'cadeira', 'estante']], clima: ['💨', 'Clima e luz', ['ac', 'ventoinha', 'candeeiro']],
   deco: ['🖼️', 'Decoração', ['quadro', 'tapete', 'planta', 'palmeira', 'aquario']] };
+const CAT_MOVEL_IC = { cozinha: 'fome', banho: 'agua', quarto: 'cama', sala: 'sofa', clima: 'luz', deco: 'arte' };
 const catMovel = tipo => Object.keys(CAT_MOVEL).find(k => CAT_MOVEL[k][2].includes(tipo)) || 'deco';
 function gruposMoveis(lista, render) {
-  return Object.entries(CAT_MOVEL).map(([k, [e, n]]) => { const ms = lista.filter(m => catMovel((m.tipo || movelDe(m.movel)?.tipo)) === k); return ms.length ? `<div class="sub2">${e} ${n}</div>` + render(ms) : ''; }).join('');
+  return Object.entries(CAT_MOVEL).map(([k, [e, n]]) => { const ms = lista.filter(m => catMovel((m.tipo || movelDe(m.movel)?.tipo)) === k); return ms.length ? `<div class="sub2">${icone(CAT_MOVEL_IC[k] || 'sofa', 14)} ${n}</div>` + render(ms) : ''; }).join('');
 }
 /* ---------- 🛒 app Loja ---------- */
 let encomendados = new Set();
@@ -76,15 +83,22 @@ function renderLoja(body) {
   if (lojaCat === 'casa') {
     const online = p => Math.ceil(p * 115 / 100) + 36;   // (contas inteiras, como o servidor)
     const guardados = minhaMobilia.filter(m => m.x == null).length, lim = 60 + (J.armazem_extra || 0), custoArm = 50000 * (1 + Math.floor((J.armazem_extra || 0) / 20));
-    h += `<div class="row" style="margin-bottom:10px"><span class="e">📦</span><div class="t"><b>Armazém: ${guardados}/${lim} móveis</b><small>Precisas de mais espaço? +20 lugares.</small></div><button class="btn sm ghost" id="bArmazem">${fmtMt(custoArm)}</button></div>`;
+    h += `<div class="row lj-arm"><span class="lj-ic">${icone('caixa', 22)}</span><div class="t"><b>${esc(tr('Armazém'))}</b><small>${guardados}/${lim} ${esc(tr('móveis'))}</small><i class="lj-bar"><i style="width:${Math.min(100, Math.round(guardados * 100 / lim))}%"></i></i></div><button class="btn sm ghost" id="bArmazem">+20 · ${fmtMt(custoArm)}</button></div>`;
     h += `<p class="m">Móveis entregues no teu armazém (+15% e 36 MT de entrega). Mais baratos nos Móveis do Mercado Central ou no Casa & Design (Sommerschield).</p>
-      ${J.casa ? `<div class="row mine" style="margin-bottom:10px"><span class="e">🔨</span><div class="t"><b>Como pôr na casa</b><small>Vai a casa (🏠 Casa), carrega em 🔨 Decorar, escolhe o móvel e toca no chão.${guardados ? ` Tens ${guardados} no armazém.` : ''}</small></div></div>` : ''}
-      ${gruposMoveis(D.moveis.filter(m => m.preco > 0 && (!(typeof ui2 === 'function' && ui2()) || !lojaSala || catMovel(m.tipo) === lojaSala)).sort((a, z) => a.preco - z.preco), ms => `<div class="list">${ms.map(m => `<div class="row">${miniaturaHTML('movel', m.id)}<div class="t"><b>${esc(m.nome)} ${m.preco >= 90000 ? '💎' : ''}</b><small>${esc(m.efeito)} · na loja ${fmtMt(m.preco)}</small></div><button class="btn sm" data-a="comprar_online" data-v="${m.id}">${fmtMt(online(m.preco))}</button></div>`).join('')}</div>`)}`;
+      ${J.casa ? `<details class="ui2-como lj-como"><summary>${icone('martelo', 18)}<span>${esc(tr('Como pôr na casa'))}</span><b aria-hidden="true">›</b></summary><p class="m" style="margin:8px 12px">${esc(tr('Vai a casa, carrega em Decorar, escolhe o móvel e toca no chão.'))}${guardados ? ` ${esc(tr('Tens {0} no armazém.').replace('{0}', guardados))}` : ''}</p></details>` : ''}
+      ${gruposMoveis(D.moveis.filter(m => m.preco > 0 && (!(typeof ui2 === 'function' && ui2()) || !lojaSala || catMovel(m.tipo) === lojaSala)).sort((a, z) => a.preco - z.preco), ms => `<div class="list">${ms.map(m => `<div class="row">${miniaturaHTML('movel', m.id)}<div class="t"><b>${esc(m.nome)}${m.preco >= 90000 ? ` <i class="ou-tag">${icone('gema', 11)} ${esc(tr('Estilo'))}</i>` : ''}</b><small>${esc(m.efeito)} · na loja ${fmtMt(m.preco)}</small></div><button class="btn sm" data-a="comprar_online" data-v="${m.id}">${fmtMt(online(m.preco))}</button></div>`).join('')}</div>`)}`;
   } else {
     const lista = D.itens.filter(i => i.preco_ouro == null && (i.categoria || 'outros') === lojaCat).sort((a, z) => (a.ordem || 0) - (z.ordem || 0));
-    const fisico = lojaCat === 'aviao' ? 'Aviões e helicópteros. Só os mais ricos: cada um desbloqueia quando o teu património chega ao valor indicado.' : lojaCat === 'veiculo' ? 'Compra no Stand Automóvel (Sommerschield) ou toca em 🚚 para encomendar aqui: +10% e chega em 2 dias.' : lojaCat === 'animal' ? 'Os animais compram-se na <b>Feira dos Animais</b>, em Viana.' : '';
-    h += `<p class="m">${fisico || 'Entregue onde estiveres.'} 💎 = Estilo (as posses de luxo dão reputação e nível de Estilo). Podes vender por metade do preço.</p>
-      <div class="list">${lista.map(i => linhaItem(i, !i.onde)).join('')}</div>`;
+    const fisico = lojaCat === 'aviao' ? 'Aviões e helicópteros. Só os mais ricos: cada um desbloqueia quando o teu património chega ao valor indicado.' : lojaCat === 'veiculo' ? 'Compra no Stand Automóvel (Sommerschield) ou encomenda aqui: +10% e chega em 2 dias.' : '';
+    if (lojaCat === 'animal') {
+      h += `<div class="empty lj-vazio"><span class="lj-ic grande">${icone('pata', 30)}</span><b>${esc(tr('Os animais compram-se na Feira dos Animais'))}</b><small>${esc(tr('Vai lá pessoalmente. Os que já tens aparecem no teu perfil.'))}</small></div>`;
+    } else {
+      const novos = lista.filter(i => !tem(i.id)), meus = lista.filter(i => tem(i.id));
+      const sec = (t, l) => l.length ? `<div class="sub2">${esc(tr(t))}</div><div class="list">${l.map(i => linhaItem(i, !i.onde)).join('')}</div>` : '';
+      h += `<p class="m">${fisico || 'Entregue onde estiveres.'} ${tr('As posses de luxo dão reputação e Estilo. Podes vender por metade do preço.')}</p>`
+        + (novos.length && meus.length ? sec('À venda', novos) + sec('Já tens', meus) : lista.length ? `<div class="list">${lista.map(i => linhaItem(i, !i.onde)).join('')}</div>` : '')
+        + (!novos.length && meus.length ? `<p class="lj-nota">${esc(tr('Já tens tudo o que há aqui. Podes vender o que não usas.'))}</p>` : '');
+    }
   }
   body.innerHTML = h;
   body.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { lojaCat = b.dataset.cat; renderLoja(body); });
