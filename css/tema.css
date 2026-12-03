@@ -1243,3 +1243,35 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 #telefone .ui2-chips .nt-n { font-style: normal; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 99px; background: rgba(255,255,255,.14); margin-left: 3px; }
 #telefone .ui2-chips .on .nt-n { background: rgba(0,0,0,.14); }
 #telefone .ui2-chips .nt-vazio:not(.on) { opacity: .5; }
+
+/* ===== Perfil · Família · Ricos ===== */
+#telefone .pf-promo { margin-top: 10px; display: grid; gap: 12px; }
+#telefone .pf-prog .lbl { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+#telefone .pf-prog .gv-bar { margin: 0 0 4px; }
+#telefone .pf-prox { display: flex; gap: 10px; align-items: center; padding: 10px; border-radius: 14px; background: rgba(255,255,255,.05); }
+#telefone .pf-prox .t { display: grid; gap: 2px; }
+#telefone .pf-prox small { color: var(--muted); }
+#telefone .pf-promo-b { width: 100%; display: flex !important; flex-direction: row !important; align-items: center; justify-content: center; gap: 8px; padding: 12px; border-radius: 14px; border: 0; background: #fff; color: #141216; font: inherit; font-weight: 800; cursor: pointer; margin-top: 8px; }
+#telefone .pf-promo-b:disabled { background: rgba(255,255,255,.08); color: var(--muted); cursor: default; }
+#telefone .pf-promo-b span { white-space: nowrap; }
+#telefone .rel .grelha:has(.pf-promo-b) { display: block; }
+#telefone .pf-bens-t { margin-top: 12px; }
+#telefone .chips .chip svg { vertical-align: -2px; margin-right: 3px; }
+#telefone .ui2-hoje > .row { align-content: start; }
+#telefone .ou-tag.pf-feito { display: inline-flex; align-items: center; gap: 4px; color: var(--green); background: color-mix(in srgb, var(--green) 14%, transparent); padding: 8px 12px; border-radius: 12px; justify-self: start; }
+#telefone .fam-acoes, #telefone .fam-info { display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px; }
+#telefone .fam-acoes > button { width: 100%; min-height: 60px; display: flex; align-items: center; gap: 10px; text-align: left; }
+#telefone .fam-acoes > button[data-espera] { opacity: .65; }
+#telefone .fam-info > .row { margin: 0; }
+#telefone .fam-pais { background: none !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; }
+#telefone .fam-st { background: color-mix(in srgb, #ff8fb1 18%, transparent); color: #ff8fb1; }
+#telefone .rel-degraus .row.atual { border: 0 !important; box-shadow: inset 0 0 0 2px #2dd4bf !important; }
+#telefone .rel-degraus .row.feito .lj-ic { color: var(--green); background: color-mix(in srgb, var(--green) 16%, transparent); }
+#telefone .rel-degraus .row.falta { opacity: .55; }
+#telefone .rel-degraus .row.falta .lj-ic { color: var(--muted); background: rgba(255,255,255,.06); }
+#telefone .ui2-pod .cor { color: #f5c542; }
+#telefone .ui2-pod .degrau { background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,.05)) !important; color: #fff !important; }
+#telefone .ui2-pod.p1 .degrau { background: linear-gradient(180deg, rgba(245,197,66,.55), rgba(245,197,66,.12)) !important; color: #fff !important; box-shadow: 0 0 18px rgba(245,197,66,.3); }
+#telefone .ui2-pod.p2 .degrau { background: linear-gradient(180deg, rgba(190,200,215,.4), rgba(190,200,215,.08)) !important; color: #dfe6f0 !important; }
+#telefone .ui2-pod.p3 .degrau { background: linear-gradient(180deg, rgba(210,140,80,.45), rgba(210,140,80,.1)) !important; color: #f0c9a0 !important; }
+#telefone .ui2-eu { border: 0 !important; box-shadow: inset 0 0 0 2px #2dd4bf; }

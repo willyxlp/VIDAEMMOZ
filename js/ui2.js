@@ -153,6 +153,7 @@ function ui2Perfil(body) {
   const hoje = document.createElement('div'); hoje.className = 'ui2-grid ui2-hoje';
   [...lista.querySelectorAll(':scope > .row')].filter(r => r.querySelector('#bFamilia, #bPais, [data-a=trabalhar], [data-irtrab]')).forEach(r => hoje.appendChild(r));
   const sec = t => { const d = document.createElement('div'); d.className = 'sec'; d.innerHTML = `<h4>${esc(tr(t))}</h4>`; return d; };
+  hoje.querySelectorAll('#bFamilia[disabled], #bPais[disabled]').forEach(b => b.replaceWith(Object.assign(document.createElement('span'), { className: 'ou-tag pf-feito', innerHTML: `${icone('ok', 12)} ${esc(tr('Feito hoje'))}` })));
   if (hoje.children.length) lista.before(sec('Hoje'), hoje);
   lista.before(sec('Definições'));
 }
@@ -474,13 +475,12 @@ async function ui2Ranking(body, data) {
   }
   const lista = data.filter(p => ricosFiltro === 'bairro' ? p.bairro === J.bairro || p.id === uid : ricosFiltro === 'amigos' ? ricosAmigos.has(p.id) : true);
   const meu = data.findIndex(p => p.id === uid);
-  ui2Pilula(body, meu >= 0 ? tr('Tu: {0}.º').replace('{0}', meu + 1) : '');
   const pod = lista.slice(0, 3), ordem = [1, 0, 2].filter(i => pod[i]);
   const av = (p, i) => `<span class="ui2-podav p${i + 1}">${p.aparencia ? `<img src="${ui2Retrato(p)}" alt="" draggable="false">` : `<b>${esc(p.nome.slice(0, 2).toUpperCase())}</b>`}</span>`;
   const eu = lista.findIndex(p => p.id === uid);
   const linha = (p, i) => `<div class="ui2-nota${p.id === uid ? ' eu' : ''}"><b class="ui2-pos">${i + 1}</b><span class="ui2-podav" style="width:38px;height:38px;border-width:2px;flex:none">${p.aparencia ? `<img src="${ui2Retrato(p)}" alt="" draggable="false">` : `<b>${esc(p.nome.slice(0, 2).toUpperCase())}</b>`}</span><span class="t"><b>${esc(p.nome)}</b><small>${esc(bairro(p.bairro)?.nome || '')}${p.imoveis ? ` · 🏘️ ${p.imoveis}` : ''}</small></span><b class="ui2-val">${ui2CurtoMt(p.patrimonio)}</b></div>`;
   body.innerHTML = ui2Chips([['maputo', 'Moçambique'], ['bairro', 'O meu bairro'], ['amigos', 'Amigos']], ricosFiltro, 'rf')
-    + (pod.length ? `<div class="ui2-podio">${ordem.map(i => { const p = pod[i]; return `<div class="ui2-pod p${i + 1}${p.id === uid ? ' eu' : ''}">${i === 0 ? '<span class="cor">👑</span>' : ''}${av(p, i)}<b>${esc(p.nome)}</b><small>${ui2CurtoMt(p.patrimonio)}</small><span class="degrau">${i + 1}</span></div>`; }).join('')}</div>` : `<div class="empty">${esc(tr('Ninguém aqui ainda.'))}</div>`)
+    + (pod.length ? `<div class="ui2-podio">${ordem.map(i => { const p = pod[i]; return `<div class="ui2-pod p${i + 1}${p.id === uid ? ' eu' : ''}">${i === 0 ? `<span class="cor">${icone('coroa', 22)}</span>` : ''}${av(p, i)}<b>${esc(p.nome)}</b><small>${ui2CurtoMt(p.patrimonio)}</small><span class="degrau">${i + 1}</span></div>`; }).join('')}</div>` : `<div class="empty">${esc(tr('Ninguém aqui ainda.'))}</div>`)
     + (lista.length > 3 ? `<div class="ui2-caixa">${lista.slice(3).map((p, i) => p.id === uid ? '' : linha(p, i + 3)).join('')}</div>` : '')
     + (eu >= 0 ? `<div class="ui2-eu"><b class="ui2-pos">${eu + 1}</b><span class="t"><b>${esc(tr('Tu'))} · ${esc(J.nome)}</b><small>${eu === 0 ? esc(tr('És o/a mais rico/a daqui!')) : esc(tr('Faltam {0} para o {1}.º lugar').replace('{0}', ui2CurtoMt(Math.max(1, lista[eu - 1].patrimonio - lista[eu].patrimonio))).replace('{1}', eu))}</small></span><b class="ui2-val">${ui2CurtoMt(lista[eu].patrimonio)}</b></div>`
       : `<div class="ui2-eu"><span class="t"><b>${esc(tr('Tu'))} · ${esc(J.nome)}</b><small>${esc(tr('Ainda fora da lista dos 30 mais ricos. Trabalha, poupa e compra casas!'))}</small></span></div>`)

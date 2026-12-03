@@ -2512,7 +2512,7 @@ async function abrirLugar(o) {
     if (a.t === 'moda') h += `<div class="sec"><h4>💃 ${tr('Desafio de estilo')}</h4><span>${tr('até 5 por dia')}</span></div><div class="list"><div class="row"><span class="e">👗</span><div class="t"><b>${tr('Vestir uma cliente')}</b><small>${tr('Ela diz o tema; tu escolhes roupa, cores, penteado e acessórios. Até 86 MT.')}</small></div><button class="btn sm" data-moda>${tr('Jogar')}</button></div></div>`;
     if (a.t === 'barco') h += barcoHTML();
     if (a.t === 'moda_loja') h +=   /* 9 nov: lojas de roupa no jogo a sério */ `<div class="sec"><h4>👗 ${esc(tr('Loja de moda'))}</h4><span>${esc(tr('coleção da semana'))}</span></div><div class="list"><div class="row"><span class="e">🛍️</span><div class="t"><b>${esc(tr('Ver a coleção e experimentar'))}</b><small>${esc(tr('Peças em MT e edições limitadas em Ouro.'))}</small></div><button class="btn sm" data-loja-moda>${esc(tr('Entrar'))}</button></div>
-      <div class="row"><span class="e">👗</span><div class="t"><b>${esc(tr('O meu guarda-roupa'))}</b><small>${esc(tr('Experimenta e veste o que já compraste.'))}</small></div><button class="btn sm ghost" data-guarda-roupa>${esc(tr('Abrir'))}</button></div></div>`;
+      <div class="row"><span class="lj-ic">${icone('roupa', 20)}</span><div class="t"><b>${esc(tr('O meu guarda-roupa'))}</b><small>${esc(tr('Experimenta e veste o que já compraste.'))}</small></div><button class="btn sm ghost" data-guarda-roupa>${esc(tr('Abrir'))}</button></div></div>`;
     if (a.t === 'cemiterio') h += `<div class="sec"><h4>🪦 ${esc(tr('Campas'))}</h4><span>💐 ${fmtMt(140)}</span></div><div class="list" id="campas"><div class="empty">…</div></div>
       <div class="sec"><h4>👻 ${esc(tr('Histórias de fantasmas'))}</h4><span>${esc(tr('só à noite'))}</span></div><div class="list"><div class="row"><span class="e">👻</span><div class="t"><b>${esc(tr('Ouvir histórias à volta da fogueira'))}</b><small>${esc(tr('Das 20h às 5h. Diversão garantida… e às vezes um susto.'))}</small></div><button class="btn sm" data-fantasmas>${esc(tr('Ouvir'))}</button></div></div>`;
     if (a.t === 'jetski' && typeof jetskiHTML === 'function') h += jetskiHTML();
@@ -3301,14 +3301,15 @@ async function abrirTelemovel(sub, extra) {
   if (telSub === 'eu') {
     const e = J.emprego ? emprego(J.emprego) : null, c = J.casa ? casaDe(J.casa) : null;
     body.innerHTML = `${J.cfb_em ? `<button class="row ${J.cfb_recurso_em ? '' : 'mine'}" id="bCfb" style="text-align:left;margin-bottom:12px;width:100%" ${J.cfb_recurso_em ? 'disabled' : ''}><span class="e">🏛️</span><div class="t"><b>${esc(tr(J.cfb_recurso_em ? 'Recurso enviado à CFB' : 'Recorrer à CFB'))}</b><small>${esc(tr(J.cfb_recurso_em ? 'A CFB vai responder aqui no jogo.' : 'Achas que a CFB se enganou? Explica porquê.'))}</small></div><span class="price">${J.cfb_recurso_em ? '✓' : '›'}</span></button>` : ''}<div id="meusRoubos"></div><div style="display:flex;gap:14px;align-items:center"><canvas id="pvEu" width="160" height="200" style="width:80px;height:100px;border-radius:12px;background:var(--card)"></canvas>
-      <div><h3>${esc(J.nome)}</h3><p class="m" style="margin:0">${e ? esc(e.nome) : 'Desempregado'}</p><p class="m" style="margin:2px 0 0">${c ? (J.propriedade ? (J.renda_paga_ate ? `🏠 ${esc(c.nome)} · arrendada a um jogador` : `🔑 ${esc(c.nome)} · casa própria`) : `🏠 ${esc(c.nome)} · ${fmtMt(c.renda)}/dia`) : donoLar() ? `🏠 Casa de ${esc(casal.nome)} (partilhada)` : '🛋️ Sem casa'}</p></div></div>
+      <div><h3>${esc(J.nome)}</h3><p class="m" style="margin:0">${e ? esc(e.nome) : 'Desempregado'}</p><p class="m" style="margin:2px 0 0">${c ? (J.propriedade ? (J.renda_paga_ate ? `${icone('casa', 14)} ${esc(c.nome)} · arrendada a um jogador` : `${icone('chave', 14)} ${esc(c.nome)} · casa própria`) : `${icone('casa', 14)} ${esc(c.nome)} · ${fmtMt(c.renda)}/dia`) : donoLar() ? `${icone('casa', 14)} Casa de ${esc(casal.nome)} (partilhada)` : `${icone('sofa', 14)} Sem casa`}</p></div></div>
       ${blocoCasal()}
       ${chipsVida()}
-      ${blocoCarreira()}
       ${blocoCorpo()}
+      ${blocoCarreira()}
       ${blocoPosses()}
       <div id="coroasTycoon"></div><div id="meuRegisto"></div>
-      <div class="chips"><span class="chip">🎓 Estudo ${J.estudo}/12</span><span class="chip">⭐ Reputação ${J.reputacao}</span>${(J.itens || []).map(i => { const it = D.itens.find(x => x.id === i); return it ? `<span class="chip">${it.emoji} ${esc(it.nome)}</span>` : ''; }).join('')}</div>
+      <div class="chips pf-perc"><span class="chip">${icone('capelo', 14)} Estudo ${J.estudo}/12</span><span class="chip">${icone('estrela', 14)} Reputação ${J.reputacao}</span></div>
+      ${(J.itens || []).length ? `<div class="ui2-rot pf-bens-t">${esc(tr('Os teus bens'))}</div><div class="chips pf-bens">${(J.itens || []).map(i => { const it = D.itens.find(x => x.id === i); return it ? `<span class="chip">${itemIc(it)} ${esc(it.nome)}</span>` : ''; }).join('')}</div>` : ''}
       <div class="list" style="margin-top:14px">
         ${e && !e.bairro && (cena?.tipo === 'casa' || cena?.tipo === 'interior') ? `<div class="row">${arteListaHTML('emprego', e.id, e.emoji)}<div class="t"><b>${esc(tr(e.nome))}</b><small>${esc(tr('Sai à rua (em qualquer bairro) para fazer um turno.'))}</small></div></div>` : ''}
         ${e && !e.bairro && !(cena?.tipo === 'casa' || cena?.tipo === 'interior') ? `<div class="row mine">${arteListaHTML('emprego', e.id, e.emoji)}<div class="t"><b>Trabalhar aqui mesmo</b><small>${esc(e.nome)} · ${e.id === 'zungueira' ? 'lucro variável' : '+' + fmtMt(e.salario)}</small></div><button class="btn sm red" data-a="trabalhar">Trabalhar</button></div>` : ''}
@@ -3323,8 +3324,8 @@ async function abrirTelemovel(sub, extra) {
         const feito = J.pais_dia === hojeMaputo();   // 0ch: 1× por dia; quanto mandam depende do berço (servidor: pedir_dinheiro_pais)
         return `<div class="row"><span class="e">💸</span><div class="t"><b>${esc(tr('Pedir dinheiro aos pais'))}</b><small>${esc(tr(feito ? 'Já pediste hoje. Amanhã podes pedir outra vez.' : 'Uma vez por dia. Quanto mandam depende da família onde nasceste.'))}</small></div><button class="btn sm ${feito ? 'ghost' : ''}" id="bPais" ${feito ? 'disabled' : ''}>${esc(tr('Pedir'))}</button></div>`;
       })()}
-        <button class="row" id="bConvidar" style="text-align:left"><span class="e">🔗</span><div class="t"><b>${esc(tr('Convidar amigos'))}</b><small>${esc(tr('O teu link pessoal e quantos entraram por ele'))}</small></div></button>
-        <button class="row" id="mudarVisual" style="text-align:left"><span class="e">💅</span><div class="t"><b>Mudar o visual</b><small>Cabelo, roupa, cores</small></div></button>
+        <button class="row" id="bConvidar" style="text-align:left"><span class="lj-ic">${icone('link', 20)}</span><div class="t"><b>${esc(tr('Convidar amigos'))}</b><small>${esc(tr('O teu link pessoal e quantos entraram por ele'))}</small></div></button>
+        <button class="row" id="mudarVisual" style="text-align:left"><span class="lj-ic">${icone('arte', 20)}</span><div class="t"><b>Mudar o visual</b><small>Cabelo, roupa, cores</small></div></button>
         <button class="row" id="bGuardaRoupa" style="text-align:left"><span class="e">👗</span><div class="t"><b>${esc(tr('O meu guarda-roupa'))}</b><small>${esc(tr('As peças das coleções que compraste'))}</small></div></button>
       </div>`;
     if (typeof ui2Perfil === 'function') ui2Perfil(body);   // 8 nov: redesenho (teste)
@@ -3491,13 +3492,20 @@ function hud() {
 }
 
 /* ---------- teclado e rato (computador) ---------- */
+// ícone de linha de um bem (por nome ou categoria)
+function itemIc(it) {
+  const n = (it.nome || '') + ' ' + (it.id || '');
+  const nome = /laptop|computador/i.test(n) ? 'laptop' : /ventoinha/i.test(n) ? 'ventoinha' : /r[aá]dio/i.test(n) ? 'radio' : /televis|\btv\b/i.test(n) ? 'tv' : /mochila/i.test(n) ? 'caixa' : /telem|telefone|phone/i.test(n) ? 'telefone' : null;
+  const cat = { veiculo: 'carro', telemovel: 'telefone', moda: 'roupa', aviao: 'aviao', outros: 'caixa' }[it.categoria] || 'caixa';
+  return icone(nome || cat, 14);
+}
 async function abrirConvites() {
   const { data, error } = await sb.rpc('meus_convites'); if (error || !data) return toast(tr('Não deu para abrir agora. Tenta outra vez.'), 'mau');
   const link = `${location.origin}/?c=${data.codigo}`, txt = tr('Vem viver a vida em Maputo comigo no Vida em Moz!');
-  const el = sheet(`<h3>🔗 ${esc(tr('Convidar amigos'))}</h3><p class="m">${esc(tr('Partilha o teu link. Quem criar conta por ele fica contado aqui.'))}</p>
+  const el = sheet(`<h3>${icone('link', 20)} ${esc(tr('Convidar amigos'))}</h3><p class="m">${esc(tr('Partilha o teu link. Quem criar conta por ele fica contado aqui.'))}</p>
     <input class="inp" id="cLink" readonly value="${esc(link)}" data-sem-traducao>
-    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn full" id="cPartilhar">📤 ${esc(tr('Partilhar'))}</button><button class="btn full ghost" id="cCopiar">📋 ${esc(tr('Copiar'))}</button></div>
-    <div class="chips" style="margin-top:12px"><span class="chip">👥 ${esc(tr('Entraram pelo teu link: {0}').replace('{0}', data.total))}</span><span class="chip">📅 ${esc(tr('Esta semana: {0}').replace('{0}', data.semana))}</span></div>`);
+    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn full" id="cPartilhar">${icone('partilhar', 18)} ${esc(tr('Partilhar'))}</button><button class="btn full ghost" id="cCopiar">${icone('copiar', 18)} ${esc(tr('Copiar'))}</button></div>
+    <div class="chips" style="margin-top:12px"><span class="chip">${icone('pessoas', 14)} ${esc(tr('Entraram pelo teu link: {0}').replace('{0}', data.total))}</span><span class="chip">${icone('relogio', 14)} ${esc(tr('Esta semana: {0}').replace('{0}', data.semana))}</span></div>`);
   el.querySelector('#cCopiar').onclick = async () => { try { await navigator.clipboard.writeText(link); toast(tr('Link copiado!'), 'bom'); } catch { el.querySelector('#cLink').select(); } };
   el.querySelector('#cPartilhar').onclick = async () => { if (navigator.share) { try { await navigator.share({ title: 'Vida em Moz', text: txt, url: link }); } catch { } } else el.querySelector('#cCopiar').click(); };
 }

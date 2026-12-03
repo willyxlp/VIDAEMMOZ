@@ -1292,7 +1292,7 @@ function cartaoBebe(f, n, itens, pares) {
 function abrirRelacao(par) {
   const r = par.r, at = passoEscada(r), [re, rt] = estadoRomance(r) || ['', ''];
   const el = sheet(`<h3>${re} ${esc(par.nome)}</h3><p class="m" style="margin-top:0">${rt}</p>
-    <div class="list">${ESCADA.map(([k, t], i) => `<div class="row" style="${i > at ? 'opacity:.5' : ''}"><span class="e">${i < at ? '✅' : i === at ? (r.fase === 'pausa' ? '⏸️' : '💛') : '·'}</span><div class="t"><b>${tr(t)}</b>${i === at && r.fase === 'pausa' ? `<small>${tr(r.romance === 'casados' ? 'Separados (ainda casados)' : 'Em pausa')}</small>` : ''}</div></div>`).join('')}</div>
+    <div class="list rel-degraus">${ESCADA.map(([k, t], i) => `<div class="row ${i < at ? 'feito' : i === at ? 'atual' : 'falta'}"><span class="lj-ic">${icone(i < at ? 'ok' : i === at ? (r.fase === 'pausa' ? 'pausar' : 'amor') : 'cadeado', 20)}</span><div class="t"><b>${tr(t)}</b>${i === at && r.fase === 'pausa' ? `<small>${tr(r.romance === 'casados' ? 'Separados (ainda casados)' : 'Em pausa')}</small>` : ''}</div></div>`).join('')}</div>
     <div class="grelha" style="margin-top:12px">
       ${r.romance === 'namoro' && !r.fase ? `<button data-r="noivado" class="romance"><span class="e">💍</span><span>${tr('Pedir em noivado · anel 3.200 MT')}</span></button>` : ''}
       ${r.romance === 'namoro' && r.fase !== 'pausa' ? `<button data-r="casamento" class="romance"><span class="e">💍</span><span>${tr('Pedir em casamento')}</span></button>` : ''}
@@ -1357,11 +1357,11 @@ async function renderFamilia(body) {
   const amas = pequenos.filter(f => bebes[f.id]?.ama_ate && new Date(bebes[f.id].ama_ate) > new Date()).length * 4000 * 7;
   const lar = meuLar(), casa = lar?.casa ? casaDe(lar.casa) : null;
   body.innerHTML = `
-    ${pares.length ? pares.map(p => { const [e, t] = estadoRomance(p.r); return `<button class="row mine" data-par="${p.id}" style="text-align:left;width:100%;margin-bottom:8px"><span class="e">${e}</span><div class="t"><b data-sem-traducao>${esc(p.nome)}</b><small>${t}</small></div><span style="color:var(--dim)">›</span></button>`; }).join('')
+    ${pares.length ? pares.map(p => { const [e, t] = estadoRomance(p.r); return `<button class="row mine" data-par="${p.id}" style="text-align:left;width:100%;margin-bottom:8px"><span class="e">${e}</span><div class="t"><b data-sem-traducao>${esc(p.nome)}</b><small><span class="ou-tag fam-st">${t}</span></small></div><span style="color:var(--dim)">›</span></button>`; }).join('')
       : `<div class="row"><span class="e">🙂</span><div class="t"><b>${tr('Solteiro/a')}</b><small>${tr('Toca em alguém no jogo → Convidar para sair.')}</small></div></div>`}
     ${aCaminho.map(f => cartaoGravidez(f, itens)).join('')}
     <div class="sub2">👨‍👩‍👧 Os teus pais</div>
-    <div class="rel" style="margin-bottom:8px">
+    <div class="rel fam-pais" style="margin-bottom:8px">
       <div class="row"><span class="e">${J.classe === 'rica' ? '💎' : J.classe === 'media' ? '🏘️' : '🏚️'}</span>
         <div class="t"><b data-sem-traducao>${esc(J.pais_nome || gerarPaisNome(uid))}</b>
           <small>${J.classe === 'rica' ? 'Família da elite de Maputo · Sommerschield' : J.classe === 'media' ? 'Família da classe média · Maputo' : `Família do bairro · ${esc((D.bairros || []).find(b => b.id === J.bairro)?.nome || 'Maputo')}`}</small>
@@ -1373,14 +1373,14 @@ async function renderFamilia(body) {
     ${pequenos.map(f => cartaoBebe(f, bebes[f.id], itens, pares)).join('')}
     ${outros.map(f => `<div data-id="${f.id}">${cartaoFilho(f, true)}</div>`).join('')}
     ${!meus.length ? `<div class="empty">${tr('Ainda não tens filhos.')}</div>` : ''}
-    <div class="grelha">
+    <div class="grelha fam-acoes">
       ${casal ? `<button id="bBebe" class="romance"><span class="e">👶</span><span>${tr('Ter um bebé com')} ${esc(casal.nome)}</span></button>` : ''}
-      <button id="bAdotar"><span class="e">🧸</span><span>${tr('Adotar')} · 2.100 MT</span></button>
+      <button id="bAdotar"${J.adocao_ate && new Date(J.adocao_ate) > new Date() ? ' data-espera="1"' : ''}><span class="e">🧸</span><span>${J.adocao_ate && new Date(J.adocao_ate) > new Date() ? `${tr('Adotar')}<small style="display:block;font-weight:600;color:var(--dim);font-size:11px">${tr('a partir de')} ${new Date(J.adocao_ate).toLocaleDateString('pt-PT')}</small>` : `${tr('Adotar')} · 2.100 MT`}</span></button>
       <button id="bArvore"><span class="e">🌳</span><span>${tr('Árvore da família')}</span></button>
     </div>
-    <div class="grelha" style="margin-top:8px">
-      <div class="row"><div class="t"><small>🏠 ${tr('Casa')}</small><b>${casa ? esc(casa.nome) : tr('Sem casa')}</b></div></div>
-      ${casal ? `<div class="row"><div class="t"><small>🏦 ${tr('Conta do casal')}</small><b>${fmtMt(casal.cofre || 0)}</b></div></div>` : ''}
+    <div class="grelha fam-info" style="margin-top:8px">
+      <div class="row"><div class="t"><small>${icone('casa', 13)} ${tr('Casa')}</small><b>${casa ? esc(casa.nome) : tr('Sem casa')}</b></div></div>
+      ${casal ? `<div class="row"><div class="t"><small>${icone('banco', 13)} ${tr('Conta do casal')}</small><b>${fmtMt(casal.cofre || 0)}</b></div></div>` : ''}
     </div>
     ${propinas || amas ? `<div class="row" style="margin-top:8px"><div class="t"><small>${tr('Custos da família esta semana')}</small><b>${[amas ? `${tr('Ama/creche')} ${fmtMt(amas)}` : '', propinas ? `${tr('Colégio')} ${fmtMt(propinas)}` : ''].filter(Boolean).join(' · ')}</b></div></div>` : ''}
     <div class="sub2">📜 Testamento</div>
@@ -1424,7 +1424,7 @@ async function renderFamilia(body) {
   body.querySelectorAll('[data-prep]').forEach(b => b.onclick = () => abrirPrepararBebe(meus.find(f => f.id === +b.dataset.prep)));
   body.querySelectorAll('[data-par]').forEach(b => b.onclick = () => abrirRelacao(pares.find(p => p.id === b.dataset.par)));
   body.querySelector('#bArvore').onclick = () => abrirArvore(meus, pares);
-  body.querySelector('#bAdotar').onclick = () => pedirNome('Adotar uma criança 🧸', 'Vem uma criança de 0 a 10 anos de um lar em Maputo. Precisas de casa. Se fores casado/a, é filho/a dos dois.', 'Adotar (2.100 MT)',
+  body.querySelector('#bAdotar').onclick = () => J.adocao_ate && new Date(J.adocao_ate) > new Date() ? toast(tr('Só podes voltar a adotar a partir de {0}.').replace('{0}', new Date(J.adocao_ate).toLocaleDateString('pt-PT')), 'info') : pedirNome('Adotar uma criança 🧸', 'Vem uma criança de 0 a 10 anos de um lar em Maputo. Precisas de casa. Se fores casado/a, é filho/a dos dois.', 'Adotar (2.100 MT)',
     async nome => { if (await acao('adotar', { p_nome: nome })) volta(); });
   body.querySelector('#bBebe')?.addEventListener('click', () => pedirNome(`Ter um bebé com ${esc(casal.nome)}? 👶`, `${esc(casal.nome)} tem de aceitar. O bebé nasce 5 dias depois.`, 'Enviar pedido',
     async nome => { if (await acao('pedir', { p_alvo: casal.id, p_tipo: 'filho', p_grau: nome })) volta(); }));

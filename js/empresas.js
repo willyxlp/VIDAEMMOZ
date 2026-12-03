@@ -7,11 +7,11 @@ const PERICIAS = { conduzir: '🚐 Conduzir', fisico: '💪 Trabalho físico', v
 // a lista do que falta para a próxima promoção (as mesmas contas do servidor: pedir_promocao)
 function listaPromocao(n, d, precisa, minimo) {
   const t = Math.min(J.turnos, precisa), okT = J.turnos >= precisa, okD = d >= minimo, chance = Math.round(Math.min(100, Math.max(0, 60 + (d - minimo))));
-  const linha = (ok, e, tit, det) => `<div class="row ${ok ? 'mine' : ''}"><span class="e">${ok ? '✅' : e}</span><div class="t"><b>${tit}</b><small>${det}</small></div></div>`;
-  return `<div class="list promo" style="margin-top:10px">
-    ${linha(okT, '⏳', `Turnos: ${t}/${precisa}`, okT ? 'Feito.' : `Faltam ${precisa - J.turnos} turno(s) neste cargo.`)}
-    ${linha(okD, '📊', `Desempenho: ${d}/${minimo}`, okD ? 'Chega para pedir.' : 'Trabalha bem-disposto/a (humor 60+), em forma (60+) e sem stress (abaixo de 80).')}
-    ${linha(false, '📈', `Próximo cargo: ${CARGOS[n]}`, `+25% de salário. ${okT && okD ? `Hipótese de o chefe dizer sim: ${chance}%.` : 'Quando os dois estiverem feitos, pede a promoção.'}`)}
+  const barra = (ic, nome, v, max, ok, det) => `<div class="pf-prog"><div class="lbl"><span class="gv-n">${icone(ic, 16)} ${nome}</span><b style="color:${ok ? 'var(--green)' : 'inherit'}">${v}/${max}</b></div><i class="gv-bar"><u style="width:${Math.max(3, Math.min(100, v / max * 100))}%;background:${ok ? 'var(--green)' : '#2dd4bf'}"></u></i><small class="m">${det}</small></div>`;
+  return `<div class="promo pf-promo">
+    ${barra('relogio', 'Turnos neste cargo', t, precisa, okT, okT ? 'Feito.' : `Faltam ${precisa - J.turnos} turno(s).`)}
+    ${barra('grafico', 'Desempenho', Math.round(d), minimo, okD, okD ? 'Chega para pedir.' : 'Trabalha bem-disposto/a (humor 60+), em forma (60+) e sem stress (abaixo de 80).')}
+    <div class="pf-prox"><span class="lj-ic">${icone('grafico', 18)}</span><span class="t"><b>Próximo cargo: ${CARGOS[n]}</b><small>+25% de salário. ${okT && okD ? `Hipótese de o chefe dizer sim: ${chance}%.` : 'Quando os dois estiverem feitos, pede a promoção.'}</small></span></div>
   </div>`;
 }
 // 0g-D (27 out): os negócios rendem menos (pagam-se em ~3 semanas, não numa); req = [estudo, reputação] para trabalhar lá
@@ -40,15 +40,13 @@ function blocoCarreira() {
   if (J.emprego && emprego(J.emprego)) {
     const e = emprego(J.emprego), n = J.cargo_nivel, precisa = 4 * n, minimo = 55 + 5 * n, d = Math.round(J.desempenho);
     const idade = idadeDe(J);
-    return `<div class="rel"><div class="lbl"><span>💼 ${esc(e.nome)} · ${CARGOS[n - 1]}</span><span style="color:var(--dim);font-weight:600">+${25 * (n - 1)}% salário</span></div>
-      <div class="lbl" style="margin-top:8px;font-weight:600"><span>📊 Desempenho</span><span>${d}</span></div>
-      <div class="meter"><u style="left:0;width:${d}%;background:${d < 25 ? 'var(--red)' : d < minimo ? 'var(--gold)' : 'var(--green)'}"></u></div>
-      <div class="lbl" style="margin-top:8px;font-weight:600"><span>🔁 ${esc(tr('Turnos feitos'))}</span><span>${(J.turnos_total ?? J.turnos ?? 0).toLocaleString('pt-PT')}</span></div>   <!-- 8 nov: FILA 0ey -->
+    return `<div class="rel"><div class="lbl"><span class="gv-n">${icone('vagas', 18)} ${esc(e.nome)} · ${CARGOS[n - 1]}</span><span class="ou-tag" style="color:var(--green)">+${25 * (n - 1)}% salário</span></div>
+      <small class="m" style="display:block;margin-top:2px">${esc(tr('Turnos feitos'))}: ${(J.turnos_total ?? J.turnos ?? 0).toLocaleString('pt-PT')}</small>
       ${n < 5 ? listaPromocao(n, d, precisa, minimo) : ''}
       ${e.pericia && PERICIAS[e.pericia] ? `<small style="display:block;color:var(--muted);font-size:12px;margin-top:8px">${tr('Perícia')}: <b>${tr(PERICIAS[e.pericia])}</b> — ${tr('se mudares para outro emprego desta área, ficas com o teu nível.')}</small>` : ''}
       <small style="display:block;color:var(--muted);font-size:12px;margin-top:6px">${n >= 5 ? 'És chefe! Mais acima, só com a tua própria empresa.' : ''} ${d < 25 ? '⚠️ Abaixo de 15 és despedido/a!' : 'Bom humor e boa forma ajudam; stress estraga.'}</small>
       <div class="grelha">
-        ${n < 5 ? `<button id="bPromo" ${J.turnos < precisa || d < minimo ? 'disabled' : ''}><span class="e">📈</span><span>Pedir promoção</span></button>` : ''}
+        ${n < 5 ? `<button id="bPromo" class="pf-promo-b" ${J.turnos < precisa || d < minimo ? 'disabled' : ''}>${icone('grafico', 18)}<span>Pedir promoção</span></button>` : ''}
         ${idade >= 60 ? `<button id="bReforma"><span class="e">🏖️</span><span>Pedir a reforma</span></button>` : ''}
       </div></div>`;
   }
