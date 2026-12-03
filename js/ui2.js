@@ -163,7 +163,7 @@ function ui2Retrato(j) {
   const ap = typeof apVisivel === 'function' ? apVisivel(j.aparencia || {}, j.idade ?? idadeDe(j)) : (j.aparencia || {});
   const k = JSON.stringify(ap); if (_ui2Retratos.has(k)) return _ui2Retratos.get(k);
   const W = 120, H = 120, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  try { desenhaPessoa(cv.getContext('2d'), W / 2, H + 45, ap, 0.3, false, 1, false, 2.4); } catch (e) { /* sem desenho */ }
+  try { desenhaPessoa(cv.getContext('2d'), W / 2, H + 8, ap, 0.3, false, 1, false, 2.4); } catch (e) { /* sem desenho */ }
   const u = cv.toDataURL(); _ui2Retratos.set(k, u); return u;
 }
 async function ui2Perfis(ids) {
