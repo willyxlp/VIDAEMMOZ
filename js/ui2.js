@@ -510,7 +510,6 @@ function ui2Saude(body) {
 /* ---------- ⚖️ Justiça: dois números e os crimes contra ti ---------- */
 function ui2Justica(body) {
   const p = Math.round(J.procurado || 0), cad = J.cadastro || 0;
-  ui2Pilula(body, cad ? tr('{0} condenações').replace('{0}', cad) : tr('Cadastro limpo'));
   const cor = p >= 50 ? 'var(--red)' : p > 0 ? 'var(--gold)' : 'var(--green)';
   const velho = c => Date.now() - new Date(c.criado_em) > 3 * 864e5;
   const novos = crimesContra.filter(c => !velho(c) || c.queixa), velhos = crimesContra.filter(c => velho(c) && !c.queixa);
@@ -519,12 +518,12 @@ function ui2Justica(body) {
       ${c.queixa ? `<span class="dest-preco" style="color:var(--green)">${esc(tr('Queixa feita'))}</span>` : velho(c) ? `<small class="m">${esc(tr('Arquivado'))}</small>` : `<button class="btn sm" data-queixa="${c.id}">${esc(tr('Fazer queixa'))}</button>`}</div>`; };
   body.innerHTML = (J.detencao ? blocoDetencao() : preso() ? `<div class="ui2-estado mau"><span class="ui2-ic" style="--c:#ff8fa0">⛓️</span><div><b>${esc(tr('Na Cadeia da Machava'))}</b><small>${esc(tr('Faltam {0}. Na oficina sai-se mais cedo; a fiança é {1}.').replace('{0}', tempoFalta(J.preso_ate)).replace('{1}', fmtMt(Math.ceil((new Date(J.preso_ate) - Date.now()) / 3600e3) * 1100)))}</small></div></div>` : '')
     + `<div class="ui2-grid">
-      <div class="ui2-stat"><span><span>🚨 ${esc(tr('Procurado/a'))}</span><b style="color:${cor}">${p}</b></span><i><u style="width:${p}%;background:${cor}"></u></i><small class="m">${esc(tr(p >= 50 ? 'Há um mandado contra ti' : p > 0 ? 'A polícia anda de olho em ti' : 'Ninguém te procura'))}</small></div>
-      <div class="ui2-stat"><span><span>📁 ${esc(tr('Cadastro'))}</span><b style="color:${cad ? 'var(--red)' : 'var(--green)'}">${cad}</b></span><i></i><small class="m">${esc(tr(cad ? 'Condenações no registo' : 'Nenhuma condenação'))}</small></div></div>
+      <div class="ui2-stat"><span><span class="gv-n">${icone('admin', 16)} ${esc(tr('Procurado/a'))}</span><b style="color:${cor}">${p}</b></span><i><u style="width:${p}%;background:${cor}"></u></i><small class="m">${esc(tr(p >= 50 ? 'Há um mandado contra ti' : p > 0 ? 'A polícia anda de olho em ti' : 'Ninguém te procura'))}</small></div>
+      <div class="ui2-stat"><span><span class="gv-n">${icone('documento', 16)} ${esc(tr('Cadastro'))}</span><b style="color:${cad ? 'var(--red)' : 'var(--green)'}">${cad}</b></span><i></i><small class="m">${esc(tr(cad ? 'Condenações no registo' : 'Nenhuma condenação'))}</small></div></div>
     <div class="ui2-rot">${esc(tr('Crimes contra ti'))}</div>
     ${novos.length ? novos.map(c => linha(c, true)).join('') : velhos.length ? '' : `<div class="empty">${esc(tr('Nada. Que continue assim! 🙏'))}</div>`}
     ${velhos.length ? `<div class="ui2-caixa">${velhos.map(c => linha(c)).join('')}</div>` : ''}
-    <div class="ui2-eu" style="margin-top:12px"><span class="ui2-pos">🛡️</span><span class="t"><small>${esc(tr('Guarda o dinheiro no banco: quem te assalta só leva o que trazes. E nunca pagues «taxas» pedidas por SMS.'))}</small></span></div>
+    <div class="ui2-nota gv-dica"><span class="lj-ic">${icone('banco', 20)}</span><span class="t"><small>${esc(tr('Guarda o dinheiro no banco: quem te assalta só leva o que trazes. E nunca pagues «taxas» pedidas por SMS.'))}</small></span></div>
     <p class="m">${esc(tr(p >= 50 ? 'Há um mandado contra ti: a polícia pode bater-te à porta a qualquer momento. Podes entregar-te na esquadra.' : 'O «calor» da polícia baixa com o tempo. Se fores apanhado/a: gasosa, advogado ou defensor oficioso. Na cadeia, a oficina encurta a pena.'))}</p>
     <p class="m">${esc(tr('Tens 3 dias para fazer queixa de um crime; depois é arquivado.'))}</p>`;
   body.querySelectorAll('[data-decidir]').forEach(b => b.onclick = async () => { b.disabled = true; const r = await acao('decidir_detencao', { p_escolha: b.dataset.decidir }); b.disabled = false; if (r) abrirTelemovel('justica'); });
@@ -535,45 +534,60 @@ function ui2Justica(body) {
 /* ---------- 🏛️ Governo: hoje onde moras, as eleições e duas portas ---------- */
 let govSec = null;
 function ui2Governo(body, m, e, hp) {
+  const aba = typeof telSub !== 'undefined' && telSub === 'eleicoes' ? 'eleicoes' : 'local';
   if (!body.dataset.ui2Gov) { body.dataset.ui2Gov = '1'; govSec = window._provFoco ? 'prov' : null; }
+  if (aba === 'eleicoes') govSec = null;
   const tmp = document.createElement('div'); tmp.innerHTML = hp; const nProv = tmp.children.length;
-  const filhos = [...body.children];
-  ui2Pilula(body, m.nome);
+  const filhos = [...body.children], resto = filhos.slice(nProv);
+  const iEl = resto.findIndex(el => el.id === 'elSec'), iOut = resto.findIndex(el => el.id === 'outrosMun');
+  const podeVotar = !!body.querySelector('[data-votar]');
+  const temProv = !!PROV?.provincias?.length;
+  const voltar = (txt, titulo) => { const c = document.createElement('div'); c.className = 'lj-fixo'; c.innerHTML = ui2Voltar4(txt, titulo); return c; };
+  // eleições: só o que é de votar
+  if (aba === 'eleicoes') {
+    filhos.forEach((el, i) => el.hidden = i < nProv || !(iEl >= 0 && i - nProv >= iEl && (iOut < 0 || i - nProv < iOut)));
+    if (iEl < 0) {
+      const v = document.createElement('div'); v.className = 'empty lj-vazio';
+      v.innerHTML = `<span class="lj-ic grande">${icone('governo', 30)}</span><b>${esc(tr('Sem eleições abertas'))}</b><small>${esc(tr('Há eleições de 2 em 2 semanas. Volta cá em breve.'))}</small>`;
+      body.prepend(v);
+    }
+    const inf = document.createElement('p'); inf.className = 'm';
+    inf.textContent = tr('Há eleições de 2 em 2 semanas. Para administrador/a votas no município onde moras. Quem ganha recebe salário, escolhe medidas e investe nos serviços: luz, água, estradas, segurança. Política 100% fictícia.');
+    body.appendChild(inf); ui2Como(body, 'Como funcionam as eleições');
+    return;
+  }
+  // um município (ou províncias, se existirem) em ecrã próprio, com a barra de voltar sempre à vista
   if (govSec) {
-    filhos.forEach((el, i) => el.hidden = govSec === 'prov' ? i >= nProv : i < nProv);
-    const c = document.createElement('div'); c.innerHTML = ui2Voltar4('Governo', govSec === 'prov' ? 'Governos provinciais' : 'O teu município');
-    body.prepend(c.firstElementChild); body.querySelector('[data-ui2v]').onclick = () => { govSec = null; renderGoverno(body); };
+    if (govSec === 'prov' && !temProv) govSec = null;
+  }
+  if (govSec) {
+    filhos.forEach((el, i) => el.hidden = govSec === 'prov' ? i >= nProv : (i < nProv || i - nProv === 0 || (iEl >= 0 && i - nProv >= iEl && (iOut < 0 || i - nProv < iOut))));
+    const c = voltar('Governo', govSec === 'prov' ? 'Governos provinciais' : 'O teu município');
+    body.prepend(c); c.querySelector('[data-ui2v]').onclick = () => { govSec = null; renderGoverno(body); };
     return;
   }
   filhos.forEach(el => el.hidden = true);
-  const pe = (PROV?.eleicoes || []).find(x => x.provincia === PROV.vivo || x.provincia === PROV.nasci);
   const subiu = combustivel.hoje - combustivel.ontem, semAgua = m.sem_agua && J.agua_dia !== hoje();
-  const tile = (ic, t, s, mau, extra = '') => `<div class="ui2-tile${mau ? ' mau' : ''}"><span>${ic}</span><b>${esc(tr(t))}</b><small>${s}</small>${extra}</div>`;
-  const caras = l => `<span class="ui2-caras">${l.slice(0, 3).map(k => `<span>${k.aparencia ? `<img src="${ui2Retrato(k)}" alt="">` : esc((k.nome || '?').slice(0, 2).toUpperCase())}</span>`).join('')}${l.length > 3 ? `<span>+${l.length - 3}</span>` : ''}</span>`;
-  let el = '';
-  if (pe) { const pr = PROV.provincias.find(x => x.id === pe.provincia), n = (pe.candidatos || []).length + 1;
-    el = `<button class="ui2-eleicao" data-gs="prov"><span class="ui2-foto"><img src="img/bairros/${esc(pe.provincia === 'luanda' ? 'mutamba' : (UI2_REG_FOTO[pe.provincia] || 'mutamba'))}.webp" alt=""><i class="ui2-tag">${esc(tr('Eleições'))}</i></span>
-      <span class="t"><b>${esc(tr('Governador/a de {0}').replace('{0}', pr?.nome || pe.provincia))}</b><span class="ui2-l">${caras(pe.candidatos || [])}<small>${esc(tr('{0} candidatos').replace('{0}', n))} · ${esc(tr('fecha {0}').replace('{0}', fechaTxt(pe.fecha_em)))}</small><b class="ui2-val">${esc(tr(pe.votei ? 'Já votaste' : 'Votar'))} ›</b></span></span></button>`; }
-  else if (e) el = `<button class="ui2-eleicao" data-gs="mun"><span class="ui2-foto"><img src="img/bairros/${esc(m.bairros?.[0] || 'mutamba')}.webp" alt=""><i class="ui2-tag">${esc(tr('Eleições'))}</i></span>
-      <span class="t"><b>${esc(tr('Administrador/a de {0}').replace('{0}', m.nome))}</b><span class="ui2-l"><small>${esc(tr('fecha {0}').replace('{0}', new Date(e.fecha_em).toLocaleDateString(provLoc(), { weekday: 'long', timeZone: 'Africa/Maputo' })))}</small><b class="ui2-val">${esc(tr('Votar'))} ›</b></span></span></button>`;
+  const tile = (ic, t, s, mau, extra = '') => `<div class="ui2-tile${mau ? ' mau' : ''}"><span>${icone(ic, 20)}</span><b>${esc(tr(t))}</b><small>${s}</small>${extra}</div>`;
+  const dias = e ? new Date(e.fecha_em).toLocaleDateString(provLoc(), { weekday: 'long', timeZone: 'Africa/Maputo' }) : '';
+  const faixa = e ? `<button class="ui2-eleicao" data-ir-el><span class="ui2-foto"><img src="img/bairros/${esc(m.bairros?.[0] || 'mutamba')}.webp" alt=""><i class="ui2-tag">${esc(tr('Eleições'))}</i></span>
+      <span class="t"><b>${esc(tr('Administrador/a de {0}').replace('{0}', m.nome))}</b><span class="ui2-l"><small>${esc(tr('fecha {0}').replace('{0}', dias))}</small><b class="ui2-val">${esc(tr(podeVotar ? 'Votar' : 'Ver'))} ›</b></span></span></button>` : '';
   const casa = document.createElement('div'); casa.className = 'ui2-gov';
   casa.innerHTML = `<div class="ui2-rot" style="margin-top:0">${esc(tr('Hoje onde moras'))}</div>
     <div class="ui2-tres3">
-      ${tile(m.sem_luz ? '🕯️' : '💡', m.sem_luz ? 'Sem luz' : 'Há luz', esc(tr(m.sem_luz ? (tem('gerador') ? 'O gerador aguenta' : 'Dorme-se mal') : 'Aproveita')), m.sem_luz)}
-      ${tile(m.sem_agua ? '🚱' : '🚰', m.sem_agua ? 'Sem água' : 'Há água', semAgua ? '' : esc(tr(m.sem_agua ? 'Bidões cheios' : 'Corre a água')), m.sem_agua, semAgua ? `<button class="ui2-mini-b" id="bAgua2">${esc(tr('Bidões'))} ${fmtMt(180)}</button>` : '')}
-      ${tile('⛽', fmtMt(combustivel.hoje) + '/l', esc(subiu > 0 ? tr('Subiu {0}').replace('{0}', subiu) : subiu < 0 ? tr('Desceu {0}').replace('{0}', -subiu) : tr('Igual a ontem')))}
+      ${tile('luz', m.sem_luz ? 'Sem luz' : 'Há luz', esc(tr(m.sem_luz ? (tem('gerador') ? 'O gerador aguenta' : 'Dorme-se mal') : 'Aproveita')), m.sem_luz)}
+      ${tile('agua', m.sem_agua ? 'Sem água' : 'Há água', semAgua ? '' : esc(tr(m.sem_agua ? 'Bidões cheios' : 'Corre a água')), m.sem_agua, semAgua ? `<button class="ui2-mini-b" id="bAgua2">${esc(tr('Bidões'))} ${fmtMt(180)}</button>` : '')}
+      ${tile('carro', fmtMt(combustivel.hoje) + '/l', esc(subiu > 0 ? tr('Subiu {0}').replace('{0}', subiu) : subiu < 0 ? tr('Desceu {0}').replace('{0}', -subiu) : tr('Igual a ontem')))}
     </div>
-    ${el}
+    ${faixa}
     <div class="dest-grelha">
-      ${ui2Card('data-gs="mun"', `img/bairros/${esc(m.bairros?.[0] || 'mutamba')}.webp`, '🏘️', '', tr('O teu município'), tr('Admin.: {0}').replace('{0}', m.admin_nome || '—'), esc(tr('Serviços')) + ' ›')}
-      ${ui2Card('data-gs="prov"', '', '🏛️', '#ffcb00', tr('{0} províncias').replace('{0}', PROV?.provincias?.length || 7), tr('Quem governa e as medidas'), esc(tr('Ver')) + ' ›')}
-    </div>
-    <button class="row ui2-fundar" data-gs="${pe ? 'prov' : 'mun'}"><span class="ui2-ic">✋</span><div class="t"><b>${esc(tr('Candidatar-me'))}</b><small>${esc(tr('A governador/a ou a administrador/a'))}</small></div><span class="dest-preco">›</span></button>
-    <p class="m">${esc(tr('Há eleições de 2 em 2 semanas. Para governador/a votas onde nasceste e onde vives; para administrador/a, no município onde moras. Quem ganha recebe salário, escolhe medidas e investe nos serviços: luz, água, estradas, saúde. Política 100% fictícia.'))}</p>`;
+      ${ui2Card('data-gs="mun"', `img/bairros/${esc(m.bairros?.[0] || 'mutamba')}.webp`, '', '', tr('O teu município'), tr('Admin.: {0}').replace('{0}', m.admin_nome || '—'), esc(tr('Serviços')) + ' ›')}
+      ${temProv ? ui2Card('data-gs="prov"', '', icone('governo', 26), '#ffcb00', tr('{0} províncias').replace('{0}', PROV.provincias.length), tr('Quem governa e as medidas'), esc(tr('Ver')) + ' ›') : ''}
+    </div>`;
   body.prepend(casa);
   casa.querySelectorAll('[data-gs]').forEach(b => b.onclick = () => { govSec = b.dataset.gs; renderGoverno(body); body.scrollTop = 0; });
+  casa.querySelector('[data-ir-el]')?.addEventListener('click', () => abrirTelemovel('eleicoes'));
   casa.querySelector('#bAgua2')?.addEventListener('click', async () => { if (await acao('comprar_agua')) renderGoverno(body); });
-  ui2Como(casa, 'Como funcionam as eleições');
 }
 
 /* ---------- 🎓 Universidade: o teu curso e um botão; depois as universidades ---------- */

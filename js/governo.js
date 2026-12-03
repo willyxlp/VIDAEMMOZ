@@ -35,9 +35,11 @@ function ajustarViagem(m, x, destino) {
   return y;
 }
 
+const SV_IC = { energia: 'luz', agua: 'agua', estradas: 'carro', seguranca: 'admin' };
+const corNivel = v => v < 30 ? 'var(--red)' : v < 60 ? 'var(--gold)' : 'var(--green)';
 function barraServico(k, v) {
-  const [e, n, d] = SERVICOS[k]; v = Math.round(v);
-  return `<div style="margin:8px 0"><div class="lbl"><span>${e} ${n}</span><span>${v}</span></div><div class="meter"><u style="left:0;width:${v}%;background:${v < 30 ? 'var(--red)' : v < 60 ? 'var(--gold)' : 'var(--green)'}"></u></div><small class="m" style="color:var(--dim)">${d}</small></div>`;
+  const [, n, d] = SERVICOS[k]; v = Math.round(v);
+  return `<div class="gv-serv"><div class="lbl"><span class="gv-n">${icone(SV_IC[k], 16)} ${n}</span><b style="color:${corNivel(v)}">${v}</b></div><i class="gv-bar"><u style="width:${v}%;background:${corNivel(v)}"></u></i><small class="m" style="color:var(--dim)">${d}</small></div>`;
 }
 
 /* ---------- 🏛️ app Governo ---------- */
@@ -68,7 +70,7 @@ async function renderGoverno(body) {
     <div class="sub2">Serviços públicos</div>
     <div class="rel" style="margin-top:0">${Object.keys(SERVICOS).map(k => barraServico(k, m[k])).join('')}</div>`;
 
-  if (m.corrupcao != null) { const c = Math.round(m.corrupcao); h += `<div class="sub2">🕵️ Corrupção</div><div class="rel" style="margin-top:0"><div class="lbl"><span>Índice de corrupção</span><span>${c}</span></div><div class="meter"><u style="left:0;width:${c}%;background:${c >= 60 ? 'var(--red)' : c >= 35 ? 'var(--gold)' : 'var(--green)'}"></u></div><small class="m" style="display:block;margin-top:6px">${c >= 60 ? 'Muita gasosa e desvios: os serviços pioram mais depressa e a polícia está mais «aberta».' : c >= 35 ? 'Há alguma gasosa por aí.' : 'Poucos desvios por aqui.'}</small>${m.admin && !souAdmin ? `<button class="btn sm red" id="bDenuncia" style="margin-top:8px">🕵️ Denunciar o administrador</button>` : ''}</div>`; }
+  if (m.corrupcao != null) { const c = Math.round(m.corrupcao); h += `<div class="sub2">🕵️ Corrupção</div><div class="rel" style="margin-top:0"><div class="lbl"><span>Índice de corrupção</span><span>${c}</span></div><i class="gv-bar"><u style="width:${c}%;background:${c >= 60 ? 'var(--red)' : c >= 35 ? 'var(--gold)' : 'var(--green)'}"></u></i><small class="m" style="display:block;margin-top:6px">${c >= 60 ? 'Muita gasosa e desvios: os serviços pioram mais depressa e a polícia está mais «aberta».' : c >= 35 ? 'Há alguma gasosa por aí.' : 'Poucos desvios por aqui.'}</small>${m.admin && !souAdmin ? `<button class="btn sm red" id="bDenuncia" style="margin-top:8px">🕵️ Denunciar o administrador</button>` : ''}</div>`; }
   if (souAdmin) h += `<div class="sub2">🏢 O teu gabinete</div>
     <p class="m">Recebes 1.800 MT/dia. O Estado manda 11.000 MT/dia; a taxa municipal soma. Cada 710 MT investidos = +1 no serviço (que perde uns pontos por dia).</p>
     <div class="list">${Object.keys(SERVICOS).map(k => `<div class="row"><span class="e">${SERVICOS[k][0]}</span><div class="t"><b>Investir em ${SERVICOS[k][1].toLowerCase()}</b><small>Nível ${Math.round(m[k])}</small></div><button class="btn sm" data-gov="investir" data-s="${k}">Investir</button></div>`).join('')}
@@ -93,7 +95,7 @@ async function renderGoverno(body) {
     else h += `<div class="list" style="margin-top:8px"><div class="row"><span class="e">✋</span><div class="t"><b>Candidatar-me a administrador/a</b><small>1.400 MT · reputação 10+ · cadastro limpo · morar no município</small></div><button class="btn sm" id="bCand">Candidatar</button></div></div>`;
   }
 
-  h += `<div class="sub2">Outros municípios</div><div class="list">${municipios.filter(x => x.id !== m.id).map(x => `<div class="row"><span class="e">${x.sem_luz ? '🕯️' : '💡'}${x.sem_agua ? '🚱' : ''}</span><div class="t"><b>${esc(x.nome)}</b><small>${esc(x.admin_nome)} · ${Object.keys(SERVICOS).map(k => `<span class="svc">${icone(icDoEmoji(SERVICOS[k][0]) || 'ponto', 13)}${Math.round(x[k])}</span>`).join(' ')}</small></div></div>`).join('')}</div>`;
+  h += `<div class="sub2" id="outrosMun">${esc(tr('Outros municípios'))}</div><div class="list gv-outros">${municipios.filter(x => x.id !== m.id).map(x => `<div class="row"><span class="lj-ic">${icone('casa', 20)}</span><div class="t"><b>${esc(x.nome)}</b><small>${esc(x.admin_nome || tr('Sem administrador'))}</small><span class="gv-svc">${Object.keys(SERVICOS).map(k => `<span style="color:${corNivel(Math.round(x[k]))}" title="${esc(SERVICOS[k][1])}">${icone(SV_IC[k], 13)} ${Math.round(x[k])}</span>`).join('')}</span></div></div>`).join('')}</div>`;
   body.innerHTML = hp + `<div class="sub2">🏘️ ${esc(tr('O teu município'))}</div>` + h;
 
   const depois = () => renderGoverno(body);
