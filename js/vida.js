@@ -706,7 +706,7 @@ async function iniciarDMs() {
   const aoDm = async ({ new: m }) => {
     if (!m || m.para !== uid || vistosDm.has(m.id) || bloqueados.has(m.de)) return;
     vistosDm.add(m.id);
-    if (dmAberta?.id === m.de) { dmAberta.render(); sb.rpc('ler_dms', { p_de: m.de }); return; }
+    if (dmAberta?.id === m.de && dmAberta.ativa()) { dmAberta.render(); sb.rpc('ler_dms', { p_de: m.de }); return; }
     dmNaoLidas++; atualizarPontoTel(); if (typeof toqueNotificacao === 'function') toqueNotificacao();
     const nomes = await nomesDe([m.de]); toast(`💬 ${nomes[m.de] || '?'}: ${m.texto.slice(0, 60)}`, 'info', 6000);
     if (telSub === 'mensagens' && msgAba === 'conversas') abrirTelemovel('mensagens');
@@ -727,7 +727,7 @@ async function iniciarDMs() {
     });
 }
 async function renderMensagensTabs(body) {
-  body.innerHTML = `<div class="abas"><button class="${msgAba === 'conversas' ? 'on' : ''}" data-ma="conversas">💬 Conversas${dmNaoLidas ? ` (${dmNaoLidas})` : ''}</button><button class="${msgAba === 'sms' ? 'on' : ''}" data-ma="sms">✉️ SMS</button></div><div id="msgC"></div>`;
+  body.innerHTML = `<div class="abas"><button class="${msgAba === 'conversas' ? 'on' : ''}" data-ma="conversas">💬 Conversas${dmNaoLidas ? ` (${dmNaoLidas})` : ''}</button><button class="${msgAba === 'sms' ? 'on' : ''}" data-ma="sms">✉️ Avisos${smsNovas ? ` (${smsNovas})` : ''}</button></div><div id="msgC"></div>`;
   body.querySelectorAll('[data-ma]').forEach(b => b.onclick = () => { msgAba = b.dataset.ma; renderMensagensTabs(body); });
   const c = body.querySelector('#msgC');
   if (msgAba === 'sms') return renderMensagens(c);
@@ -739,33 +739,72 @@ async function renderMensagensTabs(body) {
   for (const m of data || []) { const o = m.de === uid ? m.para : m.de; if (bloqueados.has(o)) continue; const x = porPessoa.get(o) || { ultima: m, novas: 0 }; if (m.para === uid && !m.lida) x.novas++; porPessoa.set(o, x); }
   const nomes = await nomesDe([...porPessoa.keys()]);
   const l = c.querySelector('#cvLista'); if (!l) return;
-  l.innerHTML = porPessoa.size ? `<div class="list">${[...porPessoa.entries()].map(([o, x]) => `<div class="row ${x.novas ? 'mine' : ''}" data-cv="${o}" data-nome="${esc(nomes[o] || '?')}" style="cursor:pointer"><span class="e">💬</span><div class="t"><b data-sem-traducao>${esc(nomes[o] || '?')}</b><small data-sem-traducao>${x.ultima.de === uid ? '↪ ' : ''}${esc(x.ultima.texto.slice(0, 60))}</small></div>${x.novas ? `<span class="price">${x.novas}</span>` : `<small>${tempoRel(x.ultima.criado_em)}</small>`}</div>`).join('')}</div>`
+  l.innerHTML = porPessoa.size ? `<div class="cv-lista">${[...porPessoa.entries()].map(([o, x]) => { const u = x.ultima, minha = u.de === uid; return `<button type="button" class="cv-lin ${x.novas ? 'nova' : ''}" data-cv="${o}" data-nome="${esc(nomes[o] || '?')}"><span class="e">💬</span><div class="t"><b data-sem-traducao>${esc(nomes[o] || '?')}</b><small data-sem-traducao>${minha ? `<i class="cv-tk ${u.lida ? 'lida' : ''}">${u.lida ? '✓✓' : '✓'}</i> ` : ''}${esc(u.texto.slice(0, 60))}</small></div><div class="cv-dir"><time>${cvQuando(u.criado_em)}</time>${x.novas ? `<span class="cv-n">${x.novas > 99 ? '99+' : x.novas}</span>` : ''}</div></button>`; }).join('')}</div>`
     : '<div class="empty">Ainda não tens conversas. Procura alguém pelo nome acima e manda uma mensagem.</div>';
   l.querySelectorAll('[data-cv]').forEach(r => r.onclick = () => abrirConversa(r.dataset.cv, r.dataset.nome));
   if (typeof ui2Conversas === 'function') ui2Conversas(c, l);   // 8 nov: redesenho (teste)
 }
+const cvHM = iso => new Date(iso).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+const cvDiaKey = iso => { const d = new Date(iso); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); };
+function cvDiaTxt(iso) {
+  const k = cvDiaKey(iso), h = new Date(), o = new Date(Date.now() - 864e5);
+  if (k === cvDiaKey(h)) return 'Hoje'; if (k === cvDiaKey(o)) return 'Ontem';
+  return new Date(iso).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long' });
+}
+function cvQuando(iso) { const k = cvDiaKey(iso); if (k === cvDiaKey(new Date())) return cvHM(iso); if (k === cvDiaKey(new Date(Date.now() - 864e5))) return 'Ontem'; return new Date(iso).toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit' }); }
+function cvHTML(msgs) {
+  if (!msgs.length) return '<div class="cv-vazio">Diz olá! 👋</div>';
+  let h = '', dia = '';
+  msgs.forEach((m, i) => {
+    const eu = m.de === uid, ant = msgs[i - 1], prox = msgs[i + 1];
+    const mesmoAnt = ant && ant.de === m.de && cvDiaKey(ant.criado_em) === cvDiaKey(m.criado_em) && new Date(m.criado_em) - new Date(ant.criado_em) < 5 * 60e3;
+    const mesmoProx = prox && prox.de === m.de && cvDiaKey(prox.criado_em) === cvDiaKey(m.criado_em) && new Date(prox.criado_em) - new Date(m.criado_em) < 5 * 60e3;
+    const d = cvDiaKey(m.criado_em); if (d !== dia) { dia = d; h += `<div class="cv-dia"><span>${esc(cvDiaTxt(m.criado_em))}</span></div>`; }
+    const tk = eu ? `<i class="cv-tk ${m.lida ? 'lida' : ''} ${m._env ? 'env' : ''}">${m._env ? '🕓' : m.lida ? '✓✓' : '✓'}</i>` : '';
+    h += `<div class="cv-b ${eu ? 'eu' : 'el'} ${mesmoAnt ? 'cola' : ''} ${mesmoProx ? '' : 'fim'}"><span class="cv-t" data-sem-traducao>${esc(m.texto)}</span>${mesmoProx ? '' : `<small>${cvHM(m.criado_em)} ${tk}</small>`}</div>`;
+  });
+  return h;
+}
 async function abrirConversa(outro, nome) {
-  const el = sheet(`<h3 data-sem-traducao>💬 ${esc(nome)}</h3><div class="coms" id="cvMsgs" style="max-height:50vh;overflow:auto"><div class="empty">A carregar…</div></div>
-    <div style="display:flex;gap:6px;margin-top:10px"><input class="inp" id="cvTxt" maxlength="500" placeholder="Escreve uma mensagem…" style="margin:0"><button class="btn sm" id="cvEnv">Enviar</button></div>`);
+  if (!J) return;
+  if (!telAberto || telSub !== 'mensagens') await abrirTelemovel('mensagens');
+  const v = document.getElementById('telefone'), ecra = v?.querySelector('.ecra'); if (!ecra) return;
+  const perfil = typeof ui2Perfis === 'function' ? (await ui2Perfis([outro]))[outro] : null;
+  const on = typeof ui2Online === 'function' && ui2Online(perfil);
+  ecra.className = 'ecra app cv-ecra';
+  { const hb = v.querySelector('.hbTxt'); if (hb) { hb.textContent = 'Ecrã inicial'; v.querySelector('.homebar').setAttribute('aria-label', 'Ecrã inicial'); } }
+  ecra.innerHTML = `<div class="cv-topo"><button class="voltar" aria-label="Voltar">${icone('voltar', 24)}</button>${typeof ui2Av === 'function' ? ui2Av(perfil || { nome }) : ''}<div class="cv-quem"><b data-sem-traducao>${esc(nome)}</b><small>${on ? 'online' : perfil?.visto_em ? 'visto ' + tempoRel(perfil.visto_em) : ''}</small></div></div>
+    <div class="cv-msgs" id="cvMsgs"><div class="empty">A carregar…</div></div>
+    <form class="cv-entrada" id="cvForm" autocomplete="off"><input id="cvTxt" maxlength="500" placeholder="Mensagem" enterkeyhint="send"><button type="submit" id="cvEnv" disabled aria-label="Enviar">${icone('voltar', 20)}</button></form>`;
+  const box = () => ecra.querySelector('#cvMsgs');
+  let dados = [], timer = null;
+  const parar = () => { clearInterval(timer); if (dmAberta?.id === outro) dmAberta = null; };
+  const voltar = () => { parar(); abrirTelemovel('mensagens'); };
+  ecra.querySelector('.voltar').onclick = voltar;
+  const ativa = () => !!(box() && box().isConnected && ecra.classList.contains('cv-ecra'));
+  const pintar = fim => { const b = box(); if (!b) return; const perto = fim || b.scrollHeight - b.scrollTop - b.clientHeight < 80; b.innerHTML = cvHTML(dados); if (perto) b.scrollTop = b.scrollHeight; };
   const render = async () => {
+    if (!ativa()) { parar(); return; }
     const { data } = await sb.from('dms').select('*').or(`de.eq.${outro},para.eq.${outro}`).order('criado_em', { ascending: false }).limit(60);
-    const box = el.querySelector('#cvMsgs'); if (!box) return;
-    box.innerHTML = (data || []).reverse().map(m => `<div class="com" style="text-align:${m.de === uid ? 'right' : 'left'}"><span data-sem-traducao style="display:inline-block;padding:6px 10px;border-radius:12px;background:${m.de === uid ? 'var(--gold,#FFCB00);color:#141012' : 'var(--card2,#2a2427)'}">${esc(m.texto)}</span><small>${tempoRel(m.criado_em)}</small></div>`).join('') || '<div class="empty">Diz olá! 👋</div>';
-    box.scrollTop = box.scrollHeight;
+    if (!ativa()) { parar(); return; }
+    dados = (data || []).reverse(); pintar(false);
   };
-  dmAberta = { id: outro, render };
-  await render();
+  dmAberta = { id: outro, render, ativa };
+  await render(); const b0 = box(); if (b0) b0.scrollTop = b0.scrollHeight;
+  timer = setInterval(() => { if (!ativa()) return parar(); if (!document.hidden) render(); }, 30e3);   // ✓✓ passam a «lida» sem recarregar
   const antes = dmNaoLidas; await sb.rpc('ler_dms', { p_de: outro });
   const { count } = await sb.from('dms').select('id', { count: 'exact', head: true }).eq('para', uid).eq('lida', false); dmNaoLidas = count || 0; if (antes !== dmNaoLidas) atualizarPontoTel();
-  const enviar = async () => {
-    const i = el.querySelector('#cvTxt'), t = i.value.trim(); if (!t) return;
-    i.value = ''; const { error } = await sb.rpc('enviar_dm', { p_para: outro, p_texto: t });
-    if (error) { toast(limparErro(error.message), 'mau'); i.value = t; return; }
-    render();
+  const i = ecra.querySelector('#cvTxt'), env = ecra.querySelector('#cvEnv');
+  i.oninput = () => { env.disabled = !i.value.trim(); };
+  ecra.querySelector('#cvForm').onsubmit = async e => {
+    e.preventDefault(); const t = i.value.trim(); if (!t || env.disabled) return;
+    i.value = ''; env.disabled = true;
+    dados.push({ id: 'x' + Date.now(), de: uid, para: outro, texto: t, lida: false, criado_em: new Date().toISOString(), _env: true }); pintar(true);
+    const { error } = await sb.rpc('enviar_dm', { p_para: outro, p_texto: t });
+    if (error) { toast(limparErro(error.message), 'mau'); i.value = t; env.disabled = false; dados = dados.filter(m => !m._env); pintar(true); return; }
+    render(); i.focus();
   };
-  el.querySelector('#cvEnv').onclick = enviar;
-  el.querySelector('#cvTxt').onkeydown = e => { if (e.key === 'Enter') enviar(); };
-  const fim = new MutationObserver(() => { if (!el.isConnected) { dmAberta = null; fim.disconnect(); if (telAberto && telSub === 'mensagens' && msgAba === 'conversas') abrirTelemovel('mensagens'); } }); fim.observe(document.body, { childList: true, subtree: true });
+  if (matchMedia('(pointer:fine)').matches) i.focus();
 }
 
 /* ---------- 💸 sugar daddy / mummy (personagens do jogo) ---------- */

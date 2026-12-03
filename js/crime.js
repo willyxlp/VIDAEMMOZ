@@ -83,7 +83,7 @@ async function renderJustica(body) {
 /* ---------- 💬 app Mensagens ---------- */
 async function renderMensagens(body) {
   await carregarSms();
-  if (!smsLista.length) { body.innerHTML = '<div class="empty">Sem mensagens.</div>'; return; }
+  if (!smsLista.length) { body.innerHTML = '<div class="empty">Sem avisos.</div>'; return; }
   const est = { pago: '💸 Pagaste', ignorado: '🗑️ Apagada', denunciado: '🚩 Denunciada', recebido: '✅ Recebeste', fugiu: '😱 Fugiu com o dinheiro' };
   body.innerHTML = `<div class="sms">${smsLista.map(s => `<div class="sms-item ${s.estado === 'novo' ? 'nova' : ''}">
       <div class="de"><b>${esc(s.remetente)}</b><small>${tempoRel(s.criado_em)}</small></div>

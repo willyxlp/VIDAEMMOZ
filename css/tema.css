@@ -746,3 +746,80 @@ html[data-sem-anim] #telefone, html[data-sem-anim] #telefone *, html[data-sem-an
 .bj-acoes .btn { flex: 1; min-height: 46px; }
 .bj-acoes .inp { flex: 1; min-width: 0; }
 .bj-nota { display: block; margin-top: 10px; color: var(--muted); font-size: 12px; text-align: center; }
+
+/* ============ 💬 Mensagens: lista, conversa em ecrã inteiro, Avisos (3 dez) ============ */
+#telefone { --cv-r: 20px; --cv-rc: 6px; }
+#telefone[data-fone="1"] { --cv-r: 10px; --cv-rc: 3px; }
+#telefone[data-fone="2"] { --cv-r: 16px; --cv-rc: 5px; }
+#telefone[data-fone="3"] { --cv-r: 20px; --cv-rc: 6px; }
+#telefone:is([data-fone="4"], [data-fone="5"]) { --cv-r: 22px; --cv-rc: 7px; }
+
+/* lista */
+.cv-lista { display: flex; flex-direction: column; margin: 0 -4px; }
+.cv-lin { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 6px; background: none; border: 0; border-radius: 14px; text-align: left; color: inherit; cursor: pointer; font: inherit; }
+.cv-lin:active { background: color-mix(in srgb, var(--ink, #fff) 8%, transparent); }
+.cv-lin .ui2-av { flex: none; width: 52px; height: 52px; }
+.cv-lin .ui2-av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.cv-lin > .e { flex: none; font-size: 26px; width: 52px; text-align: center; }
+.cv-lin .t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.cv-lin .t b { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cv-lin .t small { font-size: 14px; color: var(--muted, #aaa); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cv-lin.nova .t b, .cv-lin.nova .t small { font-weight: 700; color: var(--ink, #fff); }
+.cv-dir { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; min-width: 40px; }
+.cv-dir time { font-size: 12px; color: var(--muted, #aaa); }
+.cv-lin.nova .cv-dir time { color: var(--tel-acc, #ffcb00); font-weight: 600; }
+.cv-n { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--tel-acc, #ffcb00); color: var(--tel-on, #141012); font: 700 12px/22px system-ui, sans-serif; text-align: center; }
+.cv-tk { font-style: normal; font-size: 12px; letter-spacing: -2px; opacity: .65; }
+.cv-tk.lida { color: #53bdeb; opacity: 1; }
+.cv-lin .cv-tk { margin-right: 2px; }
+
+/* conversa em ecrã inteiro */
+.ecra.cv-ecra { display: flex; flex-direction: column; background: var(--bg, #141012); }
+.cv-topo { flex: none; display: flex; align-items: center; gap: 10px; padding: calc(var(--f-sb, 48px) + 6px) 10px 10px 6px; background: var(--card, #1d1a1c); box-shadow: 0 1px 0 var(--line, rgba(255, 255, 255, .08)); position: relative; z-index: 2; }
+.cv-topo .voltar { flex: none; width: 36px; height: 36px; display: grid; place-items: center; background: none; border: 0; color: var(--tel-acc, #ffcb00); padding: 0; cursor: pointer; }
+.cv-topo .voltar::after { content: none !important; }
+.cv-topo .ui2-av { flex: none; width: 38px; height: 38px; }
+.cv-topo .ui2-av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.cv-quem { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.cv-quem b { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cv-quem small { font-size: 12px; color: var(--muted, #aaa); }
+.cv-msgs { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 12px 8px; display: flex; flex-direction: column; gap: 2px; scrollbar-width: none; }
+.cv-msgs::-webkit-scrollbar { display: none; }
+.cv-vazio { margin: auto; color: var(--muted, #aaa); font-size: 15px; }
+.cv-dia { align-self: center; margin: 12px 0 8px; }
+.cv-dia span { font-size: 12px; color: var(--muted, #aaa); background: color-mix(in srgb, var(--ink, #fff) 8%, transparent); padding: 3px 10px; border-radius: 10px; }
+.cv-b { display: flex; flex-direction: column; max-width: 78%; margin-top: 8px; }
+.cv-b.cola { margin-top: 0; }
+.cv-b.eu { align-self: flex-end; align-items: flex-end; }
+.cv-b.el { align-self: flex-start; align-items: flex-start; }
+.cv-t { padding: 8px 13px; font-size: 15px; line-height: 1.35; border-radius: var(--cv-r); overflow-wrap: anywhere; white-space: pre-wrap; }
+.cv-b.el .cv-t { background: var(--card2, #2a2427); color: var(--ink, #fff); }
+.cv-b.eu .cv-t { background: var(--tel-acc, #ffcb00); color: var(--tel-on, #141012); }
+.cv-b.el:not(.fim) .cv-t { border-bottom-left-radius: var(--cv-rc); }
+.cv-b.eu:not(.fim) .cv-t { border-bottom-right-radius: var(--cv-rc); }
+.cv-b.el.cola .cv-t { border-top-left-radius: var(--cv-rc); }
+.cv-b.eu.cola .cv-t { border-top-right-radius: var(--cv-rc); }
+.cv-b.el.fim .cv-t { border-bottom-left-radius: 4px; }
+.cv-b.eu.fim .cv-t { border-bottom-right-radius: 4px; }
+.cv-b small { font-size: 11px; color: var(--muted, #aaa); margin: 3px 4px 4px; display: flex; gap: 4px; align-items: center; }
+#telefone[data-fone="5"] .cv-b.eu .cv-t { background: linear-gradient(160deg, #f1d56a, #d4af37 55%, #a8801c); box-shadow: 0 0 0 1px rgba(255, 235, 150, .35) inset; }
+.cv-entrada { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 12px calc(30px + env(safe-area-inset-bottom)); background: var(--card, #1d1a1c); box-shadow: 0 -1px 0 var(--line, rgba(255, 255, 255, .08)); }
+.cv-entrada input { flex: 1; min-width: 0; height: 40px; border-radius: 20px; border: 1px solid var(--line, rgba(255, 255, 255, .12)); background: var(--card2, #2a2427); color: var(--ink, #fff); padding: 0 16px; font-size: 15px; outline: none; }
+.cv-entrada input:focus { border-color: var(--tel-acc, #ffcb00); }
+.cv-entrada button { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--tel-acc, #ffcb00); color: var(--tel-on, #141012); display: grid; place-items: center; padding: 0; cursor: pointer; transition: opacity .15s, transform .1s; }
+.cv-entrada button svg { transform: rotate(90deg); }
+.cv-entrada button:disabled { opacity: .35; cursor: default; }
+.cv-entrada button:not(:disabled):active { transform: scale(.92); }
+#telefone[data-fone="1"] .cv-entrada input { border-radius: 8px; }
+#telefone[data-fone="1"] .cv-entrada button { border-radius: 8px; }
+
+/* Avisos (as burlas): SMS de operadora, com acções */
+.sms { gap: 14px; }
+.sms-item { display: flex; flex-direction: column; align-items: flex-start; max-width: 92%; }
+.sms-item .de { width: 100%; padding: 0 4px; margin-bottom: 4px; }
+.sms-item .de b { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted, #aaa); }
+.sms-item .bolha { border-radius: var(--cv-r) var(--cv-r) var(--cv-r) 4px; padding: 10px 13px; font-size: 15px; }
+.sms-item.nova .bolha { background: var(--card2, #2a2427); border: 0; box-shadow: 0 0 0 1.5px var(--tel-acc, #ffcb00); }
+.sms-item.nova .de b::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--tel-acc, #ffcb00); margin-right: 6px; vertical-align: 1px; }
+.sms-item .acoes { padding: 0 2px; }
+.sms-item .est { display: inline-block; margin: 6px 4px 0; padding: 2px 9px; border-radius: 10px; background: color-mix(in srgb, var(--ink, #fff) 8%, transparent); font-size: 11.5px; }
