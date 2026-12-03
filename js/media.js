@@ -36,8 +36,9 @@ const gostosDe = p => p.gostos + Math.round(p.npc * Math.min(1, (Date.now() - ne
 async function renderMuxima(body) {
   if (muxAba === 'seguir') muxAba = 'feed';
   const abas = [['feed', '🏠 Para ti'], ['explorar', '🔥 Explorar'], ['eu', '🤳 Eu']];
-  body.innerHTML = `<div class="abas">${abas.map(([k, n]) => `<button class="${muxAba === k ? 'on' : ''}" data-aba="${k}">${n}</button>`).join('')}</div><div id="muxC"><div class="empty">A carregar…</div></div>`;
+  body.innerHTML = `<div class="abas mb-abas">${abas.map(([k, n]) => `<button class="${muxAba === k ? 'on' : ''}" data-aba="${k}">${n}</button>`).join('')}<button class="mb-lupa" data-lupa aria-label="${esc(tr('Procurar'))}">${icone('procurar', 16)}</button></div><div id="muxC"><div class="empty">A carregar…</div></div>`;
   body.querySelectorAll('[data-aba]').forEach(b => b.onclick = () => { muxAba = b.dataset.aba; renderMuxima(body); });
+  body.querySelector('[data-lupa]')?.addEventListener('click', () => { const pr = body.querySelector('.mb-proc'); if (!pr) return; pr.hidden = !pr.hidden; if (!pr.hidden) pr.querySelector('#pqNome')?.focus(); });
   const c = body.querySelector('#muxC');
   const [g, s] = await Promise.all([sb.from('gostos').select('post_id').eq('jogador_id', uid), sb.from('seguir').select('alvo').eq('quem', uid)]);
   if (g.error) { c.innerHTML = '<div class="empty">Esta parte ainda está a ser instalada no servidor. Tenta mais tarde!</div>'; return; }
@@ -53,7 +54,7 @@ async function renderMuxima(body) {
   const { data: sts } = await sb.from('mbilu_stories').select('*').order('criado_em', { ascending: false }).limit(150);
   const stories = (sts || []).filter(x => !bloqueados.has(x.autor));
   await carregarPerfisMbilu([...posts.map(p => p.autor), ...stories.map(x => x.autor)]);
-  c.innerHTML = procurarHTML() + storiesHTML(stories) + (muxAba === 'explorar' ? `<div class="abas mb-ord"><button class="${muxOrd === 'recentes' ? 'on' : ''}" data-ord="recentes">${icone('relogio', 14)} ${esc(tr('Mais recentes'))}</button><button class="${muxOrd === 'alta' ? 'on' : ''}" data-ord="alta">${icone('fogo', 14)} ${esc(tr('Mais gostos da semana'))}</button></div>` : compositorHTML()) + (posts.length ? posts.map(postHTML).join('') : (muxAba === 'feed' ? '<div class="empty">Ainda não há posts de quem segues. Publica o teu primeiro ou segue pessoas no <b>Explorar</b>.</div>' : '<div class="empty">Ainda não há posts. Sê o primeiro!</div>'));
+  c.innerHTML = '<div class="mb-proc" hidden>' + procurarHTML() + '</div>' + storiesHTML(stories) + (muxAba === 'explorar' ? `<div class="abas mb-ord"><button class="${muxOrd === 'recentes' ? 'on' : ''}" data-ord="recentes">${icone('relogio', 14)} ${esc(tr('Mais recentes'))}</button><button class="${muxOrd === 'alta' ? 'on' : ''}" data-ord="alta">${icone('fogo', 14)} ${esc(tr('Mais gostos da semana'))}</button></div>` : compositorHTML()) + (posts.length ? posts.map(postHTML).join('') : (muxAba === 'feed' ? '<div class="empty">Ainda não há posts de quem segues. Publica o teu primeiro ou segue pessoas no <b>Explorar</b>.</div>' : '<div class="empty">Ainda não há posts. Sê o primeiro!</div>'));
   c.querySelectorAll('[data-ord]').forEach(b => b.onclick = () => { muxOrd = b.dataset.ord; renderMuxima(body); });
   ligarCompositor(c, body); ligarPosts(c, posts, body); ligarStories(c, stories, body);
   ligarProcurar(c, x => `<button class="btn sm ${aSeguir.has(x.id) ? 'ghost' : ''}" data-seg-pq="${x.id}">${aSeguir.has(x.id) ? 'A seguir' : 'Seguir'}</button>`, { ver: x => abrirPerfilMbilu({ autor: x.id }, () => renderMuxima(body)) });
@@ -68,11 +69,13 @@ async function renderMuxima(body) {
 function compositorHTML() {
   return `<div class="compor"><textarea id="mTxt" maxlength="220" placeholder="${esc(tr(`O que se passa, ${J.nome}?`))}"></textarea>
     <div class="fotos"><button type="button" class="on" data-foto="">Sem foto</button>${FOTOS.map(f => `<button type="button" data-foto="${f}">${f}</button>`).join('')}</div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><small class="m">📍 ${esc(bairro(J.bairro)?.nome || '')}</small><button class="btn sm" id="mPub">Publicar</button></div></div>`;
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><small class="m mb-loc">${icone('pin', 13)} ${esc(bairro(J.bairro)?.nome || '')}</small><span class="mb-cont" id="mCont">0/220</span><button class="btn sm" id="mPub" disabled>Publicar</button></div></div>`;
 }
 function ligarCompositor(c, body) {
   let foto = ''; if (!c.querySelector('#mPub')) return;
   c.querySelectorAll('[data-foto]').forEach(b => b.onclick = () => { foto = b.dataset.foto; c.querySelectorAll('[data-foto]').forEach(x => x.classList.toggle('on', x === b)); });
+  const tx = c.querySelector('#mTxt'), pub = c.querySelector('#mPub'), ct = c.querySelector('#mCont');
+  tx.addEventListener('input', () => { pub.disabled = !tx.value.trim(); if (ct) ct.textContent = tx.value.length + '/220'; });
   c.querySelector('#mPub').onclick = async () => {
     const t = c.querySelector('#mTxt').value.trim(); if (!t) return toast('Escreve alguma coisa.', 'mau');
     const b = c.querySelector('#mPub'); b.disabled = true;
@@ -89,12 +92,12 @@ function fotoHTML(p) {
 function postHTML(p) {
   const meu = p.autor === uid, g = gostosDe(p);
   return `<div class="post" data-id="${p.id}">
-    <div class="cab">${rostoMb(p.autor, p.nome, p.handle)}<div><b data-perfil="${p.autor}" style="cursor:pointer" data-sem-traducao>@${esc(p.handle || p.nome)}</b>${p.viral ? ' <span class="viral">🔥 viral</span>' : ''}<small>${esc(bairro(p.bairro)?.nome || '')} · ${tempoRel(p.criado_em)}${p.patrocinado ? ' · Patrocinado' : ''}</small></div>
-      ${meu ? '' : `<button class="seg ${aSeguir.has(p.autor) ? 'on' : ''}" data-seg="${p.autor}">${aSeguir.has(p.autor) ? 'A seguir' : 'Seguir'}</button>`}</div>
+    <div class="cab">${rostoMb(p.autor, p.nome, p.handle)}<div><div class="mb-nome"><b data-perfil="${p.autor}" style="cursor:pointer" data-sem-traducao>@${esc(p.handle || p.nome)}</b>${p.viral ? `<span class="mb-pil fogo">${icone('fogo', 11)} viral</span>` : ''}${p.patrocinado ? `<span class="mb-pil">${esc(tr('Patrocinado'))}</span>` : ''}</div><small>${esc(bairro(p.bairro)?.nome || '')} · ${tempoRel(p.criado_em)}</small></div>
+      ${meu || aSeguir.has(p.autor) ? '' : `<button class="seg" data-seg="${p.autor}">${esc(tr('Seguir'))}</button>`}</div>
     ${fotoHTML(p)}
     <div class="txt" ${p.patrocinado ? '' : 'data-sem-traducao'}>${esc(p.texto)}</div>
     <div class="acoes"><button data-gosto="${p.id}" class="${meusGostos.has(p.id) ? 'on' : ''}">${meusGostos.has(p.id) ? '❤️' : '🤍'} ${fmtN(g)}</button><button data-com="${p.id}">💬 ${p.comentarios}</button>
-      <span style="flex:1"></span>${meu || J.admin ? `<button data-apagar="${p.id}">🗑️</button>` : `<button data-den="${p.id}">⋯</button>`}</div></div>`;
+      <span style="flex:1"></span><button data-mais="${p.id}" aria-label="${esc(tr('Mais'))}">⋯</button></div></div>`;
 }
 function ligarPosts(c, posts, body) {
   c.querySelectorAll('.post .foto, .post .txt').forEach(e => e.ondblclick = () => {
@@ -113,7 +116,13 @@ function ligarPosts(c, posts, body) {
     const id = b.dataset.seg, sim = !aSeguir.has(id);
     const { data, error } = await sb.rpc('seguir_jogador', { p_alvo: id, p_sim: sim }); if (error) return toast(error.message, 'mau');
     sim ? aSeguir.add(id) : aSeguir.delete(id); toast(data.msg, 'info');
-    c.querySelectorAll(`[data-seg="${id}"]`).forEach(x => { x.classList.toggle('on', sim); x.textContent = sim ? 'A seguir' : 'Seguir'; });
+    c.querySelectorAll(`[data-seg="${id}"]`).forEach(x => { if (sim) x.remove(); else x.textContent = tr('Seguir'); });
+  });
+  c.querySelectorAll('[data-mais]').forEach(b => b.onclick = () => {
+    const p = posts.find(x => x.id === +b.dataset.mais); if (!p) return; const meu = p.autor === uid;
+    const el = sheet(`<h3>${esc(tr('Este post'))}</h3><div class="mb-menu">${meu || J.admin ? `<button class="btn full ghost perigo" id="mmAp">${icone('fechar', 16)} ${esc(tr('Apagar post'))}</button>` : ''}${meu ? '' : `<button class="btn full ghost" id="mmDen">${icone('aviso', 16)} ${esc(tr('Denunciar'))}</button>`}</div>`);
+    el.querySelector('#mmAp')?.addEventListener('click', async () => { fecharSheets(); if (!await perguntar('Apagar este post?')) return; const { error } = await sb.rpc('apagar_post', { p_post: p.id }); if (error) return toast(error.message, 'mau'); renderMuxima(body); });
+    el.querySelector('#mmDen')?.addEventListener('click', async () => { fecharSheets(); if (!await perguntar(`Denunciar este post de ${p.nome} aos administradores?`)) return; await acao('denunciar', { p_alvo: p.autor, p_motivo: 'outro', p_texto: 'Post no Mbilu de @' + (p.handle || p.nome) + ': ' + p.texto }); });
   });
   c.querySelectorAll('[data-com]').forEach(b => b.onclick = () => abrirComentarios(posts.find(x => x.id === +b.dataset.com), () => renderMuxima(body)));
   c.querySelectorAll('[data-apagar]').forEach(b => b.onclick = async () => {
@@ -136,7 +145,7 @@ async function abrirPerfilMbilu(p, depois) {
   const tiles = posts.map((x, k) => { const [a, z] = FOTO_COR[x.foto] || ['#a03fd0', '#ff7aa8']; return `<button class="mbtile" data-t="${k}" style="background:linear-gradient(150deg,${a},${z})">${x.foto ? x.foto : ''}<small data-sem-traducao>${esc(x.texto.slice(0, 40))}</small><i>❤️ ${fmtN(gostosDe(x))}</i></button>`; }).join('');
   const el = sheet(`<div style="text-align:center">${rostoMb(id, pf.nome, pf.handle, true)}
     <h3 style="margin:6px 0 0" data-sem-traducao>@${esc(pf.handle || pf.nome)}${pf.selo ? ' <span class="selo-imp" title="Telemóvel Imperial">👑</span>' : ''}</h3>
-    <p class="m" style="margin:2px 0">Nome da conta: <b data-sem-traducao>${esc(pf.nome)}</b> · 📍 ${esc(bairro(pf.bairro)?.nome || '')}</p>
+    <p class="m" style="margin:2px 0">Nome da conta: <b data-sem-traducao>${esc(pf.nome)}</b></p><p class="m mb-loc" style="margin:2px 0;justify-content:center">${icone('pin', 13)} ${esc(bairro(pf.bairro)?.nome || '')}</p>
     ${pf.bio ? `<p data-sem-traducao style="margin:6px 0">${esc(pf.bio)}</p>` : (meu ? '<p class="m">Ainda sem bio.</p>' : '')}
     <div class="stats"><div><b>${pf.n_posts}</b><small>posts</small></div><div><b>${fmtN(pf.seguidores)}</b><small>seguidores</small></div><div><b>${pf.a_seguir}</b><small>a seguir</small></div><div><b>${fmtN(pf.fas)}</b><small>fãs</small></div></div>
     <div style="display:flex;gap:8px;margin-top:10px">${meu ? '<button class="btn sm" id="pmBio" style="flex:1">📝 Editar bio</button><button class="btn sm ghost" id="pmMudar" style="flex:1">✏️ Mudar @</button>' : `<button class="btn sm ${sigo ? 'ghost' : ''}" id="pmSeg" style="flex:1">${sigo ? 'A seguir' : 'Seguir'}</button><button class="btn sm ghost" id="pmVer" style="flex:1">🧑 Ver pessoa</button>`}</div></div>
@@ -155,10 +164,12 @@ function editarBio(atual, depois) {
   el.querySelector('#bioOk').onclick = async () => { const nb = el.querySelector('#bioIn').value.trim().slice(0, 120); if (await acao('definir_bio', { p_bio: nb })) { J.bio = nb || null; fecharSheets(); depois && depois(); } };
 }
 // ✨ stories: 24 horas, círculos no topo
+const mbVisto = id => { try { return (JSON.parse(localStorage.getItem('mbVistos') || '[]')).includes(id); } catch { return false; } };
+const mbVer = id => { try { const l = JSON.parse(localStorage.getItem('mbVistos') || '[]'); if (!l.includes(id)) { l.push(id); localStorage.setItem('mbVistos', JSON.stringify(l.slice(-300))); } } catch { } };
 function storiesHTML(stories) {
   const grupos = []; for (const x of stories) { let g = grupos.find(y => y.autor === x.autor); if (!g) grupos.push(g = { autor: x.autor, handle: x.handle, nome: x.nome, itens: [] }); g.itens.push(x); }
-  grupos.sort((a, b) => (a.autor === uid ? -1 : b.autor === uid ? 1 : 0)); window._mbGrupos = grupos;
-  return `<div class="mbst"><button id="stNovo"><span class="novo">+</span>Criar story</button>${grupos.map((g, i) => `<button data-st="${i}"><span class="ring">${rostoMb(g.autor, g.nome, g.handle).replace('data-perfil', 'data-p')}</span><span data-sem-traducao>${g.autor === uid ? 'O teu story' : '@' + esc((g.handle || g.nome).slice(0, 9))}</span></button>`).join('')}</div>`;
+  const ordem = g => g.autor === uid ? 0 : aSeguir.has(g.autor) ? 1 : 2; grupos.sort((a, b) => ordem(a) - ordem(b)); window._mbGrupos = grupos;
+  return `<div class="mbst"><button id="stNovo"><span class="novo">${icone('mais', 22)}</span>${esc(tr('Criar story'))}</button>${grupos.map((g, i) => `<button data-st="${i}"><span class="ring${g.itens.every(i => mbVisto(i.id)) && g.autor !== uid ? ' vis' : ''}">${rostoMb(g.autor, g.nome, g.handle).replace('data-perfil', 'data-p')}</span><span data-sem-traducao>${g.autor === uid ? 'O teu story' : '@' + esc((g.handle || g.nome).slice(0, 9))}</span></button>`).join('')}</div>`;
 }
 function ligarStories(c, stories, body) {
   c.querySelector('#stNovo')?.addEventListener('click', ev => { ev.stopPropagation(); novoStory(() => renderMuxima(body)); });
@@ -166,7 +177,7 @@ function ligarStories(c, stories, body) {
 }
 function abrirStory(g, k) {
   const x = g.itens[g.itens.length - 1 - k]; if (!x) return fecharSheets();
-  const [a, z] = FOTO_COR[x.foto] || ['#a03fd0', '#ff7aa8'];
+  const [a, z] = FOTO_COR[x.foto] || ['#a03fd0', '#ff7aa8']; mbVer(x.id);
   const el = sheet(`<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">${rostoMb(g.autor, g.nome, g.handle)}<div><b data-sem-traducao>@${esc(g.handle || g.nome)}</b><br><small class="m">${tempoRel(x.criado_em)} · ${k + 1}/${g.itens.length}</small></div></div>
     <div class="mbstory" style="background:linear-gradient(150deg,${a},${z})"><div class="big">${x.foto || '✨'}</div><p data-sem-traducao>${esc(x.texto)}</p></div>
     <button class="btn full" id="stProx" style="margin-top:8px">${k + 1 < g.itens.length ? 'Seguinte ›' : 'Fechar'}</button>`);
@@ -176,7 +187,7 @@ function novoStory(depois) {
   let foto = '';
   const el = sheet(`<h3>✨ Novo story</h3><p class="m">Fica visível 24 horas (máximo 5 por dia).</p>
     <textarea class="inp" id="stTxt" maxlength="100" rows="2" placeholder="O que se passa agora?"></textarea>
-    <div class="fotos" style="margin:8px 0"><button type="button" class="on" data-sf="">Sem emoji</button>${FOTOS.map(f => `<button type="button" data-sf="${f}">${f}</button>`).join('')}</div>
+    <div class="fotos mb-fotos" style="margin:8px 0"><button type="button" class="on" data-sf="">Sem emoji</button>${FOTOS.map(f => `<button type="button" data-sf="${f}">${f}</button>`).join('')}</div>
     <button class="btn full" id="stOk">Publicar story</button>`);
   el.querySelectorAll('[data-sf]').forEach(b => b.onclick = () => { foto = b.dataset.sf; el.querySelectorAll('[data-sf]').forEach(x => x.classList.toggle('on', x === b)); });
   el.querySelector('#stOk').onclick = async () => { const t = el.querySelector('#stTxt').value.trim(); if (!t) return toast('Escreve alguma coisa.', 'mau'); if (await acao('story_publicar', { p_texto: t, p_foto: foto || null })) { fecharSheets(); depois && depois(); } };
@@ -219,17 +230,17 @@ async function renderMuxEu(c, body) {
     sb.from('seguir').select('quem', { count: 'exact', head: true }).eq('alvo', uid)]);
   const fas = J.fas || 0, hoje = hojeMaputo();
   const total = (posts || []).reduce((s, p) => s + gostosDe(p), 0);
-  c.innerHTML = `<div class="rel" style="margin-top:0;text-align:center">
+  c.innerHTML = `<div class="rel mb-eu" style="margin-top:0;text-align:center">
       ${rostoMb(uid, J.nome, J.handle, true)}
-      <h3 style="margin:6px 0 0" data-sem-traducao>@${esc(J.handle || J.nome)}${typeof TEL !== 'undefined' && TEL?.tier === 'imperial' ? ' <span class="selo-imp" title="Telemóvel Imperial">👑</span>' : ''}</h3><small class="m">Nome da conta: ${esc(J.nome)}</small>${J.bio ? `<p data-sem-traducao style="margin:6px 0">${esc(J.bio)}</p>` : ''}<div style="margin-top:6px;display:flex;gap:6px;justify-content:center"><button class="btn sm" id="verPerfil">👤 Ver perfil</button><button class="btn sm ghost" id="mudarHandle">✏️ Mudar @</button></div>
+      <h3 style="margin:6px 0 0" data-sem-traducao>@${esc(J.handle || J.nome)}${typeof TEL !== 'undefined' && TEL?.tier === 'imperial' ? ' <span class="selo-imp" title="Telemóvel Imperial">👑</span>' : ''}</h3><small class="m">Nome da conta: ${esc(J.nome)}</small>${J.bio ? `<p data-sem-traducao style="margin:6px 0">${esc(J.bio)}</p>` : ''}<div style="margin-top:6px;display:flex;gap:6px;justify-content:center"><button class="btn sm ghost" id="verPerfil">${icone('eu', 15)} ${esc(tr('Ver perfil'))}</button><button class="btn sm ghost" id="mudarHandle">${icone('engrenagem', 15)} ${esc(tr('Mudar @'))}</button></div>
       <div class="stats"><div><b>${fmtN(fas)}</b><small>fãs</small></div><div><b>${seg || 0}</b><small>seguidores</small></div><div><b>${fmtN(total)}</b><small>gostos</small></div></div></div>
     <div class="sub2">💰 Ganhar com o Mbilu</div>
     <div class="list">
-      <div class="row ${fas >= FAS_RECEITA ? '' : 'lock'}"><span class="e">💸</span><div class="t"><b>Receita diária</b><small>${fas >= FAS_RECEITA ? `${(J.tel_melhorias || []).includes('dados') ? 4 : 3} MT por fã (${fmtMt((J.tel_melhorias || []).includes('dados') ? Math.min(20000, fas * 4) : Math.min(14000, fas * 3))} hoje). Precisas de ter publicado nos últimos 2 dias.` : `A partir de ${FAS_RECEITA} fãs (faltam ${FAS_RECEITA - fas})`}</small></div><button class="btn sm" data-inf="receita" ${fas >= FAS_RECEITA && J.influencer_dia !== hoje ? '' : 'disabled'}>${J.influencer_dia === hoje ? 'Recebido' : 'Receber'}</button></div>
-      <div class="row ${fas >= FAS_PATROCINIO ? '' : 'lock'}"><span class="e">🤝</span><div class="t"><b>Post patrocinado</b><small>${fas >= FAS_PATROCINIO ? `Uma marca paga-te ${fmtMt((J.tel_melhorias || []).includes('estudio') ? 300 : 180)} por um post (1 por dia).` : `A partir de ${FAS_PATROCINIO} fãs (faltam ${fmtN(FAS_PATROCINIO - fas)})`}</small></div><button class="btn sm" data-inf="patrocinio" ${fas >= FAS_PATROCINIO && J.patrocinio_dia !== hoje ? '' : 'disabled'}>${J.patrocinio_dia === hoje ? 'Feito' : 'Aceitar'}</button></div>
+      <div class="row ${fas >= FAS_RECEITA ? '' : 'lock'}"><span class="e">💸</span><div class="t"><b>Receita diária</b><small>${fas >= FAS_RECEITA ? `${(J.tel_melhorias || []).includes('dados') ? 4 : 3} MT por fã (${fmtMt((J.tel_melhorias || []).includes('dados') ? Math.min(20000, fas * 4) : Math.min(14000, fas * 3))} hoje). Precisas de ter publicado nos últimos 2 dias.` : `A partir de ${FAS_RECEITA} fãs (faltam ${FAS_RECEITA - fas})`}</small>${fas < FAS_RECEITA ? `<i class="gv-bar"><u style="width:${Math.round(fas / FAS_RECEITA * 100)}%"></u></i>` : ''}</div><button class="btn sm" data-inf="receita" ${fas >= FAS_RECEITA && J.influencer_dia !== hoje ? '' : 'disabled'}>${J.influencer_dia === hoje ? 'Recebido' : 'Receber'}</button></div>
+      <div class="row ${fas >= FAS_PATROCINIO ? '' : 'lock'}"><span class="e">🤝</span><div class="t"><b>Post patrocinado</b><small>${fas >= FAS_PATROCINIO ? `Uma marca paga-te ${fmtMt((J.tel_melhorias || []).includes('estudio') ? 300 : 180)} por um post (1 por dia).` : `A partir de ${FAS_PATROCINIO} fãs (faltam ${fmtN(FAS_PATROCINIO - fas)})`}</small>${fas < FAS_PATROCINIO ? `<i class="gv-bar"><u style="width:${Math.round(fas / FAS_PATROCINIO * 100)}%"></u></i>` : ''}</div><button class="btn sm" data-inf="patrocinio" ${fas >= FAS_PATROCINIO && J.patrocinio_dia !== hoje ? '' : 'disabled'}>${J.patrocinio_dia === hoje ? 'Feito' : 'Aceitar'}</button></div>
     </div>
-    ${(J.tel_melhorias || []).length ? `<p class="m" style="margin-top:8px">✨ Melhorias instaladas: ${(J.tel_melhorias || []).map(x => ({ sim: '📶 SIM 1', sim2: '📶 SIM 2', sim3: '📶 SIM 3', memoria: '💾 Memória', camara: '📸 Câmara', estudio: '🎙️ Estúdio', dados: '📡 Dados' })[x]).filter(Boolean).join(' · ')}</p>` : '<p class="m" style="margin-top:8px">✨ Compra melhorias para o Mbilu nas lojas de telemóveis (SIM, memória, câmara…): mais fãs e mais dinheiro.</p>'}
-    <p class="m" style="margin-top:8px">Ganhas fãs a publicar (com foto é melhor), quando gostam, comentam ou te seguem. De vez em quando um post fica viral 🔥.</p>
+    ${(J.tel_melhorias || []).length ? `<div class="es-tags mb-melh">${(J.tel_melhorias || []).map(x => ({ sim: '📶 SIM 1', sim2: '📶 SIM 2', sim3: '📶 SIM 3', memoria: '💾 Memória', camara: '📸 Câmara', estudio: '🎙️ Estúdio', dados: '📡 Dados' })[x]).filter(Boolean).map(t => `<span class="ou-tag">${t}</span>`).join('')}</div>` : '<p class="m" style="margin-top:8px">✨ Compra melhorias para o Mbilu nas lojas de telemóveis (SIM, memória, câmara…): mais fãs e mais dinheiro.</p>'}
+    <details class="em-info"><summary>${icone('ajuda', 14)} ${esc(tr('Como ganho fãs?'))}</summary><small>${esc(tr('Ganhas fãs a publicar (com foto é melhor), quando gostam, comentam ou te seguem. De vez em quando um post fica viral.'))}</small></details>
     <div class="sub2">Os meus posts</div>${(posts || []).length ? posts.map(postHTML).join('') : '<div class="empty">Ainda não publicaste nada.</div>'}`;
   c.querySelectorAll('[data-inf]').forEach(b => b.onclick = async () => { b.disabled = true; if (await acao('influencer', { p_tipo: b.dataset.inf })) { const { data } = await sb.rpc('estado'); if (data) setJogador(data.jogador); renderMuxima(body); } else b.disabled = false; });
   c.querySelector('#mudarHandle')?.addEventListener('click', () => mudarHandle(() => renderMuxima(body)));
