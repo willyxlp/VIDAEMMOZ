@@ -6,7 +6,7 @@ const FAS_RECEITA = 14, FAS_PATROCINIO = 71;
    seguidores, fãs, viral, receitas de influencer) e
    📰 Jornal de Maputo (as notícias do que os jogadores fazem).
    ============================================================ */
-let muxAba = 'feed', meusGostos = new Set(), aSeguir = new Set();
+let muxOrd = 'recentes', muxAba = 'feed', meusGostos = new Set(), aSeguir = new Set();
 const FOTOS = ['🌅', '🏖️', '🍗', '💃', '⚽', '🚐', '🎉', '😎', '🌴', '🏙️', '💍', '👶'];
 const FOTO_COR = { '🌅': ['#ff9a5c', '#c4467a'], '🏖️': ['#5ec8e0', '#e9d39c'], '🍗': ['#f5b81c', '#c0392b'], '💃': ['#e86aa6', '#3b1f4a'], '⚽': ['#4f9a3c', '#1d5c2a'], '🚐': ['#3d7cc9', '#f5f1e8'], '🎉': ['#c08cff', '#ff7aa8'], '😎': ['#ffd56b', '#e08a1c'], '🌴': ['#7ed39a', '#16a3a3'], '🏙️': ['#5a7d94', '#2a3b55'], '💍': ['#f2ead8', '#c9962a'], '👶': ['#ffc07a', '#ff9ad5'], '✨': ['#ffe28a', '#c08cff'] };
 (function () { if (document.getElementById('mbStyle')) return; const st = document.createElement('style'); st.id = 'mbStyle';
@@ -46,16 +46,17 @@ async function renderMuxima(body) {
   if (muxAba === 'eu') return renderMuxEu(c, body);
   let q = sb.from('mbilu_posts').select('*').order('criado_em', { ascending: false }).limit(40);
   if (muxAba === 'feed') q = q.in('autor', [...aSeguir, uid]);   // só quem sigo e eu
-  if (muxAba === 'explorar') q = sb.from('mbilu_posts').select('*').gte('criado_em', new Date(Date.now() - 7 * 864e5).toISOString()).order('gostos', { ascending: false }).limit(30);
+  if (muxAba === 'explorar') { q = sb.from('mbilu_posts').select('*').gte('criado_em', new Date(Date.now() - 7 * 864e5).toISOString()); q = (muxOrd === 'alta' ? q.order('gostos', { ascending: false }).order('criado_em', { ascending: false }) : q.order('criado_em', { ascending: false })).limit(30); }
   if (muxAba === 'seguir') { if (!aSeguir.size) { c.innerHTML = compositorHTML() + '<div class="empty">Ainda não segues ninguém. No "Para ti", toca em <b>Seguir</b> nas pessoas de que gostas.</div>'; ligarCompositor(c, body); return; } q = q.in('autor', [...aSeguir]); }
   const { data } = await q;
   const posts = (data || []).filter(p => !bloqueados.has(p.autor));
   const { data: sts } = await sb.from('mbilu_stories').select('*').order('criado_em', { ascending: false }).limit(150);
   const stories = (sts || []).filter(x => !bloqueados.has(x.autor));
   await carregarPerfisMbilu([...posts.map(p => p.autor), ...stories.map(x => x.autor)]);
-  c.innerHTML = procurarHTML() + storiesHTML(stories) + (muxAba === 'explorar' ? '<p class="m" style="margin:0 0 8px">🔥 Os posts com mais gostos da semana.</p>' : compositorHTML()) + (posts.length ? posts.map(postHTML).join('') : (muxAba === 'feed' ? '<div class="empty">Ainda não há posts de quem segues. Publica o teu primeiro ou segue pessoas no <b>Explorar</b>.</div>' : '<div class="empty">Ainda não há posts. Sê o primeiro!</div>'));
+  c.innerHTML = procurarHTML() + storiesHTML(stories) + (muxAba === 'explorar' ? `<div class="abas mb-ord"><button class="${muxOrd === 'recentes' ? 'on' : ''}" data-ord="recentes">${icone('relogio', 14)} ${esc(tr('Mais recentes'))}</button><button class="${muxOrd === 'alta' ? 'on' : ''}" data-ord="alta">${icone('fogo', 14)} ${esc(tr('Mais gostos da semana'))}</button></div>` : compositorHTML()) + (posts.length ? posts.map(postHTML).join('') : (muxAba === 'feed' ? '<div class="empty">Ainda não há posts de quem segues. Publica o teu primeiro ou segue pessoas no <b>Explorar</b>.</div>' : '<div class="empty">Ainda não há posts. Sê o primeiro!</div>'));
+  c.querySelectorAll('[data-ord]').forEach(b => b.onclick = () => { muxOrd = b.dataset.ord; renderMuxima(body); });
   ligarCompositor(c, body); ligarPosts(c, posts, body); ligarStories(c, stories, body);
-  ligarProcurar(c, x => `<button class="btn sm ${aSeguir.has(x.id) ? 'ghost' : ''}" data-seg-pq="${x.id}">${aSeguir.has(x.id) ? 'A seguir' : 'Seguir'}</button>`);
+  ligarProcurar(c, x => `<button class="btn sm ${aSeguir.has(x.id) ? 'ghost' : ''}" data-seg-pq="${x.id}">${aSeguir.has(x.id) ? 'A seguir' : 'Seguir'}</button>`, { ver: x => abrirPerfilMbilu({ autor: x.id }, () => renderMuxima(body)) });
   c.addEventListener('procurou', () => c.querySelectorAll('[data-seg-pq]').forEach(b => b.onclick = async () => {
     const id = b.dataset.segPq, seguir = !aSeguir.has(id);
     const r = await sb.rpc('seguir_jogador', { p_alvo: id, p_sim: seguir });

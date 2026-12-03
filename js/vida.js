@@ -945,7 +945,8 @@ async function blocoSugar(body) {
 function procurarHTML() {
   return `<div class="procurar" style="margin-bottom:10px"><input class="inp" id="pqNome" type="search" placeholder="Procurar pelo nome, @ ou email…" autocomplete="off" style="margin:0" maxlength="80"><div id="pqRes"></div></div>`;
 }
-function ligarProcurar(raiz, extra) {
+function ligarProcurar(raiz, extra, opc) {
+  opc = opc || {};
   const inp = raiz.querySelector('#pqNome'), res = raiz.querySelector('#pqRes'); if (!inp) return;
   let t = null, seq = 0;
   inp.oninput = () => { clearTimeout(t); t = setTimeout(async () => {
@@ -962,9 +963,9 @@ function ligarProcurar(raiz, extra) {
     if (meu !== seq) return;
     const lista = (data || []).filter(x => !bloqueados.has(x.id));
     res.innerHTML = lista.length ? `<div class="list" style="margin-top:6px">${lista.map(x => `<div class="row"><div class="t"><b data-sem-traducao>${esc(x.nome)}</b><small>${x.handle ? '@' + esc(x.handle) + ' · ' : ''}${esc(bairro(x.bairro)?.nome || '')}</small></div>
-      ${extra ? extra(x) : ''}<button class="btn sm ghost" data-amz="${x.id}" title="Pedir amizade">🤝</button><button class="btn sm ghost" data-pq="${x.id}">Ver</button></div>`).join('')}</div>` : '<div class="empty">Ninguém com esse nome.</div>';
+      ${extra ? extra(x) : ''}${opc.ver ? '' : `<button class="btn sm ghost" data-amz="${x.id}" title="Pedir amizade">🤝</button>`}<button class="btn sm ghost" data-pq="${x.id}">${opc.ver ? 'Ver perfil' : 'Ver'}</button></div>`).join('')}</div>` : '<div class="empty">Ninguém com esse nome.</div>';
     res.querySelectorAll('[data-amz]').forEach(b => b.onclick = async () => { b.disabled = true; if (!await acao('pedir', { p_alvo: b.dataset.amz, p_tipo: 'amizade' })) b.disabled = false; });
-    res.querySelectorAll('[data-pq]').forEach(b => b.onclick = () => { const x = lista.find(y => y.id === b.dataset.pq); tocarPessoa({ id: x.id, nome: x.nome, ap: x.aparencia }); });
+    res.querySelectorAll('[data-pq]').forEach(b => b.onclick = () => { const x = lista.find(y => y.id === b.dataset.pq); if (opc.ver) opc.ver(x); else tocarPessoa({ id: x.id, nome: x.nome, ap: x.aparencia }); });
     raiz.dispatchEvent(new CustomEvent('procurou', { detail: lista }));
   }, 250); };
 }
