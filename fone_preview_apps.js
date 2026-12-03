@@ -141,6 +141,28 @@
     })();
   }
 
+  // Carteira: corre ui2Banco / ui2Dolares / ui2Kumbu REAIS. ?app=cwbanco|cwcambio|cwenviar
+  const cq = new URLSearchParams(location.search), cw = cq.get('app');
+  if (/^cw(banco|cambio|enviar)$/.test(cw || '')) {
+    const w = window; w.esc = x => String(x ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); w.tr = x => x;
+    w.icone = (n) => '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/></svg>';
+    w.fmtMt = n => Math.round(n).toLocaleString('pt-PT') + ' MT'; w.saldoMt = () => '988.548.020 MT'; w.fmtUsd = n => '$' + Number(n).toFixed(2).replace('.', ','); w.fmtTaxa = n => Number(n).toFixed(2).replace('.', ',');
+    w.J = { kumbu: 988548020, poupanca: 0, divida: 0, bairro: 'baixa', dolares: 310 }; w.ui2Como = () => { }; w.ui2Pilula = () => { }; w.ui2Av = () => '';
+    const x = new XMLHttpRequest(); x.open('GET', 'js/telemovel2.js?x=' + Date.now(), false); x.send(); const t2 = x.responseText;
+    const y = new XMLHttpRequest(); y.open('GET', 'js/ui2.js?x=' + Date.now(), false); y.send(); const u = y.responseText;
+    (0, eval)(t2.slice(t2.indexOf('const defIc'), t2.indexOf('function defPreviewHTML')) + '\nwindow.defIc=defIc;window.defSec=defSec;window.defSw=defSw;');
+    (0, eval)(u.slice(u.indexOf('function ui2Banco'), u.indexOf('/* ---------- 🏘️ Imóveis')) + '\nwindow.ui2Banco=ui2Banco;');
+    (0, eval)(u.slice(u.indexOf('let cambioOnde'), u.indexOf('/* ---------- 🪙 Ouro:')) + '\nwindow.ui2Dolares=ui2Dolares;window.ui2Kumbu=ui2Kumbu;');
+    (async () => {
+      const b = document.createElement('div'); b.className = 'app-body'; const tabs = ['Saldo', 'Enviar', 'Câmbio', 'Ouro'], i = { cwbanco: 0, cwenviar: 1, cwcambio: 2 }[cw];
+      if (cw === 'cwbanco') w.ui2Banco(b, { limite: 11720, patrimonio: 109740 }, { taxa: 0, bruto: 0 }, false, null);
+      if (cw === 'cwcambio') w.ui2Dolares(b, { oficial: 66.7, banco_compra: 68.4, banco_venda: 66.7, kinguila_compra: 70.45, kinguila_venda: 66.7 });
+      if (cw === 'cwenviar') await w.ui2Kumbu(b, '', ['will123', 'kykasboy_', 'bit_test_2'], []);
+      D[cw] = pg('carteira', '💼', 'Carteira', tabs, i, b.innerHTML);
+      const ec = document.querySelector('#telefone .ecra'); if (ec) ec.outerHTML = D[cw];
+    })();
+  }
+
   // Início: gera o cartão «Agora» com o código REAL de js/telemovel.js e põe-no antes do dock. ?agora=sms|dm|turno|nada
   const ag = new URLSearchParams(location.search).get('agora');
   if (ag) {
