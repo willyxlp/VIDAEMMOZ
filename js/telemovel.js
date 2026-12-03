@@ -129,8 +129,8 @@ function agoraInfo() {
 function agoraHTML() {
   const a = agoraInfo(), cl = v => Math.round(Math.max(0, Math.min(100, Number(v ?? 0))));
   const b = (n, v, cor) => `<div class="ag-b"><span>${n}</span><i><u style="width:${cl(v)}%;background:${cor}"></u></i></div>`;
-  return `<button type="button" class="agora" id="telAgora"><span class="ag-lab">Agora</span>
-    ${a ? `<div class="ag-linha"><span class="ag-e">${a.e}</span><div class="t"><b>${esc(a.t)}</b><small>${esc(a.s)}</small></div><i class="ag-seta" aria-hidden="true">›</i></div>` : ''}
+  return `<button type="button" class="agora" id="telAgora">
+    ${a ? `<div class="ag-linha"><span class="ag-e">${a.e}</span><div class="t"><span class="ag-lab">Agora</span><b>${esc(a.t)}</b><small>${esc(a.s)}</small></div><i class="ag-seta" aria-hidden="true">›</i></div>` : '<span class="ag-lab">Agora</span>'}
     <div class="ag-barras">${b('Energia', J.energia, '#34c77b')}${b('Humor', J.felicidade ?? 50, '#f5b942')}${b('Stress', J.stress, '#ef6a5b')}</div></button>`;
 }
 function telHome() {
