@@ -208,11 +208,12 @@ function desenharObjetivos(body) {
   });
 }
 const AMB_IC = [[/magnat/i, 'dinheiro', '#f5c542'], [/agricult/i, 'lavras', '#4cc38a'], [/festa/i, 'festa', '#ff8fb1'], [/empres/i, 'empresas', '#a78bfa'], [/fam[ií]lia/i, 'familia', '#2dd4bf']];
+const ambCor = a => (AMB_IC.find(([re]) => re.test(a.id + ' ' + a.nome)) || [])[2] || '';
 const ambIc = (a, tam = 22) => { const m = AMB_IC.find(([re]) => re.test(a.id + ' ' + a.nome)); return m ? `<span class="amb-ic" style="--c:${m[2]}">${icone(m[1], tam)}</span>` : a.e; };
 const marcoTxt = t => String(t).replace(/(\d{1,3}(?:,\d{3})+)/g, n => n.replace(/,/g, '.')).replace(/\s*\(MT\)\s*([\d.]+)/, ' $1 MT');
 function escolherAmbicaoHTML() {
   return `<p class="m">Qual é o teu sonho? Cada ambição tem 4 marcos com prémios cada vez maiores. Podes mudar quando quiseres e os prémios já recolhidos ficam contigo.</p>
-    <div class="list">${(obj.ambicoes || []).map(a => `<div class="row ${a.id === obj.ambicao ? 'mine' : ''}"><span class="lj-ic amb-lj">${ambIc(a, 24)}</span><div class="t"><b>${esc(a.nome)}</b><small>${esc(a.descricao)}</small></div>${a.id === obj.ambicao ? '<span class="ou-tag jn-teu">Atual</span>' : `<button class="btn sm" data-amb="${a.id}">Escolher</button>`}</div>`).join('')}</div>`;
+    <div class="list">${(obj.ambicoes || []).map(a => `<div class="row ${a.id === obj.ambicao ? 'mine' : ''}"><span class="lj-ic amb-lj" style="--ac:${ambCor(a) || '#8b5cf6'}">${ambIc(a, 24)}</span><div class="t"><b>${esc(a.nome)}</b><small>${esc(a.descricao)}</small></div>${a.id === obj.ambicao ? '<span class="ou-tag jn-teu">Atual</span>' : `<button class="btn sm" data-amb="${a.id}">Escolher</button>`}</div>`).join('')}</div>`;
 }
 // pequena chuva de estrelas ao recolher um prémio
 function festejar(el) {
