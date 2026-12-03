@@ -1546,3 +1546,44 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 #telefone .ecra.ui2-lavras .ui2-fundar { background: linear-gradient(135deg, rgba(74,222,128,.2), #17141a 70%) !important; box-shadow: inset 0 0 0 1px rgba(74,222,128,.3) !important; }
 #telefone .ecra.ui2-lavras .ui2-barra u { background: linear-gradient(90deg, #4ade80, #a3e635) !important; }
 #telefone .ecra.ui2-lavras .btn:not(.ghost):not(:disabled) { background: linear-gradient(135deg, #4ade80, #22c55e) !important; color: #052e16 !important; }
+
+/* ===== Negócios: ajustes (menos cor, mais ar, ícones centrados) ===== */
+#telefone .ecra.ui2-empresas .app-body { display: block; }
+#telefone .ecra.ui2-empresas .rel[data-e] { padding: 14px; }
+#telefone .ecra.ui2-empresas .rel[data-e] > * + * { margin-top: 12px; }
+#telefone .ecra.ui2-empresas .rel[data-e] > .lbl:first-child { margin-top: 0; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,.06); }
+#telefone .ecra.ui2-empresas .ty-entrar { background: rgba(45,212,191,.12) !important; color: #2dd4bf !important; box-shadow: inset 0 0 0 1px rgba(45,212,191,.4) !important; padding: 14px !important; gap: 6px; }
+#telefone .ecra.ui2-empresas .ty-entrar > span { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; }
+#telefone .ecra.ui2-empresas .ty-entrar small { color: var(--muted) !important; font-size: 12px; line-height: 1.35; }
+#telefone .ecra.ui2-empresas .em-caixa { background: #17141a !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08) !important; padding: 14px; margin-top: 12px; align-items: center; }
+#telefone .ecra.ui2-empresas .em-caixa > span:first-child { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-weight: 700; }
+#telefone .ecra.ui2-empresas .em-caixa .price { font-size: 22px; }
+#telefone .ecra.ui2-empresas .contasEmp { background: #17141a !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08) !important; padding: 14px; }
+.ct-topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; font-size: 13.5px; }
+.ct-topo span { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); } .ct-topo b { font-size: 18px; }
+.ct-grelha { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+.ct-c { padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.04); display: grid; gap: 2px; }
+.ct-c small { color: var(--muted); font-size: 12px; } .ct-c b { font-size: 15px; }
+.ct-nota { margin: 6px 0 0; font-size: 12.5px; line-height: 1.4; color: var(--muted); display: flex; gap: 6px; align-items: flex-start; } .ct-nota.dim { color: var(--dim); }
+#telefone .ecra.ui2-empresas .chips { gap: 8px; margin-top: 12px; }
+#telefone .ecra.ui2-empresas .sub2 { margin-top: 22px !important; margin-bottom: 4px; }
+#telefone .ecra.ui2-empresas .sub2::before { background: #2dd4bf !important; }
+#telefone .ecra.ui2-empresas .em-info > summary { padding: 6px 0 10px; }
+#telefone .ecra.ui2-empresas .grelha { gap: 10px; margin-top: 10px; }
+#telefone .ecra.ui2-empresas .grelha[class*="g-"] > button { background: #17141a !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08) !important; padding: 12px; gap: 12px; min-height: 64px; align-items: center; }
+#telefone .ecra.ui2-empresas .grelha[class*="g-"] > button > .e, #telefone .em-lin > .e { flex: none; width: 40px; height: 40px; display: grid !important; place-items: center; padding: 0; margin: 0; line-height: 0; background: rgba(255,255,255,.06) !important; }
+#telefone .ecra.ui2-empresas .grelha[class*="g-"] > button > .e > *, #telefone .em-lin > .e > * { position: static !important; margin: 0 !important; display: block; }
+#telefone .ecra.ui2-empresas .grelha[class*="g-"] > button > .e svg { filter: none; }
+#telefone .ecra.ui2-empresas .grelha[class*="g-"] > button > span:not(.e) { display: grid; gap: 2px; line-height: 1.25; }
+#telefone .ecra.ui2-empresas .grelha.g-r > button { box-shadow: inset 0 0 0 1px rgba(255,107,107,.3) !important; }
+#telefone .ecra.ui2-empresas .em-tipo { background: #17141a; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); padding: 12px; }
+#telefone .ecra.ui2-empresas .em-tipo.sel { box-shadow: inset 0 0 0 2px #2dd4bf; }
+#telefone .ecra.ui2-empresas #fEmp .btn[type=submit] { background: #2dd4bf !important; }
+#telefone .ecra.ui2-empresas .ui2-fundar { background: #17141a !important; box-shadow: inset 0 0 0 1px rgba(45,212,191,.3) !important; }
+#telefone .ecra.ui2-empresas .contasEmp { margin-top: 12px; }
+/* botão Jogar nos cartões */
+#telefone .ecra.ui2-empresas .ui2-jogar { position: absolute; right: 10px; bottom: 10px; top: auto; display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 999px; background: rgba(10,10,12,.78) !important; color: #2dd4bf !important; box-shadow: inset 0 0 0 1px rgba(45,212,191,.55), 0 2px 8px rgba(0,0,0,.5) !important; backdrop-filter: blur(6px); font-size: 12px; font-weight: 800; }
+#telefone .ecra.ui2-empresas .ui2-jogar svg { color: #2dd4bf; }
+/* Machambas: menos cor também */
+#telefone .ecra.ui2-lavras .ui2-heroi, #telefone .ecra.ui2-lavras .ui2-fundar { background: #17141a !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08) !important; }
+#telefone .ecra.ui2-lavras .btn:not(.ghost):not(:disabled) { background: #4ade80 !important; }

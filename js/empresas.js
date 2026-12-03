@@ -190,10 +190,11 @@ async function mostrarContasEmp(e, el) {
   const { data: c, error } = await sb.rpc('empresa_contas', { p_id: e.id });
   if (error || !c) return;
   const graca = new Date(c.contas_desde) > new Date();
-  el.innerHTML = `<div class="lbl" style="margin-top:8px"><span>🧾 Contas de sábado (até agora)</span><span class="price" data-sem-traducao>${fmtMt(c.total || 0)}</span></div>
-    <small style="display:block;color:var(--muted);font-size:12px"><span>renda</span> <span data-sem-traducao>${fmtMt(c.renda || 0)}</span> · <span>ajudantes</span> <span data-sem-traducao>${fmtMt(c.salarios || 0)}</span> · <span>stock</span> <span data-sem-traducao>${fmtMt(c.stock || 0)}</span> · <span>impostos</span> <span data-sem-traducao>${fmtMt(c.imposto || 0)}</span></small>
-    <small style="display:block;color:var(--muted);font-size:12px">${graca ? 'Primeira semana: ainda não pagas contas.' : 'Saem da caixa no sábado às 18:10. Deixa dinheiro na caixa!'}</small>
-    <small style="display:block;color:var(--dim);font-size:12px"><span>Máximo de vendas por dia (todas as tuas empresas)</span>: <span data-sem-traducao>${fmtMt(c.teto || 0)}</span></small>`;
+  const cel = (n, v) => `<div class="ct-c"><small>${esc(tr(n))}</small><b data-sem-traducao>${fmtMt(v || 0)}</b></div>`;
+  el.innerHTML = `<div class="ct-topo"><span>${icone('dinheiro', 16)} ${esc(tr('Contas de sábado (até agora)'))}</span><b data-sem-traducao>${fmtMt(c.total || 0)}</b></div>
+    <div class="ct-grelha">${cel('Renda', c.renda)}${cel('Ajudantes', c.salarios)}${cel('Stock', c.stock)}${cel('Impostos', c.imposto)}</div>
+    <p class="ct-nota">${icone('relogio', 13)} ${esc(tr(graca ? 'Primeira semana: ainda não pagas contas.' : 'Saem da caixa no sábado às 18:10. Deixa dinheiro na caixa!'))}</p>
+    <p class="ct-nota dim">${esc(tr('Máximo de vendas por dia (todas as tuas empresas)'))}: <b data-sem-traducao>${fmtMt(c.teto || 0)}</b></p>`;
 }
 // 6 nov (dono: «people are making businesses and the businesses just don't show up»): o servidor devolve no máximo 1.000 linhas
 // por pedido; com 1.378 empresas, as mais novas (por id) nunca chegavam. Agora lê-se tudo, 1.000 de cada vez.
@@ -255,7 +256,7 @@ async function renderEmpresas(body) {
       return `<div class="rel" data-e="${e.id}"><div class="lbl"><span>${t.e} ${esc(e.nome)}${e.matriz ? ` <small style="color:var(--dim)">· ${tr('filial')}</small>` : ''}</span><span style="color:var(--dim);font-weight:600">${TAM_EMP[e.tamanho] || TAM_EMP.quiosque} · 📍 ${esc(bairro(e.bairro)?.nome || '')}</span></div>
         ${espera ? `<p class="m" style="margin:6px 0 0">📄 À espera da licença…</p>` : ''}
         ${tycoonTem(e.tipo) ? `<button type="button" class="btn full ty-entrar" data-g="tycoon"><span>🎮 ${tr(TY_ENTRAR[e.tipo] || 'Entrar e gerir')}</span><small>${tr('Serve os clientes tu mesmo/a: a caixa e a barra das filiais enchem mais depressa.')}</small></button>` : ''}
-        <div class="lbl em-caixa"><span>💼 Caixa</span><span class="price" style="color:${e.caixa < 0 ? 'var(--red)' : 'var(--gold)'}">${fmtMt(e.caixa)}</span></div>
+        <div class="lbl em-caixa"><span>${icone('carteira', 16)} Caixa</span><span class="price" style="color:${e.caixa < 0 ? 'var(--red)' : 'var(--gold)'}">${fmtMt(e.caixa)}</span></div>
         ${e.ultimo_dia ? `<small style="display:block;color:var(--muted);font-size:12px"><span>Último fecho (18:00)</span>: <span data-sem-traducao>${fmtMt(e.ultimas_vendas || 0)}</span> · <span>${esc(e.ultima_nota || '')}</span></small>` : `<small style="display:block;color:var(--muted);font-size:12px">As primeiras vendas entram hoje às 18:00.</small>`}
         <div class="contasEmp" data-contas="${e.id}"></div>
         <div class="chips" style="margin-top:8px"><span class="chip">👥 Equipa completa: tu + ${e.staff} ajudante${e.staff === 1 ? '' : 's'}${reais.length ? ` + ${reais.length} jogador${reais.length === 1 ? '' : 'es'}` : ''}</span><span class="chip">⭐ Fama ${e.reputacao}</span>${e.sonegar ? `<span class="chip">🤫 A fugir aos impostos</span>` : ''}${e.vaga_salario ? `<span class="chip">📢 Vaga: ${fmtMt(e.vaga_salario)}/turno</span>` : ''}</div>
