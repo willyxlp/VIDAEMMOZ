@@ -1053,3 +1053,16 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 #telefone .row.tel-imp .t small { color: #c9b26a; }
 #telefone .row.tel-imp .btn:not(.ghost) { background: linear-gradient(135deg, #ffe08a, #e0a800); color: #2b2000; }
 @media (prefers-reduced-motion: reduce) { #telefone .row.tel-imp::after { animation: none; } }
+
+/* ===== Social: cartões e perfil do jogador ===== */
+.ui2-pessoas > .row > .ui2-av img { object-fit: contain; object-position: center; }
+.ui2-pessoas > .row > .price { align-self: flex-start; padding: 2px 9px; border-radius: 99px; background: color-mix(in srgb, currentColor 16%, transparent); font-weight: 800; }
+.ui2-pessoas > .row .t small { color: var(--muted); }
+.ui2-pessoa h3 { font-size: 24px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+.ui2-pessoa .ui2-pgrid > button:first-child .e, .ui2-pessoa .ui2-pgrid > button:first-child .e svg { color: #141216 !important; background: transparent !important; }
+.ui2-pessoa .sub2 { display: flex; align-items: center; gap: 6px; }
+.ui2-pessoa .ou-tag { font-style: normal; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: rgba(255, 255, 255, .14); vertical-align: middle; }
+.ui2-pessoa .ou-best { background: color-mix(in srgb, var(--green) 25%, transparent); color: var(--green); }
+.lj-vazio { display: grid; justify-items: center; gap: 8px; padding: 36px 20px; text-align: center; }
+.lj-vazio small { color: var(--muted); }
+.lj-ic.grande { width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center; background: color-mix(in srgb, #2dd4bf 14%, transparent); color: #2dd4bf; }

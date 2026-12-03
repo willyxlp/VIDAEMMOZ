@@ -487,9 +487,9 @@ async function tocarPessoa(p, el) {
   const bloq = bloqueados.has(p.id);
   const romanceOk = J.maior !== false && data.maior !== false && !r?.familia;
   const rom = r?.romance;
-  const botao = (ac, emoji, txt, cls = '', off = false, dica = '') => `<button data-ac="${ac}" class="${cls}" ${off ? 'disabled' : ''} title="${esc(dica)}"><span class="e">${emoji}</span><span>${txt}${dica && off ? `<small style="display:block;font-weight:600;color:var(--dim);font-size:11px">${esc(dica)}</small>` : ''}</span></button>`;
-  const html = `<div style="display:flex;gap:14px;align-items:center"><canvas id="pvOutro" width="160" height="200" style="width:80px;height:100px;border-radius:12px;background:var(--card)"></canvas>
-    <div><h3>${esc(p.nome)}${data.vip_ate && new Date(data.vip_ate) > new Date() ? ' <span class="selo-vip">VIP</span>' : ''}</h3><p class="m" style="margin:0">${e ? esc(e.nome) : 'Desempregado'} · ⭐ ${data.reputacao ?? 0}</p>${c ? `<p class="m" style="margin:2px 0 0">Mora: ${esc(c.nome)} (${esc(bairro(c.bairro).nome)})</p>` : ''}</div></div>
+  const botao = (ac, emoji, txt, cls = '', off = false, dica = '') => `<button data-ac="${ac}" class="${cls}" ${off ? 'disabled' : ''} title="${esc(dica)}"><span class="e">${String(emoji).startsWith('ic:') ? icone(emoji.slice(3), 22) : emoji}</span><span>${txt}${dica && off ? `<small style="display:block;font-weight:600;color:var(--dim);font-size:11px">${esc(dica)}</small>` : ''}</span></button>`;
+  const html = `<div style="display:flex;gap:14px;align-items:center"><canvas id="pvOutro" width="160" height="200" style="width:96px;height:120px;border-radius:16px;background:var(--card);flex:none"></canvas>
+    <div><h3>${esc(p.nome)}${data.vip_ate && new Date(data.vip_ate) > new Date() ? ' <span class="selo-vip">VIP</span>' : ''}${data.visto_em && Date.now() - new Date(data.visto_em) < 300e3 ? ` <i class="ou-tag ou-best">${esc(tr('Online'))}</i>` : ''}</h3><p class="m" style="margin:0">${e ? esc(e.nome) : 'Desempregado'} · ⭐ ${data.reputacao ?? 0}</p>${c ? `<p class="m" style="margin:2px 0 0">${icone('casa', 13)} ${esc(c.nome)} (${esc(bairro(c.bairro).nome)})</p>` : ''}</div></div>
     ${chipsVida(data)}${carrosPerfilHTML(acab?.acabamentos)}<div id="coroasTyPessoa"></div><div id="regCrim"></div>
     <div class="rel"><div class="lbl"><span>${re} ${rt}</span><span>${n > 0 ? '+' : ''}${n}</span></div>${medidor(n)}</div>
     ${festa && !bloq ? `<button class="btn full" data-ac="festejar" style="margin-top:12px">🎉 Festejar${festa.aniversario ? ' e dar os parabéns 🎂' : ''}</button>` : ''}
@@ -517,20 +517,24 @@ async function tocarPessoa(p, el) {
       ${['namoro', 'casados'].includes(rom) ? botao('bebe', '👶', 'Ter um bebé', 'romance') : ''}
       ${['paquera', 'namoro', 'casados'].includes(rom) ? botao('terminar', '💔', rom === 'casados' ? 'Divorciar' : 'Acabar', 'perigo') : ''}
     </div>` : ''}
-    <div class="sub2">Família e outros</div>
+    <div class="sub2">Família</div>
     <div class="grelha">
       ${n < 40 && !r?.familia && !['namoro', 'casados'].includes(rom) ? botao('amizade', '🤝', 'Pedir amizade') : ''}
       ${n >= 40 && !r?.familia && !['namoro', 'casados'].includes(rom) ? botao('desamigo', '👋', 'Desfazer amizade', 'perigo') : ''}
       ${!r?.familia && (!rom || rom === 'ex') ? botao('familia', '👨‍👩‍👧', 'Pedir para ser família') : ''}
+    </div>
+    <div class="sub2">Conflitos</div>
+    <div class="grelha">
       ${botao('insultar', '😤', 'Insultar', 'perigo')}
       ${(() => { const novo = data.criado_em && Date.now() - new Date(data.criado_em) < 3 * 864e5; return botao('roubar', '🦹', 'Roubar', 'perigo', novo, 'Jogador/a novo/a: protegido/a nos primeiros 3 dias'); })()}
       ${(() => { const novo = data.criado_em && Date.now() - new Date(data.criado_em) < 3 * 864e5; return botao('processar', '⚖️', 'Processar', 'perigo', novo, 'Jogador/a novo/a: protegido/a nos primeiros 3 dias'); })()}
     </div>`}
-    <div class="grelha" style="margin-top:16px">
-      ${botao('mensagem', '💬', 'Mensagem')}${botao(bloq ? 'desbloquear' : 'bloquear', '🚫', bloq ? 'Desbloquear' : 'Bloquear', 'perigo')}${botao('denunciar', '🚩', 'Denunciar', 'perigo')}
+    <div class="sub2">Segurança</div>
+    <div class="grelha">
+      ${botao('mensagem', '💬', 'Mensagem')}${botao(bloq ? 'desbloquear' : 'bloquear', 'ic:mudo', bloq ? 'Desbloquear' : 'Bloquear', 'perigo')}${botao('denunciar', 'ic:aviso', 'Denunciar', 'perigo')}
     </div>`;
   if (el && el.isConnected) { el.innerHTML = `<div class="puxa"></div>${html}`; } else el = sheet(html);
-  registarPreview('pvOutro', p.ap); if (!previewAnim) animarPreview();
+  registarPreview('pvOutro', p.ap || data.aparencia); if (!previewAnim) animarPreview();
   if (typeof ui2Pessoa === 'function') ui2Pessoa(el);   // 8 nov: redesenho (teste)
   const de = ac => el.querySelector(`[data-ac="${ac}"]`);
   const refaz = () => tocarPessoa(p, el);
@@ -668,7 +672,7 @@ async function renderSocial(body) {
     ${lista.length ? `<div class="list" data-ui2="p">${lista.map(r => { const o = outro(r), [e, t] = rotuloRelacao(r, o, nomes[o]); return `<div class="row" data-o="${o}"><span class="e">${e}</span><div class="t"><b>${esc(nomes[o])}</b><small>${t}</small></div><span class="price" style="color:${r.nivel >= 0 ? 'var(--green)' : 'var(--red)'}">${r.nivel > 0 ? '+' : ''}${r.nivel}</span>${['namoro', 'casados', 'paquera'].includes(r.romance) ? `<button class="btn sm ghost" data-fim="${o}" data-nome="${esc(nomes[o])}" data-cas="${r.romance === 'casados' ? 1 : ''}">💔</button>` : ''}</div>`; }).join('')}</div>`
       : '<div class="empty" data-ui2="p">Ainda não conheces ninguém. Toca noutros jogadores na rua para conversar! 👋</div>'}
     <div class="sub2" data-ui2="f">Fofocas de Maputo 👀</div>
-    <div class="feed" data-ui2="f">${fofocas.length ? fofocas.slice(0, 20).map(f => `<div class="ev">${esc(f.texto)}<time>${tempoRel(f.criado_em)}</time></div>`).join('') : '<div class="empty">Ninguém está a falar de ninguém… por enquanto.</div>'}</div>`;
+    <div class="feed" data-ui2="f">${fofocas.length ? fofocas.slice(0, 20).map(f => `<div class="ev">${esc(f.texto)}<time>${tempoRel(f.criado_em)}</time></div>`).join('') : `<div class="empty lj-vazio"><span class="lj-ic grande">${icone('mensagens', 30)}</span><b>${esc(tr('Está tudo calmo'))}</b><small>${esc(tr('Ninguém está a falar de ninguém, por enquanto.'))}</small></div>`}</div>`;
   ligarProcurar(body);
   blocoSugar(body);
   if (typeof ui2Social === 'function') ui2Social(body, lista.length);   // 8 nov: redesenho (teste)

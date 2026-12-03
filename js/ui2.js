@@ -183,7 +183,17 @@ async function ui2Social(body, n) {
   chips.innerHTML = ui2Chips([['pessoas', tr('As tuas pessoas') + ' · ' + n], ['online', 'Online'], ['fofocas', 'Fofocas']], socialFiltro, 'sf');
   const ancora = body.querySelector('.sub2[data-ui2="p"]'); ancora?.before(chips.firstChild);
   body.dataset.f = socialFiltro;
-  body.querySelectorAll('[data-sf]').forEach(b => b.onclick = () => { socialFiltro = b.dataset.sf; body.dataset.f = socialFiltro; body.querySelectorAll('[data-sf]').forEach(x => x.classList.toggle('on', x === b)); });
+  const vazio = document.createElement('div'); vazio.className = 'empty lj-vazio'; vazio.dataset.ui2 = 'p'; vazio.hidden = true;
+  vazio.innerHTML = `<span class="lj-ic grande">${icone('social', 30)}</span><b>${esc(tr('Ninguém online agora'))}</b><small>${esc(tr('Quando os teus amigos entrarem, aparecem aqui.'))}</small>`;
+  (lista || ancora)?.after(vazio);
+  const aplicar = () => {
+    body.dataset.f = socialFiltro;
+    body.querySelectorAll('[data-sf]').forEach(x => x.classList.toggle('on', x.dataset.sf === socialFiltro));
+    if (ancora) ancora.textContent = socialFiltro === 'online' ? tr('Online agora') : tr('As tuas pessoas');
+    vazio.hidden = !(socialFiltro === 'online' && lista && !lista.querySelector('.row.on'));
+  };
+  body.querySelectorAll('[data-sf]').forEach(b => b.onclick = () => { socialFiltro = b.dataset.sf; aplicar(); });
+  aplicar();
   if (!lista) return;
   lista.classList.add('ui2-pessoas');
   const rows = [...lista.querySelectorAll('.row[data-o]')], ps = await ui2Perfis(rows.map(r => r.dataset.o));
@@ -193,6 +203,7 @@ async function ui2Social(body, n) {
     e?.insertAdjacentHTML('beforebegin', ui2Av(j)); e?.classList.add('ui2-tag');
     r.classList.toggle('on', ui2Online(j));
     r.style.cursor = 'pointer';
+    aplicar();
     r.addEventListener('click', ev => { if (ev.target.closest('button')) return; if (typeof tocarPessoa === 'function') { fecharTelemovel(); tocarPessoa({ id: j.id, nome: j.nome }); } });
   });
 }
