@@ -581,7 +581,7 @@ function ui2Governo(body, m, e, hp) {
     </div>
     ${faixa}
     <button class="ui2-eleicao ui2-mun" data-gs="mun"><span class="ui2-foto"><img src="img/bairros/${esc(m.bairros?.[0] || 'mutamba')}.webp" alt=""><i class="ui2-tag">${esc(m.nome)}</i></span>
-      <span class="t"><b>${esc(tr('O teu município'))}</b><span class="ui2-l"><small>${esc(tr('Admin.: {0}').replace('{0}', m.admin_nome || '—'))}</small><b class="ui2-val">${esc(tr('Serviços'))} ›</b></span></span></button>
+      <span class="t"><b>${esc(tr('O teu município'))}</b><small class="gv-onde">${icone('casa', 13)} ${esc(bairro(residencia())?.nome || '')} · ${esc(m.nome)}</small><span class="ui2-l"><small>${esc(tr('Admin.: {0}').replace('{0}', m.admin_nome || '—'))}</small><b class="ui2-val">${esc(tr('Serviços'))} ›</b></span></span></button>
     <div class="dest-grelha">
       ${temProv ? ui2Card('data-gs="prov"', '', icone('governo', 26), '#ffcb00', tr('{0} províncias').replace('{0}', PROV.provincias.length), tr('Quem governa e as medidas'), esc(tr('Ver')) + ' ›') : ''}
     </div>`;
