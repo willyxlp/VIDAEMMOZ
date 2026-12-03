@@ -649,7 +649,7 @@ async function ui2Kumbu(body, extra, nomes, recentes) {
     <label class="ui2-busca">${icone('procurar', 18)}<input id="ui2Para" maxlength="16" autocomplete="off" placeholder="${esc(tr('Nome do jogador'))}" aria-label="${esc(tr('Nome do jogador'))}" value="${esc(kumbuPara)}"></label>
     <div class="kp-valor" id="kvVal" aria-live="polite"></div><small class="ui2-fica kp-fica" id="ui2Fica"></small>
     <div class="ui2-qts kp-chips">${[100, 500, 1000, 5000].map(v => `<button type="button" data-kv="${v}">${v.toLocaleString('pt-PT')}</button>`).join('')}</div>
-    <div class="kp-teclas">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0', '⌫'].map(k => `<button type="button" data-kp="${k}" aria-label="${k === '⌫' ? esc(tr('Apagar')) : k}">${k}</button>`).join('')}</div>
+    <div class="kp-teclas">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '00', '0', '⌫'].map(k => `<button type="button" data-kp="${k}" aria-label="${k === '⌫' ? esc(tr('Apagar')) : k}">${k === '⌫' ? '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7z"/><path d="M12.500 9.500l5 5M17.500 9.500l-5 5"/></svg>' : k}</button>`).join('')}</div>
     <button class="btn full ui2-grande" id="ui2Env" style="justify-content:center"></button>
     <small class="ui2-fica">${esc(tr('Chega na hora, sem taxas.'))}</small>`;
   const ip = body.querySelector('#ui2Para');
