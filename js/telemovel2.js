@@ -331,24 +331,31 @@ async function renderTelemoveis(body, T0, volta) {
 /* ---------- 📰 Jornal › Mexericos · Eleições ---------- */
 async function renderMexericos(body) {
   body.innerHTML = `<div class="empty">${esc(tr('A carregar…'))}</div>`;
-  const { data, error } = await sb.from('fofocas').select('id,texto,tipo,criado_em').order('criado_em', { ascending: false }).limit(40);
-  if (error) { body.innerHTML = `<div class="empty">${esc(tr('Esta parte ainda está a ser instalada no servidor. Tenta mais tarde!'))}</div>`; return; }
-  body.innerHTML = `<p class="m">${esc(tr('Mexericos dos bairros: o que as pessoas andam a fazer, pelo nome de utilizador.'))}</p>` + ((data || []).length
-    ? `<div class="list">${data.map(f => `<div class="row"><span class="e">🗣️</span><div class="t"><b>${esc(f.texto)}</b><small>${esc(tempoRel(f.criado_em))}</small></div></div>`).join('')}</div>`
-    : `<div class="empty">${esc(tr('Ainda não há mexericos. Vai viver a cidade!'))}</div>`);
+  const [f, v] = await Promise.all([sb.from('fofocas').select('id,texto,bairro,criado_em').order('criado_em', { ascending: false }).limit(40), sb.from('mbilu_posts').select('*').eq('viral', true).order('criado_em', { ascending: false }).limit(3)]);
+  if (f.error) { body.innerHTML = `<div class="empty">${esc(tr('Esta parte ainda está a ser instalada no servidor. Tenta mais tarde!'))}</div>`; return; }
+  const corpo = t => t.replace(/^\p{Extended_Pictographic}️?\s*/u, ''), lista = f.data || [], virais = v.data || [];
+  body.innerHTML = `<p class="m">${esc(tr('Mexericos dos bairros: o que as pessoas andam a fazer, pelo nome de utilizador.'))}</p>`
+    + (virais.length ? `<div class="ui2-rot">${esc(tr('Viral no Mbilu'))}</div><div class="list">${virais.map(p => `<div class="row"><span class="lj-ic">${icone('fogo', 20)}</span><div class="t"><b>"${esc(p.texto.slice(0, 70))}"</b><small>${esc(p.nome)} · ${fmtN(gostosDe(p))} ${esc(tr('gostos'))}</small></div></div>`).join('')}</div>` : '')
+    + (lista.length ? `<div class="ui2-rot">${esc(tr('Últimas'))}</div><div class="list">${lista.map(n => `<div class="row"><span class="lj-ic">${icone('mensagens', 20)}</span><div class="t"><b>${esc(corpo(n.texto))}</b><small>${esc(bairro(n.bairro)?.nome || 'Maputo')} · ${esc(tr('há'))} ${esc(tempoRel(n.criado_em))}</small></div></div>`).join('')}</div>`
+      : `<div class="empty lj-vazio"><span class="lj-ic grande">${icone('mensagens', 30)}</span><b>${esc(tr('Ainda não há mexericos'))}</b><small>${esc(tr('Vai viver a cidade!'))}</small></div>`);
 }
 async function renderEleicoesJornal(body) {
+  if (!body) return;
   body.innerHTML = `<div class="empty">${esc(tr('A carregar…'))}</div>`;
   await carregarGoverno();
   const { data: el } = await sb.from('eleicoes').select('id,municipio,fecha_em,resolvida,npc_nome,npc_votos').eq('resolvida', false).order('fecha_em');
   const ids = (el || []).map(e => e.id);
   const { data: cs } = ids.length ? await sb.from('candidatos').select('eleicao_id,nome,votos,campanha,lema').in('eleicao_id', ids) : { data: [] };
   const ms = typeof municipios !== 'undefined' ? municipios : [];
-  const secoes = (el || []).map(e => {
+  const meu = typeof munDe === 'function' && typeof residencia === 'function' ? munDe(residencia())?.id : null;
+  const ord = [...(el || [])].sort((a, z) => (z.municipio === meu) - (a.municipio === meu));
+  const secoes = ord.map(e => {
     const m = ms.find(x => x.id === e.municipio), lista = [{ nome: e.npc_nome, votos: e.npc_votos, campanha: 0, npc: true }, ...(cs || []).filter(c => c.eleicao_id === e.id)].sort((a, z) => (z.votos * 150 + z.campanha) - (a.votos * 150 + a.campanha));
-    return `<div class="sub2">🗳️ ${esc(m?.nome || e.municipio)} · ${esc(tr('fecha'))} ${esc(new Date(e.fecha_em).toLocaleDateString('pt-PT', { weekday: 'long', timeZone: 'Africa/Maputo' }))}</div><div class="list">${lista.map((c, i) => `<div class="row"><span class="e">${i === 0 ? '🥇' : i === 1 ? '🥈' : '🙋'}</span><div class="t"><b>${esc(c.nome)}</b><small>${c.votos} ${esc(tr('votos'))}${c.campanha ? ` · 📣 ${c.campanha}` : ''}${c.npc ? ' · ' + esc(tr('candidato do partido')) : ''}</small></div></div>`).join('')}</div>`;
+    const dia = new Date(e.fecha_em).toLocaleDateString('pt-PT', { weekday: 'long', timeZone: 'Africa/Maputo' });
+    return `<div class="ui2-rot">${esc(m?.nome || e.municipio)}${e.municipio === meu ? ` <span class="ou-tag ou-best">${esc(tr('O teu'))}</span>` : ''} · ${esc(tr('fecha'))} ${esc(dia)}</div><div class="list">${lista.map((c, i) => `<div class="row">${ui2Av({ nome: c.nome })}<div class="t"><b>${esc(c.nome)}${i === 0 ? ` <span class="ou-tag">${esc(tr('Na frente'))}</span>` : ''}</b><small>${c.votos} ${esc(tr('votos'))}${c.campanha ? ` · ${icone('megafone', 12)} ${c.campanha}` : ''}${c.npc ? ' · ' + esc(tr('candidato do partido')) : ''}</small></div></div>`).join('')}</div>`;
   }).join('');
-  const admins = ms.length ? `<div class="sub2">🏛️ ${esc(tr('Quem governa agora'))}</div><div class="list">${ms.map(m => `<div class="row"><span class="e">🏘️</span><div class="t"><b>${esc(m.nome)}</b><small>${esc(m.admin_nome || '—')}</small></div></div>`).join('')}</div>` : '';
-  body.innerHTML = (secoes || `<div class="empty">${esc(tr('Não há eleições abertas agora.'))}</div>`) + admins + `<button class="btn full" id="jVotar" style="margin-top:10px">${esc(tr('Ir votar'))}</button>`;
+  const com = ms.filter(m => m.admin_nome), sem = ms.length - com.length;
+  const admins = ms.length ? `<div class="ui2-rot">${esc(tr('Quem governa agora'))}</div>${com.length ? `<div class="list">${com.map(m => `<div class="row"><span class="lj-ic">${icone('casa', 20)}</span><div class="t"><b>${esc(m.nome)}</b><small>${esc(m.admin_nome)}</small></div></div>`).join('')}</div>` : ''}${sem ? `<p class="m">${esc(tr('Sem administrador em {0} municípios.').replace('{0}', sem))}</p>` : ''}` : '';
+  body.innerHTML = (secoes || `<div class="empty lj-vazio"><span class="lj-ic grande">${icone('governo', 30)}</span><b>${esc(tr('Sem eleições abertas'))}</b><small>${esc(tr('Volta cá em breve.'))}</small></div>`) + admins + `<button class="btn full" id="jVotar" style="margin-top:10px">${esc(tr('Ir votar'))}</button>`;
   body.querySelector('#jVotar').onclick = () => abrirTelemovel('eleicoes');
 }

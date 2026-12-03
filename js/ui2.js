@@ -348,49 +348,56 @@ function ui2Noticias(body) {
   body.querySelectorAll('[data-nrec]').forEach(b => b.onclick = () => { window._objDireto = false; abrirTelemovel('objetivos'); });
 }
 
-/* ---------- 📰 Jornal: a manchete e quatro secções ---------- */
+/* ---------- 📰 Jornal: a manchete e secções ---------- */
 let jornalSec = null;
 function ui2Jornal(body, noticias, coroas, virais) {
-  const corpo = t => t.replace(/^\p{Extended_Pictographic}️?\s*/u, ''), emo = t => (t.match(/^\p{Extended_Pictographic}️?/u) || ['📰'])[0];
+  const corpo = t => t.replace(/^\p{Extended_Pictographic}️?\s*/u, '');
   const passadas = COROAS.map(([t, e, nome, fmt]) => { const c = (coroas?.coroas || []).find(x => x.tipo === t); return c && { t, e, nome, fmt, c }; }).filter(Boolean);
   const rico = passadas.find(p => p.t === 'rico'), capa = noticias[0];
-  const dia = new Date().toLocaleDateString(typeof provLoc === 'function' ? provLoc() : 'pt-PT', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Africa/Maputo' });
-  ui2Pilula(body, dia);
-  const voltar = t => `<div class="ui2-cab"><button class="ui2-volta" data-js="">‹ ${esc(tr('Jornal'))}</button><b>${esc(tr(t))}</b></div>`;
-  const nota = n => `<div class="nota"><span>${emo(n.texto)}</span><div><b>${esc(corpo(n.texto))}</b><small>${esc(bairro(n.bairro)?.nome || 'Maputo')} · há ${tempoRel(n.criado_em)}</small></div></div>`;
-  let h;
+  const loc = typeof provLoc === 'function' ? provLoc() : 'pt-PT';
+  const dia = new Date().toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Maputo' });
+  const diasSeg = (8 - new Date().getDay()) % 7 || 7;
+  const voltar = t => { const c = document.createElement('div'); c.className = 'lj-fixo'; c.innerHTML = ui2Voltar4('Jornal', t); c.querySelector('[data-ui2v]').onclick = () => { jornalSec = null; ui2Jornal(body, noticias, coroas, virais); body.scrollTop = 0; }; return c; };
+  const vazio = (ic, t, s) => `<div class="empty lj-vazio"><span class="lj-ic grande">${icone(ic, 30)}</span><b>${esc(tr(t))}</b><small>${esc(s)}</small></div>`;
+  const regra = `<p class="m">${esc(tr('Fecha domingo à meia-noite. Quem ganhar leva a coroa e +5 de reputação.'))}</p>`;
+  let h = '', barra = null;
   if (jornalSec === 'coroas') {
-    h = voltar('Coroas') + (passadas.length ? `<div class="coroas">${passadas.map(({ t, e, nome, fmt, c }, i) => `<div class="coroa-c ${c.id === uid ? 'eu' : ''}">
+    barra = voltar('Coroas');
+    h = passadas.length ? `<div class="coroas">${passadas.map(({ t, e, nome, fmt, c }, i) => `<div class="coroa-c ${c.id === uid ? 'eu' : ''}">
         ${t === 'crew' || !c.aparencia ? `<div class="sem-av">${e}</div>` : `<canvas id="cor${i}" width="160" height="200"></canvas>`}
-        <small class="tit">${e} ${nome}</small><b>${esc(c.nome)}</b><small>${fmt(c.valor)}</small></div>`).join('')}</div>` : `<div class="empty">${esc(tr('Ainda ninguém foi coroado/a. As coroas saem à segunda-feira.'))}</div>`)
-      + `<p class="m">${esc(tr('Fecha domingo à meia-noite. Quem ganhar leva a coroa e +5 de reputação.'))}</p>`;
+        <small class="tit">${e} ${nome}</small><b>${esc(c.nome)}</b><small>${fmt(c.valor)}</small></div>`).join('')}</div>` + regra
+      : vazio('coroa', 'Ainda ninguém foi coroado/a', tr('As coroas saem à segunda-feira, daqui a {0} dias.').replace('{0}', diasSeg)) + regra;
   } else if (jornalSec === 'semana') {
+    barra = voltar('Esta semana');
     const agora = COROAS.map(([t, e, nome]) => { const l = (coroas?.agora || {})[t] || []; return l.length ? `<div class="nota"><span>${e}</span><div><b>${nome}</b><small>${l.map((p, i) => `${i + 1}. ${esc(p.nome)} — ${t === 'rico' ? fmtMt(p.valor) : fmtN(p.valor)}`).join(' · ')}</small></div></div>` : ''; }).join('');
-    h = voltar('Esta semana') + (agora || `<div class="empty">${esc(tr('Ainda ninguém pontuou esta semana.'))}</div>`) + `<p class="m">${esc(tr('Fecha domingo à meia-noite. Quem ganhar leva a coroa e +5 de reputação.'))}</p>`;
-  } else if (jornalSec === 'fofocas') {
-    h = voltar('Fofocas') + (virais.length ? `<div class="sub2">🔥 ${esc(tr('Viral no Mbilu'))}</div>${virais.map(p => `<div class="row"><span class="e">${p.foto || '🔥'}</span><div class="t"><b>"${esc(p.texto.slice(0, 70))}"</b><small>${esc(p.nome)} · ${fmtN(gostosDe(p))} gostos</small></div></div>`).join('')}<div class="sub2">${esc(tr('Últimas'))}</div>` : '')
-      + (noticias.length ? noticias.map(nota).join('') : `<div class="empty">${esc(tr('Dia calmo em Maputo. Nada a reportar.'))}</div>`);
+    h = (agora || vazio('grafico', 'Ainda ninguém pontuou', tr('Sê o primeiro a pontuar esta semana.'))) + regra;
+  } else if (jornalSec === 'eleicoes') {
+    barra = voltar('Eleições');
+    h = '<div id="jnEl"></div>';
   } else {
     const fof24 = noticias.filter(n => Date.now() - new Date(n.criado_em) < 864e5).length;
     const el = typeof PROV !== 'undefined' && PROV ? (PROV.eleicoes || [])[0] : null;
     const foto = capa?.bairro && bairro(capa.bairro) ? capa.bairro : 'mutamba';
-    const manchete = rico ? [tr('{0} é o/a mais rico/a da semana').replace('{0}', rico.c.nome), fmtMt(rico.c.valor), 'coroas'] : capa ? [corpo(capa.texto), `${bairro(capa.bairro)?.nome || 'Maputo'} · há ${tempoRel(capa.criado_em)}`, 'fofocas'] : null;
-    const sec = (k, ic, cor, nome, sub, acao) => `<button class="row dest-card ui2-secj" data-js="${k}"><div class="dest-foto" style="--c:${cor}"><span class="e">${ic}</span></div><div class="t"><b>${esc(tr(nome))}</b><small>${esc(sub)}</small></div><span class="dest-preco">${esc(acao)} ›</span></button>`;
-    h = (manchete ? `<button class="ui2-manchete" data-js="${manchete[2]}"><img src="img/bairros/${esc(foto)}.webp" alt="" draggable="false"><span><i>${esc(tr('MANCHETE'))}</i><b>${esc(manchete[0])}</b><small>${esc(manchete[1])}</small></span></button>` : `<div class="empty">${esc(tr('Dia calmo em Maputo. Nada a reportar.'))}</div>`)
+    const manchete = rico ? [tr('{0} é o/a mais rico/a da semana').replace('{0}', rico.c.nome), fmtMt(rico.c.valor), 'coroas'] : capa ? [corpo(capa.texto), `${bairro(capa.bairro)?.nome || 'Maputo'} · há ${tempoRel(capa.criado_em)}`, 'mexericos'] : null;
+    const sec = (k, ic, cor, nome, sub, acao, dest) => `<button class="row dest-card ui2-secj${dest ? ' jn-ativa' : ''}" data-js="${k}"><div class="dest-foto" style="--c:${cor}"><span class="e">${icone(ic, 34)}</span></div><div class="t"><b>${esc(tr(nome))}</b><small>${esc(sub)}</small></div><span class="dest-preco">${esc(acao)} ›</span></button>`;
+    h = `<div class="ui2-rot" style="margin-top:0">${esc(dia)}</div>`
+      + (manchete ? `<button class="ui2-manchete" data-js="${manchete[2]}"><img src="img/bairros/${esc(foto)}.webp" alt="" draggable="false"><span><i>${esc(tr('MANCHETE'))}</i><b>${esc(manchete[0])}</b><small>${esc(manchete[1])}</small></span></button>`
+        : `<div class="jn-calmo"><span class="lj-ic">${icone('jornal', 22)}</span><span class="t"><b>${esc(tr('Dia calmo em Maputo'))}</b><small>${esc(tr('Nada a reportar por agora.'))}</small></span></div>`)
       + `<p class="ui2-q">${esc(tr('Secções do jornal'))}</p><div class="dest-grelha">
-        ${sec('coroas', '👑', '#ffcb00', 'Coroas', tr('Os campeões da semana'), passadas.length ? tr(passadas.length === 1 ? '{0} coroa' : '{0} coroas').replace('{0}', passadas.length) : tr('Ver'))}
-        ${sec('semana', '📊', '#8fa8ff', 'Esta semana', tr('Quem vai à frente'), tr('Ver tabela'))}
-        ${sec('fofocas', '💬', '#ff8fb1', 'Fofocas', tr('O que se diz no bairro'), fof24 ? tr('{0} novas').replace('{0}', fof24) : tr('Ler'))}
-        ${sec('eleicoes', '🗳️', '#4cc38a', 'Eleições', el ? tr('Governador/a de {0}').replace('{0}', provNome(el.provincia)) : tr('Governo das províncias'), el ? tr('Fecha {0}').replace('{0}', new Date(el.fecha_em).toLocaleDateString(provLoc(), { weekday: 'long', timeZone: 'Africa/Maputo' })) : tr('Ver'))}
-      </div>
-      <p class="m">${esc(tr('Todas as semanas há sete coroas: o/a mais rico/a, o/a mais popular, o/a melhor cozinheiro/a, condutor/a, o/a mais trabalhador/a, o rei ou a rainha do Jet Ski e a melhor crew. Fecha domingo à meia-noite e quem ganhar leva a coroa e +5 de reputação.'))}</p>`;
+        ${sec('coroas', 'coroa', '#ffcb00', 'Coroas', tr('Os campeões da semana'), passadas.length ? tr(passadas.length === 1 ? '{0} coroa' : '{0} coroas').replace('{0}', passadas.length) : tr('Saem segunda'))}
+        ${sec('semana', 'grafico', '#8fa8ff', 'Esta semana', tr('Quem vai à frente'), tr('Ver tabela'))}
+        ${sec('mexericos', 'mensagens', '#ff8fb1', 'Mexericos', tr('O que se diz nos bairros'), fof24 ? tr('{0} novos').replace('{0}', fof24) : tr('Ler'))}
+        ${sec('eleicoes', 'governo', '#4cc38a', 'Eleições', tr('Quem se candidata nos municípios'), el ? tr('Fecha {0}').replace('{0}', new Date(el.fecha_em).toLocaleDateString(loc, { weekday: 'long', timeZone: 'Africa/Maputo' })) : tr('Ver'), !!el)}
+      </div>`;
   }
   body.innerHTML = h;
+  if (barra) body.prepend(barra);
   body.querySelectorAll('[data-js]').forEach(b => b.onclick = () => {
-    if (b.dataset.js === 'eleicoes') return abrirTelemovel('governo');
+    if (b.dataset.js === 'mexericos') return abrirTelemovel('mexericos');
     jornalSec = b.dataset.js || null; ui2Jornal(body, noticias, coroas, virais); body.scrollTop = 0;
   });
   if (jornalSec === 'coroas') ligarCoroas(coroas);
+  if (jornalSec === 'eleicoes') renderEleicoesJornal(body.querySelector('#jnEl'));
   if (!jornalSec) ui2Como(body, 'Como se ganha uma coroa');
 }
 

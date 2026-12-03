@@ -43,7 +43,7 @@ const GRUPOS = {
   mensagens: { n: 'Mensagens', ic: 'mensagens', tom: 'k', e: '💬', c: ['#7be08a', '#25a244'], tabs: [['mensagens', 'Conversas'], ['grupos', 'Grupos'], ['canal', 'Canais']] },
   carteira: { n: 'Carteira', ic: 'carteira', tom: 'g', e: '🏦', c: ['#4fd0e0', '#16768a'], tabs: [['banco', 'Saldo'], ['kumbu', 'Enviar'], ['dolares', 'Câmbio'], ['ouro', 'Ouro']] },
   eu: { n: 'Perfil', ic: 'eu', tom: 'k', e: '👤', c: ['#6f8cff', '#3b4fb0'], tabs: [['eu', 'Perfil'], ['familia', 'Família'], ['ranking', 'Ricos']] },
-  jornal: { n: 'Jornal', ic: 'jornal', tom: 'k', e: '📰', c: ['#efe6cf', '#7a6a48'], tabs: [['jornal', 'Coroas'], ['mexericos', 'Mexericos'], ['eleicoes_jornal', 'Eleições']] },
+  jornal: { n: 'Jornal', ic: 'jornal', tom: 'k', e: '📰', c: ['#efe6cf', '#7a6a48'], tabs: [['jornal', 'Coroas'], ['mexericos', 'Mexericos']] },
   trabalho: { n: 'Trabalho', ic: 'vagas', tom: 'r', e: '💼', c: ['#9aa0b5', '#4d5266'], tabs: [['vagas', 'Vagas'], ['dinheiro', 'Guia'], ['universidade', 'Estudos']] },
   negocios: { n: 'Negócios', ic: 'empresas', tom: 'k', e: '🏢', c: ['#7387a3', '#2a3b55'], tabs: [['empresas', 'Empresas'], ['lavras', 'Machambas']] },
   casa: { n: 'Casa', ic: 'imoveis', tom: 'k', e: '🏘️', c: ['#d9ab7b', '#8a5a2b'], tabs: [['imoveis', 'Imóveis'], ['empregados', 'Empregados']] },
