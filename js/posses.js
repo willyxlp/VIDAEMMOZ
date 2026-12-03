@@ -38,7 +38,7 @@ async function abrirPosesCarro(id) {
 }
 document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('[data-posar]'); if (el) { e.preventDefault(); abrirPosesCarro(el.dataset.posar); } });
 // itens sem desenho próprio (ou com o desenho errado) mostram um ícone de linha em vez do boneco/carro genérico
-const ITEM_IC = { oculos: 'olho', chapeu: 'roupa', brincos: 'estrela', colar: 'gema', relogio: 'relogio', auscultadores: 'som', ventoinha: 'rodar', laptop: 'documento', radio: 'radio', tv: 'tv', mochila: 'caixa', bicicleta: 'mota' };
+const ITEM_IC = { oculos: 'olho', chapeu: 'roupa', brincos: 'estrela', colar: 'gema', relogio: 'relogio', auscultadores: 'som', ventoinha: 'ventoinha', laptop: 'laptop', radio: 'radio', tv: 'tv', mochila: 'caixa', bicicleta: 'mota' };
 const iconeImg = nome => 'data:image/svg+xml;utf8,' + encodeURIComponent(icone(nome, 24).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace('viewBox="0 0 24 24"', 'viewBox="-6 -5 36 34"').replace('currentColor', '#2dd4bf').replace('stroke-width="2"', 'stroke-width="1.5"'));
 const miniItem = id => ITEM_IC[id] ? `<img class="mini" alt="" src="${iconeImg(ITEM_IC[id])}" draggable="false">` : miniaturaHTML('item', id);
 const preLoja = v => v >= 1e6 ? ui2CurtoMt(v) : fmtMt(v);

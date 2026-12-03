@@ -240,15 +240,51 @@ function tocarToque(nome) {
 function toqueNotificacao() { if (Date.now() - _toqueEm < 2000) return; _toqueEm = Date.now(); try { tocarToque(); } catch (e) { console.warn('toque', e); } try { if ((TEL ? telCustom(TEL).toque : 'sino') !== 'silencio' && vibraLigada()) navigator.vibrate?.([120, 60, 120]); } catch { } }
 
 let _lojaTelCat = 'telemoveis';
-const LOJA_CATS = [['telemoveis', '📱', 'Telemóveis'], ['sim', '📶', 'SIM e dados'], ['estudio', '📸', 'Câmara e estúdio'], ['protecao', '🛡️', 'Proteção']];
+const LOJA_CATS = [['telemoveis', 'telefone', 'Telemóveis'], ['sim', 'radio', 'SIM e dados'], ['estudio', 'arte', 'Câmara e estúdio'], ['protecao', 'cadeado', 'Proteção']];
 const LOJA_GRUPO = { sim: ['sim', 'sim2', 'sim3', 'dados'], estudio: ['memoria', 'camara', 'estudio'], protecao: ['pelicula', 'capa'] };
 const LOJA_NOTA = {
   sim: 'Cada nível de SIM dá mais fãs por post no Mbilu. Fazem-se por ordem: 1, 2, 3. O plano de dados rende mais por fã.',
   estudio: 'Fotos em HD, posts virais mais frequentes e patrocínios que pagam melhor.',
   protecao: 'Os acidentes e as detenções partem o ecrã. Película e capa juntam-se e reduzem a probabilidade.'
 };
+const TIER_IC = { budget: 'telefone', okay: 'telefone', good: 'telefone', flagship: 'gema', imperial: 'coroa' };
+const lojaOnlineTel = p => Math.ceil(p * 115 / 100) + 36;   // igual ao servidor (tel_comprar_online)
+function renderTelemoveisApp(body, T) {
+  const info = { budget: 'Fundo limitado, botões físicos.', okay: 'Mais fundos e cores de destaque.', good: 'Forma dos ícones e toques à escolha.', flagship: 'Tudo, e podes esconder o relógio.', imperial: 'Preto e ouro: só se compra com Ouro e não se vende.' };
+  const G = T.guardados || [], tem = new Set([T.tier, ...G.map(g => g.tier)]), meus = T.melhorias || [], TODAS = [...MELHORIAS, ...PROTECOES];
+  const partido = e => e > 0 ? ` · ${esc(tr(['', 'rachadela', 'ecrã partido', 'ecrã destruído'][e]))}` : '';
+  const ic = t => `<span class="lj-ic">${icone(TIER_IC[t] || 'telefone', 22)}</span>`;
+  const comprar = TIER_ORDEM.filter(t => !tem.has(t));
+  const instaladas = TODAS.filter(m => meus.includes(m[0])).map(m => `<i class="ou-tag">${esc(tr(m[2]))}</i>`).join('');
+  const lojas = (T.lojas || []).map(id => ({ id, nome: (typeof bairro === 'function' && bairro(id)?.nome) || id }));
+  body.innerHTML = `<div class="sub2">${icone('telefone', 14)} ${esc(tr('O que estás a usar'))}</div>
+  <div class="list"><div class="row mine">${ic(T.tier)}<div class="t"><b>${esc(TIERS[T.tier][0])} <i class="ou-tag ou-best">${esc(tr('O teu'))}</i></b><small>${esc(tr(info[T.tier]))}${partido(T.ecra)}</small></div>${T.ecra > 0 ? `<button class="btn sm" id="tReparar">${icone('martelo', 14)} ${fmtMt(T.reparo[T.ecra])}</button>` : ''}</div></div>
+  <p class="lj-nota" style="text-align:left;margin:8px 2px 0">${instaladas ? `${esc(tr('Melhorias instaladas'))}: <span class="lj-tags" style="display:inline-flex">${instaladas}</span>` : esc(tr('Ainda sem melhorias (SIM, câmara, proteção).'))}</p>
+  ${G.length ? `<div class="sub2">${icone('caixa', 14)} ${esc(tr('Guardados'))}</div><div class="list">${G.map(g => `<div class="row">${ic(g.tier)}<div class="t"><b>${esc(TIERS[g.tier][0])}</b><small>${esc(tr(info[g.tier]))}${partido(g.ecra)}</small></div><button class="btn sm" data-tusar="${g.i}">${esc(tr('Usar'))}</button>${g.vendavel === false ? `<small class="lj-bloq">${icone('cadeado', 12)} ${esc(tr('não se vende'))}</small>` : `<button class="btn sm ghost" data-tvender="${g.i}" data-tval="${g.venda}" data-tnome="${esc(TIERS[g.tier][0])}">${esc(tr('Vender'))} ${fmtMt(g.venda)}</button>`}</div>`).join('')}</div>` : ''}
+  <div class="sub2">${icone('pin', 14)} ${esc(tr('Onde comprar melhorias e a preço de loja'))}</div>
+  <div class="list">${lojas.map(l => `<div class="row"><span class="lj-ic">${icone('pin', 20)}</span><div class="t"><b>${esc(l.nome)}</b><small>${esc(tr('Loja de telemóveis'))}</small></div>${l.id === T.bairro ? `<i class="ou-tag ou-best">${esc(tr('Estás aqui'))}</i>` : ''}</div>`).join('')}</div>
+  <p class="lj-nota" style="text-align:left;margin:8px 2px 0">${esc(tr('SIM, câmara e proteção só se instalam nas lojas. Ficam contigo mesmo que mudes de telemóvel.'))}</p>
+  ${comprar.length ? `<div class="sub2">${icone('carrinho', 14)} ${esc(tr('Comprar online'))}</div><div class="list">${comprar.map(t => `<div class="row">${ic(t)}<div class="t"><b>${esc(TIERS[t][0])}</b><small>${esc(tr(info[t]))}</small>${T.precos_ouro?.[t] ? '' : `<small class="lj-tags"><i class="ou-tag">${esc(tr('Na loja'))} ${fmtMt(T.precos[t])}</i></small>`}</div><button class="btn sm ghost" data-tprever="${t}" aria-label="${esc(tr('Pré-ver'))}">${icone('olho', 16)}</button><button class="btn sm" data-tonline="${t}">${T.precos_ouro?.[t] ? icone('ouro', 14) + ' ' + T.precos_ouro[t] : fmtMt(lojaOnlineTel(T.precos[t]))}</button></div>`).join('')}</div>
+  <p class="lj-nota" style="text-align:left;margin:8px 2px 0">${esc(tr('Online custa +15% e 36 MT de entrega. Na loja é mais barato.'))}</p>` : ''}`;
+  const depois = async () => { await telCarregar(true); aplicarCascaTel(); renderTelemoveis(body); };
+  body.querySelectorAll('[data-tprever]').forEach(b => b.onclick = () => preverTelemovel(b.dataset.tprever));
+  body.querySelectorAll('[data-tonline]').forEach(b => b.onclick = async () => {
+    const t = b.dataset.tonline, po = T.precos_ouro?.[t];
+    if (po && (J.ouro || 0) < po && typeof sugerirOuro === 'function') return sugerirOuro(po);
+    const pr = po ? `${po} ${tr('Ouro')}` : fmtMt(lojaOnlineTel(T.precos[t]));
+    if (!await perguntar(`${tr('Comprar o telemóvel')} ${TIERS[t][0]} (${pr})? ${tr('Passas a usá-lo já.')}${po ? ' ' + tr('Não se pode vender.') : ''}`)) return;
+    if (await acao(po ? 'tel_comprar' : 'tel_comprar_online', { p_tier: t })) await depois();
+  });
+  body.querySelectorAll('[data-tusar]').forEach(b => b.onclick = async () => { if (await acao('tel_usar', { p_i: +b.dataset.tusar })) await depois(); });
+  body.querySelectorAll('[data-tvender]').forEach(b => b.onclick = async () => {
+    if (!await perguntar(`${tr('Vender o telemóvel')} ${b.dataset.tnome} ${tr('por')} ${fmtMt(+b.dataset.tval)}?`)) return;
+    if (await acao('tel_vender', { p_i: +b.dataset.tvender })) await depois();
+  });
+  body.querySelector('#tReparar')?.addEventListener('click', async () => { if (await acao('tel_reparar')) await depois(); });
+}
 async function renderTelemoveis(body, T0, volta) {
   const T = T0 || await telCarregar(true); if (!T) { body.innerHTML = `<div class="empty">${esc(tr('Esta parte ainda está a ser instalada no servidor. Tenta mais tarde!'))}</div>`; return; }
+  if (!volta) return renderTelemoveisApp(body, T);   // na app: só os teus telemóveis; melhorias e preço de loja só nas lojas
   const info = { budget: 'Fundo limitado, botões físicos.', okay: 'Mais fundos e cores de destaque.', good: 'Forma dos ícones e toques à escolha.', flagship: 'Tudo, e podes esconder o relógio.', imperial: 'Preto e ouro: só se compra com Ouro e não se vende.' };
   const G = T.guardados || [], tem = new Set([T.tier, ...G.map(g => g.tier)]);
   const partido = e => e > 0 ? ' · 💥 ' + esc(tr(['', 'rachadela', 'ecrã partido', 'ecrã destruído'][e])) : '';
@@ -258,13 +294,13 @@ async function renderTelemoveis(body, T0, volta) {
     return `<div class="row ${ja ? 'mine' : ''}"><span class="e">${ic}</span><div class="t"><b>${esc(tr(nome))}</b><small>${esc(tr(desc))}</small></div>${ja ? `<small>✅ ${esc(tr('instalada'))}</small>` : req && !meus.includes(req) ? `<small>🔒 ${esc(tr('precisa do nível anterior'))}</small>` : naLoja ? `<button class="btn sm" data-tmel="${id}">${fmtMt(T.melhorias_precos[id])}</button>` : `<small>🔒 ${esc(tr('só nas lojas'))}</small>`}</div>`; };
   const cat = LOJA_CATS.some(c => c[0] === _lojaTelCat) ? _lojaTelCat : 'telemoveis';
   const chips = LOJA_CATS.map(([id, ic, nome]) => { const g = LOJA_GRUPO[id], n = g ? g.filter(x => meus.includes(x)).length : 0;
-    return `<button type="button" class="btn sm ${id === cat ? '' : 'ghost'}" data-lcat="${id}">${ic} ${esc(tr(nome))}${g ? ` <small>${n}/${g.length}</small>` : ''}</button>`; }).join('');
+    return `<button type="button" class="btn sm ${id === cat ? '' : 'ghost'}" data-lcat="${id}">${icone(ic, 14)} ${esc(tr(nome))}${g ? ` <small>${n}/${g.length}</small>` : ''}</button>`; }).join('');
   let corpo;
   if (cat === 'telemoveis') {
     corpo = `<p class="m">${esc(tr('Os telemóveis só mudam o aspeto e a personalização: apps e velocidade são iguais. Compra um novo para o usares já; o antigo fica guardado e podes voltar a usá-lo ou vendê-lo.'))}</p>
   <div class="sub2">📱 ${esc(tr('O que estás a usar'))}</div><div class="list"><div class="row mine"><span class="e">${TIERS[T.tier][1]}</span><div class="t"><b>${esc(TIERS[T.tier][0])} · ${esc(tr('o teu'))}</b><small>${esc(tr(info[T.tier]))}${partido(T.ecra)}</small></div>${T.ecra > 0 ? `<button class="btn sm" id="tReparar">🔧 ${fmtMt(T.reparo[T.ecra])}</button>` : ''}</div></div>
   ${G.length ? `<div class="sub2">🎒 ${esc(tr('Guardados'))}</div><div class="list">${G.map(g => `<div class="row"><span class="e">${TIERS[g.tier][1]}</span><div class="t"><b>${esc(TIERS[g.tier][0])}</b><small>${esc(tr(info[g.tier]))}${partido(g.ecra)}</small></div><button class="btn sm" data-tusar="${g.i}">${esc(tr('Usar'))}</button>${g.vendavel === false ? `<small>🔒 ${esc(tr('não se vende'))}</small>` : `<button class="btn sm ghost" data-tvender="${g.i}" data-tval="${g.venda}" data-tnome="${esc(TIERS[g.tier][0])}">${esc(tr('Vender'))} ${fmtMt(g.venda)}</button>`}</div>`).join('')}</div>` : ''}
-  ${comprar.length ? `<div class="sub2">🛒 ${esc(tr('Comprar'))}</div><div class="list">${comprar.map(t => `<div class="row"><span class="e">${TIERS[t][1]}</span><div class="t"><b>${esc(TIERS[t][0])}</b><small>${esc(tr(info[t]))}</small></div><button class="btn sm ghost" data-tprever="${t}">👁️ ${esc(tr('Pré-ver'))}</button> <button class="btn sm" data-tcomprar="${t}">${T.precos_ouro?.[t] ? '🪙 ' + T.precos_ouro[t] + ' ' + esc(tr('Ouro')) : fmtMt(T.precos[t])}</button></div>`).join('')}</div>` : ''}`;
+  ${comprar.length ? `<div class="sub2">🛒 ${esc(tr('Comprar'))}</div><div class="list">${comprar.map(t => `<div class="row"><span class="e">${TIERS[t][1]}</span><div class="t"><b>${esc(TIERS[t][0])}</b><small>${esc(tr(info[t]))}</small></div><button class="btn sm ghost" data-tprever="${t}">${icone('olho', 14)} ${esc(tr('Pré-ver'))}</button> <button class="btn sm" data-tcomprar="${t}">${T.precos_ouro?.[t] ? '🪙 ' + T.precos_ouro[t] + ' ' + esc(tr('Ouro')) : fmtMt(T.precos[t])}</button></div>`).join('')}</div>` : ''}`;
   } else {
     const itens = LOJA_GRUPO[cat].map(id => TODAS.find(x => x[0] === id)).filter(Boolean);
     corpo = `<p class="m">${esc(tr(LOJA_NOTA[cat]))} ${esc(tr('Ficam contigo, mesmo que mudes de telemóvel. Compram-se nas lojas de telemóveis do mapa.'))}</p>

@@ -45,7 +45,7 @@ function ui2LojaSecoes(body) {
     <label class="ui2-busca">${icone('procurar', 18)}<input type="search" id="ui2Busca" placeholder="${esc(tr('Procurar na loja toda'))}" aria-label="${esc(tr('Procurar na loja toda'))}" autocomplete="off"></label>
     <div id="ui2Res"></div>
     <div id="ui2Secs"><div class="dest-grelha">${['casa', 'moda', 'veiculo', 'aviao'].map(grande).join('')}</div>
-    <div class="ui2-tres">${['animal', 'outros'].map(pequeno).join('')}</div></div>`;
+    <div class="ui2-tres" style="grid-template-columns:repeat(2,1fr)">${['animal', 'outros'].map(pequeno).join('')}</div></div>`;
   body.querySelectorAll('[data-sec]').forEach(b => b.onclick = () => { lojaCat = b.dataset.sec; lojaSecoes = false; lojaSala = null; renderLoja(body); body.scrollTop = 0; });
   const inp = body.querySelector('#ui2Busca'), res = body.querySelector('#ui2Res'), secs = body.querySelector('#ui2Secs');
   inp.oninput = () => {
@@ -62,7 +62,7 @@ function ui2LojaSecoes(body) {
 // passo 2: cabeçalho com «‹ Secções» e, na Casa, as divisões em pílulas
 function ui2LojaTopo(k) {
   const salas = k === 'casa' ? ui2Chips([['', 'Tudo'], ...Object.entries(CAT_MOVEL).map(([s, [, n]]) => [s, n])], lojaSala || '', 'sala') : '';
-  return `<div class="lj-fixo"><div class="ui2-cab"><button class="ui2-volta" data-secoes>${icone('voltar', 16)} ${esc(tr('Secções'))}</button><b>${esc(tr(CATS[k][1]))}</b><small class="lj-saldo">${icone('kumbu', 14)} ${saldoMt()}</small></div>${salas}</div>`;
+  return `<div class="lj-fixo"><div class="ui2-cab"><button class="ui2-volta" data-secoes>${icone('voltar', 16)} ${esc(tr('Secções'))}</button><b>${esc(tr(CATS[k][1]))}</b><small class="lj-saldo">${icone('dinheiro', 14)} ${saldoMt()}</small></div>${salas}</div>`;
 }
 function ui2LojaLigar(body) {
   if (!ui2()) return;
