@@ -168,7 +168,7 @@ function telApp(id) {
   const v = garantirTelefone(), ecra = v.querySelector('.ecra');
   const gid = SUB_GRUPO[id], g = gid ? GRUPOS[gid] : null;
   const a = g ? { ...g, id } : APPS.find(x => x.id === id) || { n: id, ic: 'telefone', tom: 'k' };
-  ecra.className = 'ecra app' + (typeof ui2 === 'function' && ui2() ? ' ui2 ui2-' + id : '');   // 8 nov: redesenho (9 nov 21:00: para todos)
+  ecra.className = 'ecra app' + (typeof ui2 === 'function' && ui2() ? ' ui2 ui2-' + (id === 'eu' ? 'perfil' : id) : '');   // 8 nov: redesenho (9 nov 21:00: para todos)
   { const hb = v.querySelector('.hbTxt'); if (hb) { hb.textContent = 'Ecrã inicial'; v.querySelector('.homebar').setAttribute('aria-label', 'Ecrã inicial'); } }
   ecra.innerHTML = `<div class="topo tom-${a.tom || 'k'}"><button class="voltar" aria-label="Voltar">${icone('voltar', 24)}</button><span class="t">${icone(a.ic || 'telefone', 20)} ${a.n}</span><span></span></div>${g && g.tabs.length > 1 ? `<div class="tel-tabs">${g.tabs.map(([sub, n]) => `<button type="button" data-tab="${sub}" class="${sub === id ? 'on' : ''}">${esc(tr(n))}</button>`).join('')}</div>` : ''}<div class="app-body" id="telBody"></div>`;
   ecra.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => abrirTelemovel(b.dataset.tab));

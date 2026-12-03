@@ -1360,6 +1360,10 @@ async function renderFamilia(body) {
     ${pares.length ? pares.map(p => { const [e, t] = estadoRomance(p.r); return `<button class="row mine" data-par="${p.id}" style="text-align:left;width:100%;margin-bottom:8px"><span class="e">${e}</span><div class="t"><b data-sem-traducao>${esc(p.nome)}</b><small><span class="ou-tag fam-st">${t}</span></small></div><span style="color:var(--dim)">›</span></button>`; }).join('')
       : `<div class="row"><span class="e">🙂</span><div class="t"><b>${tr('Solteiro/a')}</b><small>${tr('Toca em alguém no jogo → Convidar para sair.')}</small></div></div>`}
     ${aCaminho.map(f => cartaoGravidez(f, itens)).join('')}
+    <div class="grelha fam-info" style="margin:8px 0 4px">
+      <div class="row"><div class="t"><small>${icone('casa', 13)} ${tr('Casa')}</small><b>${casa ? esc(casa.nome) : tr('Sem casa')}</b></div></div>
+      ${casal ? `<div class="row"><div class="t"><small>${icone('banco', 13)} ${tr('Conta do casal')}</small><b>${fmtMt(casal.cofre || 0)}</b></div></div>` : ''}
+    </div>
     <div class="sub2">👨‍👩‍👧 Os teus pais</div>
     <div class="rel fam-pais" style="margin-bottom:8px">
       <div class="row"><span class="e">${J.classe === 'rica' ? '💎' : J.classe === 'media' ? '🏘️' : '🏚️'}</span>
@@ -1377,10 +1381,6 @@ async function renderFamilia(body) {
       ${casal ? `<button id="bBebe" class="romance"><span class="e">👶</span><span>${tr('Ter um bebé com')} ${esc(casal.nome)}</span></button>` : ''}
       <button id="bAdotar"${J.adocao_ate && new Date(J.adocao_ate) > new Date() ? ' data-espera="1"' : ''}><span class="e">🧸</span><span>${J.adocao_ate && new Date(J.adocao_ate) > new Date() ? `${tr('Adotar')}<small style="display:block;font-weight:600;color:var(--dim);font-size:11px">${tr('a partir de')} ${new Date(J.adocao_ate).toLocaleDateString('pt-PT')}</small>` : `${tr('Adotar')} · 2.100 MT`}</span></button>
       <button id="bArvore"><span class="e">🌳</span><span>${tr('Árvore da família')}</span></button>
-    </div>
-    <div class="grelha fam-info" style="margin-top:8px">
-      <div class="row"><div class="t"><small>${icone('casa', 13)} ${tr('Casa')}</small><b>${casa ? esc(casa.nome) : tr('Sem casa')}</b></div></div>
-      ${casal ? `<div class="row"><div class="t"><small>${icone('banco', 13)} ${tr('Conta do casal')}</small><b>${fmtMt(casal.cofre || 0)}</b></div></div>` : ''}
     </div>
     ${propinas || amas ? `<div class="row" style="margin-top:8px"><div class="t"><small>${tr('Custos da família esta semana')}</small><b>${[amas ? `${tr('Ama/creche')} ${fmtMt(amas)}` : '', propinas ? `${tr('Colégio')} ${fmtMt(propinas)}` : ''].filter(Boolean).join(' · ')}</b></div></div>` : ''}
     <div class="sub2">📜 Testamento</div>
