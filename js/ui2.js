@@ -326,27 +326,53 @@ const NOT_CAT = [
   ['pessoas', /amizade|amig|namor|casou|casar|bebé|filh|mensagem|elogi|presente|festa|seguir|segue/i, '#8fa8ff', '👥'],
   ['dinheiro', /kz|banco|salário|pag|dívida|kumbu|empréstimo|imposto/i, '#4cc38a', '💰']];
 const notCats = ev => NOT_CAT.filter(([, re]) => re.test(ev.texto)).map(([k]) => k);
+const NT_TIPOS = [   // a primeira que bater é a categoria da notificação
+  ['premios', /conquista|prémio|marco|recolhe|objetivo|coroa|\bouro\b|vip|ambição/i, 'presente', '#a78bfa'],
+  ['dinheiro', /mola-?pay|m-?kumbu|banco|salário|\bkz\b|\bmt\b|\bpag|dívida|kumbu|empréstimo|imposto/i, 'carteira', '#4cc38a'],
+  ['casa', /casa|arrend|móve|armaz|renda|vivenda|apartamento|quarto|penthouse/i, 'casa', '#ff9a5a'],
+  ['pessoas', /amizade|amig|namor|casou|casar|bebé|filh|mensagem|elogi|presente|festa|seguir|segue/i, 'pessoas', '#ff8fb1']];
+const ntCat = t => NT_TIPOS.find(([, re]) => re.test(t)) || ['outras', null, 'noticias', '#8fa8ff'];
+const ntLimpo = () => ls.get('vel_limpo_' + uid) || '';
+const ntTempo = t => { const r = String(tempoRel(t)); return /^\d/.test(r) ? 'há ' + r.replace(/^(\d+) d$/, (m, n) => n + (n === '1' ? ' dia' : ' dias')) : r; };
 function ui2Noticias(body) {
-  const lido = ls.get('vel_lido_' + uid) || '', novas = (eventos || []).filter(e => e.criado_em > lido).length;
-  marcarLidas(); ui2Pilula(body, novas ? tr('{0} novas').replace('{0}', novas) : '');
-  const lista = (eventos || []).filter(e => notFiltro === 'tudo' || notCats(e).includes(notFiltro));
-  const idade = e => (Date.now() - new Date(e.criado_em)) / 1000;
-  const agora = lista.filter(e => idade(e) < 3600), hoje = lista.filter(e => idade(e) >= 3600 && idade(e) < 86400), antigas = lista.filter(e => idade(e) >= 86400);
-  const linha = (e, grande) => {
-    const m = e.texto.match(/^(\p{Extended_Pictographic}️?)\s*/u), cat = NOT_CAT.find(([k]) => notCats(e)[0] === k);
-    const ic = m ? m[1] : cat ? cat[3] : '🔔', txt = m ? e.texto.slice(m[0].length) : e.texto;
-    const corte = txt.search(/[.!?](\s|$)/), tit = corte > 0 && corte < 90 ? txt.slice(0, corte + 1) : txt.slice(0, 90), resto = txt.slice(tit.length).trim();
-    const rec = e.tipo === 'objetivo' || /Recolhe/.test(e.texto);
-    return `<${rec ? 'button' : 'div'} class="ui2-nota${grande ? ' grande' : ''} ${e.tipo || ''}" ${rec ? 'data-nrec' : ''}><span class="ui2-ic" style="--c:${cat ? cat[2] : '#a8a2ad'}">${ic}</span>
-      <span class="t"><b>${esc(tit)}</b><small>${resto ? esc(resto.length > 80 ? resto.slice(0, 78) + '…' : resto) + ' · ' : ''}${tempoRel(e.criado_em)}</small></span>${rec ? `<span class="dest-preco">${esc(tr('Recolher'))} ›</span>` : ''}</${rec ? 'button' : 'div'}>`;
+  const lido = ls.get('vel_lido_' + uid) || '', limpo = ntLimpo();
+  const todas = (eventos || []).filter(e => e.criado_em > limpo);
+  const novas = todas.filter(e => e.criado_em > lido).length;
+  marcarLidas();
+  const info = e => {
+    const txt = e.texto.replace(/^\p{Extended_Pictographic}️?\s*/u, ''), c = ntCat(txt), msg = txt.match(/^Nova mensagem de (.+?)\.?$/);
+    const amigo = /quer ser teu amigo/i.test(txt), seg = /seguir-te/i.test(txt), rec = e.tipo === 'objetivo' || /Recolhe/.test(e.texto);
+    return { e, txt, cat: c[0], ic: msg ? 'mensagens' : c[2], cor: msg ? '#2dd4bf' : c[3], msg: msg ? msg[1] : null, rec,
+      dest: msg ? 'mensagens' : amigo ? 'social' : seg ? 'muxima' : c[0] === 'premios' ? 'objetivos' : c[0] === 'dinheiro' ? 'banco' : c[0] === 'casa' ? 'imoveis' : null };
   };
-  const sec = (t, l, grande) => l.length ? `<div class="ui2-rot">${esc(tr(t))}</div>${grande ? l.map(e => linha(e, true)).join('') : `<div class="ui2-caixa">${l.map(e => linha(e)).join('')}</div>`}` : '';
-  body.innerHTML = ui2Chips([['tudo', 'Tudo'], ['dinheiro', 'Dinheiro'], ['pessoas', 'Pessoas'], ['casa', 'Casa'], ['premios', 'Prémios']], notFiltro, 'nf')
-    + (lista.length ? sec('Agora mesmo', agora, true) + sec('Hoje', hoje) + (antigas.length ? notAntigas ? sec('Mais antigas', antigas) : `<button class="ui2-mais" id="ui2Antigas">${esc(tr('Ver mais antigas'))} <b aria-hidden="true">›</b></button>` : '')
-      : `<div class="empty">${esc(tr(notFiltro === 'tudo' ? 'Nada ainda.' : 'Nada aqui por agora.'))}</div>`);
+  const todasI = todas.map(info);
+  const cont = k => k === 'tudo' ? todasI.length : todasI.filter(x => x.cat === k).length;
+  const lista = todasI.filter(x => notFiltro === 'tudo' || x.cat === notFiltro);
+  const idade = x => (Date.now() - new Date(x.e.criado_em)) / 1000;
+  const agora = lista.filter(x => idade(x) < 3600), hoje = lista.filter(x => idade(x) >= 3600 && idade(x) < 86400), antigas = lista.filter(x => idade(x) >= 86400);
+  const verAntigas = notAntigas || (!agora.length && !hoje.length);
+  // várias mensagens do mesmo remetente numa só linha
+  const juntar = l => { const m = new Map(); l.forEach(x => { const k = x.msg ? 'm:' + x.msg : 'u:' + x.e.id + x.txt; if (m.has(k)) m.get(k).n++; else m.set(k, { ...x, n: 1 }); }); return [...m.values()]; };
+  const linha = (x, grande) => {
+    const nova = x.e.criado_em > lido, tit = x.msg ? (x.n > 1 ? `${x.msg} · ${x.n} ${tr('mensagens')}` : tr('Nova mensagem de {0}').replace('{0}', x.msg)) : x.txt;
+    const corte = x.msg ? -1 : tit.search(/[.!?](\s|$)/), t1 = corte > 0 && corte < 90 ? tit.slice(0, corte + 1) : tit.slice(0, 90), resto = x.msg ? '' : tit.slice(t1.length).trim();
+    const tag = x.dest || x.rec ? 'button' : 'div';
+    return `<${tag} class="ui2-nota nt-l${grande ? ' grande' : ''}${nova ? ' nt-nova' : ''}" ${x.dest || x.rec ? `data-ntd="${x.rec ? 'objetivos' : x.dest}"` : ''}><span class="lj-ic nt-ic" style="--c:${x.cor}">${icone(x.ic, 20)}</span>
+      <span class="t"><b>${esc(t1)}</b><small>${resto ? esc(resto.length > 80 ? resto.slice(0, 78) + '…' : resto) + ' · ' : ''}${esc(ntTempo(x.e.criado_em))}</small></span>${nova ? '<i class="nt-ponto"></i>' : ''}${x.rec ? `<span class="dest-preco">${esc(tr('Recolher'))} ›</span>` : ''}</${tag}>`;
+  };
+  const sec = (t, l, grande) => l.length ? `<div class="ui2-rot">${esc(tr(t))}</div><div class="${grande ? 'nt-grupo' : 'ui2-caixa'}">${juntar(l).map(x => linha(x, grande)).join('')}</div>` : '';
+  const chips = [['tudo', 'Tudo'], ['dinheiro', 'Dinheiro'], ['pessoas', 'Pessoas'], ['casa', 'Casa'], ['premios', 'Prémios']];
+  const topo = todasI.length ? `<div class="nt-topo"><span>${novas ? `<b>${esc(tr(novas === 1 ? '1 nova' : '{0} novas').replace('{0}', novas))}</b>` : esc(tr('Tudo lido'))}</span><button type="button" id="ntLimpar">${icone('fechar', 14)} ${esc(tr('Limpar tudo'))}</button></div>` : '';
+  body.innerHTML = topo + `<div class="ui2-chips">${chips.map(([k, n]) => `<button class="${k === notFiltro ? 'on' : ''}${k !== 'tudo' && !cont(k) ? ' nt-vazio' : ''}" data-nf="${k}">${esc(tr(n))}${cont(k) ? ` <i class="nt-n">${cont(k)}</i>` : ''}</button>`).join('')}</div>`
+    + (lista.length ? sec('Agora mesmo', agora, true) + sec('Hoje', hoje) + (antigas.length ? verAntigas ? sec('Mais antigas', antigas) : `<button class="ui2-mais" id="ui2Antigas">${esc(tr('Ver mais antigas'))} · ${antigas.length} <b aria-hidden="true">›</b></button>` : '')
+      : `<div class="empty lj-vazio"><span class="lj-ic grande">${icone('noticias', 30)}</span><b>${esc(tr(notFiltro === 'tudo' ? 'Nada de novo por aqui' : 'Nada nesta categoria'))}</b><small>${esc(tr('Quando acontecer alguma coisa, aparece aqui.'))}</small></div>`);
   body.querySelectorAll('[data-nf]').forEach(b => b.onclick = () => { notFiltro = b.dataset.nf; notAntigas = false; ui2Noticias(body); });
   body.querySelector('#ui2Antigas')?.addEventListener('click', () => { notAntigas = true; ui2Noticias(body); });
-  body.querySelectorAll('[data-nrec]').forEach(b => b.onclick = () => { window._objDireto = false; abrirTelemovel('objetivos'); });
+  body.querySelector('#ntLimpar')?.addEventListener('click', async () => {
+    if (!await perguntar(tr('Limpar todas as notificações?'))) return;
+    ls.set('vel_limpo_' + uid, new Date().toISOString()); notAntigas = false; atualizarPontoTel(); ui2Noticias(body);
+  });
+  body.querySelectorAll('[data-ntd]').forEach(b => b.onclick = () => { if (b.dataset.ntd === 'objetivos') window._objDireto = false; abrirTelemovel(b.dataset.ntd); });
 }
 
 /* ---------- 📰 Jornal: a manchete e secções ---------- */

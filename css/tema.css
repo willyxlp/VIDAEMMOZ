@@ -1227,3 +1227,19 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 #telefone .cq .cq-bar u { display: block; height: 100%; background: #2dd4bf; border-radius: 99px; }
 #telefone .cq .cq-tag { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; font-size: 11px; font-weight: 800; color: #4cc38a; }
 #telefone .cq .cq-p { display: flex; align-items: center; gap: 4px; margin-top: 4px; }
+
+/* ===== Notificações ===== */
+#telefone .nt-topo { display: flex; align-items: center; justify-content: space-between; margin: 0 0 10px; }
+#telefone .nt-topo b { color: #2dd4bf; }
+#telefone .nt-topo span { color: var(--muted); font-size: 13px; }
+#telefone .nt-topo button { display: inline-flex; align-items: center; gap: 5px; background: rgba(255,255,255,.08); border: 0; color: inherit; font: inherit; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 99px; cursor: pointer; }
+#telefone .nt-grupo { display: grid; gap: 8px; }
+#telefone .ui2-nota.nt-l { position: relative; text-align: left; width: 100%; color: inherit; font: inherit; border: 0; }
+#telefone button.ui2-nota.nt-l { cursor: pointer; }
+#telefone .nt-ic { background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c); }
+#telefone .nt-ic svg { stroke: var(--c); }
+#telefone .nt-nova { box-shadow: inset 0 0 0 1.5px rgba(45,212,191,.65); }
+#telefone .nt-ponto { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #2dd4bf; box-shadow: 0 0 8px #2dd4bf; margin-left: auto; }
+#telefone .ui2-chips .nt-n { font-style: normal; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 99px; background: rgba(255,255,255,.14); margin-left: 3px; }
+#telefone .ui2-chips .on .nt-n { background: rgba(0,0,0,.14); }
+#telefone .ui2-chips .nt-vazio:not(.on) { opacity: .5; }
