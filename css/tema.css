@@ -1453,3 +1453,40 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 #telefone .es-curto-pe { display: flex; flex-wrap: wrap; gap: 5px; }
 #telefone .es-curto-pe .ou-tag { display: inline-flex; align-items: center; gap: 4px; }
 #telefone .es-curto .es-btns .btn:not(.ghost):not(:disabled) { background: linear-gradient(135deg, #fb923c, #f97316) !important; color: #2b1200 !important; }
+
+/* ===== Casa: Imóveis e Empregados ===== */
+#telefone .ecra:is(.ui2-imoveis, .ui2-empregados) { background: var(--bg) !important; box-shadow: none !important; border: 0 !important; }
+#telefone .im-resumo { display: grid; gap: 6px; padding: 14px; border-radius: 18px; margin-bottom: 12px; background: linear-gradient(135deg, rgba(217,171,123,.30), rgba(139,92,246,.18) 65%, #17141a); box-shadow: inset 0 0 0 1px rgba(217,171,123,.4), 0 8px 22px rgba(217,171,123,.12); }
+#telefone .im-resumo small { color: var(--muted); } #telefone .im-resumo > b { font-size: 26px; }
+#telefone .im-card { border-radius: 18px; overflow: hidden; background: #17141a; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); margin-bottom: 12px; }
+#telefone .im-foto { position: relative; height: 96px; }
+#telefone .im-foto img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: .85; }
+#telefone .im-foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 20%, #17141a); }
+#telefone .im-nome { position: absolute; left: 12px; bottom: 8px; z-index: 1; display: grid; gap: 2px; }
+#telefone .im-nome b { font-size: 16px; } #telefone .im-nome span { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
+#telefone .im-vip { position: absolute; top: 10px; right: 10px; z-index: 1; display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 99px; color: #2b2000; background: linear-gradient(135deg, #ffe08a, #e0a800); }
+#telefone .im-corpo { padding: 4px 12px 12px; display: grid; gap: 10px; }
+#telefone .im-estado { display: inline-flex; align-items: center; gap: 6px; justify-self: start; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 99px; }
+#telefone .im-turq { color: #2dd4bf; background: rgba(45,212,191,.14); } #telefone .im-verde { color: #4ade80; background: rgba(74,222,128,.14); } #telefone .im-laranja { color: #fb923c; background: rgba(251,146,60,.14); } #telefone .im-viol { color: #c4a8ff; background: rgba(139,92,246,.18); } #telefone .im-cinza { color: var(--muted); background: rgba(255,255,255,.08); }
+#telefone .im-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#telefone .im-b { display: flex; align-items: center; gap: 10px; text-align: left; min-height: 52px; padding: 8px 10px; border: 0; border-radius: 14px; font: inherit; font-size: 13px; font-weight: 700; color: var(--ink); cursor: pointer; background: #201c24; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+#telefone .im-b .lj-ic { width: 32px; height: 32px; flex: none; }
+#telefone .im-azul .lj-ic { background: rgba(124,183,255,.2); color: #7cb7ff; } #telefone .im-turq.im-b .lj-ic { background: rgba(45,212,191,.2); color: #2dd4bf; } #telefone .im-viol.im-b .lj-ic { background: rgba(139,92,246,.22); color: #c4a8ff; } #telefone .im-laranja.im-b .lj-ic { background: rgba(251,146,60,.22); color: #fb923c; } #telefone .im-cinza.im-b .lj-ic { background: rgba(255,255,255,.08); color: var(--muted); } #telefone .im-verm .lj-ic { background: rgba(255,107,107,.2); color: #ff8a8a; }
+#telefone .im-mais > summary { cursor: pointer; font-size: 12.5px; color: var(--muted); padding: 2px 0 8px; list-style: none; } #telefone .im-mais > summary::-webkit-details-marker { display: none; }
+#telefone .im-b.im-verm { width: 100%; color: #ff9b9b; }
+#telefone .im-nota { display: flex; align-items: center; gap: 6px; margin: 0; }
+/* Empregados */
+#telefone .em-topo { background: linear-gradient(135deg, rgba(45,212,191,.22), rgba(139,92,246,.16) 65%, #17141a) !important; box-shadow: inset 0 0 0 1px rgba(45,212,191,.35) !important; border: 0 !important; }
+#telefone .em-lista { display: grid; gap: 10px; margin-bottom: 8px; }
+#telefone .em-card { display: grid; gap: 8px; padding: 12px; border-radius: 16px; background: linear-gradient(160deg, color-mix(in srgb, var(--c) 14%, #17141a), #17141a 58%); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 32%, transparent); }
+#telefone .em-viol { --c: #8b5cf6; } #telefone .em-laranja { --c: #fb923c; } #telefone .em-verm { --c: #ff6b6b; } #telefone .em-azul { --c: #4aa8ff; }
+#telefone .em-cab { display: flex; align-items: center; gap: 12px; } #telefone .em-cab .t { flex: 1; display: grid; gap: 2px; min-width: 0; } #telefone .em-cab small { color: var(--muted); }
+#telefone .em-cab .lj-ic { background: color-mix(in srgb, var(--c) 28%, transparent); color: var(--c); filter: brightness(1.3); }
+#telefone .em-ben { color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent) !important; filter: brightness(1.25); }
+#telefone .em-pe { display: flex; align-items: center; justify-content: space-between; }
+#telefone .em-sal { color: var(--green); font-size: 16px; } #telefone .em-sal small { color: var(--muted); font-weight: 600; }
+#telefone .em-card:not(.tem) .btn { background: linear-gradient(135deg, #2dd4bf, #22a6e0) !important; color: #03221f !important; }
+#telefone .em-card .ui2-link { color: var(--muted); text-decoration: underline; }
+#telefone .ecra:is(.ui2-imoveis, .ui2-empregados) .sec h4 { display: flex; align-items: center; gap: 8px; }
+#telefone .ecra:is(.ui2-imoveis, .ui2-empregados) .sec h4::before { content: ''; width: 4px; height: 15px; border-radius: 3px; background: linear-gradient(#d9ab7b, #8b5cf6); }
+#telefone .ecra:is(.ui2-imoveis, .ui2-empregados) .ui2-como { background: #17141a !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06) !important; border: 0 !important; }

@@ -56,35 +56,43 @@ async function renderImoveis(body) {
   const meus = await lerImoveis(q => q.eq('dono', uid).order('id'));
   if (!meus) { body.innerHTML = '<div class="empty">Esta parte ainda está a ser instalada no servidor. Tenta mais tarde!</div>'; return; }
   if (typeof ui2 === 'function' && ui2() && !meus.length) return ui2ImoveisVazio(body);   // 8 nov: redesenho (teste)
-  const total = meus.reduce((s, p) => s + precoCasa(p.c), 0);
-  const rendas = meus.filter(p => p.inquilino).reduce((s, p) => s + p.renda, 0);
-  body.innerHTML = `<p class="m">Comprar uma casa custa 60 dias de renda — e depois nunca mais pagas renda. As casas que não usas podes arrendar a outros jogadores (tu defines a renda), a qualquer pessoa (renda fixa mais baixa, sem esperar) ou vender.</p>
-    ${meus.length ? `<div class="chips"><span class="chip">🏘️ ${meus.length} imóve${meus.length === 1 ? 'l' : 'is'} · ${fmtMt(total)}</span>${rendas ? `<span class="chip">💵 Recebes ${fmtMt(rendas)}/dia</span>` : ''}</div>` : ''}
+  const total = meus.reduce((s, p) => s + precoCasa(p.c), 0), nVip = meus.filter(p => p.c.preco_ouro).length;
+  const rendas = meus.filter(p => p.inquilino).reduce((s, p) => s + p.renda, 0), nArr = meus.filter(p => p.inquilino || p.npc).length, nVenda = meus.filter(p => p.a_venda).length;
+  const rendaNpc = c => Math.max(Math.floor(c.renda * 0.4), 21);
+  const IC = { entrar: ['porta', 'azul'], morar: ['casa', 'turq'], npc: ['pessoas', 'viol'], arrendar: ['documento', 'viol'], retirar: ['mao', 'cinza'], anunciar: ['dinheiro', 'laranja'] };
+  const btn = (k, txt, extra = '') => `<button data-x="${k}" class="im-b im-${IC[k][1]}"><span class="lj-ic">${icone(IC[k][0], 18)}</span><span>${txt}</span></button>`;
+  body.innerHTML = `<div class="im-resumo"><small>${esc(tr('Os teus imóveis'))}</small><b>${fmtMt(total)}</b><div class="es-tags"><span class="ou-tag">${icone('casa', 12)} ${meus.length} ${esc(tr(meus.length === 1 ? 'imóvel' : 'imóveis'))}${nVip ? ` · ${nVip} VIP` : ''}</span>${rendas ? `<span class="ou-tag" style="color:var(--green)">${icone('dinheiro', 12)} ${esc(tr('Recebes'))} ${fmtMt(rendas)}/${esc(tr('dia'))}</span>` : ''}${nArr ? `<span class="ou-tag" style="color:#c4a8ff">${icone('chave', 12)} ${nArr} ${esc(tr(nArr === 1 ? 'arrendado' : 'arrendados'))}</span>` : ''}${nVenda ? `<span class="ou-tag" style="color:#fb923c">${icone('dinheiro', 12)} ${nVenda} ${esc(tr('à venda'))}</span>` : ''}</div></div>
     ${meus.length ? meus.map(p => {
-      const moro = J.propriedade === p.id;
-      const estado = moro ? '🏠 Moras aqui' : p.npc ? `🧑 Arrendada a qualquer pessoa · ${fmtMt(p.renda)}/dia` : p.inquilino ? `🔑 Arrendada a ${esc(p.inqNome || '?')} · ${fmtMt(p.renda)}/dia` : p.a_venda ? `🪧 À venda por ${fmtMt(p.preco_venda)}` : p.renda ? `🪧 Para arrendar a ${fmtMt(p.renda)}/dia` : '🚪 Vazia';
-      return `<div class="rel" data-p="${p.id}"><div class="lbl"><span>${p.c.emoji} ${esc(p.c.nome)}</span><span style="color:var(--dim);font-weight:600">📍 ${esc(bairro(p.bairro)?.nome || '')}</span></div>
-        <p class="m" style="margin:6px 0 0">${estado}</p>
-        <div class="grelha">
-          ${!moro && p.bairro === J.bairro ? `<button data-x="entrar"><span class="e">🚪</span><span>Entrar</span></button>` : ''}
-          ${!moro && !p.inquilino ? `<button data-x="morar"><span class="e">🏠</span><span>Morar aqui</span></button>` : ''}
-          ${!moro && !p.inquilino && !p.a_venda && !p.npc ? `<button data-x="npc"><span class="e">🧑</span><span>Arrendar a qualquer pessoa · ${fmtMt(Math.max(Math.floor(p.c.renda * 0.4), 300))}/dia</span></button>` : ''}
-          ${!moro && !p.inquilino && !p.a_venda ? `<button data-x="arrendar"><span class="e">🪧</span><span>${p.renda ? 'Mudar a renda' : 'Arrendar a jogadores'}</span></button>` : ''}
-          ${(p.renda && !p.inquilino) || p.npc ? `<button data-x="retirar"><span class="e">✋</span><span>Tirar do mercado</span></button>` : ''}
-          ${!p.a_venda ? `<button data-x="anunciar"><span class="e">💰</span><span>Pôr à venda</span></button>` : `<button data-x="retirar"><span class="e">✋</span><span>Tirar de venda</span></button>`}
-          <button data-x="vender" class="perigo"><span class="e">🏢</span><span>Vender à imobiliária · ${fmtMt(Math.floor(precoCasa(p.c) * 0.85))}</span></button>
-        </div></div>`;
-    }).join('') : '<div class="empty">Ainda não tens imóveis. Vai a um prédio ou quintal e carrega em "Comprar".</div>'}`;
+      const moro = J.propriedade === p.id, vip = !!p.c.preco_ouro;
+      const [est, estCor, estIc] = moro ? [tr('Moras aqui'), 'turq', 'casa'] : p.npc ? [`${tr('Arrendada a qualquer pessoa')} · ${fmtMt(p.renda)}/${tr('dia')}`, 'verde', 'chave'] : p.inquilino ? [`${tr('Arrendada a')} ${esc(p.inqNome || '?')} · ${fmtMt(p.renda)}/${tr('dia')}`, 'verde', 'chave'] : p.a_venda ? [`${tr('À venda por')} ${fmtMt(p.preco_venda)}`, 'laranja', 'dinheiro'] : p.renda ? [`${tr('Para arrendar a')} ${fmtMt(p.renda)}/${tr('dia')}`, 'viol', 'documento'] : [tr('Vazia'), 'cinza', 'porta'];
+      return `<div class="im-card" data-p="${p.id}"><div class="im-foto"><img src="img/bairros/${esc(p.bairro)}.webp" alt="" loading="lazy" draggable="false"><div class="im-nome"><b>${esc(tr(p.c.nome))}</b><span>${icone('pin', 12)} ${esc(bairro(p.bairro)?.nome || '')}</span></div>${vip ? `<span class="im-vip">${icone('coroa', 13)} VIP</span>` : ''}</div>
+        <div class="im-corpo"><span class="im-estado im-${estCor}">${icone(estIc, 14)} ${est}</span>
+        <div class="im-acoes">
+          ${!moro && p.bairro === J.bairro ? btn('entrar', esc(tr('Entrar'))) : ''}
+          ${!moro && !p.inquilino ? btn('morar', esc(tr('Morar aqui'))) : ''}
+          ${!moro && !p.inquilino && !p.a_venda && !p.npc ? btn('npc', `${esc(tr('Arrendar a qualquer pessoa'))} · ${fmtMt(rendaNpc(p.c))}/${esc(tr('dia'))}`) : ''}
+          ${!moro && !p.inquilino && !p.a_venda ? btn('arrendar', esc(tr(p.renda ? 'Mudar a renda' : 'Arrendar a jogadores'))) : ''}
+          ${(p.renda && !p.inquilino) || p.npc ? btn('retirar', esc(tr('Tirar do mercado'))) : ''}
+          ${vip ? '' : !p.a_venda ? btn('anunciar', esc(tr('Pôr à venda'))) : btn('retirar', esc(tr('Tirar de venda')))}
+        </div>
+        ${vip ? `<small class="m im-nota">${icone('coroa', 12)} ${esc(tr('Casa VIP: comprada com Ouro, não se vende. Podes morar nela ou arrendá-la.'))}</small>` : `<details class="im-mais"><summary>${esc(tr('Mais opções'))}</summary><button data-x="vender" class="im-b im-verm"><span class="lj-ic">${icone('empresas', 18)}</span><span>${esc(tr('Vender à imobiliária'))} · ${fmtMt(Math.floor(precoCasa(p.c) * 0.85))}</span></button></details>`}</div></div>`;
+    }).join('') : '<div class="empty">Ainda não tens imóveis. Vai a um prédio ou quintal e carrega em "Comprar".</div>'}
+    <p class="m">Comprar uma casa custa 60 dias de renda — e depois nunca mais pagas renda. As casas que não usas podes arrendar a outros jogadores (tu defines a renda), a qualquer pessoa (renda fixa mais baixa, sem esperar) ou vender.</p>`;
   for (const p of meus) {
     const el = body.querySelector(`[data-p="${p.id}"]`);
     const x = k => el.querySelector(`[data-x="${k}"]`);
     const depois = () => abrirTelemovel('imoveis');
     x('entrar')?.addEventListener('click', () => entrarImovel(p));
     x('morar')?.addEventListener('click', async () => { if (await acao('mudar_para', { p_prop: p.id })) { await carregarMinhaMobilia(); depois(); } });
-    x('arrendar')?.addEventListener('click', () => pedirValor(`Renda por dia · ${esc(p.c.nome)}`, `Entre ${fmtMt(p.c.renda / 2)} e ${fmtMt(p.c.renda * 3)}. A imobiliária cobra ${fmtMt(p.c.renda)}.`, p.renda || p.c.renda,
-      async v => { if (await acao('anunciar_imovel', { p_prop: p.id, p_renda: v, p_preco: null })) depois(); }));
-    x('anunciar')?.addEventListener('click', () => pedirValor(`Vender ${esc(p.c.nome)} a outro jogador`, `Entre ${fmtMt(precoCasa(p.c) / 2)} e ${fmtMt(precoCasa(p.c) * 5)}. Novo custa ${fmtMt(precoCasa(p.c))}.${p.inquilino ? ' O inquilino fica com o novo dono.' : ''}`, precoCasa(p.c),
-      async v => { if (await acao('anunciar_imovel', { p_prop: p.id, p_renda: p.inquilino ? p.renda : null, p_preco: v })) depois(); }));
+    x('arrendar')?.addEventListener('click', () => {
+      const vip = !!p.c.preco_ouro, lo = vip ? 36 : Math.floor(p.c.renda / 2), hi = vip ? 3600 : p.c.renda * 3, base = vip ? 300 : p.c.renda, cl = v => Math.max(lo, Math.min(hi, Math.round(v / 10) * 10));
+      pedirValor(`Renda por dia · ${esc(tr(p.c.nome))}`, `Entre ${fmtMt(lo)} e ${fmtMt(hi)}.${vip ? '' : ` A imobiliária cobra ${fmtMt(p.c.renda)}.`}`, p.renda || base,
+        async v => { if (await acao('anunciar_imovel', { p_prop: p.id, p_renda: v, p_preco: null })) depois(); },
+        { chips: [['−20%', cl(base * .8)], [vip ? 'Médio' : 'Preço da imobiliária', cl(base)], ['+50%', cl(base * 1.5)]], nota: v => `Recebes ${fmtMt(v)} por dia, ${fmtMt(v * 7)} por semana.` });
+    });
+    x('anunciar')?.addEventListener('click', () => pedirValor(`Vender ${esc(tr(p.c.nome))} a outro jogador`, `Entre ${fmtMt(precoCasa(p.c) / 2)} e ${fmtMt(precoCasa(p.c) * 5)}. Novo custa ${fmtMt(precoCasa(p.c))}.${p.inquilino ? ' O inquilino fica com o novo dono.' : ''}`, precoCasa(p.c),
+      async v => { if (await acao('anunciar_imovel', { p_prop: p.id, p_renda: p.inquilino ? p.renda : null, p_preco: v })) depois(); },
+      { chips: [['−20%', Math.round(precoCasa(p.c) * .8)], ['Preço novo', precoCasa(p.c)], ['+50%', Math.round(precoCasa(p.c) * 1.5)]], nota: v => `Se vendesses à imobiliária recebias ${fmtMt(Math.floor(precoCasa(p.c) * 0.85))}. A este preço: ${v >= precoCasa(p.c) * 0.85 ? 'ganhas mais' : 'ganhas menos'}.` }));
     x('npc')?.addEventListener('click', async () => { if (await acao('anunciar_imovel', { p_prop: p.id, p_renda: null, p_preco: null, p_npc: true })) depois(); });
     x('retirar')?.addEventListener('click', async () => { if (await acao('anunciar_imovel', { p_prop: p.id, p_renda: p.inquilino ? p.renda : null, p_preco: null })) depois(); });
     x('vender')?.addEventListener('click', () => confirmar(`Vender ${esc(p.c.nome)} à imobiliária?`, `Recebes já ${fmtMt(Math.floor(precoCasa(p.c) * 0.85))}.${p.inquilino ? ' O inquilino vai ter de sair.' : ''}${J.propriedade === p.id ? ' Ficas sem casa.' : ''}`, 'Vender',
@@ -92,8 +100,12 @@ async function renderImoveis(body) {
   }
   if (typeof ui2Como === 'function') ui2Como(body, 'Como funcionam a compra e o arrendamento');
 }
-function pedirValor(titulo, texto, inicial, fn) {
-  const el = sheet(`<h3>${titulo}</h3><p class="m">${texto}</p><label>Valor (MT)</label><input class="inp" id="iValor" type="number" min="100" step="100" value="${inicial}"><button class="btn full" id="sim">Confirmar</button>`);
+function pedirValor(titulo, texto, inicial, fn, opts = {}) {
+  const chips = (opts.chips || []).map(([t, v]) => `<button type="button" class="chip" data-pv="${v}">${esc(t)} · ${fmtMt(v)}</button>`).join('');
+  const el = sheet(`<h3>${titulo}</h3><p class="m">${texto}</p><label>Valor (MT)</label><input class="inp" id="iValor" type="number" min="${opts.min || 1}" step="1" value="${inicial}">${chips ? `<div class="chips" style="margin-top:8px">${chips}</div>` : ''}${opts.nota ? `<small class="m" id="pvNota" style="display:block;margin-top:8px"></small>` : ''}<button class="btn full" id="sim" style="margin-top:12px">Confirmar</button>`);
+  const nota = () => { if (opts.nota) el.querySelector('#pvNota').textContent = opts.nota(parseInt(el.querySelector('#iValor').value, 10) || 0); };
+  el.querySelectorAll('[data-pv]').forEach(b => b.onclick = () => { el.querySelector('#iValor').value = b.dataset.pv; nota(); });
+  el.querySelector('#iValor').addEventListener('input', nota); nota();
   el.querySelector('#sim').onclick = () => { const v = parseInt(el.querySelector('#iValor').value, 10); if (!v) return toast('Escreve um valor.', 'mau'); fn(v); };
 }
 
