@@ -2015,7 +2015,7 @@ function desenhar3D(t) {
   cv.style.background = 'transparent';
   const mvSel = deco?.sel ? movelDe(deco.sel.movel) : null;
   const dc = deco ? { sel: mvSel ? { ...deco.sel, mv: mvSel, ok: posicaoValida(deco.sel) } : null } : null;
-  try { M3D.quadro({ cena, eu, lista: [eu, ...npcs, ...outros.values()], cam, t, noite: escuridao(), tempo: cena.tipo === 'bairro' ? tempoAqui() : null, deco: dc }); }
+  try { M3D.quadro({ cena, eu, lista: [eu, ...npcs, ...outros.values()], cam, t, noite: cena.tipo === 'bairro' ? escuridao() : 0, tempo: cena.tipo === 'bairro' ? tempoAqui() : null, deco: dc }); }
   catch (e) {   // se o 3D falhar neste aparelho, volta ao desenho de sempre (o jogo nunca pode ficar parado)
     console.warn('3D falhou, a voltar ao 2.5D', e); m3dPedido = false; m3dFalhou = 'O mundo 3D falhou neste aparelho; voltou ao normal.';
     try { M3D.esconder(); } catch { } cv.style.background = ''; return;
@@ -2081,7 +2081,7 @@ const viagemAtiva = () => !!document.getElementById('viagemFP') || !!document.ge
 function desenhar(t) {
   if (m3dAtivo()) return desenhar3D(t);
   if (window.M3D) { M3D.esconder(); cv.style.background = ''; }
-  const noite = cena.tipo === 'bairro' ? escuridao() : escuridao() * 0.35;
+  const noite = cena.tipo === 'bairro' ? escuridao() : 0;   // dentro de casa e das lojas é sempre de dia
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.fillStyle = cena.tipo === 'casa' || cena.tipo === 'interior' ? '#0e0b09' : (BAIRROS_MAPA[cena.id]?.praia ? '#2b84ad' : '#2a2018'); ctx.fillRect(0, 0, CW, CH_);
   ctx.setTransform(dpr * cam.z, 0, 0, dpr * cam.z, dpr * (CW / 2 - cam.x * cam.z), dpr * (CH_ / 2 - cam.y * cam.z));
@@ -2236,7 +2236,7 @@ function desenhaObjeto(o, t, noite, ctx = cv.getContext('2d')) {
     case 'palmeira': desenhaPalmeira(ctx, o.x, o.y, t); break;
     case 'arvore': desenhaArvore(ctx, o.x, o.y, t, o.cor); break;
     case 'baobab': desenhaArvore(ctx, o.x, o.y, t, null, true); break;
-    case 'carro': desenhaCarro(ctx, o.x, o.y, o.cor, o.rot, o.tipo); break;
+    case 'carro': desenhaCarro(ctx, o.x, o.y, o.cor || '#5b6b7a', o.rot, o.tipo); break;
     case 'parede': {
       const T = 0.22, m = (1 - T) / 2, top = { topo: shade(cena.parede, -0.45) }, dr = o.dir || 'p';
       if (dr.includes('h')) caixa(ctx, o.x, o.y + m, 1, T, 34, cena.parede, 0, top);

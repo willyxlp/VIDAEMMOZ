@@ -24,6 +24,7 @@ const iso = (x, y, z = 0) => { if (VR === 0) return [(x - y) * TW / 2, (x + y) *
 
 /* ---------- cores ---------- */
 function hexRgb(h) {
+  if (!h || typeof h !== 'string') return [128, 128, 128];
   if (h[0] !== '#') { const m = h.match(/\d+/g); return m ? m.slice(0, 3).map(Number) : [128, 128, 128]; }
   if (h.length === 4) h = '#' + h[1] + h[1] + h[2] + h[2] + h[3] + h[3];   // #abc → #aabbcc
   const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255];
