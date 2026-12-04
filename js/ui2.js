@@ -353,7 +353,7 @@ const NOT_CAT = [
 const notCats = ev => NOT_CAT.filter(([, re]) => re.test(ev.texto)).map(([k]) => k);
 const NT_TIPOS = [   // a primeira que bater é a categoria da notificação
   ['premios', /conquista|prémio|marco|recolhe|objetivo|coroa|\bouro\b|vip|ambição/i, 'presente', '#a78bfa'],
-  ['dinheiro', /mola-?pay|m-?kumbu|mula|banco|salário|\bkz\b|\bmt\b|\bpag|dívida|kumbu|mula|empréstimo|imposto/i, 'carteira', '#4cc38a'],
+  ['dinheiro', /mola-?pay|m-?kumbu|m-?mula|mula|banco|salário|\bkz\b|\bmt\b|\bpag|dívida|kumbu|mula|empréstimo|imposto/i, 'carteira', '#4cc38a'],
   ['casa', /casa|arrend|móve|armaz|renda|vivenda|apartamento|quarto|penthouse/i, 'casa', '#ff9a5a'],
   ['pessoas', /amizade|amig|namor|casou|casar|bebé|filh|mensagem|elogi|presente|festa|seguir|segue/i, 'pessoas', '#ff8fb1']];
 const ntCat = t => NT_TIPOS.find(([, re]) => re.test(t)) || ['outras', null, 'noticias', '#8fa8ff'];
