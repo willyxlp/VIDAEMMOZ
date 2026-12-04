@@ -40,6 +40,7 @@ let vistaAlta = null;
 let construida = null, assinatura = '';
 let transito = null, _tT = 0;
 const estaticos = [];
+let ladosCasa = { S: [], W: [], N: [], E: [] };   // paredes exteriores por lado: escondem-se do lado da câmara
 const pickaveis = [];
 const lampadas = [], vidros = [];
 const pessoas = new Map();
@@ -386,6 +387,7 @@ function por(o, x, y, rot = 0, obj = null) {
 function limpar() {
   if (transito) { raiz.remove(transito.grupo); transito.grupo.children.forEach(im => im.dispose?.()); transito = null; }
   for (const o of estaticos) { raiz.remove(o); if (!o.userData.proto) deitarFora(o); }
+  ladosCasa = { S: [], W: [], N: [], E: [] };
   estaticos.length = 0; pickaveis.length = 0; outdoors3d.length = 0;
   lampadas.length = 0; vidros.length = 0;
   for (const [p, e] of pessoas) { raiz.remove(e.g); deitarFora(e.g); pessoas.delete(p); }
@@ -493,6 +495,7 @@ function construir(cena) {
     // Câmara vê o interior de baixo-esquerda → as paredes visíveis (de fundo) são Sul (y=0) e Oeste (x=0).
     // Norte (y=H) e Este (x=W) são as paredes frontais — omitidas para abrir a vista isométrica.
 
+    const nS0 = estaticos.length;
     // --- Parede SUL (game y=0, parede de fundo visível) ---
     { const m = new T.Mesh(new T.BoxGeometry(W, espessura, hSup), matSup(pCor));
       m.receiveShadow = true; m.position.set(W/2, 0, altDado + hSup/2); raiz.add(m); estaticos.push(m); }
@@ -503,6 +506,7 @@ function construir(cena) {
     { const m = new T.Mesh(new T.BoxGeometry(W, espessura, 0.08), matFriso('#f5f2ee'));
       m.position.set(W/2, 0, altParede - 0.04); m.castShadow = true; raiz.add(m); estaticos.push(m); }
 
+    const nS1 = estaticos.length;
     // --- Parede OESTE (game x=0, parede lateral esquerda visível) ---
     const Hb = cena.ext && cena.ext.y0 < H && cena.ext.y0 > 0 ? cena.ext.y0 : H;   // com quintal, a parede alta só cobre o edifício
     { const m = new T.Mesh(new T.BoxGeometry(espessura, Hb, hSup), matSup(pCor));
@@ -513,6 +517,7 @@ function construir(cena) {
       m.position.set(0, Hb/2, altDado + 0.03); m.castShadow = true; raiz.add(m); estaticos.push(m); }
     { const m = new T.Mesh(new T.BoxGeometry(espessura, Hb, 0.08), matFriso('#f5f2ee'));
       m.position.set(0, Hb/2, altParede - 0.04); m.castShadow = true; raiz.add(m); estaticos.push(m); }
+    const nW1 = estaticos.length;
     if (Hb < H) {   // muro do quintal (lado oeste) com remate
       const cm = cena.parede_ext || '#e9dcc4', lm = H - Hb;
       { const mm = new T.Mesh(new T.BoxGeometry(0.2, lm, 1.7), matSup(cm)); mm.position.set(0, Hb + lm/2, 0.85); mm.castShadow = true; mm.receiveShadow = true; raiz.add(mm); estaticos.push(mm); }
@@ -550,6 +555,11 @@ function construir(cena) {
       }
     }
 
+    // paredes exteriores por lado; Norte e Este são cópias (só visíveis quando a câmara está do lado oposto)
+    for (let i = nS0; i < nS1; i++) { estaticos[i].userData.lado = 'S'; ladosCasa.S.push(estaticos[i]); }
+    for (let i = nS1; i < nW1; i++) { estaticos[i].userData.lado = 'W'; ladosCasa.W.push(estaticos[i]); }
+    if (Hb === H) for (let i = nS0; i < nS1; i++) { const c = estaticos[i].clone(); c.position.y = H; c.userData = { lado: 'N' }; raiz.add(c); estaticos.push(c); ladosCasa.N.push(c); }
+    for (let i = nS1; i < nW1; i++) { const c = estaticos[i].clone(); c.position.x = cena.W; c.userData = { lado: 'E' }; raiz.add(c); estaticos.push(c); ladosCasa.E.push(c); }
     // tecto omitido — câmara isométrica vê de cima, tecto taparia toda a vista
   }
 
@@ -1379,6 +1389,13 @@ function atualizarCamara(w, h, z, jogador) {
     camara.position.copy(cam3.alvo).addScaledVector(dir, 100);
     camara.lookAt(cam3.alvo);
     camara.left = -hw; camara.right = hw; camara.top = hh; camara.bottom = -hh;
+  }
+  if (ladosCasa.S.length) {   // esconde as paredes exteriores do lado da câmara (direção em coordenadas de jogo: x = sin az, y = cos az)
+    const cx = primeira ? 0 : Math.sin(cam3.az), cy = primeira ? 0 : Math.cos(cam3.az), lim = 0.2;
+    for (const m of ladosCasa.S) m.visible = !(cy < -lim);
+    for (const m of ladosCasa.N) m.visible = !(cy > lim);
+    for (const m of ladosCasa.W) m.visible = !(cx < -lim);
+    for (const m of ladosCasa.E) m.visible = !(cx > lim);
   }
   camara.updateProjectionMatrix();
   camara.updateMatrixWorld();
