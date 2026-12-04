@@ -1830,3 +1830,7 @@ html #telefone :is(button[data-recarga], button[data-vantagem], button[data-prot
 #hud .lado button { outline: 0 !important; }
 @media (min-width: 900px) { body.com-tel #hudDir, body.com-tel #hud .lado { right: calc(clamp(420px, 36vw, 540px) + 44px) !important; } }
 @media (min-width: 1280px) { body.com-tel #hudDir, body.com-tel #hud .lado { right: calc(clamp(480px, 32vw, 560px) + 44px) !important; } }
+
+/* Barra de baixo: centrada; Falar à esquerda, Telemóvel ao meio, resto à direita */
+#hud .baixo { display: flex; justify-content: center; align-items: flex-end; }
+#hud .baixo #bFalar { order: 1; } #hud .baixo #bTel { order: 2; } #hud .baixo button:not(#bFalar):not(#bTel) { order: 3; }
