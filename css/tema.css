@@ -1870,3 +1870,41 @@ html button.btn.pg-mula.ghost { color: #4ade80 !important; background: rgba(74,2
 .foto.foto-chama span { font-size: 0; filter: drop-shadow(0 6px 16px color-mix(in srgb, var(--fogo) 70%, transparent)); }
 .foto.foto-chama b { font: 800 54px var(--f-disp), sans-serif; line-height: 1; }
 .foto.foto-chama i { font-style: normal; color: #fff; opacity: .85; font-size: 13px; }
+
+/* ===== Streak v2: caminho dos marcos, calendário, ranking-pódio, festa, chama em risco ===== */
+.trilha { position: relative; margin: 6px 0 18px; }
+.tr-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tr-svg path { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.tr-base { stroke: rgba(255,255,255,.14); stroke-width: 6; stroke-dasharray: 2 12; }
+.tr-feito { stroke: var(--c); stroke-width: 7; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--c) 60%, transparent)); }
+.tr-no { position: absolute; transform: translate(-50%, -50%); z-index: 2; }
+.tr-bola { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #17141a; color: #6b6672; box-shadow: inset 0 0 0 2px rgba(255,255,255,.12); }
+.tr-no.feito .tr-bola, .tr-no.ini .tr-bola { background: var(--c); color: #1a0d02; box-shadow: 0 0 18px color-mix(in srgb, var(--c) 55%, transparent); }
+.tr-no.ini .tr-bola { background: #17141a; color: var(--c); box-shadow: inset 0 0 0 2px var(--c); }
+.tr-no.antes .tr-bola { color: var(--c); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c) 45%, transparent); }
+.tr-no.prox .tr-bola { color: var(--c); box-shadow: inset 0 0 0 3px var(--c), 0 0 18px color-mix(in srgb, var(--c) 45%, transparent); animation: trPulso 1.8s ease-in-out infinite; }
+@keyframes trPulso { 50% { transform: scale(1.1); } }
+.tr-txt { position: absolute; transform: translateY(-50%); z-index: 1; display: grid; gap: 2px; }
+.tr-txt.e { text-align: left; } .tr-txt.d { text-align: right; } .tr-txt.c { text-align: left; }
+.tr-txt b { font-size: 14px; } .tr-txt small { color: var(--muted); font-size: 12px; line-height: 1.3; }
+.tr-txt.feito b, .tr-txt.prox b { color: var(--c); } .tr-txt.lock { opacity: .55; }
+.tr-eu { position: absolute; transform: translate(-50%, -50%); z-index: 3; display: flex; align-items: center; gap: 4px; padding: 5px 10px 5px 7px; border-radius: 99px; background: #17141a; color: var(--c); box-shadow: 0 0 0 2px var(--c), 0 6px 18px rgba(0,0,0,.5); font-weight: 800; }
+.tr-eu span { display: grid; place-items: center; }
+.cal-chama { margin-top: 12px; padding: 12px; border-radius: 18px; background: #17141a; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+.cal-cab { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; } .cal-cab small { color: var(--muted); display: inline-flex; gap: 4px; align-items: center; }
+.cal-sem, .cal-grelha { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; }
+.cal-sem i { font-style: normal; font-size: 11px; color: var(--muted); padding-bottom: 4px; }
+.cal-grelha i { display: block; }
+.cd { display: grid; place-items: center; aspect-ratio: 1; border-radius: 10px; font-size: 12px; color: var(--muted); background: rgba(255,255,255,.04); }
+.cd.feito { color: var(--c); background: color-mix(in srgb, var(--c) 18%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 50%, transparent); }
+.cd.escudo { color: #38bdf8; background: rgba(56,189,248,.14); box-shadow: inset 0 0 0 1px rgba(56,189,248,.45); }
+.cd.hoje { box-shadow: inset 0 0 0 2px #2dd4bf; } .cd.fut { opacity: .4; }
+.rank-caixa .ui2-chips { margin-bottom: 4px; } .rk-v { display: inline-flex; align-items: center; gap: 4px; }
+.marco-ov { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: radial-gradient(70% 60% at 50% 40%, color-mix(in srgb, var(--c) 28%, rgba(8,6,10,.92)), rgba(8,6,10,.94)); animation: rgOv .25s ease-out; }
+.marco-card { width: min(320px, calc(100vw - 48px)); display: grid; justify-items: center; gap: 6px; text-align: center; animation: rgCard .4s cubic-bezier(.2,.9,.3,1.3); }
+.marco-fogo { color: var(--c); filter: drop-shadow(0 10px 30px color-mix(in srgb, var(--c) 80%, transparent)); animation: trPulso 1.6s ease-in-out infinite; }
+.marco-n { font: 800 88px var(--f-disp), sans-serif; line-height: 1; color: var(--c); } .marco-t { font-size: 18px; font-weight: 700; }
+.marco-nv { font-style: normal; color: var(--c); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; font-size: 13px; }
+.marco-card small { color: #ffffffb3; margin: 6px 0 12px; font-size: 15px; }
+#hud .avwrap .pill-diario.risco { animation: fgRisco 1.1s ease-in-out infinite; box-shadow: inset 0 0 0 1px #ef4444, 0 0 14px rgba(239,68,68,.7); }
+@keyframes fgRisco { 50% { transform: scale(1.12); } }

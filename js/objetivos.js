@@ -33,7 +33,10 @@ function atualizarPillDiario() {
   if (!dia || !J || !casa || !(dia.dias || n)) { b?.remove(); return; }
   if (!b) { b = document.createElement('button'); b.id = 'bDiario'; b.className = 'pill-diario'; b.onclick = e => { e.stopPropagation(); objAba = 'diario'; window._objDireto = true; abrirTelemovel('objetivos'); }; casa.appendChild(b); }
   else if (b.parentElement !== casa) casa.appendChild(b);
-  b.style.setProperty('--fogo', streakNivel(dia.dias).cor); b.classList.toggle('on', n > 0);   // só brilha quando há prémio por recolher
+  b.style.setProperty('--fogo', streakNivel(dia.dias).cor);
+  const risco = !!dia.dias && !dia.feito_hoje && horaMaputo() >= 20; b.classList.toggle('risco', risco);
+  if (risco && atualizarPillDiario._r !== dia.dias + ':' + new Date().toDateString()) { atualizarPillDiario._r = dia.dias + ':' + new Date().toDateString(); toast(`🔥 ${tr('A tua chama de')} ${dia.dias} ${tr('dias acaba daqui a')} ${Math.max(1, Math.ceil(24 - horaMaputo()))}h. ${tr('Recolhe as 3 tarefas!')}`, 'mau', 6000); }
+  b.classList.toggle('on', n > 0);   // só brilha quando há prémio por recolher
   b.innerHTML = `${icone('fogo', 12)}<span>${dia.dias || 0}</span>`; b.dataset.falta = n ? (dia.bau ? 'bau' : 'roda') : '';
   b.setAttribute('aria-label', tr(n ? 'Prémio do dia' : 'Dias seguidos'));
   if (!atualizarPillDiario._v && dia.dias) { atualizarPillDiario._v = 1; toast(`${tr('Dia')} ${dia.dias} ${tr('seguido')}${n ? ' · ' + tr('prémio à espera') : ''}`, 'info', 4000); }
@@ -83,24 +86,83 @@ function diarioHTML() {
     <div class="roda-caixa">${roloHTML(dia.premios_roda)}
       <button class="btn ${dia.roda ? '' : 'ghost'}" id="bRoda" ${dia.roda ? '' : 'disabled'}>${dia.roda ? icone('sorte', 18) + ' Rodar (grátis)' : `${tr('Volta daqui a')} ${faltaAmanha()}`}</button></div>
     <button class="btn full" id="bPartilhar" style="margin-top:12px;background:${nv.cor};color:#1a0d02">${icone('partilhar', 18)} ${tr('Partilhar a minha chama no Mbilu')}</button>
-    <p class="ui2-q" style="margin-top:14px">${tr('Marcos')}</p>
-    <div class="list">${(dia.marcos || []).map(m => { const n = streakNivel(m.d), ok = dia.melhor >= m.d; return `<div class="row ${ok ? 'mine' : m.d === pg.prox ? 'ob-ativo' : 'lock'}"><span class="lj-ic ${ok ? 'ob-feito' : ''}" style="color:${n.cor}">${icone(ok ? 'ok' : 'fogo', 20)}</span><div class="t"><b>${m.d} ${tr('dias seguidos')} · ${tr(n.nome)}</b><small>${fmtMt(m.kz)}${m.ouro ? ` + ${m.ouro} Rubi` : ''}${ok ? '' : ' · ' + tr('faltam') + ' ' + Math.max(0, m.d - dia.dias)}</small></div></div>`; }).join('')}</div>`;
+    <div id="calChama" class="cal-chama"></div>
+    <p class="ui2-q" style="margin-top:14px">${tr('O caminho da chama')}</p>
+    ${trilhaHTML(nv, pg)}`;
 }
+/* ---------- 🛤️ O caminho: os marcos num trilho que serpenteia; a chama avança por ele ---------- */
+function trilhaHTML(nv, pg) {
+  const ms = dia.marcos || [], N = ms.length, passo = 112, H = (N + 1) * passo + 30;
+  const pts = [{ d: 0, x: 50, y: 42, kz: 0, ouro: 0 }, ...ms.map((m, i) => ({ ...m, x: i % 2 === 0 ? 22 : 78, y: 42 + (i + 1) * passo }))];
+  const seg = (A, B) => { const ym = (A.y + B.y) / 2; return `C${A.x} ${ym} ${B.x} ${ym} ${B.x} ${B.y}`; };
+  let dpath = `M${pts[0].x} ${pts[0].y}`; for (let i = 0; i < N; i++) dpath += ' ' + seg(pts[i], pts[i + 1]);
+  let si = 0; while (si < N && dia.dias >= pts[si + 1].d) si++;
+  const frac = si >= N ? 0 : Math.max(0, (dia.dias - pts[si].d) / (pts[si + 1].d - pts[si].d));
+  const prog = si >= N ? 1 : (si + frac) / N;
+  const A = pts[Math.min(si, N - 1)], B = pts[Math.min(si + 1, N)], t = si >= N ? 1 : frac, ym = (A.y + B.y) / 2, u = 1 - t;
+  const ex = u ** 3 * A.x + 3 * u * u * t * A.x + 3 * u * t * t * B.x + t ** 3 * B.x, ey = u ** 3 * A.y + 3 * u * u * t * ym + 3 * u * t * t * ym + t ** 3 * B.y;
+  const nos = pts.map((p, i) => {
+    const n = streakNivel(p.d), feito = i === 0 || dia.dias >= p.d, antes = !feito && dia.melhor >= p.d, prox = !feito && p.d === pg.prox;
+    const cls = i === 0 ? 'ini' : feito ? 'feito' : antes ? 'antes' : prox ? 'prox' : 'lock';
+    const lado = p.x < 50 ? 'e' : p.x > 50 ? 'd' : 'c';
+    const titulo = i === 0 ? tr('Início') : `${p.d} ${tr('dias')} · ${tr(n.nome)}`;
+    const premio = i === 0 ? '' : `${fmtMt(p.kz)}${p.ouro ? ` + ${p.ouro} Rubi` : ''}`;
+    const falta = i === 0 || feito ? '' : ` · ${tr('faltam')} ${Math.max(0, p.d - dia.dias)}`;
+    return `<div class="tr-no ${cls}" style="left:${p.x}%;top:${p.y}px;--c:${n.cor}"><span class="tr-bola">${icone(feito && i ? 'ok' : 'fogo', 22)}</span></div>
+      <div class="tr-txt ${lado} ${cls}" style="top:${p.y}px;--c:${n.cor};${lado === 'e' ? `left:calc(${p.x}% + 36px);right:3%` : lado === 'd' ? `right:calc(${100 - p.x}% + 36px);left:3%` : `left:calc(50% + 36px);right:3%`}"><b>${titulo}</b><small>${premio}${falta}</small></div>`;
+  }).join('');
+  return `<div class="trilha" style="height:${H}px;--c:${nv.cor}"><svg class="tr-svg" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true">
+      <path class="tr-base" d="${dpath}" pathLength="1000"/><path class="tr-feito" d="${dpath}" pathLength="1000" style="stroke-dasharray:${Math.round(prog * 1000)} 1000"/></svg>${nos}
+    <div class="tr-eu" style="left:${ex}%;top:${ey}px;--c:${nv.cor}"><span>${icone('fogo', 20)}</span><b>${dia.dias}</b></div></div>`;
+}
+/* ---------- 📅 O mês: dias feitos, escudos usados e hoje ---------- */
+async function calendarioChama(body) {
+  const cx = body.querySelector('#calChama'); if (!cx) return;
+  const { data } = await sb.rpc('streak_calendario'); if (!data || !cx.isConnected) return;
+  const ini = new Date(data.inicio + 'T12:00:00'), mapa = {}; (data.dias || []).forEach(x => mapa[x.dia] = x.tipo);
+  const nDias = new Date(ini.getFullYear(), ini.getMonth() + 1, 0).getDate(), off = (ini.getDay() + 6) % 7;
+  const MES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'], nv = streakNivel(dia.dias);
+  let cel = ''; for (let i = 0; i < off; i++) cel += '<i></i>';
+  for (let d = 1; d <= nDias; d++) {
+    const k = `${data.inicio.slice(0, 8)}${String(d).padStart(2, '0')}`, t = mapa[k], hoje = k === data.hoje, fut = k > data.hoje;
+    cel += `<span class="cd ${t || ''}${hoje ? ' hoje' : ''}${fut ? ' fut' : ''}" ${t === 'feito' ? `style="--c:${nv.cor}"` : ''}>${t === 'feito' ? icone('fogo', 14) : t === 'escudo' ? icone('escudo', 14) : d}</span>`;
+  }
+  cx.innerHTML = `<div class="cal-cab"><b>${tr(MES[ini.getMonth()])} ${ini.getFullYear()}</b><small>${icone('fogo', 12)} ${tr('feito')} · ${icone('escudo', 12)} ${tr('escudo')}</small></div><div class="cal-sem">${['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map(x => `<i>${x}</i>`).join('')}</div><div class="cal-grelha">${cel}</div>`;
+}
+/* ---------- 🏆 Ranking: pódio como nos Ricos ---------- */
 async function rankingChamas(body) {
   const cx = body.querySelector('#rankCaixa'); if (!cx) return;
-  const abas = [['todos', 'Todos'], ['seguidos', 'Quem sigo'], ['bairro', 'O meu bairro']];
   const { data, error } = await sb.rpc('streak_ranking', { p_escopo: rankEscopo });
   if (!cx.isConnected) return;
-  const lista = data?.lista || [], eu = data?.eu;
-  const medalha = i => i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `<b>${i + 1}.º</b>`;
-  cx.innerHTML = `<div class="abas rk-abas">${abas.map(([k, n]) => `<button class="${rankEscopo === k ? 'on' : ''}" data-rk="${k}">${tr(n)}</button>`).join('')}</div>
-    ${eu ? `<div class="row ob-ativo rk-eu"><span class="lj-ic" style="color:${streakNivel(eu.dias).cor}">${icone('fogo', 22)}</span><div class="t"><b>${tr('Tu')}: ${eu.pos}.º</b><small>${eu.dias} ${tr('dias seguidos')} · ${tr(streakNivel(eu.dias).nome)}</small></div></div>` : `<p class="m">${tr('Ainda não tens chama. Recolhe as 3 tarefas de hoje para entrares no ranking.')}</p>`}
-    <div class="list">${error ? `<div class="empty">${tr('Não deu para carregar o ranking.')}</div>` : lista.length ? lista.map((x, i) => { const n = streakNivel(x.dias); return `<div class="row ${eu && x.id === eu.id ? 'mine' : ''}"><span class="lj-ic rk-pos">${medalha(i)}</span><div class="t"><b data-sem-traducao>${esc(x.nome)}</b><small>${x.handle ? '@' + esc(x.handle) + ' · ' : ''}${esc(bairro(x.bairro)?.nome || '')}</small></div><span class="rk-dias" style="color:${n.cor}">${icone('fogo', 16)} <b>${x.dias}</b></span></div>`; }).join('') : `<div class="empty">${tr('Ainda ninguém aqui. Sê o primeiro!')}</div>`}</div>`;
+  const lista = data?.lista || [], eu = data?.eu, pod = lista.slice(0, 3), ordem = [1, 0, 2].filter(i => pod[i]);
+  const av = (p, i, extra = '') => `<span class="ui2-podav ${i != null ? 'p' + (i + 1) : ''}" ${extra}>${p.aparencia && typeof ui2Retrato === 'function' ? `<img src="${ui2Retrato(p)}" alt="" draggable="false">` : `<b>${esc((p.nome || '?').slice(0, 2).toUpperCase())}</b>`}</span>`;
+  const val = p => `<b class="ui2-val rk-v" style="color:${streakNivel(p.dias).cor}">${icone('fogo', 15)} ${p.dias}</b>`;
+  const linha = (p, i) => `<div class="ui2-nota${eu && p.id === eu.id ? ' eu' : ''}"><b class="ui2-pos">${i + 1}</b>${av(p, null, 'style="width:38px;height:38px;border-width:2px;flex:none"')}<span class="t"><b data-sem-traducao>${esc(p.nome)}</b><small>${esc(bairro(p.bairro)?.nome || '')} · ${esc(tr(streakNivel(p.dias).nome))}</small></span>${val(p)}</div>`;
+  const acima = eu && eu.pos > 1 ? lista[eu.pos - 2] : null;
+  cx.innerHTML = (typeof ui2Chips === 'function' ? ui2Chips([['todos', 'Todos'], ['seguidos', 'Quem sigo'], ['bairro', 'O meu bairro']], rankEscopo, 'rk') : '')
+    + (error ? `<div class="empty">${tr('Não deu para carregar o ranking.')}</div>`
+      : pod.length ? `<div class="ui2-podio">${ordem.map(i => { const p = pod[i]; return `<div class="ui2-pod p${i + 1}${eu && p.id === eu.id ? ' eu' : ''}">${i === 0 ? `<span class="cor">${icone('coroa', 22)}</span>` : ''}${av(p, i)}<b data-sem-traducao>${esc(p.nome)}</b><small style="color:${streakNivel(p.dias).cor}">${p.dias} ${tr('dias')}</small><span class="degrau">${i + 1}</span></div>`; }).join('')}</div>` : `<div class="empty">${tr('Ainda ninguém aqui. Sê o primeiro!')}</div>`)
+    + (lista.length > 3 ? `<div class="ui2-caixa">${lista.slice(3).map((p, i) => eu && p.id === eu.id ? '' : linha(p, i + 3)).join('')}</div>` : '')
+    + (eu ? `<div class="ui2-eu"><b class="ui2-pos">${eu.pos}</b><span class="t"><b>${tr('Tu')} · ${esc(J.nome)}</b><small>${eu.pos === 1 ? tr('Tens a chama mais forte daqui!') : acima ? tr('Faltam {0} dias para o {1}.º lugar').replace('{0}', Math.max(1, acima.dias - eu.dias)).replace('{1}', eu.pos - 1) : `${eu.dias} ${tr('dias seguidos')}`}</small></span>${val(eu)}</div>`
+      : `<div class="ui2-eu"><span class="t"><b>${tr('Tu')} · ${esc(J.nome)}</b><small>${tr('Ainda sem chama. Recolhe as 3 tarefas de hoje para entrares no ranking.')}</small></span></div>`)
+    + `<p class="m">${tr('O ranking conta os dias seguidos da chama de cada jogador. «Quem sigo» mostra as pessoas que segues no Mbilu e «O meu bairro» quem mora onde tu moras.')}</p>`;
   cx.querySelectorAll('[data-rk]').forEach(b => b.onclick = () => { rankEscopo = b.dataset.rk; cx.innerHTML = '<div class="empty">A carregar…</div>'; rankingChamas(body); });
+}
+/* ---------- 🎆 Marco atingido: festa em ecrã inteiro ---------- */
+function celebrarMarco(dd) {
+  const m = (dd.marcos || []).find(x => x.d === dd.dias); if (!m) return;
+  const nv = streakNivel(dd.dias); try { navigator.vibrate?.([60, 40, 120]); } catch { }
+  document.getElementById('marcoOv')?.remove();
+  const ov = document.createElement('div'); ov.id = 'marcoOv'; ov.className = 'marco-ov'; ov.style.setProperty('--c', nv.cor);
+  ov.innerHTML = `<div class="marco-card"><div class="marco-fogo">${icone('fogo', 84)}</div><b class="marco-n">${dd.dias}</b><span class="marco-t">${tr('dias seguidos')}</span><i class="marco-nv">${tr(nv.nome)}</i><small>${fmtMt(m.kz)}${m.ouro ? ` + ${m.ouro} Rubi` : ''}</small><button class="btn full" style="background:${nv.cor};color:#1a0d02">${tr('Continuar')}</button></div>`;
+  ov.onclick = e => { if (e.target === ov || e.target.closest('button')) ov.remove(); };
+  document.body.appendChild(ov);
+  for (let i = 0; i < 26; i++) { const s = document.createElement('span'); s.className = 'estrela'; s.textContent = ['🔥', '✨', '⭐', '🎉'][i % 4]; s.style.left = '50%'; s.style.top = '42%'; s.style.zIndex = 99; s.style.setProperty('--dx', (Math.random() * 320 - 160) + 'px'); s.style.setProperty('--dy', (-80 - Math.random() * 220) + 'px'); document.body.appendChild(s); setTimeout(() => s.remove(), 900); }
 }
 function ligarDiario(body) {
   body.querySelectorAll('[data-dv]').forEach(b => b.onclick = () => { diaVista = b.dataset.dv; desenharObjetivos(body); });
   if (diaVista === 'ranking') { rankingChamas(body); return; }
+  calendarioChama(body);
   body.querySelector('#bIrTarefas')?.addEventListener('click', () => { objAba = 'hoje'; desenharObjetivos(body); });
   body.querySelector('#bPartilhar')?.addEventListener('click', async e => {
     const nv = streakNivel(dia.dias);
@@ -249,7 +311,7 @@ function desenharObjetivos(body) {
   body.querySelectorAll('[data-rec]').forEach(b => b.onclick = async () => {
     b.disabled = true;
     const r = await acao('recolher', { p_tipo: b.dataset.rec, p_i: b.dataset.i != null ? +b.dataset.i : null, p_id: b.dataset.id || null });
-    if (r) { festejar(b); await carregarObjetivos(); desenharObjetivos(body); } else b.disabled = false;
+    if (r) { const antes = dia?.dias || 0; festejar(b); await carregarObjetivos(); await carregarDiario(); desenharObjetivos(body); if (dia && dia.dias > antes) celebrarMarco(dia); } else b.disabled = false;
   });
 }
 const AMB_IC = [[/magnat/i, 'dinheiro', '#f5c542'], [/agricult/i, 'lavras', '#4cc38a'], [/festa/i, 'festa', '#ff8fb1'], [/empres/i, 'empresas', '#a78bfa'], [/fam[ií]lia/i, 'familia', '#2dd4bf']];
