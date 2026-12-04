@@ -4,6 +4,18 @@
    e o cartão "Hoje" no ecrã inicial do telemóvel).
    ============================================================ */
 let obj = null, objAba = 'diario', dia = null;
+/* ---------- 🔥 Chama: a cor sobe com os dias seguidos ---------- */
+const STREAK_NIVEIS = [
+  { min: 0, nome: 'Brasa', cor: '#fdba74' }, { min: 3, nome: 'Faísca', cor: '#fb923c' }, { min: 7, nome: 'Fogueira', cor: '#fde047' },
+  { min: 14, nome: 'Labareda', cor: '#f59e0b' }, { min: 30, nome: 'Brasa viva', cor: '#f97316' }, { min: 60, nome: 'Incêndio', cor: '#ef4444' },
+  { min: 100, nome: 'Inferno', cor: '#dc2626' }, { min: 200, nome: 'Chama rubi', cor: '#ff4d6d' }, { min: 365, nome: 'Chama lendária', cor: '#7dd3fc' }
+];
+const streakNivel = d => STREAK_NIVEIS.filter(n => n.min <= (d || 0)).pop();
+function streakProg(dd) {
+  const ms = (dd?.marcos || []).map(m => m.d), prox = dd?.proximo || 365, ant = [0, ...ms].filter(m => m < prox).pop() || 0;
+  return { prox, ant, faltam: Math.max(0, prox - (dd?.dias || 0)), pct: Math.max(4, Math.min(100, ((dd?.dias || 0) - ant) / Math.max(1, prox - ant) * 100)) };
+}
+let diaVista = 'chama', rankEscopo = 'todos';
 
 /* ---------- 🔥 LL1 · voltar todos os dias: sequência, baú diário, roda grátis, gelos (tudo no servidor) ---------- */
 async function carregarDiario() {
@@ -21,7 +33,7 @@ function atualizarPillDiario() {
   if (!dia || !J || !casa || !(dia.dias || n)) { b?.remove(); return; }
   if (!b) { b = document.createElement('button'); b.id = 'bDiario'; b.className = 'pill-diario'; b.onclick = e => { e.stopPropagation(); objAba = 'diario'; window._objDireto = true; abrirTelemovel('objetivos'); }; casa.appendChild(b); }
   else if (b.parentElement !== casa) casa.appendChild(b);
-  b.classList.toggle('on', n > 0);   // só brilha quando há prémio por recolher
+  b.style.setProperty('--fogo', streakNivel(dia.dias).cor); b.classList.toggle('on', n > 0);   // só brilha quando há prémio por recolher
   b.innerHTML = `${icone('fogo', 12)}<span>${dia.dias || 0}</span>`; b.dataset.falta = n ? (dia.bau ? 'bau' : 'roda') : '';
   b.setAttribute('aria-label', tr(n ? 'Prémio do dia' : 'Dias seguidos'));
   if (!atualizarPillDiario._v && dia.dias) { atualizarPillDiario._v = 1; toast(`${tr('Dia')} ${dia.dias} ${tr('seguido')}${n ? ' · ' + tr('prémio à espera') : ''}`, 'info', 4000); }
@@ -51,31 +63,60 @@ function roloHTML(premios) {
 }
 function diarioHTML() {
   if (!dia) return '<div class="empty">A carregar…</div>';
-  const marcos = [[7, '1 Rubi + 1 gelo'], [30, '3 Rubi + 1 gelo'], [100, '10 Rubi'], [365, '30 Rubi']];
-  const prox = dia.proximo || 365, ant = [0, 7, 30, 100, 365].filter(m => m < prox).pop() || 0, pct = Math.max(4, Math.min(100, (dia.dias - ant) / (prox - ant) * 100));
-  return `<div class="rel diario-cartao">
-      <div class="chama">${icone('fogo', 46)}</div><div class="dias"><b>${dia.dias}</b><small>${dia.dias === 1 ? 'dia seguido' : 'dias seguidos'}</small></div>
-      <div class="meter" style="margin-top:10px"><u style="left:0;width:${pct}%;background:var(--gold)"></u></div>
-      <small class="m">${tr('Faltam')} ${Math.max(0, prox - dia.dias)} ${tr('dias para o próximo marco')} (${prox}) · ${tr('Melhor')}: ${dia.melhor}</small>
+  const nv = streakNivel(dia.dias), pg = streakProg(dia), vista = diaVista;
+  const seg = `<div class="seg-streak"><button class="${vista === 'chama' ? 'on' : ''}" data-dv="chama">${icone('fogo', 16)} ${tr('A minha chama')}</button><button class="${vista === 'ranking' ? 'on' : ''}" data-dv="ranking">${icone('ranking', 16)} ${tr('Ranking')}</button></div>`;
+  if (vista === 'ranking') return seg + `<div id="rankCaixa" class="rank-caixa"><div class="empty">A carregar…</div></div>`;
+  const f = dia.tarefas_feitas || 0;
+  const tarefas = dia.feito_hoje
+    ? `<div class="row mine"><span class="lj-ic ob-feito">${icone('ok', 20)}</span><div class="t"><b>${tr('Chama de hoje garantida')}</b><small>${tr('Já recolheste as 3 tarefas. Volta amanhã.')}</small></div></div>`
+    : `<div class="row ob-ativo"><span class="lj-ic">${icone('relogio', 20)}</span><div class="t"><b>${tr('Hoje')}: ${f}/3 ${tr('tarefas recolhidas')}</b><small>${tr('Recolhe as 3 tarefas do dia para a chama subir.')}</small></div><button class="btn sm" id="bIrTarefas">${tr('Ver tarefas')}</button></div>`;
+  return seg + `<div class="rel diario-cartao" style="--fogo:${nv.cor}">
+      <div class="chama" style="color:${nv.cor}">${icone('fogo', 46)}</div><div class="dias"><b style="color:${nv.cor}">${dia.dias}</b><small>${dia.dias === 1 ? 'dia seguido' : 'dias seguidos'} · ${tr(nv.nome)}</small></div>
+      <div class="meter" style="margin-top:10px"><u style="left:0;width:${pg.pct}%;background:${nv.cor}"></u></div>
+      <small class="m">${tr('Faltam')} ${pg.faltam} ${tr('dias para o próximo marco')} (${pg.prox}) · ${tr('Melhor')}: ${dia.melhor}</small>
     </div>
     <div class="list" style="margin-top:10px">
-      <div class="row ${dia.bau ? 'ob-ativo' : 'mine'}"><span class="lj-ic">${icone('presente', 22)}</span><div class="t"><b>Baú do dia</b><small>${dia.bau ? `${tr('Hoje')}: +${fmtMt(dia.premio.kz)}${dia.premio.ouro ? ` · 🏆 +${dia.premio.ouro} Rubi` : ''}` : `${tr('Aberto. Volta daqui a')} ${faltaAmanha()}`}</small></div>${dia.bau ? '<button class="btn sm" id="bBau">Abrir</button>' : `<span class="price ob-feito">${icone('ok', 18)}</span>`}</div>
+      ${tarefas}
+      <div class="row"><span class="lj-ic" style="color:#38bdf8">${icone('escudo', 22)}</span><div class="t"><b>${tr('Escudos')}: ${dia.gelos}</b><small>${dia.gelos_gratis} ${tr('grátis')} + ${dia.gelos_extra} ${tr('comprados')}. ${tr('Ganhas 1 grátis ao domingo (daqui a')} ${dia.dias_domingo} ${tr('dias')}). ${tr('Os grátis que sobrarem desaparecem no fim do mês (daqui a')} ${dia.dias_fim_mes} ${tr('dias')}). ${tr('Cada escudo salva um dia falhado.')}</small></div>${dia.gelos_extra < 3 ? `<button class="btn sm ghost" id="bGelo">2 Rubi</button>` : ''}</div>
+      <div class="row ${dia.bau ? 'ob-ativo' : 'mine'}"><span class="lj-ic">${icone('presente', 22)}</span><div class="t"><b>Baú do dia</b><small>${dia.bau ? `${tr('Hoje')}: +${fmtMt(dia.premio.kz)}` : `${tr('Aberto. Volta daqui a')} ${faltaAmanha()}`}</small></div>${dia.bau ? `<button class="btn sm" id="bBau">Abrir</button>` : ''}</div>
     </div>
     <div class="roda-caixa">${roloHTML(dia.premios_roda)}
       <button class="btn ${dia.roda ? '' : 'ghost'}" id="bRoda" ${dia.roda ? '' : 'disabled'}>${dia.roda ? icone('sorte', 18) + ' Rodar (grátis)' : `${tr('Volta daqui a')} ${faltaAmanha()}`}</button></div>
-    <div class="list" style="margin-top:12px">
-      <div class="row"><span class="lj-ic">${icone('gelo', 22)}</span><div class="t"><b>Gelos</b><small>Se falhares um dia, um gelo salva a tua sequência. Tens ${dia.gelos} de 2.</small></div>${dia.gelos < 2 ? `<button class="btn sm ghost" id="bGelo">1 Rubi</button>` : ''}</div>
-      ${marcos.map(([m, p]) => `<div class="row ${dia.melhor >= m ? 'mine' : m === prox ? 'ob-ativo' : 'lock'}"><span class="lj-ic ${dia.melhor >= m ? 'ob-feito' : ''}">${icone(dia.melhor >= m ? 'ok' : 'cadeado', 20)}</span><div class="t"><b>${m} ${tr('dias seguidos')}</b><small>${p}${dia.melhor >= m ? '' : ' · ' + tr('faltam') + ' ' + Math.max(0, m - dia.dias) + ' ' + tr('dias')}</small></div></div>`).join('')}
-    </div>`;
+    <button class="btn full" id="bPartilhar" style="margin-top:12px;background:${nv.cor};color:#1a0d02">${icone('partilhar', 18)} ${tr('Partilhar a minha chama no Mbilu')}</button>
+    <p class="ui2-q" style="margin-top:14px">${tr('Marcos')}</p>
+    <div class="list">${(dia.marcos || []).map(m => { const n = streakNivel(m.d), ok = dia.melhor >= m.d; return `<div class="row ${ok ? 'mine' : m.d === pg.prox ? 'ob-ativo' : 'lock'}"><span class="lj-ic ${ok ? 'ob-feito' : ''}" style="color:${n.cor}">${icone(ok ? 'ok' : 'fogo', 20)}</span><div class="t"><b>${m.d} ${tr('dias seguidos')} · ${tr(n.nome)}</b><small>${fmtMt(m.kz)}${m.ouro ? ` + ${m.ouro} Rubi` : ''}${ok ? '' : ' · ' + tr('faltam') + ' ' + Math.max(0, m.d - dia.dias)}</small></div></div>`; }).join('')}</div>`;
+}
+async function rankingChamas(body) {
+  const cx = body.querySelector('#rankCaixa'); if (!cx) return;
+  const abas = [['todos', 'Todos'], ['seguidos', 'Quem sigo'], ['bairro', 'O meu bairro']];
+  const { data, error } = await sb.rpc('streak_ranking', { p_escopo: rankEscopo });
+  if (!cx.isConnected) return;
+  const lista = data?.lista || [], eu = data?.eu;
+  const medalha = i => i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `<b>${i + 1}.º</b>`;
+  cx.innerHTML = `<div class="abas rk-abas">${abas.map(([k, n]) => `<button class="${rankEscopo === k ? 'on' : ''}" data-rk="${k}">${tr(n)}</button>`).join('')}</div>
+    ${eu ? `<div class="row ob-ativo rk-eu"><span class="lj-ic" style="color:${streakNivel(eu.dias).cor}">${icone('fogo', 22)}</span><div class="t"><b>${tr('Tu')}: ${eu.pos}.º</b><small>${eu.dias} ${tr('dias seguidos')} · ${tr(streakNivel(eu.dias).nome)}</small></div></div>` : `<p class="m">${tr('Ainda não tens chama. Recolhe as 3 tarefas de hoje para entrares no ranking.')}</p>`}
+    <div class="list">${error ? `<div class="empty">${tr('Não deu para carregar o ranking.')}</div>` : lista.length ? lista.map((x, i) => { const n = streakNivel(x.dias); return `<div class="row ${eu && x.id === eu.id ? 'mine' : ''}"><span class="lj-ic rk-pos">${medalha(i)}</span><div class="t"><b data-sem-traducao>${esc(x.nome)}</b><small>${x.handle ? '@' + esc(x.handle) + ' · ' : ''}${esc(bairro(x.bairro)?.nome || '')}</small></div><span class="rk-dias" style="color:${n.cor}">${icone('fogo', 16)} <b>${x.dias}</b></span></div>`; }).join('') : `<div class="empty">${tr('Ainda ninguém aqui. Sê o primeiro!')}</div>`}</div>`;
+  cx.querySelectorAll('[data-rk]').forEach(b => b.onclick = () => { rankEscopo = b.dataset.rk; cx.innerHTML = '<div class="empty">A carregar…</div>'; rankingChamas(body); });
 }
 function ligarDiario(body) {
+  body.querySelectorAll('[data-dv]').forEach(b => b.onclick = () => { diaVista = b.dataset.dv; desenharObjetivos(body); });
+  if (diaVista === 'ranking') { rankingChamas(body); return; }
+  body.querySelector('#bIrTarefas')?.addEventListener('click', () => { objAba = 'hoje'; desenharObjetivos(body); });
+  body.querySelector('#bPartilhar')?.addEventListener('click', async e => {
+    const nv = streakNivel(dia.dias);
+    if (!dia.dias) return toast('Ainda não tens chama para partilhar.', 'mau');
+    if (!await perguntar(`Partilhar a tua chama de ${dia.dias} dia(s) no Mbilu?`)) return;
+    e.target.disabled = true;
+    const r = await acao('publicar', { p_texto: `🔥 ${dia.dias} ${dia.dias === 1 ? 'dia seguido' : 'dias seguidos'} no Vida em Moz! ${nv.nome}.`, p_foto: '🔥:' + dia.dias });
+    e.target.disabled = false;
+  });
   body.querySelector('#bBau')?.addEventListener('click', async e => {
     e.target.disabled = true;
     const r = await acao('diario_bau');
     if (r) { festejar(e.target); await carregarDiario(); desenharObjetivos(body); } else e.target.disabled = false;
   });
   body.querySelector('#bGelo')?.addEventListener('click', async e => {
-    if (!await perguntar('Comprar um gelo por 1 Rubi?')) return;
+    if (!await perguntar('Comprar um escudo de streak por 2 Rubi?')) return;
     if (await acao('diario_gelo')) { await carregarDiario(); desenharObjetivos(body); }
   });
   body.querySelector('#bRoda')?.addEventListener('click', async e => {

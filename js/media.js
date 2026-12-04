@@ -86,6 +86,7 @@ function ligarCompositor(c, body) {
 }
 function fotoHTML(p) {
   if (!p.foto) return '';
+  if (/^🔥:\d+$/.test(p.foto)) { const d = +p.foto.split(':')[1], nv = typeof streakNivel === 'function' ? streakNivel(d) : { cor: '#fb923c', nome: '' }; return `<div class="foto foto-chama" style="--fogo:${nv.cor}"><span style="color:${nv.cor}">${icone('fogo', 64)}</span><b style="color:${nv.cor}">${d}</b><i>${d === 1 ? 'dia seguido' : 'dias seguidos'} · ${esc(nv.nome)}</i></div>`; }
   const [a, z] = FOTO_COR[p.foto] || ['#666', '#333'];
   return `<div class="foto" style="background:linear-gradient(150deg,${a},${z})"><span>${p.foto}</span><small>📍 ${esc(bairro(p.bairro)?.nome || '')}</small></div>`;
 }

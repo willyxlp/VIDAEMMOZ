@@ -313,17 +313,15 @@ function ui2Objetivos(body, contar) {
   const h = obj.hoje, feitas = h.lista.filter(t => t.feito >= t.n).length;
   const a = (obj.ambicoes || []).find(x => x.id === obj.ambicao), marcos = obj.marcos || [];
   const cs = obj.conquistas || [], tem = cs.filter(c => c.tem).length;
-  const prox = dia ? dia.proximo || 365 : 7, ant = dia ? [0, 7, 30, 100, 365].filter(m => m < prox).pop() || 0 : 0;
-  const pct = dia ? Math.max(4, Math.min(100, (dia.dias - ant) / (prox - ant) * 100)) : 4;
-  const faltam = dia ? Math.max(0, prox - dia.dias) : 0;
+  const pg = dia ? streakProg(dia) : { pct: 4, faltam: 0 }, pct = pg.pct, faltam = pg.faltam, nv = streakNivel(dia ? dia.dias : 0);
   const maisCheio = ks.map(k => [k, contar(k)]).sort((x, y) => y[1] - x[1])[0];
   const card = (k, ic, nome, sub, extra) => `<button class="ui2-acao ob-c-${k}${contar(k) ? ' ob-pend' : ''}" data-objk="${k}"${k === 'ambicao' && a && typeof ambCor === 'function' && ambCor(a) ? ` style="--ac:${ambCor(a)}"` : ''}>${ui2Badge(contar(k))}<span class="ui2-ic">${ic}</span><b>${esc(tr(nome))}</b><small>${sub}</small>${extra ? `<small class="ui2-ouro">${extra}</small>` : ''}</button>`;
-  body.innerHTML = `${dia ? `<div class="ui2-seq info"><span class="lj-ic ob-chama">${icone('fogo', 30)}</span><div><b>${dia.dias} ${esc(tr(dia.dias === 1 ? 'dia seguido' : 'dias seguidos'))}</b>
-      <i><u style="width:${pct}%"></u></i><small>${esc(tr('Faltam {0} dias para o próximo prémio').replace('{0}', faltam))} · ${esc(tr('melhor'))}: ${dia.melhor}</small></div></div>` : ''}
+  body.innerHTML = `${dia ? `<div class="ui2-seq info" style="--fogo:${nv.cor}"><span class="lj-ic ob-chama">${icone('fogo', 30)}</span><div><b>${dia.dias} ${esc(tr(dia.dias === 1 ? 'dia seguido' : 'dias seguidos'))} · ${esc(tr(nv.nome))}</b>
+      <i><u style="width:${pct}%;background:${nv.cor}"></u></i><small>${esc(tr('Faltam {0} dias para o próximo prémio').replace('{0}', faltam))} · ${esc(tr('melhor'))}: ${dia.melhor}</small></div></div>` : ''}
     ${tot ? `<button class="jn-calmo ob-rec" data-objk="${maisCheio[0]}"><span class="lj-ic">${icone('presente', 22)}</span><span class="t"><b>${esc(tr(tot === 1 ? 'Tens 1 prémio por recolher' : 'Tens {0} prémios por recolher').replace('{0}', tot))}</b><small>${esc(tr('Toca para recolher'))}</small></span><b class="ui2-val">›</b></button>` : ''}
     <p class="ui2-q">${esc(tr('O que queres ver?'))}</p>
     <div class="ui2-grid">
-      ${card('diario', icone('presente', 22), 'Diário', esc(tr('Baú e roda')), dia && (dia.bau || dia.roda) ? esc(tr('Por abrir')) : '')}
+      ${card('diario', icone('fogo', 22), 'Diário', esc(tr('Chama, baú e ranking')), dia && (dia.bau || dia.roda) ? esc(tr('Por abrir')) : '')}
       ${card('hoje', icone('relogio', 22), 'Hoje', esc(tr('{0} de {1} tarefas').replace('{0}', feitas).replace('{1}', h.lista.length)), h.bonus ? esc(tr('Completo')) : '+' + fmtMt(360))}
       ${card('ambicao', a ? ambIc(a, 22) : icone('bandeira', 22), 'Ambição', a ? `${esc(a.nome)} · ${marcos.filter(m => m.feito).length} ${esc(tr('de'))} 4` : esc(tr('Escolhe a tua ambição')))}
       ${card('conquistas', icone('ranking', 22), 'Conquistas', esc(tr('{0} de {1}').replace('{0}', tem).replace('{1}', cs.length)))}
@@ -818,10 +816,12 @@ function ui2Ouro(body) {
       ${ouroT('casas', 'casa', '#3fcf9f', tr('Casas VIP'), tr('Penthouse e Costa do Sol'), `${esc(tr('desde'))} 5.000 ›`)}
       ${ouroT('extras', 'sofa', '#8a7bff', tr('Móveis, animais e carros'), tr('Piano, trono, papagaio…'), pExt ? `${esc(tr('desde'))} ${pExt} ›` : '›')}
       ${ouroT('protecao', 'admin', '#e5484d', tr('Proteção'), tr('Contra roubos'), esc(tr('Ver')) + ' ›')}
+      ${ouroT('escudo', 'fogo', '#fb923c', tr('Escudo de streak'), tr('Salva um dia da tua chama'), '2 Rubi')}
     </div>
     <div class="ui2-eu" id="ui2PagarOuro" style="cursor:pointer"><span class="t"><b>${esc(tr('Pagar compras com Rubi'))}</b><small>${esc(tr('1 Rubi = 100 MT nas lojas'))}</small></span><span class="def-sw" role="switch" aria-checked="${pagarComOuro()}"><input type="checkbox" tabindex="-1" style="pointer-events:none" ${pagarComOuro() ? 'checked' : ''}><i></i></span></div>`;
   body.prepend(casa);
   casa.querySelectorAll('[data-os]').forEach(b => b.onclick = () => {
+    if (b.dataset.os === 'escudo') { perguntar('Comprar um escudo de streak por 2 Rubi?').then(async ok => { if (ok && await acao('diario_gelo')) { try { await carregarDiario(); } catch { } renderOuro(body); } }); return; }
     if (b.dataset.os === 'casas') { const el = sheet(`<h3>${esc(tr('Casas VIP'))}</h3><p class="m">${esc(tr('A Penthouse VIP fica na Marginal, no Bairro Central. A vivenda VIP fica na Costa do Sol. Vai lá e toca no prédio para comprar com Rubi.'))}</p><button class="btn full" data-ir-paragem>${esc(tr('Ir à paragem'))}</button>`); el.querySelector('[data-ir-paragem]').onclick = () => { fecharSheets(); irParaParagem(); }; return; }
     ouroSec = b.dataset.os; ui2Ouro(body);
   });

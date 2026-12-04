@@ -1851,3 +1851,22 @@ html button.btn.pg-mula.ghost { color: #4ade80 !important; background: rgba(74,2
 /* Chama dos Objetivos: a caixa tem a cor do fogo */
 #telefone .ecra.ui2-objetivos .ui2-seq.info .ob-chama { background: linear-gradient(145deg, rgba(251,146,60,.38), rgba(239,68,68,.22)) !important; color: #ff9a4d !important; box-shadow: 0 0 22px rgba(251,146,60,.5), inset 0 0 0 1px rgba(251,146,60,.5) !important; }
 #telefone .ecra.ui2-objetivos .ui2-seq.info .ob-chama svg { stroke: #ff9a4d !important; color: #ff9a4d !important; }
+
+/* ===== Streak: chama colorida por nível, escudos, ranking, partilha ===== */
+#hud .avwrap .pill-diario[style*="--fogo"] svg { color: var(--fogo) !important; }
+#hud .avwrap .pill-diario.on[style*="--fogo"] { color: var(--fogo); box-shadow: inset 0 0 0 1px var(--fogo), 0 0 14px color-mix(in srgb, var(--fogo) 60%, transparent); }
+#telefone .ecra.ui2-objetivos .ui2-seq.info[style*="--fogo"] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fogo) 45%, transparent); background: linear-gradient(135deg, color-mix(in srgb, var(--fogo) 16%, #17141a), #17141a); }
+#telefone .ecra.ui2-objetivos .ui2-seq.info[style*="--fogo"] .ob-chama { background: linear-gradient(145deg, color-mix(in srgb, var(--fogo) 38%, transparent), color-mix(in srgb, var(--fogo) 14%, transparent)) !important; color: var(--fogo) !important; box-shadow: 0 0 22px color-mix(in srgb, var(--fogo) 50%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--fogo) 55%, transparent) !important; }
+#telefone .ecra.ui2-objetivos .ui2-seq.info[style*="--fogo"] .ob-chama svg { stroke: var(--fogo) !important; color: var(--fogo) !important; }
+#telefone .diario-cartao { background: linear-gradient(160deg, color-mix(in srgb, var(--fogo, #fb923c) 18%, #17141a), #141012) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fogo, #fb923c) 40%, transparent); }
+#telefone .diario-cartao .chama svg { filter: drop-shadow(0 4px 14px color-mix(in srgb, var(--fogo, #fb923c) 70%, transparent)); }
+.seg-streak { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; margin-bottom: 12px; border-radius: 16px; background: rgba(255,255,255,.06); }
+.seg-streak button { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 6px; border-radius: 12px; background: transparent; color: var(--muted); font-weight: 700; }
+.seg-streak button.on { background: #2dd4bf; color: #03221f; }
+.rk-pos { font-size: 20px; min-width: 40px; justify-content: center; } .rk-pos b { font-size: 14px; }
+.rk-dias { display: inline-flex; align-items: center; gap: 4px; font-size: 16px; font-weight: 800; }
+.rank-caixa .rk-abas { margin-bottom: 10px; } .rank-caixa .rk-eu { margin-bottom: 10px; }
+.foto.foto-chama { background: radial-gradient(120% 90% at 50% 20%, color-mix(in srgb, var(--fogo) 35%, #1b1217), #120d10) !important; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.foto.foto-chama span { font-size: 0; filter: drop-shadow(0 6px 16px color-mix(in srgb, var(--fogo) 70%, transparent)); }
+.foto.foto-chama b { font: 800 54px var(--f-disp), sans-serif; line-height: 1; }
+.foto.foto-chama i { font-style: normal; color: #fff; opacity: .85; font-size: 13px; }
