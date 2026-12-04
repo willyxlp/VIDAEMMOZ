@@ -531,36 +531,47 @@ const CORES_PAREDE = ['#e9dcc4', '#f5f1e8', '#f3d36b', '#e9a3b4', '#9ccf9a', '#8
 // garagem, 1.º andar, ginásio; luxo = quintal com piscina. O lote (largura × fundo) vem da base de dados; bh = profundidade do edifício
 // (o que sobra é quintal). Linha da frente (y 0..2) = F, linha de trás = R, parede entre as duas em y = fd.
 // Segmento de parede {a,b,p}: p = quadrados abertos (portas). A porta da rua fica em (W-2, 0).
+// Bandas (linhas de divisões) de cima para baixo: B(h, ...nomes). A última banda ocupa o que sobrar. 'Corredor' = banda de circulação que liga as divisões.
+const B = (h, ...r) => ({ h, r });
 const PLANOS = {
-  quintal_polana:         { bh: 6, F: ['Quarto', 'Hall'], R: ['Casa de banho', 'Sala e cozinha'], ext: 'terra', arv: 3 },
-  casa_magoanine:         { bh: 6, F: ['Quarto', 'Hall'], R: ['Casa de banho', 'Sala e cozinha'], ext: 'terra', arv: 3 },
-  casa_bloco_maxaquene:   { bh: 6, F: ['Quarto', 'Hall'], R: ['Casa de banho', 'Sala e cozinha'], ext: 'terra', arv: 2 },
-  casa_mussequene:        { bh: 6, F: ['Quarto', 'Quarto', 'Hall'], R: ['Casa de banho', 'Sala e cozinha'], ext: 'relva', arv: 3 },
-  casa_catembe:           { bh: 6, F: ['Quarto', 'Quarto', 'Hall'], R: ['Casa de banho', 'Sala e cozinha'], ext: 'areia', arv: 3 },
-  apart_alto_mae:         { bh: 7, apt: true, F: ['Cozinha', 'Sala'], R: ['Quarto', 'Casa de banho', 'Quarto'] },
-  apartamento_baixa:      { bh: 8, apt: true, F: ['Cozinha', 'Sala'], R: ['Quarto', 'Casa de banho', 'Quarto'] },
-  casa_praia_costa_do_sol:{ bh: 8, F: ['Quarto', 'Casa de banho', 'Quarto', 'Hall'], R: ['Sala', 'Cozinha'], ext: 'areia', piscina: true, arv: 4 },
-  vivenda_central:        { bh: 9, gar: 4, andares: 2, F: ['Quarto', 'Casa de banho', 'Hall'], R: ['Sala', 'Cozinha'],
-                            F1: ['Suite', 'Casa de banho', 'Quarto', 'Patamar'], R1: ['Quarto', 'Escritório', 'Sala de estar'], ext: 'relva', arv: 4 },
-  vivenda_sommerschield:  { bh: 10, gar: 5, andares: 2, F: ['Quarto', 'Casa de banho', 'Hall'], R: ['Sala', 'Ginásio', 'Cozinha'],
-                            F1: ['Suite', 'Casa de banho', 'Quarto', 'Patamar'], R1: ['Quarto', 'Escritório', 'Sala de estar'], ext: 'relva', piscina: true, arv: 5 },
-  vivenda_vip_costa_do_sol:{ bh: 11, gar: 6, andares: 2, F: ['Quarto', 'Casa de banho', 'Quarto', 'Hall'], R: ['Sala', 'Ginásio', 'Cozinha'],
-                            F1: ['Suite', 'Casa de banho', 'Suite', 'Quarto', 'Patamar'], R1: ['Quarto', 'Escritório', 'Sala de estar', 'Casa de banho'], ext: 'relva', piscina: true, arv: 6 },
-  penthouse_marginal:     { bh: 12, andares: 2, nobackyard: true, F: ['Cozinha', 'Casa de banho', 'Hall'], R: ['Sala', 'Ginásio', 'Escritório'],
-                            F1: ['Suite', 'Casa de banho', 'Quarto', 'Patamar'], R1: ['Quarto', 'Sala de estar', 'Quarto'] },
-  flat_sommerschield:     { bh: 10, apt: true, F: ['Cozinha', 'Sala'], R: ['Quarto', 'Casa de banho', 'Quarto', 'Ginásio'] },
+  quintal_polana:         { bh: 6, B: [B(2, 'Quarto', 'Hall'), B(0, 'Casa de banho', 'Sala e cozinha')], ext: 'terra', arv: 3 },
+  casa_magoanine:         { bh: 6, B: [B(2, 'Casa de banho', 'Sala e cozinha'), B(0, 'Quarto', 'Quarto')], ext: 'terra', arv: 3 },
+  casa_bloco_maxaquene:   { bh: 6, B: [B(2, 'Quarto', 'Hall'), B(0, 'Sala e cozinha', 'Casa de banho')], ext: 'terra', arv: 2 },
+  casa_mussequene:        { bh: 6, B: [B(2, 'Quarto', 'Quarto', 'Hall'), B(0, 'Casa de banho', 'Cozinha', 'Sala')], ext: 'relva', arv: 3 },
+  casa_catembe:           { bh: 6, B: [B(2, 'Cozinha', 'Sala'), B(0, 'Quarto', 'Casa de banho', 'Quarto')], ext: 'areia', arv: 3 },
+  apart_alto_mae:         { bh: 7, apt: true, B: [B(3, 'Quarto', 'Sala'), B(0, 'Cozinha', 'Casa de banho', 'Quarto')] },
+  apartamento_baixa:      { bh: 8, apt: true, B: [B(3, 'Casa de banho', 'Quarto', 'Sala'), B(0, 'Cozinha', 'Sala de jantar', 'Quarto')] },
+  casa_praia_costa_do_sol:{ bh: 8, B: [B(3, 'Cozinha', 'Sala', 'Hall'), B(0, 'Quarto', 'Casa de banho', 'Suite')], ext: 'areia', piscina: true, arv: 4 },
+  vivenda_central:        { bh: 9, gar: 4, andares: 2,
+                            B: [B(3, 'Sala', 'Hall'), B(0, 'Cozinha', 'Casa de banho', 'Escritório')],
+                            B1: [B(3, 'Suite', 'Casa de banho', 'Quarto', 'Patamar'), B(1, 'Corredor'), B(0, 'Quarto', 'Escritório', 'Sala de estar')], ext: 'relva', arv: 4 },
+  vivenda_sommerschield:  { bh: 10, gar: 5, andares: 2,
+                            B: [B(3, 'Sala de estar', 'Sala de jantar', 'Hall'), B(1, 'Corredor'), B(0, 'Cozinha', 'Despensa', 'Ginásio', 'Casa de banho')],
+                            B1: [B(3, 'Suite', 'Closet', 'Casa de banho', 'Quarto', 'Patamar'), B(1, 'Corredor'), B(0, 'Quarto', 'Escritório', 'Sala de estar', 'Casa de banho')], ext: 'relva', piscina: true, arv: 5 },
+  vivenda_vip_costa_do_sol:{ bh: 11, gar: 6, andares: 2,
+                            B: [B(3, 'Sala', 'Sala de jantar', 'Hall'), B(1, 'Corredor'), B(0, 'Cozinha', 'Lavandaria', 'Ginásio', 'Casa de banho')],
+                            B1: [B(3, 'Suite', 'Closet', 'Casa de banho', 'Suite', 'Patamar'), B(1, 'Corredor'), B(0, 'Quarto', 'Escritório', 'Biblioteca', 'Sala de estar', 'Casa de banho')], ext: 'relva', piscina: true, arv: 6 },
+  penthouse_marginal:     { bh: 12, andares: 2, nobackyard: true,
+                            B: [B(3, 'Cozinha', 'Sala', 'Hall'), B(1, 'Corredor'), B(3, 'Ginásio', 'Casa de banho', 'Escritório'), B(0, 'Lavandaria', 'Casa de banho', 'Despensa')],
+                            B1: [B(3, 'Suite', 'Casa de banho', 'Quarto', 'Patamar'), B(1, 'Corredor'), B(3, 'Quarto', 'Sala de estar', 'Quarto'), B(0, 'Closet', 'Casa de banho', 'Closet')] },
+  flat_sommerschield:     { bh: 10, apt: true, B: [B(3, 'Cozinha', 'Sala de jantar', 'Sala'), B(1, 'Corredor'), B(0, 'Quarto', 'Casa de banho', 'Quarto', 'Ginásio')] },
 };
-const SALA_MIN = { 'Casa de banho': 2, Hall: 3, Patamar: 4, Cozinha: 3, Quarto: 3, Suite: 4, Sala: 5, 'Sala e cozinha': 5, 'Sala de estar': 4, 'Ginásio': 4, 'Escritório': 3 };
-const SALA_PESO = { 'Casa de banho': 0, Hall: 0, Patamar: 0, Cozinha: 0.7, Quarto: 1, Suite: 1.3, Sala: 2, 'Sala e cozinha': 2, 'Sala de estar': 1.4, 'Ginásio': 1.2, 'Escritório': 0.8 };
-const SALA_CHAO = { 'Casa de banho': 'mosaico', Cozinha: 'tijoleira', 'Ginásio': 'borracha', Garagem: 'cimento', Hall: 'mosaico', Patamar: 'mosaico' };
+const SALA_MIN = { 'Casa de banho': 2, Hall: 3, Patamar: 4, Cozinha: 3, Quarto: 3, Suite: 4, Sala: 5, 'Sala e cozinha': 5, 'Sala de estar': 4, 'Ginásio': 4, 'Escritório': 3, Corredor: 1, Despensa: 2, Closet: 2, Lavandaria: 2, 'Sala de jantar': 4, Biblioteca: 3 };
+const SALA_PESO = { 'Casa de banho': 0, Hall: 0, Patamar: 0, Cozinha: 0.7, Quarto: 1, Suite: 1.3, Sala: 2, 'Sala e cozinha': 2, 'Sala de estar': 1.4, 'Ginásio': 1.2, 'Escritório': 0.8, Corredor: 1, Despensa: 0.2, Closet: 0.3, Lavandaria: 0.3, 'Sala de jantar': 1.3, Biblioteca: 1 };
+const SALA_CHAO = { 'Casa de banho': 'mosaico', Cozinha: 'tijoleira', 'Ginásio': 'borracha', Garagem: 'cimento', Hall: 'mosaico', Patamar: 'mosaico', Corredor: 'mosaico', Despensa: 'tijoleira', Lavandaria: 'tijoleira', Closet: 'alcatifa', Biblioteca: 'madeira_escura' };
+const AFIN = new Set(['Sala|Cozinha', 'Sala|Sala de jantar', 'Sala de jantar|Cozinha', 'Cozinha|Despensa', 'Cozinha|Lavandaria', 'Suite|Casa de banho', 'Suite|Closet', 'Closet|Casa de banho', 'Quarto|Casa de banho', 'Sala|Hall', 'Sala de estar|Sala de jantar', 'Sala|Sala de estar', 'Biblioteca|Escritório', 'Sala e cozinha|Casa de banho', 'Ginásio|Casa de banho', 'Escritório|Casa de banho']);
+const afim = (a, b) => AFIN.has(a + '|' + b) || AFIN.has(b + '|' + a);
+const NAO_PASSAGEM = /^(Casa de banho|Closet|Despensa|Lavandaria)$/;
 
-// reparte as divisões [x0..x1] com paredes entre elas; devolve [{n, x0, x1}] ou null se não cabe
-function filaDeSalas(x0, x1, nomes, wHall) {
+// reparte as divisões [x0..x1] com paredes entre elas; devolve [{n, x0, x1}] ou null se não cabe. rnd (opcional) varia as larguras por casa.
+function filaDeSalas(x0, x1, nomes, wHall, rnd) {
   const larg = x1 - x0 + 1 - (nomes.length - 1);
   const min = nomes.map(n => (n === 'Hall' || n === 'Patamar') ? wHall : SALA_MIN[n] || 3);
   let sobra = larg - min.reduce((a, b) => a + b, 0);
   if (sobra < 0) return null;
-  const peso = nomes.map(n => (n === 'Hall' || n === 'Patamar') ? 0 : SALA_PESO[n] ?? 1), pt = peso.reduce((a, b) => a + b, 0) || 1;
+  const peso = nomes.map(n => { const p = (n === 'Hall' || n === 'Patamar') ? 0 : SALA_PESO[n] ?? 1; return p && rnd ? p * (0.6 + rnd() * 0.9) : p; });
+  if (!peso.some(p => p > 0)) peso[peso.length - 1] = 1;
+  const pt = peso.reduce((a, b) => a + b, 0) || 1;
   const w = min.slice(); let dado = 0;
   peso.forEach((p, i) => { const e = Math.floor(sobra * p / pt); w[i] += e; dado += e; });
   for (let i = 0; dado < sobra; i = (i + 1) % w.length) if (peso[i] > 0) { w[i]++; dado++; }
@@ -577,55 +588,80 @@ function plantaDeCasa(casa) {
     return vazia;
   }
   const seg = (a, b, p) => ({ a, b, p: p || [] });
+  const semente = [...id].reduce((s, c) => (s * 31 + c.charCodeAt(0)) >>> 0, 7);
   const andares = P.andares || 1, bh = Math.min(P.bh, H), temQuintal = H > bh && !P.nobackyard;
   const yb = temQuintal ? bh - 1 : null;              // parede de trás (porta do quintal)
   const yTop = temQuintal ? bh - 2 : bh - 1;
-  const fd = bh <= 7 ? 2 : 3;                         // a parede entre a fila da frente e a de trás
   const wHall = andares > 1 ? 4 : 3;
   const g = P.gar || 0;                               // garagem: colunas 0..g-1, parede em x = g
   const xa = g ? g + 1 : 0;
   const par = [[], []], portas = [[], []], sal = [[], []], zonas = [];
   const rects = [[], []];
-  const salaPos = (r, a) => ({ x: Math.floor((r.x0 + r.x1) / 2), y: Math.floor((r.y0 + r.y1) / 2), n: r.n });
+  const salaPos = (r) => ({ x: Math.floor((r.x0 + r.x1) / 2), y: Math.floor((r.y0 + r.y1) / 2), n: r.n });
   let escada = null;
 
-  const andar = (k, F, R, x0, yTopA, comGaragem, comTras) => {
-    const fila = (nomes, y0, y1) => { const f = filaDeSalas(x0, W - 1, nomes, wHall); if (!f) { console.warn('[plantas] não cabe', id, nomes); return []; } return f.map(r => ({ ...r, y0, y1 })); };
-    const frente = fila(F, 0, fd - 1), tras = fila(R, fd + 1, yTopA);
-    const A = k;                                       // andar
-    const abrir = (x, y, dir) => { portas[A].push({ x, y, dir }); };
-    // paredes verticais entre salas da mesma fila
-    for (const fl of [frente, tras]) for (let i = 0; i < fl.length - 1; i++) {
-      const c = fl[i].x1 + 1, y0 = fl[i].y0, y1 = fl[i].y1, gy = fl === frente ? 0 : y0;
-      par[A].push(seg([c, y0], [c, y1], [[c, gy]])); abrir(c, gy, 'v');
-    }
-    // escada no hall/patamar (último da fila da frente)
-    const hall = frente[frente.length - 1];
-    if (andares > 1 && hall && (hall.n === 'Hall' || hall.n === 'Patamar')) escada = [hall.x0, fd - 2, 2, 2];
-    // parede entre as duas filas, com uma porta por sala de trás
-    const abertos = [], livreX = x => !(escada && x >= escada[0] && x < escada[0] + 2) && frente.some(r => x >= r.x0 && x <= r.x1);
-    for (const r of tras) {
-      const cx = (r.x0 + r.x1) / 2, cand = []; for (let x = r.x0; x <= r.x1; x++) if (livreX(x)) cand.push(x);
-      cand.sort((a, b) => Math.abs(a - cx) - Math.abs(b - cx));
-      if (cand.length) { abertos.push([cand[0], fd]); abrir(cand[0], fd, 'h'); }
-    }
-    par[A].push(seg([x0, fd], [W - 1, fd], abertos));
-    // garagem
+  const andar = (A, bandas, x0, comGaragem, comTras) => {
+    const rnd = rng(semente + A * 977);
+    // 1) salas de cada banda
+    let y = 0; const bs = [];
+    bandas.forEach((b, i) => {
+      const ult = i === bandas.length - 1, y1 = ult ? yTop : y + b.h - 1;
+      const f = filaDeSalas(x0, W - 1, b.r, wHall, rnd);
+      if (!f) { console.warn('[plantas] não cabe', id, b.r); bs.push({ y0: y, y1, corr: false, salas: [] }); }
+      else bs.push({ y0: y, y1, corr: b.r.length === 1 && b.r[0] === 'Corredor', salas: f.map(r => ({ ...r, y0: y, y1 })) });
+      y = y1 + 2;
+    });
+    const abrir = (x, yy, dir) => { portas[A].push({ x, y: yy, dir }); };
+    // 2) escada no hall/patamar (último da primeira banda)
+    const hall = bs[0].salas[bs[0].salas.length - 1];
+    if (andares > 1 && hall && (hall.n === 'Hall' || hall.n === 'Patamar')) escada = [hall.x0, bs[0].y1 - 1, 2, 2];
+    const sobEscada = x => escada && x >= escada[0] && x < escada[0] + 2;
+    // 3) paredes verticais entre salas da mesma banda (primeira banda sem corredor ao lado: encadeia tudo; as restantes só as afinidades)
+    const encadeia = !bs[1]?.corr;
+    bs.forEach((b, i) => {
+      for (let k = 0; k < b.salas.length - 1; k++) {
+        const a = b.salas[k], c = b.salas[k + 1], cx = a.x1 + 1;
+        const porta = !b.corr && ((i === 0 && encadeia && !(NAO_PASSAGEM.test(a.n) && NAO_PASSAGEM.test(c.n))) || afim(a.n, c.n));
+        par[A].push(seg([cx, b.y0], [cx, b.y1], porta ? [[cx, b.y0]] : []));
+        if (porta) abrir(cx, b.y0, 'v');
+      }
+    });
+    // 4) paredes horizontais entre bandas; cada sala liga-se ao corredor (ou à banda anterior)
+    const alvo = i => i === 0 ? (bs[1]?.corr ? 1 : -1) : bs[i - 1].corr ? i - 1 : bs[i + 1]?.corr ? i + 1 : i - 1;
+    const abertos = bs.map(() => []);                  // abertos[i] = portas da parede por baixo da banda i
+    bs.forEach((b, i) => {
+      const t = alvo(i); if (t < 0 || b.corr && t > i && false) return;
+      const w = t < i ? t : i, yw = bs[w].y1 + 1;
+      for (const r of b.salas) {
+        const cx = (r.x0 + r.x1) / 2, cand = [];
+        for (let x = r.x0; x <= r.x1; x++) if (!(w === 0 && sobEscada(x))) {
+          const alv = bs[t].salas.find(s => x >= s.x0 && x <= s.x1);
+          if (alv) cand.push({ x, c: Math.abs(x - cx) + (NAO_PASSAGEM.test(alv.n) ? 100 : 0) });
+        }
+        if (!cand.length) continue;
+        cand.sort((p, q) => p.c - q.c);
+        abertos[w].push([cand[0].x, yw]); abrir(cand[0].x, yw, 'h');
+      }
+    });
+    for (let i = 0; i < bs.length - 1; i++) par[A].push(seg([x0, bs[i].y1 + 1], [W - 1, bs[i].y1 + 1], abertos[i]));
+    // 5) garagem
     if (comGaragem) {
-      par[A].push(seg([g, 0], [g, yTopA], [[g, fd + 1]])); abrir(g, fd + 1, 'v');
-      const r = { n: 'Garagem', x0: 0, x1: g - 1, y0: 0, y1: yTopA }; rects[A].push(r);
+      const gb = bs.find(b => b.corr) || bs[1] || bs[0], gy = gb.y0;
+      par[A].push(seg([g, 0], [g, yTop], [[g, gy]])); abrir(g, gy, 'v');
+      rects[A].push({ n: 'Garagem', x0: 0, x1: g - 1, y0: 0, y1: yTop });
     }
-    // parede de trás com porta para o quintal
+    // 6) parede de trás com porta para o quintal
+    const ult = bs[bs.length - 1];
     if (comTras) {
       const ab = [];
-      for (const r of tras) if (/^Sala|^Cozinha/.test(r.n) && r.n !== 'Sala de estar') { const n = r.n === 'Cozinha' ? 1 : 2, cx = Math.floor((r.x0 + r.x1) / 2); for (let i = 0; i < n; i++) ab.push([cx + i - (n - 1 === 1 ? 0 : 0), yb]); }
-      par[A].push(seg([0, yb], [W - 1, yb], ab)); ab.forEach(([x, y]) => abrir(x, y, 'h'));
+      for (const r of ult.salas) if (/^Sala|^Cozinha/.test(r.n) && r.n !== 'Sala de estar') { const n = r.n === 'Cozinha' ? 1 : 2, cx = Math.floor((r.x0 + r.x1) / 2); for (let i = 0; i < n; i++) ab.push([cx + i, yb]); }
+      par[A].push(seg([0, yb], [W - 1, yb], ab)); ab.forEach(([x, yy]) => abrir(x, yy, 'h'));
     }
-    frente.forEach(r => rects[A].push(r)); tras.forEach(r => rects[A].push(r));
+    bs.forEach(b => b.salas.forEach(r => rects[A].push(r)));
   };
-  andar(0, P.F, P.R, xa, yTop, !!g, temQuintal);
+  andar(0, P.B, xa, !!g, temQuintal);
   const escada0 = escada;
-  if (andares > 1) andar(1, P.F1, P.R1, 0, yTop, false, false);
+  if (andares > 1) andar(1, P.B1, 0, false, false);
   escada = escada0 || escada;
   const naEscada = (x, y) => escada && x >= escada[0] && x < escada[0] + 2 && y >= escada[1] && y < escada[1] + 2;
   for (let A = 0; A < andares; A++) {
