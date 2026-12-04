@@ -2483,7 +2483,7 @@ function blocoEmprego(e) {
   if (J.emprego === e.id && e.bairros && J.emprego_bairro && J.bairro !== J.emprego_bairro) return `<div class="row">${arteListaHTML('emprego', e.id, e.emoji)}<div class="t"><b>${esc(tr('O teu trabalho'))}: ${esc(e.nome)}</b><small>${esc(tr('O teu posto fica em {0}.').replace('{0}', bairro(J.emprego_bairro)?.nome || J.emprego_bairro))}</small></div><button class="btn sm" data-irtrab>🚐 ${esc(tr('Ir para {0}').replace('{0}', bairro(J.emprego_bairro)?.nome || ''))}</button></div>`;
   if (J.emprego === e.id) return `<div class="row mine">${arteListaHTML('emprego', e.id, e.emoji)}<div class="t"><b>Trabalhas aqui: ${esc(e.nome)}</b><small>+${fmtMt(e.salario)} por turno · −${e.energia} energia</small>${turnosFeitosHTML()}</div><button class="btn sm red" data-a="trabalhar">Trabalhar</button></div>`;
   const f = requisitos(e), atual = J.emprego ? emprego(J.emprego) : null, mesma = atual && atual.pericia && atual.pericia === e.pericia && (J.cargo_nivel || 1) > 1;
-  return `<div class="row ${f.length ? 'lock' : ''}">${arteListaHTML('emprego', e.id, e.emoji)}<div class="t"><b>Vaga: ${esc(e.nome)} · <span style="color:var(--gold)">${fmtMt(e.salario)}</span>/turno</b><small>${esc(e.descricao)}</small>${e.bairros ? `<small>📍 ${esc(nomesBairrosEmp(e))}</small>` : ''}${e.horario_ini != null ? `<small>🕒 ${e.horario_ini}h–${e.horario_fim}h</small>` : ''}${e.vagas_max ? `<small>👥 ${e.vagas_max} ${esc(tr('vagas'))}</small>` : ''}${mesma ? `<small style="color:var(--green)">✨ ${tr('Mesma perícia: entras como')} ${tr(CARGOS[(J.cargo_nivel || 1) - 1])}</small>` : ''}${f.length ? `<small style="color:#ff9b9b">Precisas: ${f.join(', ')}</small>` : ''}</div>${e.bairros && !e.bairros.includes(J.bairro) ? `<button class="btn sm" data-irvaga="${e.id}">🚐 ${esc(tr('Ir para {0}').replace('{0}', bairro(e.bairros[0])?.nome || ''))}</button>` : `<button class="btn sm" data-a="escolher_emprego" data-v="${e.id}" ${f.length ? 'disabled' : ''}>Aceitar</button>`}</div>`;
+  return `<div class="row ${f.length ? 'lock' : ''}">${arteListaHTML('emprego', e.id, e.emoji)}<div class="t"><b>Vaga: ${esc(e.nome)} · <span style="color:var(--green)">${fmtMt(e.salario)}</span>/turno</b><small>${esc(e.descricao)}</small>${e.bairros ? `<small>📍 ${esc(nomesBairrosEmp(e))}</small>` : ''}${e.horario_ini != null ? `<small>🕒 ${e.horario_ini}h–${e.horario_fim}h</small>` : ''}${e.vagas_max ? `<small>👥 ${e.vagas_max} ${esc(tr('vagas'))}</small>` : ''}${mesma ? `<small style="color:var(--green)">✨ ${tr('Mesma perícia: entras como')} ${tr(CARGOS[(J.cargo_nivel || 1) - 1])}</small>` : ''}${f.length ? `<small style="color:#ff9b9b">Precisas: ${f.join(', ')}</small>` : ''}</div>${e.bairros && !e.bairros.includes(J.bairro) ? `<button class="btn sm" data-irvaga="${e.id}">🚐 ${esc(tr('Ir para {0}').replace('{0}', bairro(e.bairros[0])?.nome || ''))}</button>` : `<button class="btn sm" data-a="escolher_emprego" data-v="${e.id}" ${f.length ? 'disabled' : ''}>Aceitar</button>`}</div>`;
 }
 function cabecaLugar(o) {
   const s = o.spec, b = bairro(J.bairro);
@@ -3169,10 +3169,16 @@ function irComerPerto() {
   tocarObjeto(melhor);
 }
 function anelAcao(k) {
-  const info = { energia: ['Energia', J.energia], fome: ['Barriga', J.fome], humor: ['Humor', J.felicidade], vida: ['Saúde', J.saude] }[k]; if (!info) return;
+  const info = { energia: ['Energia', J.energia, 'var(--b-energia)'], fome: ['Barriga', J.fome, 'var(--b-fome)'], humor: ['Humor', J.felicidade, 'var(--b-humor)'], vida: ['Saúde', J.saude, 'var(--b-saude)'] }[k]; if (!info) return;
   const acoes = { energia: [['casa', 'Ir descansar a casa', () => $('#bCasa').click()]], fome: [['fome', 'Ir ao sítio de comida mais perto', irComerPerto]], humor: [['sorte', 'Abrir o Lazer', () => abrirTelemovel('radio')]], vida: [['saude', 'Abrir a Saúde', () => abrirTelemovel('saude')]] }[k];
-  const el = sheet(`<h3>${esc(tr(info[0]))} · ${Math.round(info[1])}/100</h3><div class="rg-folha">${acoes.map(([ic, t], i) => `<button class="btn full ghost" data-ra="${i}">${icone(ic, 18)} ${esc(tr(t))}</button>`).join('')}</div>`);
-  el.querySelectorAll('[data-ra]').forEach(b => b.onclick = () => { fecharSheets(); acoes[+b.dataset.ra][2](); });
+  document.getElementById('rgOv')?.remove();
+  const ov = document.createElement('div'); ov.id = 'rgOv'; ov.className = 'rg-ov';
+  const pc = Math.max(0, Math.min(100, info[1]));
+  ov.innerHTML = `<div class="rg-card" role="dialog" aria-label="${esc(tr(info[0]))}"><div class="rg big${info[1] < 25 ? ' low' : ''}" style="--v:${pc.toFixed(0)};--c:${info[2]}"><span class="rgi">${icone(k, 30)}</span></div><b class="rg-t">${esc(tr(info[0]))}</b><small class="rg-v">${Math.round(info[1])}/100</small>${acoes.map(([ic, t], i) => `<button class="btn full ghost" data-ra="${i}">${icone(ic, 18)} ${esc(tr(t))}</button>`).join('')}</div>`;
+  const fechar = () => { ov.remove(); document.removeEventListener('keydown', esc_); }, esc_ = e => { if (e.key === 'Escape') fechar(); };
+  ov.addEventListener('pointerdown', e => { if (e.target === ov) fechar(); });
+  ov.querySelectorAll('[data-ra]').forEach(b => b.onclick = () => { fechar(); acoes[+b.dataset.ra][2](); });
+  document.addEventListener('keydown', esc_); document.body.appendChild(ov);
 }
 function procurarNoMapa() {
   if (!cena?.objetos) return;
@@ -3548,7 +3554,7 @@ function hud() {
   const barras = [['energia', J.energia, 'var(--b-energia)', 'Energia'], ['fome', J.fome, 'var(--b-fome)', 'Barriga'], ['humor', J.felicidade, 'var(--b-humor)', 'Humor'], ['vida', J.saude, 'var(--b-saude)', 'Saúde']];
   const htmlBarras = barras.map(([n, v, c, rot]) => { const pc = Math.max(0, Math.min(100, v)), low = v < 25; return `<div class="rg${low ? ' low' : ''}" data-k="${n}" style="--v:${pc.toFixed(0)};--c:${c}" title="${esc(tr(rot))}: ${Math.round(v)}"><span class="rgi">${icone(n, 15)}</span>${low ? `<b>${Math.round(v)}</b>` : ''}</div>`; }).join('');
   if (hud._barras !== lingua + htmlBarras) { $('#bars').innerHTML = htmlBarras; hud._barras = lingua + htmlBarras; }   // só refaz as barras quando os números mudam
-  { const o = $('#hOuro'), v = Number(J.ouro) || 0; if (o) { o.classList.toggle('hide', !v); const t = v >= 10000 ? (Math.round(v / 100) / 10).toLocaleString('pt-PT') + 'k' : v.toLocaleString('pt-PT'); if (o.dataset.v !== t) { o.dataset.v = t; o.innerHTML = icone('ouro', 14) + ' ' + t; } } }
+  { const o = $('#hOuro'), v = Number(J.ouro) || 0; if (o) { o.classList.toggle('hide', !v); const t = v >= 10000 ? (Math.round(v / 100) / 10).toLocaleString('pt-PT') + 'k' : v.toLocaleString('pt-PT'); if (o.dataset.v !== t) { o.dataset.v = t; o.innerHTML = icone('gema', 14) + ' ' + t; } } }
   { const bc = $('#bComer'); if (bc) bc.classList.toggle('hide', !(cena?.tipo === 'bairro' && J.fome < 35)); }
   const emCasa = cena?.tipo === 'casa' && podeMexer(cena.dono.id);
   $('#bDeco').classList.toggle('hide', !emCasa);

@@ -256,7 +256,7 @@ async function renderEmpresas(body) {
       return `<div class="rel" data-e="${e.id}"><div class="lbl"><span>${t.e} ${esc(e.nome)}${e.matriz ? ` <small style="color:var(--dim)">· ${tr('filial')}</small>` : ''}</span><span style="color:var(--dim);font-weight:600">${TAM_EMP[e.tamanho] || TAM_EMP.quiosque} · 📍 ${esc(bairro(e.bairro)?.nome || '')}</span></div>
         ${espera ? `<p class="m" style="margin:6px 0 0">📄 À espera da licença…</p>` : ''}
         ${tycoonTem(e.tipo) ? `<button type="button" class="btn full ty-entrar" data-g="tycoon"><span>🎮 ${tr(TY_ENTRAR[e.tipo] || 'Entrar e gerir')}</span><small>${tr('Serve os clientes tu mesmo/a: a caixa e a barra das filiais enchem mais depressa.')}</small></button>` : ''}
-        <div class="lbl em-caixa"><span>${icone('carteira', 16)} Caixa</span><span class="price" style="color:${e.caixa < 0 ? 'var(--red)' : 'var(--gold)'}">${fmtMt(e.caixa)}</span></div>
+        <div class="lbl em-caixa"><span>${icone('carteira', 16)} Caixa</span><span class="price" style="color:${e.caixa < 0 ? 'var(--red)' : 'var(--green)'}">${fmtMt(e.caixa)}</span></div>
         ${e.ultimo_dia ? `<small style="display:block;color:var(--muted);font-size:12px"><span>Último fecho (18:00)</span>: <span data-sem-traducao>${fmtMt(e.ultimas_vendas || 0)}</span> · <span>${esc(e.ultima_nota || '')}</span></small>` : `<small style="display:block;color:var(--muted);font-size:12px">As primeiras vendas entram hoje às 18:00.</small>`}
         <div class="contasEmp" data-contas="${e.id}"></div>
         <div class="chips" style="margin-top:8px"><span class="chip">👥 Equipa completa: tu + ${e.staff} ajudante${e.staff === 1 ? '' : 's'}${reais.length ? ` + ${reais.length} jogador${reais.length === 1 ? '' : 'es'}` : ''}</span><span class="chip">⭐ Fama ${e.reputacao}</span>${e.sonegar ? `<span class="chip">🤫 A fugir aos impostos</span>` : ''}${e.vaga_salario ? `<span class="chip">📢 Vaga: ${fmtMt(e.vaga_salario)}/turno</span>` : ''}</div>
@@ -357,7 +357,7 @@ async function renderEmpresas(body) {
   const resumoEmp = () => {
     const el = body.querySelector('#emResumo'); if (!el) return;
     const t = TIPOS_EMP[body.querySelector('#eTipo').value], gas = body.querySelector('#eGasosa').checked;
-    el.innerHTML = `<span class="ou-tag">${esc(tr(t.nome))} · ${fmtMt(t.custo)}</span><span class="ou-tag">${tr(gas ? 'Gasosa' : 'Licença')} · ${fmtMt(gas ? 3600 : 2100)}</span>${extra ? `<span class="ou-tag" style="color:var(--gold)">+ ${OURO_EMP_EXTRA} Ouro</span>` : ''}<small class="m">${esc(tr('O total aparece no passo seguinte, antes de confirmares.'))}</small>`;
+    el.innerHTML = `<span class="ou-tag">${esc(tr(t.nome))} · ${fmtMt(t.custo)}</span><span class="ou-tag">${tr(gas ? 'Gasosa' : 'Licença')} · ${fmtMt(gas ? 3600 : 2100)}</span>${extra ? `<span class="ou-tag" style="color:#ff5d73">+ ${OURO_EMP_EXTRA} Ouro</span>` : ''}<small class="m">${esc(tr('O total aparece no passo seguinte, antes de confirmares.'))}</small>`;
   };
   body.querySelectorAll('.em-tipo').forEach(b => b.onclick = () => { body.querySelector('#eTipo').value = b.dataset.tipo; body.querySelectorAll('.em-tipo').forEach(x => x.classList.toggle('sel', x === b)); resumoEmp(); });
   body.querySelector('#eGasosa')?.addEventListener('change', resumoEmp); resumoEmp();

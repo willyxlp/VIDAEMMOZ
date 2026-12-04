@@ -810,7 +810,7 @@ function ui2Ouro(body) {
   const pExt = precoMin([...D.itens.filter(i => i.preco_ouro != null).map(i => i.preco_ouro), ...D.moveis.filter(m => m.preco_ouro != null).map(m => m.preco_ouro)]);
   const ouroT = (k, ic, cor, nome, sub, preco) => `<button type="button" class="ouro-t" data-os="${k}">${defIc(ic, cor)}<b>${esc(nome)}</b><small>${esc(sub)}</small><em>${preco}</em></button>`;
   const casa = document.createElement('div');
-  casa.innerHTML = `<div class="ui2-estado ui2-ourocard"><span class="ui2-ic">${icone('ouro', 26)}</span><div><b style="font-size:24px;color:var(--gold)">${esc(tr('{0} Ouro').replace('{0}', (J.ouro || 0).toLocaleString('pt-PT')))}</b><small>${esc(tr('É teu para sempre, mesmo se a personagem morrer'))}</small></div></div>
+  casa.innerHTML = `<div class="ui2-estado ui2-ourocard"><span class="ui2-ic">${icone('gema', 26)}</span><div><b style="font-size:24px;color:#ff5d73">${esc(tr('{0} Ouro').replace('{0}', (J.ouro || 0).toLocaleString('pt-PT')))}</b><small>${esc(tr('É teu para sempre, mesmo se a personagem morrer'))}</small></div></div>
     <button class="btn full ui2-grande" data-os="comprar">${esc(tr('Comprar Ouro'))}<span>${esc(tr('Ver pacotes'))} ›</span></button>
     <p class="ui2-q">${esc(tr('O que queres com o teu Ouro?'))}</p>
     <div class="ouro-grelha">
