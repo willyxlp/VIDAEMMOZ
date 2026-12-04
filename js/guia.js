@@ -64,8 +64,8 @@ let guiaFimMostrado = false, guiaEst = null, guiaAtivo = false, guiaMin = false,
 .gu-dias>div.feito{border-color:var(--green);color:var(--green)}.gu-dias>div.hoje{border:2px solid var(--gold);color:var(--gold);font-weight:800}
 .gu-fila{display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;font-size:14px}
 .gu-fila>div{display:flex;align-items:center;gap:10px}
-.gu-pack{border-radius:18px;overflow:hidden;background:var(--card);border:1.5px solid var(--gold);margin:12px 0}
-.gu-pack-top{height:120px;position:relative;background:radial-gradient(120% 90% at 78% 20%,#5a3d06 0%,#2a1f10 45%,#1e1a1d 80%)}
+.gu-pack{border-radius:18px;overflow:hidden;background:var(--card);border:1.5px solid #ff4d6d;margin:12px 0}
+.gu-pack-top{height:120px;position:relative;background:radial-gradient(120% 90% at 78% 20%,#5a0a1a 0%,#2a1f10 45%,#1e1a1d 80%)}
 .gu-moeda{position:absolute;border-radius:50%;background:#ffcb00;box-shadow:inset 0 -5px 0 #c98500}
 .gu-pack-b{padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px}
 .gu-pack-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -84,8 +84,8 @@ let guiaFimMostrado = false, guiaEst = null, guiaAtivo = false, guiaMin = false,
 .gu2-kz{color:var(--gold);font-size:13px;white-space:nowrap}
 .gu2-linha{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-top:10px}.gu2-linha.on{border:2px solid var(--gold)}
 .gu2-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.gu2-t b{font-size:14px}.gu2-t small{font-size:12px;color:var(--muted)}
-.gu2-ouro{display:flex;gap:12px;align-items:center;background:color-mix(in srgb,var(--gold) 12%,var(--card));border:1px solid var(--gold);border-radius:16px;padding:10px 12px;margin-top:10px;font-size:13px}
-.gu2-ouro.col{flex-direction:column;justify-content:center;text-align:center;gap:6px;margin:0;padding:16px 10px}.gu2-ouro.col b{font-size:22px;color:var(--gold)}.gu2-ouro small{color:var(--muted)}
+.gu2-ouro{display:flex;gap:12px;align-items:center;background:color-mix(in srgb,var(--green) 12%,var(--card));border:1px solid var(--green);border-radius:16px;padding:10px 12px;margin-top:10px;font-size:13px}
+.gu2-ouro.col{flex-direction:column;justify-content:center;text-align:center;gap:6px;margin:0;padding:16px 10px}.gu2-ouro.col b{font-size:22px;color:var(--green)}.gu2-ouro small{color:var(--muted)}
 .gu2-dois{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
 .gu2-cx{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:5px}.gu2-cx b{font-size:13px}.gu2-cx small{font-size:12px;color:var(--muted)}
 .gu2-cinco{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
@@ -142,7 +142,7 @@ function guiaBoasVindas() {
     <div class="gu2-l"><span>${esc(tr('O teu primeiro dia: 5 passos'))}</span><b>+${fmtMt(total)}</b></div>
     <div class="gu2-grelha">${GUIA_PASSOS.slice(0, 4).map(cartao).join('')}</div>
     <div class="gu2-linha"><span class="gu2-ic" style="--c:${p5.cor}">${guiaIc(p5.ic, p5.cor, 22)}</span><span class="gu2-t"><b>5 · ${esc(tr(p5.t))}</b><small>${esc(tr(p5.s))}</small></span><b class="gu2-kz">+${fmtMt(guiaPremios[4])}</b></div>
-    <div class="gu2-ouro">${guiaIc('presente', 'var(--gold)', 22)}<span>${esc(tr('No fim:'))} <b>${esc(tr('+{0} e um candeeiro para a casa').replace('{0}', fmtMt(guiaEst?.premio_fim || 140)))}</b></span></div>
+    <div class="gu2-ouro">${guiaIc('presente', 'var(--green)', 22)}<span>${esc(tr('No fim:'))} <b>${esc(tr('+{0} e um candeeiro para a casa').replace('{0}', fmtMt(guiaEst?.premio_fim || 140)))}</b></span></div>
     <button class="btn full gu2-grande" id="guComecar">${esc(tr('Bora começar'))}</button>
     <button class="gu2-link" id="guSaltar">${esc(tr('Já sei jogar — saltar o guia'))}</button>`, () => { if (!guiaAtivo && !guiaEst?.saltou) guiaComecar(); });
   el.classList.add('gu2-sheet');
@@ -286,7 +286,7 @@ function guiaFim(repetir) {
   const el = sheet(`<div class="gu-centro"><span class="gu2-k">5 / 5</span>
       <h3 style="margin:4px 0;font-size:28px">${esc(tr('Primeiro dia feito!'))}</h3><p class="m">${esc(tr('Já és da banda, {0}. Maputo é tua.').replace('{0}', (J?.nome || '').split(' ')[0]))}</p></div>
     <div class="gu2-dois"><div class="gu2-ouro col"><b>+${fmtMt(guiaEst?.premio_fim || 140)}</b><small>${esc(tr('Bónus do 1.º dia'))}</small></div>
-      <div class="gu2-ouro col">${guiaIc('candeeiro', 'var(--gold)', 30)}<small>${esc(tr('Candeeiro para a casa'))}</small></div></div>
+      <div class="gu2-ouro col">${guiaIc('candeeiro', 'var(--green)', 30)}<small>${esc(tr('Candeeiro para a casa'))}</small></div></div>
     <div class="gu2-cinco">${curto.map(t => `<span>${guiaIc('certo', 'var(--green)', 18, 3)}${esc(tr(t))}</span>`).join('')}</div>
     <p class="m" style="text-align:center">${esc(tr('Ganhaste {0} hoje no guia.').replace('{0}', fmtMt(total)))}</p>
     <button class="btn full gu2-grande" id="guReceber">${esc(tr('Receber prémio'))}</button>`);
@@ -340,7 +340,7 @@ function guiaOferta() {
         <div style="position:absolute;left:16px;top:16px;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
           <span style="font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#121014;background:#ffcb00;padding:4px 9px;border-radius:999px">${esc(tr('Só uma vez'))}</span>
           <b style="font:800 22px var(--f-disp),sans-serif;line-height:1.1;max-width:170px;color:#f6efe6">${esc(tr('Pacote de boas-vindas'))}</b></div></div>
-      <div class="gu-pack-b"><div style="display:flex;align-items:baseline;gap:8px"><b style="font:800 40px var(--f-disp),sans-serif;color:var(--gold);line-height:1">500</b><b>${esc(tr('Rubi'))}</b>
+      <div class="gu-pack-b"><div style="display:flex;align-items:baseline;gap:8px"><b style="font:800 40px var(--f-disp),sans-serif;color:#ff5d73;line-height:1">500</b><b>${esc(tr('Rubi'))}</b>
           <span style="margin-left:auto;font-size:13px;color:var(--muted)">${esc(tr('normalmente'))} <s>200</s></span></div>
         <div class="gu-pack-g"><div><b>2,5×</b><span>${esc(tr('mais Rubi pelo mesmo preço'))}</span></div><div><b>${fmtMt(3600)}</b><span>${esc(tr('em compras nas lojas'))}</span></div><div><b>16</b><span>${esc(tr('ajudantes no teu negócio'))}</span></div></div></div></div>
     <button class="btn full" id="guComprar">${esc(tr('Comprar · 1,99 €'))}</button>

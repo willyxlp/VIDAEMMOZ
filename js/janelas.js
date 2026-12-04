@@ -10,7 +10,7 @@ const emJogoAgora = () => !!document.getElementById('jetski') || !!document.getE
 
 function fecharJanela(el) { if (!el || el.__fecha) return; el.__fecha = true; el.classList.add('sai'); setTimeout(() => el.remove(), 220); }
 
-// 🪙 recompensa
+// 💎 recompensa
 function janelaRecompensa({ etiqueta, valor, texto, ouro = false }) {
   document.querySelectorAll('.jn-recompensa').forEach(e => e.remove());
   const el = document.createElement('div'); el.className = 'jn-veu jn-recompensa'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', etiqueta);

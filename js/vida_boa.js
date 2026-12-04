@@ -21,7 +21,7 @@ function vbConteudo(ex) {
     <button class="vb-x" data-vb-fechar aria-label="${t('Fechar')}">✕</button>
     <span class="vb-k">🎁 ${t('PACOTE VIDA BOA')}</span>
     <h3 id="vbTit">${t('1.500 OURO + 2 PRESENTES GRÁTIS!')}</h3>
-    <div class="vb-linha vb-sempre"><span class="vb-ic">🪙</span><b>${t('1.500 Rubi — para sempre')}</b></div>
+    <div class="vb-linha vb-sempre"><span class="vb-ic">💎</span><b>${t('1.500 Rubi — para sempre')}</b></div>
     <div class="vb-linha"><span class="vb-ic">⚡</span><span>${t('Energia sempre cheia — 24 horas')}</span></div>
     <div class="vb-linha"><span class="vb-ic">🍲</span><span>${t('Sem fome — 24 horas')}</span></div>
     <p class="vb-extra">${t('GANHAS 1.420 OURO EM EXTRAS!')}</p>

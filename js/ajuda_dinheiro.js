@@ -84,7 +84,7 @@ function mostrarSemDinheiro(forcar) {
         <h2>${esc(tr('Faz isto agora'))}</h2><p>${esc(tr('As 3 coisas que mais te rendem neste momento:'))}</p></div>
       <div class="sd-lista">${melhoresTres().map(([ic, t, v2, a]) => `<button class="sd-acao" data-sd="${a}"><span aria-hidden="true">${ic}</span><b>${esc(t)}</b><em>${esc(v2)}</em></button>`).join('')}</div>
       <div class="sd-neg"><b>${esc(tr('Ou abre já o teu negócio'))}</b><p>${esc(tr('Uma Cantina vende todos os dias, mesmo quando não jogas.'))}</p>
-        <button class="btn full" data-sd="ouro">🪙 ${esc((temOuro ? tr('Abrir uma Cantina com {0} Rubi') : tr('Abrir uma Cantina com Rubi ({0} Rubi)')).replace('{0}', milhar(ouro)))}</button>
+        <button class="btn full" data-sd="ouro">💎 ${esc((temOuro ? tr('Abrir uma Cantina com {0} Rubi') : tr('Abrir uma Cantina com Rubi ({0} Rubi)')).replace('{0}', milhar(ouro)))}</button>
         ${podeCredito() ? `<button class="btn ghost full" data-sd="credito">🏦 ${esc(tr('Pedir crédito ao banco'))}</button>` : `<small>${esc(tr('O crédito do banco fica disponível depois do teu 1.º dia de jogo.'))}</small>`}
       </div>
       <div class="nov-botoes"><button class="btn ghost full" data-sd="guia">💰 ${esc(tr('Como ganhar dinheiro'))}</button></div>

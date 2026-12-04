@@ -26,7 +26,7 @@ const APPS = [
   { id: 'kumbu', ic: 'kumbu', tom: 'g', n: 'Transferir', e: '💸', c: ['#6fdccf', '#13867c'] },
   { id: 'imoveis', ic: 'imoveis', tom: 'k', n: 'Imóveis', e: '🏘️', c: ['#d9ab7b', '#8a5a2b'] },
   { id: 'loja', ic: 'loja', tom: 'g', n: 'Loja', e: '🛒', c: ['#ffb07a', '#d9682b'] },
-  { id: 'ouro', ic: 'ouro', tom: 'g', n: 'Rubi', e: '🪙', c: ['#ffe27a', '#c9962a'] },
+  { id: 'ouro', ic: 'ouro', tom: 'g', n: 'Rubi', e: '💎', c: ['#ffe27a', '#c9962a'] },
   { id: 'radio', ic: 'radio', tom: 'k', n: 'Rádio', e: '📻', c: ['#c08cff', '#3b1f4a'] },
   { id: 'lavras', ic: 'lavras', tom: 'k', n: 'Machambas', e: '🌱', c: ['#b0dc6b', '#4f8a2a'] },
   { id: 'sorte', ic: 'sorte', tom: 'k', n: 'Sorte', e: '🎲', c: ['#c08cff', '#6a2fc0'] },

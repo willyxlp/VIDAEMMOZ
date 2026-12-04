@@ -146,7 +146,7 @@ function corridaHTML() {
 }
 
 
-/* ---------- 🪙 Rubi: a moeda premium ---------- */
+/* ---------- 💎 Rubi: a moeda premium ---------- */
 // dono 5 nov: «all the ouro payments should be in euros too» — escolher € ou $ (fica lembrado; por omissão € em países do euro e em Moçambique/Portugal)
 function moedaOuro() {
   let m = null; try { m = localStorage.getItem('vel_moeda_ouro'); } catch { }
@@ -187,7 +187,7 @@ async function sugerirOuro(precisa, motivo) {
     const v = document.createElement('div'); v.className = 'pergunta';
     v.innerHTML = `<div class="pergCaixa"><p>${esc2(falta)} ${esc2(tr('O pacote de {0} Rubi é o que dá mais Rubi por euro.').replace('{0}', qt(p)))}</p>
       <div class="pergBot" style="flex-direction:column;align-items:stretch">
-        <button class="btn" data-o="melhor">🪙 ${esc2(tr('Comprar {0} Rubi').replace('{0}', qt(p)))} · ${esc2(precoOuro(p))} · ${esc2(tr('Melhor valor'))}</button>
+        <button class="btn" data-o="melhor">💎 ${esc2(tr('Comprar {0} Rubi').replace('{0}', qt(p)))} · ${esc2(precoOuro(p))} · ${esc2(tr('Melhor valor'))}</button>
         ${peq ? `<button class="btn ghost sm" data-o="peq">${esc2(tr('Só desta vez: {0} Rubi').replace('{0}', qt(peq)))} · ${esc2(precoOuro(peq))}</button>` : ''}
         <button class="btn ghost sm" data-o="">${esc2(tr('Agora não'))}</button></div></div>`;
     v.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { v.remove(); res(b.dataset.o); });
@@ -233,7 +233,7 @@ const protegidoAte = () => J?.protecao_ate && new Date(J.protecao_ate) > new Dat
 function protecaoHTML() {
   const ate = protegidoAte(), ouro = J.ouro || 0;
   return `<p class="m">${tr('Com proteção ninguém te rouba o dinheiro da carteira. O dinheiro no banco está sempre a salvo.')}${ate ? `<br><b>🛡️ ${tr('Protegido/a até')} ${ateHTML(ate)}</b>` : ''}</p>
-    <div class="list">${PROTECAO.map(([d, p]) => `<div class="row ${ate ? 'mine' : ''}"><span class="e">🛡️</span><div class="t"><b>${tr(d === 1 ? 'Proteção · 1 dia' : d === 3 ? 'Proteção · 3 dias' : 'Proteção · 7 dias')}${d === 7 ? ` <i class="ou-tag ou-best">${tr('Melhor valor')}</i>` : ''}</b><small>${tr('Seguranças à tua volta: os roubos falham.')} · ${Math.round(p / d)} ${tr('Rubi/dia')}</small></div><button class="btn sm ${ouro >= p ? '' : 'ghost'}" data-protecao="${d}:${p}">🪙 ${p.toLocaleString('pt-PT')}</button></div>`).join('')}</div>`;
+    <div class="list">${PROTECAO.map(([d, p]) => `<div class="row ${ate ? 'mine' : ''}"><span class="e">🛡️</span><div class="t"><b>${tr(d === 1 ? 'Proteção · 1 dia' : d === 3 ? 'Proteção · 3 dias' : 'Proteção · 7 dias')}${d === 7 ? ` <i class="ou-tag ou-best">${tr('Melhor valor')}</i>` : ''}</b><small>${tr('Seguranças à tua volta: os roubos falham.')} · ${Math.round(p / d)} ${tr('Rubi/dia')}</small></div><button class="btn sm ${ouro >= p ? '' : 'ghost'}" data-protecao="${d}:${p}">💎 ${p.toLocaleString('pt-PT')}</button></div>`).join('')}</div>`;
 }
 async function comprarProtecao(d, p, depois) {
   if ((J.ouro || 0) < p) return sugerirOuro(p);
@@ -284,12 +284,12 @@ function abrirAcabamentos(id, depois) {
     const tem = (t === 'ouro' || t === 'diamante') && a.pintura === t;
     const btn = tem ? `<span class="tag">${tr('Já tem')}</span>`
       : t === 'neon' && a.neon ? `<span class="tag">${tr('Toca numa cor: grátis')}</span>`
-      : `<button class="btn sm ${ouro >= p ? '' : 'ghost'}" data-comprar-acab="${t}:${p}">🪙 ${p.toLocaleString('pt-PT')}</button>`;
+      : `<button class="btn sm ${ouro >= p ? '' : 'ghost'}" data-comprar-acab="${t}:${p}">💎 ${p.toLocaleString('pt-PT')}</button>`;
     return `<div class="row acab"><span class="e">${e}</span><div class="t"><b>${tr(n)}</b><small>${tr(d)}</small>${extra}</div>${btn}</div>`;
   };
   const el = sheet(`<h3>✨ ${esc(tr(i.nome))}</h3>
     <div class="acabFoto">${miniaturaHTML('item', idVisual(id), 'mini grande')}${a.matricula ? `<b class="matricula grande" data-sem-traducao>${esc(a.matricula)}</b>` : ''}</div>
-    <p class="m">🪙 ${ouro.toLocaleString('pt-PT')} Rubi · ${tr('O acabamento fica no carro: se o venderes, perde-se.')}</p>
+    <p class="m">💎 ${ouro.toLocaleString('pt-PT')} Rubi · ${tr('O acabamento fica no carro: se o venderes, perde-se.')}</p>
     <div class="list">${ACAB.map(linha).join('')}</div>`);
   let neon = a.neon || NEON_CORES[0];
   el.querySelectorAll('[data-neon]').forEach(b => b.onclick = async () => {
@@ -326,34 +326,34 @@ function renderOuro(body) {
   ].sort((a, z) => a.p - z.p);
   const nomeCat = { moda: 'Visual', veiculo: 'Veículo', casa: 'Para a casa' };
   body.innerHTML = `
-    <div class="ouroTopo"><div class="ouroSaldo">🪙 <b>${ouro.toLocaleString('pt-PT')}</b> <span>Rubi</span></div>
+    <div class="ouroTopo"><div class="ouroSaldo">💎 <b>${ouro.toLocaleString('pt-PT')}</b> <span>Rubi</span></div>
       <p class="m">Extras exclusivos para te destacares em Maputo. O Rubi é teu para sempre (não se perde quando a personagem morre), não se envia a outros jogadores e não entra nos jogos de sorte.</p></div>
     <div class="sec"><h4>Comprar Rubi</h4><span class="abas" style="margin:0"><button data-moeda="eur" class="${moedaOuro() === 'eur' ? 'on' : ''}">€ EUR</button><button data-moeda="usd" class="${moedaOuro() === 'usd' ? 'on' : ''}">$ USD</button></span></div>
     <div class="pacotes">${(D.pacotes || []).map(p => `<div class="pacote ${p.destaque ? 'dest' : ''}">${p.destaque ? `<i class="selo">${esc(tr(p.destaque))}</i>` : ''}
-      <div class="pq">🪙 ${(p.ouro + p.bonus).toLocaleString('pt-PT')}</div>${p.bonus ? `<small>${p.ouro} + ${p.bonus} ${tr('de bónus')}</small>` : '<small>&nbsp;</small>'}${maisOuroPct(p) > 0 ? `<small class="mais-ouro"${p.destaque ? ' style="color:var(--gold);font-weight:800"' : ''}>${tr('+{0}% de Rubi por €').replace('{0}', maisOuroPct(p))}</small>` : '<small>&nbsp;</small>'}
+      <div class="pq">💎 ${(p.ouro + p.bonus).toLocaleString('pt-PT')}</div>${p.bonus ? `<small>${p.ouro} + ${p.bonus} ${tr('de bónus')}</small>` : '<small>&nbsp;</small>'}${maisOuroPct(p) > 0 ? `<small class="mais-ouro"${p.destaque ? ' style="color:var(--gold);font-weight:800"' : ''}>${tr('+{0}% de Rubi por €').replace('{0}', maisOuroPct(p))}</small>` : '<small>&nbsp;</small>'}
       ${precoOuro(p) ? `<button class="btn sm" data-comprar-ouro="${esc(p.id)}">${precoOuro(p)}</button>` : ''}${D.pagaKz ? `<button class="btn sm ghost" data-ouro-kz="${esc(p.id)}" style="margin-top:4px">${fmtMt(p.preco_kz)}</button>` : (p.preco_usd_centimos ? '' : `<button class="btn sm" disabled>${fmtMt(p.preco_kz)}</button>`)}</div>`).join('')}</div>
     <p class="m" style="margin-top:8px">${D.pagaKz ? 'Paga em euros ou dólares com cartão (Visa, Mastercard) numa página segura, ou em MT por e-Moza Express / transferência.' : 'Paga com cartão (Visa, Mastercard) numa página segura da Stripe. O e-Moza Express chega em breve.'}</p>
     ${(D.pacotesMt || []).length ? `<div class="sec"><h4>💵 ${tr('Comprar MT')}</h4><span>${tr('máx. 250.000 MT por semana')}</span></div>
     <p class="m aviso-kz">⚠️ ${tr('Quem compra MT deixa de poder jogar a dinheiro (raspadinha, lotaria, apostas, casino) para sempre — nesta conta e nas do mesmo aparelho. Os MT comprados não se enviam a outros jogadores.')}</p>
     <div class="pacotes">${D.pacotesMt.map(p => `<div class="pacote"><div class="pq">💵 ${fmtMt(p.kz)}</div><small>&nbsp;</small>${precoOuro(p) ? `<button class="btn sm" data-comprar-kz="${esc(p.id)}">${precoOuro(p)}</button>` : ''}</div>`).join('')}</div>` : ''}
-    <div class="sec"><h4>${tr('Pagar com Rubi')}</h4><span>1 🪙 = 100 MT</span></div>
-    <div class="abas" style="margin-bottom:6px"><button data-pagar="kz" class="${pagarComOuro() ? '' : 'on'}">${tr('Pagar compras em MT')}</button><button data-pagar="ouro" class="${pagarComOuro() ? 'on' : ''}">🪙 ${tr('Pagar compras em Rubi')}</button></div>
+    <div class="sec"><h4>${tr('Pagar com Rubi')}</h4><span>1 💎 = 100 MT</span></div>
+    <div class="abas" style="margin-bottom:6px"><button data-pagar="kz" class="${pagarComOuro() ? '' : 'on'}">${tr('Pagar compras em MT')}</button><button data-pagar="ouro" class="${pagarComOuro() ? 'on' : ''}">💎 ${tr('Pagar compras em Rubi')}</button></div>
     <p class="m">${tr('Lojas, stand, móveis e casas: escolhe se pagas em MT ou em Rubi. Se te faltarem MT, também podes pagar com Rubi na hora.')}</p>
     <div class="sec"><h4>🛡️ ${tr('Proteção contra roubos')}</h4></div>
     ${protecaoHTML()}
     <div class="sec"><h4>✨ ${tr('Exclusivo Rubi')}</h4></div>
     <p class="m">${tr('Só se compra com Rubi. Quando o passe acaba, tudo volta a descer como sempre.')}${J.pacote2d_ate && new Date(J.pacote2d_ate) > new Date() ? `<br><b>🛡️ ${tr('Pacote de 2 dias ativo até')} ${ateHTML(J.pacote2d_ate)}</b>` : ''}</p>
     <div class="list">${PASSES_DIA.map(([t, p, e, n, d, col]) => { const at = J[col] && new Date(J[col]) > new Date();
-      return `<div class="row ${at ? 'mine' : ''}"><span class="e">${e}</span><div class="t"><b>${tr(n)} <i class="ou-tag">24 h</i></b><small>${tr(d)}${at ? `<br><b>${tr('Ativo até')} ${ateHTML(J[col])}</b>` : ''}</small></div><button class="btn sm ${ouro >= p ? '' : 'ghost'}" data-recarga="${t}:${p}">🪙 ${p}${at ? ' +24 h' : ''}</button></div>`; }).join('')}</div>
+      return `<div class="row ${at ? 'mine' : ''}"><span class="e">${e}</span><div class="t"><b>${tr(n)} <i class="ou-tag">24 h</i></b><small>${tr(d)}${at ? `<br><b>${tr('Ativo até')} ${ateHTML(J[col])}</b>` : ''}</small></div><button class="btn sm ${ouro >= p ? '' : 'ghost'}" data-recarga="${t}:${p}">💎 ${p}${at ? ' +24 h' : ''}</button></div>`; }).join('')}</div>
     <div class="list" style="margin-top:8px">${VANTAGENS.map(([t, p, e, n, d, col]) => { const at = J[col] && new Date(J[col]) > new Date();
-      return `<div class="row ${at ? 'mine' : ''}"><span class="e">${e}</span><div class="t"><b>${tr(n)} <i class="ou-tag">${tr('7 dias')}</i></b><small>${tr(d)}${at ? `<br><b>${tr('Ativo até')} ${ateHTML(J[col])}</b>` : ''}</small></div><button class="btn sm ${ouro >= p ? '' : 'ghost'}" data-vantagem="${t}:${p}">🪙 ${p}</button></div>`; }).join('')}</div>
+      return `<div class="row ${at ? 'mine' : ''}"><span class="e">${e}</span><div class="t"><b>${tr(n)} <i class="ou-tag">${tr('7 dias')}</i></b><small>${tr(d)}${at ? `<br><b>${tr('Ativo até')} ${ateHTML(J[col])}</b>` : ''}</small></div><button class="btn sm ${ouro >= p ? '' : 'ghost'}" data-vantagem="${t}:${p}">💎 ${p}</button></div>`; }).join('')}</div>
     <div class="sec"><h4>🚗 ${tr('Acabamentos para o teu carro')}</h4></div>
     ${acabamentosListaHTML()}
     <div class="sec"><h4>${tr('Extras exclusivos')}</h4></div>
     <div class="ou-abas">${[['', 'Todos'], ...Object.entries(nomeCat)].map(([k, n], i) => `<button type="button" class="${i ? '' : 'on'}" data-ocat="${k}">${esc(tr(n))}</button>`).join('')}</div>
     <div class="list" id="ouExtras">${extras.map(x => `<div class="row ${x.tens ? 'mine' : ''}" data-cat="${x.cat || ''}"><span class="ou-ic">${icone(extraIc(x), 22)}</span>
       <div class="t"><b>${esc(x.n)}</b><small>${nomeCat[x.cat] || ''}${x.d ? ' · ' + esc(x.d) : ''}</small></div>
-      ${x.tens ? '<span class="tag">Já tens</span>' : `<button class="btn sm ${ouro >= x.p ? '' : 'ghost'}" data-ouro="${x.tipo}:${x.id}">🪙 ${x.p}</button>`}</div>`).join('')}</div>`;
+      ${x.tens ? '<span class="tag">Já tens</span>' : `<button class="btn sm ${ouro >= x.p ? '' : 'ghost'}" data-ouro="${x.tipo}:${x.id}">💎 ${x.p}</button>`}</div>`).join('')}</div>`;
   body.querySelectorAll('[data-ocat]').forEach(b => b.onclick = () => { body.querySelectorAll('[data-ocat]').forEach(x => x.classList.toggle('on', x === b)); body.querySelectorAll('#ouExtras > [data-cat]').forEach(r => r.hidden = !!b.dataset.ocat && r.dataset.cat !== b.dataset.ocat); });
   body.querySelectorAll('[data-protecao]').forEach(b => b.onclick = () => { const [d, p] = b.dataset.protecao.split(':').map(Number); comprarProtecao(d, p, () => renderOuro(body)); });
   body.querySelectorAll('[data-acab]').forEach(b => b.onclick = () => abrirAcabamentos(b.dataset.acab, () => renderOuro(body)));
@@ -378,7 +378,7 @@ function renderOuro(body) {
     if (error) { toast(limparErro(error.message), 'mau'); return; }
     const linha = (t, v) => v ? `<div class="row"><div class="t"><small>${t}</small><b data-sem-traducao style="user-select:all">${esc(v)}</b></div></div>` : '';
     sheet(`<h3>Pagar em MT</h3>
-      <p class="m">Transfere <b>${fmtMt(r.valor_kz)}</b> e escreve o código no descritivo. Quando confirmarmos, recebes 🪙 ${r.ouro} Rubi (normalmente no mesmo dia).</p>
+      <p class="m">Transfere <b>${fmtMt(r.valor_kz)}</b> e escreve o código no descritivo. Quando confirmarmos, recebes 💎 ${r.ouro} Rubi (normalmente no mesmo dia).</p>
       <div class="list">${linha('Código (escreve no descritivo)', r.codigo)}${linha('Multicaixa Express', r.multicaixa)}${linha('IBAN', r.iban)}${linha('Titular', r.titular)}${linha('Banco', r.banco)}</div>
       ${r.contacto ? `<p class="m" style="margin-top:8px">Envia o comprovativo com o código para <b data-sem-traducao>${esc(r.contacto)}</b>.</p>` : ''}
       <button class="btn full" data-fechar>Já percebi</button>`);

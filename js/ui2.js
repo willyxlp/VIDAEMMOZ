@@ -786,7 +786,7 @@ async function ui2Kumbu(body, extra, nomes, recentes) {
   desenhar();
 }
 
-/* ---------- 🪙 Rubi: o saldo, «Comprar Rubi» e quatro portas (o código das compras não muda: é do chat do dinheiro) ---------- */
+/* ---------- 💎 Rubi: o saldo, «Comprar Rubi» e quatro portas (o código das compras não muda: é do chat do dinheiro) ---------- */
 let ouroSec = null;
 function ui2Ouro(body) {
   if (Date.now() - (ui2Ouro.t || 0) > 60000) ouroSec = null;

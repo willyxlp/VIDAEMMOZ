@@ -113,9 +113,9 @@ function abrirTycoon(e) {
     const pacs = (typeof D !== 'undefined' && D.pacotes || []).filter(x => typeof precoOuro === 'function' && precoOuro(x));
     const desenha = () => {
       const tens = J?.ouro || 0, chega = tens >= preco;
-      c.innerHTML = `<div class="tyPOCaixa"><b class="tyPOTit">🪙 ${esc(tr(chega ? 'O teu Rubi chegou!' : 'Falta-te Rubi'))}</b>
+      c.innerHTML = `<div class="tyPOCaixa"><b class="tyPOTit">💎 ${esc(tr(chega ? 'O teu Rubi chegou!' : 'Falta-te Rubi'))}</b>
         <p>${esc(tr('Precisas de {0} Rubi. Tens {1}.').replace('{0}', preco.toLocaleString('pt-PT')).replace('{1}', tens.toLocaleString('pt-PT')))}</p>
-        ${chega ? `<button type="button" class="tyPOSim" data-agora>✅ ${esc(tr('Comprar agora'))} · 🪙 ${preco.toLocaleString('pt-PT')}</button>` : `<div class="tyPOPacs">${pacs.map(x => `<button type="button" class="tyPOPac ${x.destaque ? 'dest' : ''}" data-pac="${esc(x.id)}">${x.destaque ? `<em class="tyPOSelo">${esc(tr(x.destaque))}</em>` : ''}<span>🪙 ${(x.ouro + x.bonus).toLocaleString('pt-PT')}</span><b>${precoOuro(x)}</b></button>`).join('')}</div>
+        ${chega ? `<button type="button" class="tyPOSim" data-agora>✅ ${esc(tr('Comprar agora'))} · 💎 ${preco.toLocaleString('pt-PT')}</button>` : `<div class="tyPOPacs">${pacs.map(x => `<button type="button" class="tyPOPac ${x.destaque ? 'dest' : ''}" data-pac="${esc(x.id)}">${x.destaque ? `<em class="tyPOSelo">${esc(tr(x.destaque))}</em>` : ''}<span>💎 ${(x.ouro + x.bonus).toLocaleString('pt-PT')}</span><b>${precoOuro(x)}</b></button>`).join('')}</div>
         <small>${esc(tr('O pagamento abre noutra janela. O jogo fica à tua espera — quando o Rubi chegar, a compra termina aqui.'))}</small>`}
         <button type="button" class="tyPONao" data-nao>${esc(tr('Agora não'))}</button></div>`;
       c.querySelectorAll('[data-pac]').forEach(b => b.onclick = async () => {
@@ -148,9 +148,9 @@ function abrirTycoon(e) {
     $t('#tyPainel').innerHTML = `<div class="tyPTit">⬆️ ${esc(tr('Melhorias'))}<button type="button" class="tyPFechar">✕</button></div>` + h.melhorias.map(m => `<div class="tyPLinha"><span class="e">${m.icon}</span>
       <div class="t"><b>${esc(tr(m.nome))}</b><small>${esc(tr(m.desc))}${estrelas(m)}</small></div>
       ${m.preco === null ? `<span class="tyMax">${esc(tr('Máximo'))}</span>` : `<button type="button" data-m="${m.id}" ${h.caixa >= m.preco ? '' : 'disabled'}><span class="tyNota" aria-hidden="true"></span> ${m.preco}</button>`}</div>`).join('')
-      + `<div class="tyPSub">🪙 ${esc(tr('Com Rubi'))} <small>(${esc(tr('tens'))} ${(J?.ouro || 0).toLocaleString('pt-PT')})</small></div>` + (h.ouro || []).map(m => `<div class="tyPLinha"><span class="e">${m.icon}</span>
+      + `<div class="tyPSub">💎 ${esc(tr('Com Rubi'))} <small>(${esc(tr('tens'))} ${(J?.ouro || 0).toLocaleString('pt-PT')})</small></div>` + (h.ouro || []).map(m => `<div class="tyPLinha"><span class="e">${m.icon}</span>
       <div class="t"><b>${esc(tr(m.nome))}</b><small>${esc(tr(m.desc))}${estrelas(m)}</small></div>
-      ${m.preco === null ? `<span class="tyMax">${esc(tr('Máximo'))}</span>` : `<button type="button" class="ouro" data-o="${m.id}" data-p="${m.preco}">🪙 ${m.preco}</button>`}</div>`).join('');
+      ${m.preco === null ? `<span class="tyMax">${esc(tr('Máximo'))}</span>` : `<button type="button" class="ouro" data-o="${m.id}" data-p="${m.preco}">💎 ${m.preco}</button>`}</div>`).join('');
     $t('.tyPFechar').onclick = () => $t('#tyPainel').classList.add('hide');
     $t('#tyPainel').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { tycoonAberto?.jogo?.melhorar(b.dataset.m); desenharPainel(); });
     $t('#tyPainel').querySelectorAll('[data-o]').forEach(b => b.onclick = async () => { b.disabled = true; await comprarOuro(b.dataset.o, +b.dataset.p); if (tycoonAberto) desenharPainel(); });
@@ -175,15 +175,15 @@ function abrirTycoon(e) {
     }
     lista.forEach(b => { const el = box.querySelector(`[data-b="${b.id}"]`); if (!el) return;
       el.className = b.ativoS ? 'ativo' : !b.livreS ? 'gratis' : '';
-      el.querySelector('small').textContent = b.ativoS ? mmss(b.ativoS) : !b.livreS ? tr('Grátis') : `🪙${b.ouro}`; });
+      el.querySelector('small').textContent = b.ativoS ? mmss(b.ativoS) : !b.livreS ? tr('Grátis') : `💎${b.ouro}`; });
   };
   // ---------- loja (Rubi): oferta de hoje, pacote inicial, Patrão, Passe, animais ----------
   const desenharLoja = () => {
     const jogo = tycoonAberto?.jogo; if (!jogo) return;
     const L = jogo.lojaInfo();
-    $t('#tyLojaP').innerHTML = `<div class="tyPTit">🛍️ ${esc(tr('Loja'))} <small style="margin-left:8px;font-weight:600;color:#6b625c">🪙 ${(J?.ouro || 0).toLocaleString('pt-PT')}</small><button type="button" class="tyPFechar">✕</button></div>`
+    $t('#tyLojaP').innerHTML = `<div class="tyPTit">🛍️ ${esc(tr('Loja'))} <small style="margin-left:8px;font-weight:600;color:#6b625c">💎 ${(J?.ouro || 0).toLocaleString('pt-PT')}</small><button type="button" class="tyPFechar">✕</button></div>`
       + L.map(m => `<div class="tyPLinha"><span class="e">${m.icon}</span><div class="t"><b>${esc(tr(m.nome))}</b><small>${esc(tr(m.desc || ''))}</small></div>
-        ${m.feito ? `<span class="tyMax">${esc(tr(m.feitoTxt || 'Já tens'))}</span>` : `<button type="button" class="ouro" data-l="${m.id}" data-p="${m.ouro}">🪙 ${m.ouro}</button>`}</div>`).join('')
+        ${m.feito ? `<span class="tyMax">${esc(tr(m.feitoTxt || 'Já tens'))}</span>` : `<button type="button" class="ouro" data-l="${m.id}" data-p="${m.ouro}">💎 ${m.ouro}</button>`}</div>`).join('')
       + `<p class="tyPNota">${esc(tr('O Rubi compra-se na loja do Rubi (📱 → Rubi).'))}</p>`;
     $t('#tyLojaP .tyPFechar').onclick = () => $t('#tyLojaP').classList.add('hide');
     $t('#tyLojaP').querySelectorAll('[data-l]').forEach(b => b.onclick = async () => { b.disabled = true; await comprarOuro(b.dataset.l, +b.dataset.p); if (tycoonAberto) desenharLoja(); });
@@ -193,7 +193,7 @@ function abrirTycoon(e) {
   let tOf = null;
   const mostrarOferta = of => {
     const el = $t('#tyOferta');
-    el.innerHTML = `<span>${of.inicial ? `🚀 ${esc(tr('Pacote inicial: empregado + ténis + 200 notas'))}` : `⏭️ ${esc(tr('Salta para o nível {0}').replace('{0}', of.para))}`}</span><button type="button" data-sim>🪙 ${of.preco}</button><button type="button" class="x" data-nao aria-label="${esc(tr('Agora não'))}">✕</button>`;
+    el.innerHTML = `<span>${of.inicial ? `🚀 ${esc(tr('Pacote inicial: empregado + ténis + 200 notas'))}` : `⏭️ ${esc(tr('Salta para o nível {0}').replace('{0}', of.para))}`}</span><button type="button" data-sim>💎 ${of.preco}</button><button type="button" class="x" data-nao aria-label="${esc(tr('Agora não'))}">✕</button>`;
     el.classList.add('on'); clearTimeout(tOf); tOf = setTimeout(() => el.classList.remove('on'), 12000);
     el.querySelector('[data-nao]').onclick = () => el.classList.remove('on');
     el.querySelector('[data-sim]').onclick = () => { el.classList.remove('on'); comprarOuro(of.inicial ? 'inicial' : 'nivel', of.preco); };

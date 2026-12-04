@@ -152,7 +152,7 @@ async function admJogoStats(el) {
       <div class="admNums">
         <div class="admNum"><span>${esc(tr('Jogadores'))}</span><b data-sem-traducao>${admN(j.jogadores)}</b><small data-sem-traducao>${admN(j.corridas)} ${esc(tr('corridas'))}</small></div>
         <div class="admNum"><span>${esc(tr('Uma corrida dura'))}</span><b data-sem-traducao>${seg(j.mediana_s)}</b><small data-sem-traducao>${esc(tr('9 em 10 abaixo de'))} ${seg(j.p90_s)}</small></div>
-        <div class="admNum"><span>${esc(tr('Tempo total'))}</span><b data-sem-traducao>${admN(j.minutos_total)} min</b><small data-sem-traducao>🪙 ${admN(j.ouro_continuar)} ${esc(tr('Rubi a continuar'))}</small></div></div></div>`;
+        <div class="admNum"><span>${esc(tr('Tempo total'))}</span><b data-sem-traducao>${admN(j.minutos_total)} min</b><small data-sem-traducao>💎 ${admN(j.ouro_continuar)} ${esc(tr('Rubi a continuar'))}</small></div></div></div>`;
 }
 
 /* ---------- 🖥️ Servidor: manutenção e saúde (saíram do Início para o deixar limpo) ---------- */
@@ -227,7 +227,7 @@ async function admJogador(body) {
   f.innerHTML = `<div class="rel"><div class="lbl"><span data-sem-traducao>${on ? '🟢' : '⚪'} ${esc(j.nome)}</span><span class="price" data-sem-traducao>${fmtMt(j.kumbu)}</span></div>
       <small style="display:block;color:var(--muted);font-size:12px"><span data-sem-traducao>${esc(bairro(j.bairro)?.nome || j.bairro || '')}</span> · ${tr('visto')} ${j.visto_em ? admT(j.visto_em) : '—'} · ${tr('desde')} ${new Date(j.criado_em).toLocaleDateString('pt-PT')}</small>
       <div class="chips" style="margin-top:8px">${j.banido ? `<span class="chip">⛔ ${tr('Suspensa')}</span>` : ''}${mudo ? `<span class="chip">🔇 ${tr('Silenciado/a até')} ${new Date(j.mudo_ate).toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' })}</span>` : ''}${j.preso_ate && new Date(j.preso_ate) > new Date() ? `<span class="chip">🚔 ${tr('Preso/a')}</span>` : ''}
-        <span class="chip">🪙 <span data-sem-traducao>${admN(j.ouro)}</span> ${tr('Rubi')}</span><span class="chip">💵 <span data-sem-traducao>${admN(j.dolares)}</span> USD</span><span class="chip">🏦 <span data-sem-traducao>${fmtMt(j.poupanca)}</span></span>${j.divida > 0 ? `<span class="chip">📉 <span data-sem-traducao>${fmtMt(j.divida)}</span></span>` : ''}</div></div>
+        <span class="chip">💎 <span data-sem-traducao>${admN(j.ouro)}</span> ${tr('Rubi')}</span><span class="chip">💵 <span data-sem-traducao>${admN(j.dolares)}</span> USD</span><span class="chip">🏦 <span data-sem-traducao>${fmtMt(j.poupanca)}</span></span>${j.divida > 0 ? `<span class="chip">📉 <span data-sem-traducao>${fmtMt(j.divida)}</span></span>` : ''}</div></div>
     <div class="grelha" style="margin-top:10px">${Object.entries(ADM_ACOES).filter(([k]) => !(k === 'desmutar' && !mudo) && !(k === 'mutar' && mudo) && !(k === 'banir' && j.banido) && !(k === 'desbanir' && !j.banido))
       .map(([k, [e, t]]) => `<button type="button" data-ac="${k}" class="${k === 'banir' || k === 'tirar_kumbu' ? 'perigo' : ''}"><span class="e">${e}</span><span>${t}</span></button>`).join('')}</div>
     ${sec('Vida', `<div class="list">${linha('💼', esc(tr(emp)), j.cargo_nivel ? `${tr('Cargo')} ${j.cargo_nivel}` : '')}${linha('⏱️', `${tr('Turnos hoje')}: <span data-sem-traducao>${admN(j.turnos_hoje)}</span>`, `${tr('Ações hoje')}: <span data-sem-traducao>${admN(j.acoes_hoje)}</span>`)}

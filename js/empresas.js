@@ -247,7 +247,7 @@ async function renderEmpresas(body) {
       tr('🧾 Ao sábado pagas as contas: renda, ajudantes, stock e impostos.'),
       tr('👥 Outros jogadores podem candidatar-se a trabalhar contigo.'),
       tr('⚔️ Outro negócio igual no bairro baixa as tuas vendas.'),
-      tr('🪙 Até 3 negócios pagas só em MT. Do 4.º em diante, também {0} Rubi (filiais não contam).').replace('{0}', OURO_EMP_EXTRA),
+      tr('💎 Até 3 negócios pagas só em MT. Do 4.º em diante, também {0} Rubi (filiais não contam).').replace('{0}', OURO_EMP_EXTRA),
       ...(minhas.length ? [] : [tr('🏦 Sem dinheiro? O banco empresta para o teu 1.º negócio.')]),
     ])}
     ${minhas.map(e => {
@@ -277,7 +277,7 @@ async function renderEmpresas(body) {
           <button data-g="fechar" class="perigo"><span class="e">🔒</span><span>Fechar o negócio</span></button>
         </div></details></div>`;
     }).join('')}
-    ${`<div class="sub2">Abrir um negócio em ${esc(bairro(J.bairro)?.nome || '')}</div>${extra ? `<p class="m">🪙 <span>Já tens 3 negócios: este custa também</span> <b data-sem-traducao>${OURO_EMP_EXTRA}</b> <span>Rubi.</span> <span data-sem-traducao>(${J.ouro || 0} 🪙)</span></p>` : ''}
+    ${`<div class="sub2">Abrir um negócio em ${esc(bairro(J.bairro)?.nome || '')}</div>${extra ? `<p class="m">💎 <span>Já tens 3 negócios: este custa também</span> <b data-sem-traducao>${OURO_EMP_EXTRA}</b> <span>Rubi.</span> <span data-sem-traducao>(${J.ouro || 0} 💎)</span></p>` : ''}
     <form id="fEmp"><label>Tipo</label>
       <input type="hidden" id="eTipo" value="${Object.entries(TIPOS_EMP).find(([, t]) => !(t.pede && !minhas.some(m => m.tipo === t.pede && !m.falida)))?.[0] || 'cantina'}">
       <div class="em-tipos">${Object.entries(TIPOS_EMP).map(([k, t], i) => { const falta = t.pede && !minhas.some(m => m.tipo === t.pede && !m.falida), sel = !falta && Object.entries(TIPOS_EMP).findIndex(([, x]) => !(x.pede && !minhas.some(m => m.tipo === x.pede && !m.falida))) === i;
@@ -427,7 +427,7 @@ async function prontidaoFilial(e, el, depois) {
         : caso[1].map((t, i) => `<button class="btn ghost sm" data-decidir="${i}">${esc(tr(t))}</button>`).join('')}</div>` : ''}
     <div class="fp-acoes">
       <button class="btn sm" data-inspecao ${f.barra >= 100 && f.plaza && !f.inspecao_hoje ? '' : 'disabled'}>🕵🏾 ${esc(tr(f.inspecao_hoje ? 'O inspetor volta amanhã' : 'Pedir a inspeção'))}</button>
-      ${f.licencas > 0 || f.filiais >= 4 ? '' : `<button class="btn ghost sm" data-lic-ouro ${f.plaza ? '' : 'disabled'}>🪙 ${esc(tr('Licença já'))} · ${f.preco_ouro} ${esc(tr('Rubi'))}</button>`}
+      ${f.licencas > 0 || f.filiais >= 4 ? '' : `<button class="btn ghost sm" data-lic-ouro ${f.plaza ? '' : 'disabled'}>💎 ${esc(tr('Licença já'))} · ${f.preco_ouro} ${esc(tr('Rubi'))}</button>`}
     </div>
     <small class="fp-nota">${esc(tr('Enche depressa a jogar o tycoon deste negócio (até +25% por dia). Sem jogar: responde à decisão do gerente todos os dias e faz sábados com lucro.'))}</small>
   </div>`;
@@ -462,7 +462,7 @@ function escolherPagamento(falta, ouro, pct, gas) {
     v.innerHTML = `<div class="pergCaixa"><p><b>${esc(tr('Faltam-te {0}. Como queres pagar?').replace('{0}', fmtMt(falta)))}</b></p>
       <div class="pg-opcoes">
         <button class="btn full" data-pg="credito">🏦 ${esc(tr('Crédito do banco'))}<small>${esc(tr('{0}% do que o negócio faturar vai para o banco até pagares {1}').replace('{0}', pct).replace('{1}', fmtMt(Math.ceil(falta * 1.15))))}</small></button>
-        <button class="btn full" data-pg="ouro">🪙 ${esc(tr('{0} Rubi').replace('{0}', typeof milhar === 'function' ? milhar(ouro) : ouro))}<small>${esc(tr('sem dívida: o lucro é todo teu'))}</small></button>
+        <button class="btn full" data-pg="ouro">💎 ${esc(tr('{0} Rubi').replace('{0}', typeof milhar === 'function' ? milhar(ouro) : ouro))}<small>${esc(tr('sem dívida: o lucro é todo teu'))}</small></button>
         <button class="btn ghost full" data-pg="nao">${esc(tr('Cancelar'))}</button></div></div>`;
     const fim = r => { v.remove(); res(r); };
     v.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => fim(b.dataset.pg === 'nao' ? null : b.dataset.pg));

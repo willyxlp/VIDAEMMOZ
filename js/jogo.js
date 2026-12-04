@@ -164,11 +164,11 @@ async function oferecerOuro(fn, args, motivo, podeKz = false) {
     if (/Não tens Rubi/i.test(error.message) && typeof sugerirOuro === 'function') { sugerirOuro(null, limparErro(error.message)); return null; }   // 0dp-2: falta Rubi → pacote de 9,99 €
     toast(limparErro(error.message), 'mau'); return null;
   }
-  const ok = await perguntar(`${motivo ? motivo + ' ' : ''}${tr('Pagar com {0} Rubi? (tens {1})').replace('{0}', data.ouro).replace('{1}', J.ouro || 0)}`, '🪙 ' + tr('Pagar com Rubi'), podeKz ? tr('Pagar em MT') : tr('Cancelar'));
+  const ok = await perguntar(`${motivo ? motivo + ' ' : ''}${tr('Pagar com {0} Rubi? (tens {1})').replace('{0}', data.ouro).replace('{1}', J.ouro || 0)}`, '💎 ' + tr('Pagar com Rubi'), podeKz ? tr('Pagar em MT') : tr('Cancelar'));
   if (ok === false && podeKz) return 'kz';
   if (!ok) return null;
   const r = await acao('pagar_com_ouro', { p_acao: fn, p_args: args });
-  if (r?.ouro_gasto) toast(`🪙 −${r.ouro_gasto} ${tr('Rubi')}`, 'info', 3000);
+  if (r?.ouro_gasto) toast(`💎 −${r.ouro_gasto} ${tr('Rubi')}`, 'info', 3000);
   return r;
 }
 async function acao(fn, args = {}, { silencio = false } = {}) {
