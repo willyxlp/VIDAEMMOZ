@@ -437,7 +437,7 @@ const ARTE_MOVEIS = {
     ctx.fillStyle = '#fff'; ctx.fillRect(px + 4, py - 1, 1, 1);
     g.F(0.78, 0.1, 0.9, 17, 19, '#e6cf98');
   },
-  // 8 nov (FILA 0eu): móveis só com Ouro
+  // 8 nov (FILA 0eu): móveis só com Rubi
   piano_ouro(g, c) {
     const L = g.LEN, ouro = '#d4af37', laca = '#141012';
     [[0.18, 0.72], [L - 0.24, 0.72]].forEach(([a, b]) => g.L(a, b, 0.06, 0.06, 24, ouro));

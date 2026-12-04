@@ -103,20 +103,20 @@ function abrirTycoon(e) {
       else if (k === 'nivel') { [523, 659, 784, 1046, 1318].forEach((f, i) => nota(f, i * 0.09, 0.25, 'square', 0.04)); }
     } catch { }
   };
-  // 7 nov (dono): coisas pagas com Ouro — sem Ouro suficiente, vai logo para a loja do Ouro
+  // 7 nov (dono): coisas pagas com Rubi — sem Rubi suficiente, vai logo para a loja do Rubi
   const chaveOuro = String(e.id);
-  // 7 nov 16:36 (dono): sem Ouro, NÃO sai do jogo — janela de comprar Ouro aqui dentro; o pagamento abre noutra janela,
-  // o jogo fica à espera e, quando o Ouro chega, «Comprar agora» termina a compra que a pessoa queria.
+  // 7 nov 16:36 (dono): sem Rubi, NÃO sai do jogo — janela de comprar Rubi aqui dentro; o pagamento abre noutra janela,
+  // o jogo fica à espera e, quando o Rubi chega, «Comprar agora» termina a compra que a pessoa queria.
   const pedirOuro = (preco, depois) => {
     $t('#tyPedirOuro')?.remove();
     const c = document.createElement('div'); c.id = 'tyPedirOuro'; c.className = 'tyPedirOuro';
     const pacs = (typeof D !== 'undefined' && D.pacotes || []).filter(x => typeof precoOuro === 'function' && precoOuro(x));
     const desenha = () => {
       const tens = J?.ouro || 0, chega = tens >= preco;
-      c.innerHTML = `<div class="tyPOCaixa"><b class="tyPOTit">🪙 ${esc(tr(chega ? 'O teu Ouro chegou!' : 'Falta-te Ouro'))}</b>
-        <p>${esc(tr('Precisas de {0} Ouro. Tens {1}.').replace('{0}', preco.toLocaleString('pt-PT')).replace('{1}', tens.toLocaleString('pt-PT')))}</p>
+      c.innerHTML = `<div class="tyPOCaixa"><b class="tyPOTit">🪙 ${esc(tr(chega ? 'O teu Rubi chegou!' : 'Falta-te Rubi'))}</b>
+        <p>${esc(tr('Precisas de {0} Rubi. Tens {1}.').replace('{0}', preco.toLocaleString('pt-PT')).replace('{1}', tens.toLocaleString('pt-PT')))}</p>
         ${chega ? `<button type="button" class="tyPOSim" data-agora>✅ ${esc(tr('Comprar agora'))} · 🪙 ${preco.toLocaleString('pt-PT')}</button>` : `<div class="tyPOPacs">${pacs.map(x => `<button type="button" class="tyPOPac ${x.destaque ? 'dest' : ''}" data-pac="${esc(x.id)}">${x.destaque ? `<em class="tyPOSelo">${esc(tr(x.destaque))}</em>` : ''}<span>🪙 ${(x.ouro + x.bonus).toLocaleString('pt-PT')}</span><b>${precoOuro(x)}</b></button>`).join('')}</div>
-        <small>${esc(tr('O pagamento abre noutra janela. O jogo fica à tua espera — quando o Ouro chegar, a compra termina aqui.'))}</small>`}
+        <small>${esc(tr('O pagamento abre noutra janela. O jogo fica à tua espera — quando o Rubi chegar, a compra termina aqui.'))}</small>`}
         <button type="button" class="tyPONao" data-nao>${esc(tr('Agora não'))}</button></div>`;
       c.querySelectorAll('[data-pac]').forEach(b => b.onclick = async () => {
         b.disabled = true; const ok = await comprarPacoteNovaJanela(b.dataset.pac); b.disabled = false;
@@ -148,14 +148,14 @@ function abrirTycoon(e) {
     $t('#tyPainel').innerHTML = `<div class="tyPTit">⬆️ ${esc(tr('Melhorias'))}<button type="button" class="tyPFechar">✕</button></div>` + h.melhorias.map(m => `<div class="tyPLinha"><span class="e">${m.icon}</span>
       <div class="t"><b>${esc(tr(m.nome))}</b><small>${esc(tr(m.desc))}${estrelas(m)}</small></div>
       ${m.preco === null ? `<span class="tyMax">${esc(tr('Máximo'))}</span>` : `<button type="button" data-m="${m.id}" ${h.caixa >= m.preco ? '' : 'disabled'}><span class="tyNota" aria-hidden="true"></span> ${m.preco}</button>`}</div>`).join('')
-      + `<div class="tyPSub">🪙 ${esc(tr('Com Ouro'))} <small>(${esc(tr('tens'))} ${(J?.ouro || 0).toLocaleString('pt-PT')})</small></div>` + (h.ouro || []).map(m => `<div class="tyPLinha"><span class="e">${m.icon}</span>
+      + `<div class="tyPSub">🪙 ${esc(tr('Com Rubi'))} <small>(${esc(tr('tens'))} ${(J?.ouro || 0).toLocaleString('pt-PT')})</small></div>` + (h.ouro || []).map(m => `<div class="tyPLinha"><span class="e">${m.icon}</span>
       <div class="t"><b>${esc(tr(m.nome))}</b><small>${esc(tr(m.desc))}${estrelas(m)}</small></div>
       ${m.preco === null ? `<span class="tyMax">${esc(tr('Máximo'))}</span>` : `<button type="button" class="ouro" data-o="${m.id}" data-p="${m.preco}">🪙 ${m.preco}</button>`}</div>`).join('');
     $t('.tyPFechar').onclick = () => $t('#tyPainel').classList.add('hide');
     $t('#tyPainel').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { tycoonAberto?.jogo?.melhorar(b.dataset.m); desenharPainel(); });
     $t('#tyPainel').querySelectorAll('[data-o]').forEach(b => b.onclick = async () => { b.disabled = true; await comprarOuro(b.dataset.o, +b.dataset.p); if (tycoonAberto) desenharPainel(); });
   };
-  // ---------- boosts (o nosso «ver um anúncio»: grátis de tempos a tempos, ou já com Ouro) ----------
+  // ---------- boosts (o nosso «ver um anúncio»: grátis de tempos a tempos, ou já com Rubi) ----------
   const mmss = n => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
   const usarBoost = async (b) => {
     const jogo = tycoonAberto?.jogo; if (!jogo || b.ativoS) return;
@@ -177,14 +177,14 @@ function abrirTycoon(e) {
       el.className = b.ativoS ? 'ativo' : !b.livreS ? 'gratis' : '';
       el.querySelector('small').textContent = b.ativoS ? mmss(b.ativoS) : !b.livreS ? tr('Grátis') : `🪙${b.ouro}`; });
   };
-  // ---------- loja (Ouro): oferta de hoje, pacote inicial, Patrão, Passe, animais ----------
+  // ---------- loja (Rubi): oferta de hoje, pacote inicial, Patrão, Passe, animais ----------
   const desenharLoja = () => {
     const jogo = tycoonAberto?.jogo; if (!jogo) return;
     const L = jogo.lojaInfo();
     $t('#tyLojaP').innerHTML = `<div class="tyPTit">🛍️ ${esc(tr('Loja'))} <small style="margin-left:8px;font-weight:600;color:#6b625c">🪙 ${(J?.ouro || 0).toLocaleString('pt-PT')}</small><button type="button" class="tyPFechar">✕</button></div>`
       + L.map(m => `<div class="tyPLinha"><span class="e">${m.icon}</span><div class="t"><b>${esc(tr(m.nome))}</b><small>${esc(tr(m.desc || ''))}</small></div>
         ${m.feito ? `<span class="tyMax">${esc(tr(m.feitoTxt || 'Já tens'))}</span>` : `<button type="button" class="ouro" data-l="${m.id}" data-p="${m.ouro}">🪙 ${m.ouro}</button>`}</div>`).join('')
-      + `<p class="tyPNota">${esc(tr('O Ouro compra-se na loja do Ouro (📱 → Ouro).'))}</p>`;
+      + `<p class="tyPNota">${esc(tr('O Rubi compra-se na loja do Rubi (📱 → Rubi).'))}</p>`;
     $t('#tyLojaP .tyPFechar').onclick = () => $t('#tyLojaP').classList.add('hide');
     $t('#tyLojaP').querySelectorAll('[data-l]').forEach(b => b.onclick = async () => { b.disabled = true; await comprarOuro(b.dataset.l, +b.dataset.p); if (tycoonAberto) desenharLoja(); });
   };
@@ -205,12 +205,12 @@ function abrirTycoon(e) {
   const guardarServidor = st => { pendente = st; if (tSrv) return; tSrv = setTimeout(enviarEstado, Math.max(2500, 15000 - (Date.now() - ultimoEnvio))); };
   tycoonAberto.enviarEstado = () => { if (!pendente) return; clearTimeout(tSrv); tSrv = null; const falta = 2600 - (Date.now() - ultimoEnvio); falta > 0 ? setTimeout(enviarEstado, falta) : enviarEstado(); };
   const lerServidor = sb.rpc('tycoon_ler', { p_chave: chaveOuro }).then(r => r.data, () => null);
-  // ganhos de quando estavas fora: «Recolher» ou «Recolher ×2» com Ouro
+  // ganhos de quando estavas fora: «Recolher» ou «Recolher ×2» com Rubi
   const recolherFora = (g, min, fn) => {
     $t('#tyRecolher')?.remove();
     const w = document.createElement('div'); w.id = 'tyRecolher'; w.className = 'tyPedirOuro';
     w.innerHTML = `<div class="tyPOCaixa"><div class="tyPOTit">🧺 ${esc(tr('Enquanto estavas fora ({0} min), a equipa ganhou {1} notas!').replace('{0}', min).replace('{1}', g))}</div>
-      <button type="button" class="tyPOSim" data-x2><span class="tyNota" aria-hidden="true"></span> ${esc(tr('Recolher a dobrar'))} · 20 ${esc(tr('Ouro'))}</button>
+      <button type="button" class="tyPOSim" data-x2><span class="tyNota" aria-hidden="true"></span> ${esc(tr('Recolher a dobrar'))} · 20 ${esc(tr('Rubi'))}</button>
       <button type="button" class="tyPONao" data-x1>${esc(tr('Recolher'))} (${g})</button></div>`;
     v.appendChild(w);
     w.querySelector('[data-x1]').onclick = () => { w.remove(); fn(false); };
@@ -233,9 +233,9 @@ function abrirTycoon(e) {
     $t('#tyRank').classList.toggle('coroa', !!rk.coroa);
     if (!rk.avisado && real) { rk.avisado = true;
       setTimeout(() => { if (!tycoonAberto) return;
-        if (d.eu && d.eu.pos === 1) aviso('🏆 ' + tr('Estás em 1.º na tua zona! Aguenta até domingo para ganhar {0} Ouro.').replace('{0}', d.premio));
+        if (d.eu && d.eu.pos === 1) aviso('🏆 ' + tr('Estás em 1.º na tua zona! Aguenta até domingo para ganhar {0} Rubi.').replace('{0}', d.premio));
         else if (d.eu && d.acima) aviso('🏆 ' + tr('Estás em {0} na tua zona — faltam {1} notas para passar «{2}».').replace('{0}', ordinal(d.eu.pos)).replace('{1}', (d.acima.pontos - d.eu.pontos + 1).toLocaleString('pt-PT')).replace('{2}', d.acima.nome));
-        else aviso('🏆 ' + tr('Serve clientes para entrares no ranking da tua zona. O 1.º ganha {0} Ouro todas as semanas!').replace('{0}', d.premio)); }, 6000); }
+        else aviso('🏆 ' + tr('Serve clientes para entrares no ranking da tua zona. O 1.º ganha {0} Rubi todas as semanas!').replace('{0}', d.premio)); }, 6000); }
   };
   const desenharRanking = async () => {
     const el = $t('#tyRankP'); const zonaN = d => bairro(d?.bairro)?.nome || d?.bairro || '';
@@ -248,7 +248,7 @@ function abrirTycoon(e) {
     const eu = d?.eu && !(d.lista || []).some(x => x.eu) ? `<div class="tyRkL eu"><span class="p"><b>${d.eu.pos}</b></span><div class="t"><b>${esc(d.eu.nome)}</b></div><span class="n">${Number(d.eu.pontos).toLocaleString('pt-PT')}</span></div>` : '';
     const falta = d?.eu && d.acima ? `<p class="tyRkFalta">${esc(tr('Faltam {0} notas para passares «{1}».').replace('{0}', (d.acima.pontos - d.eu.pontos + 1).toLocaleString('pt-PT')).replace('{1}', d.acima.nome))}</p>` : '';
     el.innerHTML = cab + (rk.ambito === 'bairro' ? `<p class="tyRkZona">📍 ${esc(zonaN(d))}</p>` : '') + falta + (linhas || `<div class="empty">${esc(tr('Ainda ninguém pontuou. Sê o primeiro!'))}</div>`) + eu
-      + `<p class="tyPNota">👑 ${esc(tr('Todas as segundas: o 1.º de cada zona e o top 3 da cidade ganham {0} Ouro, e o top 3 fica com coroa durante a semana. Pontos = notas que o teu negócio ganha.').replace('{0}', d?.premio || 200))}</p>`;
+      + `<p class="tyPNota">👑 ${esc(tr('Todas as segundas: o 1.º de cada zona e o top 3 da cidade ganham {0} Rubi, e o top 3 fica com coroa durante a semana. Pontos = notas que o teu negócio ganha.').replace('{0}', d?.premio || 200))}</p>`;
     el.querySelector('.tyPFechar').onclick = () => el.classList.add('hide');
     el.querySelectorAll('[data-rk-ambito]').forEach(b => b.onclick = () => { rk.ambito = b.dataset.rkAmbito; desenharRanking(); });
     el.querySelectorAll('[data-rk-periodo]').forEach(b => b.onclick = () => { rk.periodo = b.dataset.rkPeriodo; desenharRanking(); });
@@ -356,11 +356,11 @@ function abrirTycoon(e) {
       dica: d => { const el = $t('#tyDica'); if (d) { el.textContent = d; el.classList.remove('fora'); } else el.classList.add('fora'); },
       boostAcabou: (b) => {
         const bt = $t(`[data-b="${b.id}"]`); if (bt) { bt.classList.add('acabou'); setTimeout(() => bt.classList.remove('acabou'), 8000); }
-        // 7 nov 19:35 / 8 nov 00:21 (dono): cada boost grátis é uma vez por dia; quando acaba, oferece-se outra vez com Ouro (sem Ouro → janela do Ouro)
+        // 7 nov 19:35 / 8 nov 00:21 (dono): cada boost grátis é uma vez por dia; quando acaba, oferece-se outra vez com Rubi (sem Rubi → janela do Rubi)
         const el = $t('#tyOferta');
         const txt = b.id === 'ajudante' ? tr('A ajuda grátis de hoje acabou.') : `${tr(b.nome)}: ${tr('a vez grátis de hoje acabou.')}`;
         const bot = b.id === 'ajudante' ? tr('Contratar ajudante') : tr('Ativar outra vez');
-        el.innerHTML = `<span>${b.icon} ${esc(txt)}</span><button type="button" data-sim>${esc(bot)} · ${b.ouro} ${esc(tr('Ouro'))}</button><button type="button" class="x" data-nao aria-label="${esc(tr('Fechar'))}">✕</button>`;
+        el.innerHTML = `<span>${b.icon} ${esc(txt)}</span><button type="button" data-sim>${esc(bot)} · ${b.ouro} ${esc(tr('Rubi'))}</button><button type="button" class="x" data-nao aria-label="${esc(tr('Fechar'))}">✕</button>`;
         el.classList.add('on', 'contratar'); clearTimeout(tOf); tOf = setTimeout(() => el.classList.remove('on', 'contratar'), 25000);
         el.querySelector('[data-nao]').onclick = () => el.classList.remove('on', 'contratar');
         el.querySelector('[data-sim]').onclick = () => { el.classList.remove('on', 'contratar'); const info = boostsAgora.find(x => x.id === b.id); if (info) usarBoost(info); };
@@ -419,7 +419,7 @@ function mostrarNovidades(forcar) {
     ['🍲', tr('Cantina, discoteca, salão e loja já têm jogo próprio.')],
     ['💰', tr('Quanto mais jogas, mais a caixa enche.')],
     ['🏬', tr('Abre filiais noutros bairros.')],
-    ['👑', tr('Rankings todas as semanas, com prémios em Ouro.')],
+    ['👑', tr('Rankings todas as semanas, com prémios em Rubi.')],
     ['🏦', tr('Sem dinheiro? O banco empresta para o teu 1.º negócio.')],
     ['📱', tr('E o telemóvel tem um visual novo.')],
   ];

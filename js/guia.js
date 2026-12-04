@@ -333,19 +333,19 @@ function guiaOferta() {
   if (guiaJanelaAberta()) return setTimeout(guiaOferta, 2500);
   guiaEst = { ...guiaEst, oferta_vista: true }; sb.rpc('guia_oferta_vista');
   const el = sheet(`<div class="gu-centro"><span class="gu-k" style="color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.08em">${esc(tr('UM PRESENTE PARA QUEM CHEGA'))}</span>
-      <h3 style="margin:4px 0">${esc(tr('Começa com o pé direito'))}</h3><p class="m">${esc(tr('Só para a tua primeira compra: 2,5 vezes mais Ouro pelo mesmo preço.'))}</p></div>
+      <h3 style="margin:4px 0">${esc(tr('Começa com o pé direito'))}</h3><p class="m">${esc(tr('Só para a tua primeira compra: 2,5 vezes mais Rubi pelo mesmo preço.'))}</p></div>
     <div class="gu-pack"><div class="gu-pack-top">
         <span class="gu-moeda" style="right:28px;top:18px;width:84px;height:84px;display:flex;align-items:center;justify-content:center;font:800 20px var(--f-disp),sans-serif;color:#4a3000">500</span>
         <span class="gu-moeda" style="right:100px;top:60px;width:42px;height:42px"></span><span class="gu-moeda" style="right:12px;top:80px;width:30px;height:30px"></span>
         <div style="position:absolute;left:16px;top:16px;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
           <span style="font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#121014;background:#ffcb00;padding:4px 9px;border-radius:999px">${esc(tr('Só uma vez'))}</span>
           <b style="font:800 22px var(--f-disp),sans-serif;line-height:1.1;max-width:170px;color:#f6efe6">${esc(tr('Pacote de boas-vindas'))}</b></div></div>
-      <div class="gu-pack-b"><div style="display:flex;align-items:baseline;gap:8px"><b style="font:800 40px var(--f-disp),sans-serif;color:var(--gold);line-height:1">500</b><b>${esc(tr('Ouro'))}</b>
+      <div class="gu-pack-b"><div style="display:flex;align-items:baseline;gap:8px"><b style="font:800 40px var(--f-disp),sans-serif;color:var(--gold);line-height:1">500</b><b>${esc(tr('Rubi'))}</b>
           <span style="margin-left:auto;font-size:13px;color:var(--muted)">${esc(tr('normalmente'))} <s>200</s></span></div>
-        <div class="gu-pack-g"><div><b>2,5×</b><span>${esc(tr('mais Ouro pelo mesmo preço'))}</span></div><div><b>${fmtMt(3600)}</b><span>${esc(tr('em compras nas lojas'))}</span></div><div><b>16</b><span>${esc(tr('ajudantes no teu negócio'))}</span></div></div></div></div>
+        <div class="gu-pack-g"><div><b>2,5×</b><span>${esc(tr('mais Rubi pelo mesmo preço'))}</span></div><div><b>${fmtMt(3600)}</b><span>${esc(tr('em compras nas lojas'))}</span></div><div><b>16</b><span>${esc(tr('ajudantes no teu negócio'))}</span></div></div></div></div>
     <button class="btn full" id="guComprar">${esc(tr('Comprar · 1,99 €'))}</button>
     <button class="btn full ghost" id="guAgoraNao" style="margin-top:8px">${esc(tr('Agora não — começar a minha vida'))}</button>
-    <p class="m" style="font-size:12px;text-align:center;margin-top:8px">${esc(tr('Pagas com cartão numa página segura da Stripe. Se fechares, o pacote espera por ti na loja de Ouro até à tua primeira compra.'))}</p>`);
+    <p class="m" style="font-size:12px;text-align:center;margin-top:8px">${esc(tr('Pagas com cartão numa página segura da Stripe. Se fechares, o pacote espera por ti na loja de Rubi até à tua primeira compra.'))}</p>`);
   el.querySelector('#guAgoraNao').onclick = () => fecharSheets();
   el.querySelector('#guComprar').onclick = () => { fecharSheets(); try { window.abrirPacoteInicial({ origem: 'guia', aoFechar: () => {} }); } catch { } };
 }

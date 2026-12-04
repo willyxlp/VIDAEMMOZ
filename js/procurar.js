@@ -38,8 +38,8 @@ const GUIAS = [
   { t: 'Assaltar alguém', k: 'assaltar roubar crime ladrao rob steal crime voler', c: 'Toca num jogador → Assaltar (só em certos bairros; os novatos estão protegidos 3 dias). É arriscado: podes ir preso/a e ficar com cadastro.' },
   { t: 'Sair da cadeia', k: 'cadeia preso fianca policia advogado jail prison bail police prison', c: 'Cumpre a pena ou paga a fiança na Secretaria da cadeia. Vê em 📱 Justiça.', app: 'justica' },
   { t: 'Anunciar num outdoor', k: 'anunciar outdoor publicidade anuncio marca advertise billboard ad publicite', c: 'Toca num outdoor na rua para ver como anunciar.' },
-  { t: 'Ganhar Ouro', k: 'ouro moedas premium gold coins or', c: 'Abre 📱 Ouro para ver os pacotes e os extras exclusivos.', app: 'ouro' },
-  { t: 'Andar de jet ski', k: 'jet ski jetski mota de agua baia ilha mar corrida jogo tubarao recorde water race game sea requin course', c: 'Vai à Costa do Sol e toca no «Jet Ski da Baía». Cada corrida custa 36 MT; cada moeda vale 10 MT e um novo recorde pessoal dá 1 Ouro (até 3 por dia).' },
+  { t: 'Ganhar Rubi', k: 'ouro moedas premium gold coins or', c: 'Abre 📱 Rubi para ver os pacotes e os extras exclusivos.', app: 'ouro' },
+  { t: 'Andar de jet ski', k: 'jet ski jetski mota de agua baia ilha mar corrida jogo tubarao recorde water race game sea requin course', c: 'Vai à Costa do Sol e toca no «Jet Ski da Baía». Cada corrida custa 36 MT; cada moeda vale 10 MT e um novo recorde pessoal dá 1 Rubi (até 3 por dia).' },
   { t: 'Ouvir música', k: 'musica radio ouvir cancao music radio song musique', c: 'Abre 📱 Rádio.', app: 'radio' },
   { t: 'Ajuda: como se joga', k: 'ajuda ajudar comecar como jogar tutorial help how play aide', c: 'Abre 📱 Ajuda para um resumo de tudo o que se pode fazer.', app: 'ajuda' },
 ];

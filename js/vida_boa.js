@@ -1,7 +1,7 @@
 // 9 nov 2026 (dono: «please put the 9.99 deal out now»): Pacote Vida Boa — oferta por tempo limitado (experiência).
 // O servidor decide quem vê (grupos A/B; C é controlo) e guarda a janela de 24 h. O estado chega pelo pulso() (campo «vb»),
 // por isso não há pedidos novos; a contagem decrescente corre só no telemóvel. Depois de fechada, não volta a interromper —
-// fica no app Ouro até acabar. Nunca aparece por cima do carregamento, do guia, de minijogos ou de outra janela.
+// fica no app Rubi até acabar. Nunca aparece por cima do carregamento, do guia, de minijogos ou de outra janela.
 let vbEstado = null, vbMostrada = false, vbRelogio = 0;
 const vbFmtTempo = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(n => String(n).padStart(2, '0')).join(':'); };
 const vbPreco = () => (typeof moedaOuro === 'function' && moedaOuro() === 'usd') ? '$9.99' : '9,99 €';
@@ -21,7 +21,7 @@ function vbConteudo(ex) {
     <button class="vb-x" data-vb-fechar aria-label="${t('Fechar')}">✕</button>
     <span class="vb-k">🎁 ${t('PACOTE VIDA BOA')}</span>
     <h3 id="vbTit">${t('1.500 OURO + 2 PRESENTES GRÁTIS!')}</h3>
-    <div class="vb-linha vb-sempre"><span class="vb-ic">🪙</span><b>${t('1.500 Ouro — para sempre')}</b></div>
+    <div class="vb-linha vb-sempre"><span class="vb-ic">🪙</span><b>${t('1.500 Rubi — para sempre')}</b></div>
     <div class="vb-linha"><span class="vb-ic">⚡</span><span>${t('Energia sempre cheia — 24 horas')}</span></div>
     <div class="vb-linha"><span class="vb-ic">🍲</span><span>${t('Sem fome — 24 horas')}</span></div>
     <p class="vb-extra">${t('GANHAS 1.420 OURO EM EXTRAS!')}</p>
@@ -29,7 +29,7 @@ function vbConteudo(ex) {
     <p class="vb-tempo">⏳ ${esc(tr('A tua oferta termina em {0}')).replace('{0}', `<b data-vb-tempo>${ex ? vbFmtTempo(new Date(ex) - Date.now()) : '24:00:00'}</b>`)}</p>
     <button class="btn full vb-comprar" data-vb-comprar>${t('QUERO A MINHA OFERTA')} 🎁</button>
     <button class="vb-nao" data-vb-fechar>${t('Agora não')}</button>
-    <p class="vb-letra">${t('Uma vez por conta. O Ouro fica para sempre; a energia e a fome contam 24 h a partir do pagamento.')}</p>
+    <p class="vb-letra">${t('Uma vez por conta. O Rubi fica para sempre; a energia e a fome contam 24 h a partir do pagamento.')}</p>
     <div class="vb-opiniao" data-vb-op>
       <button data-op="gostei">${t('Gostei da oferta')}</button><button data-op="caro">${t('Muito caro')}</button><button data-op="nao_interessa">${t('Não me interessa')}</button>
     </div></div>`;
@@ -65,12 +65,12 @@ async function vidaBoaAbrir(primeira) {
     try { const { data } = await sb.rpc('vida_boa_visto'); if (data?.ex && vbEstado) vbEstado.ex = data.ex; } catch { }
   }
 }
-// no app Ouro: o cartão da oferta (enquanto não acabar), para voltar a abri-la depois de fechar
+// no app Rubi: o cartão da oferta (enquanto não acabar), para voltar a abri-la depois de fechar
 function vidaBoaBanner(body) {
   if (!vbEstado || (vbEstado.ex && new Date(vbEstado.ex) < Date.now())) return;
   const c = document.createElement('div'); c.className = 'vb-banner';
   c.innerHTML = `<span class="vb-k">🎁 ${esc(tr('Oferta especial'))}</span><b>${esc(tr('PACOTE VIDA BOA'))}</b>
-    <small>${esc(tr('1.500 Ouro + 24 h de energia cheia e sem fome'))} · ${esc(vbPreco())}</small>
+    <small>${esc(tr('1.500 Rubi + 24 h de energia cheia e sem fome'))} · ${esc(vbPreco())}</small>
     ${vbEstado.ex ? `<small>⏳ <b data-vb-tempo>${vbFmtTempo(new Date(vbEstado.ex) - Date.now())}</b></small>` : ''}
     <button class="btn sm" data-vb-ver>${esc(tr('Ver oferta'))}</button>`;
   body.prepend(c);

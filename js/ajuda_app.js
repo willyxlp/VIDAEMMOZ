@@ -55,7 +55,7 @@ function renderAjudaNova(body) {
   const T = AJUDA_DADOS.temas;
   body.innerHTML = `<div class="aj">
     <h2 class="aj-tit">${esc(tr('Como podemos ajudar?'))}</h2>
-    <label class="aj-busca">${icone('procurar', 18)}<input type="search" id="ajBusca" placeholder="${esc(tr('Escreve a tua dúvida (ex: casar, emprego, Ouro)'))}" aria-label="${esc(tr('Procurar na ajuda'))}" autocomplete="off"></label>
+    <label class="aj-busca">${icone('procurar', 18)}<input type="search" id="ajBusca" placeholder="${esc(tr('Escreve a tua dúvida (ex: casar, emprego, Rubi)'))}" aria-label="${esc(tr('Procurar na ajuda'))}" autocomplete="off"></label>
     <div id="ajRes"></div>
     <div id="ajInicio">
       ${agora.length ? `<div class="aj-rot">${esc(tr('O que fazer agora'))}</div>${agora.map(([e, t, s], i) => `<button class="aj-agora" data-ag="${i}"><span aria-hidden="true">${typeof ui2AgoraIc === 'function' ? ui2AgoraIc(e) : e}</span><div><b>${esc(t)}</b><small>${esc(s)}</small></div></button>`).join('')}` : ''}

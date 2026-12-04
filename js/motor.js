@@ -298,7 +298,7 @@ function desenhaPessoa(ctx, sx, sy, ap, t, andar, dir = 1, costas = false, escal
 // cão, gato ou galinha a andar ao lado do dono
 function desenhaAnimal(ctx, x, y, tipo, t, andar) {
   const p = andar ? Math.sin(t * 14) : 0, b = andar ? Math.abs(Math.sin(t * 14)) * 1.2 : 0;
-  if (tipo === 'papagaio') {   // 8 nov (Ouro): papagaio cinzento no ombro (cauda vermelha)
+  if (tipo === 'papagaio') {   // 8 nov (Rubi): papagaio cinzento no ombro (cauda vermelha)
     ctx.save(); ctx.translate(7.5, -39.5 - b * 0.5); ctx.scale(1.25, 1.25);
     ctx.fillStyle = '#c63a2c'; poly(ctx, [[-1.5, 2], [1.5, 2], [0.5, 7], [-1, 7]], '#c63a2c');
     ctx.fillStyle = '#9aa3ab'; ctx.beginPath(); ctx.ellipse(0, -1, 3.2, 4.2, 0.15, 0, 7); ctx.fill();
@@ -307,7 +307,7 @@ function desenhaAnimal(ctx, x, y, tipo, t, andar) {
     poly(ctx, [[2.8, -6.2], [4.6, -5.2], [2.8, -4.4]], '#1d1d1f'); ctx.fillStyle = '#111'; ctx.fillRect(1.3, -6.4, 0.9, 0.9);
     ctx.restore(); return;
   }
-  if (tipo === 'cavalo_branco') {   // 8 nov (Ouro): cavalo branco ao lado do dono
+  if (tipo === 'cavalo_branco') {   // 8 nov (Rubi): cavalo branco ao lado do dono
     ctx.save(); ctx.translate(x - 8, y - b);
     ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(0, b, 14, 4, 0, 0, 7); ctx.fill();
     const branco = '#f4f2ee', sombra = '#d9d6cf';

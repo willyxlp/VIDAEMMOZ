@@ -6,7 +6,7 @@
      com os números verdadeiros do jogo, botões para cada passo e o guia completo no site (partilhável no WhatsApp).
    · Cartão único no início (depois do tutorial) a apontar para o guia.
    · «Estou sem dinheiro»: com menos de 110 MT (carteira + banco), 1× por dia, as 3 melhores coisas a fazer agora,
-     quanto paga cada uma, e abrir uma Cantina já: com Ouro (o que falta) ou com o crédito do banco.
+     quanto paga cada uma, e abrir uma Cantina já: com Rubi (o que falta) ou com o crédito do banco.
    ============================================================ */
 const SEM_DINHEIRO_KZ = 1600;
 const GUIA_DINHEIRO = { pt: 'https://www.vidanabanda.com/guia/dinheiro.html', en: 'https://www.vidanabanda.com/guia/en/dinheiro.html', fr: 'https://www.vidanabanda.com/guia/fr/dinheiro.html' };
@@ -44,7 +44,7 @@ function renderGuiaDinheiro(body) {
       tr('O próximo módulo custa {0} (até 3 por dia).').replace('{0}', fmtMt(custoModulo())), 'universidade', tr('Universidade')],
     [icone('fome', 22), tr('3. Abre o teu primeiro negócio'),
       tr('Uma Cantina custa {0} com a licença e vende todos os dias às 18:00, mesmo quando não jogas.').replace('{0}', fmtMt(custoCantina())),
-      tr('Sem dinheiro? O banco empresta e pagas com uma parte do que o negócio faturar. Ou paga o que falta com Ouro.'), 'empresas', tr('Abrir negócio')],
+      tr('Sem dinheiro? O banco empresta e pagas com uma parte do que o negócio faturar. Ou paga o que falta com Rubi.'), 'empresas', tr('Abrir negócio')],
     [icone('grafico', 22), tr('4. Faz o negócio crescer'),
       tr('Passa de quiosque a loja e a plaza, abre filiais noutros bairros e depois negócios maiores: candongueiros (500 mil) e discoteca (800 mil).'),
       tr('Guarda o lucro no banco: os ladrões não roubam o que está no banco.'), 'empresas', tr('Os meus negócios')],
@@ -84,7 +84,7 @@ function mostrarSemDinheiro(forcar) {
         <h2>${esc(tr('Faz isto agora'))}</h2><p>${esc(tr('As 3 coisas que mais te rendem neste momento:'))}</p></div>
       <div class="sd-lista">${melhoresTres().map(([ic, t, v2, a]) => `<button class="sd-acao" data-sd="${a}"><span aria-hidden="true">${ic}</span><b>${esc(t)}</b><em>${esc(v2)}</em></button>`).join('')}</div>
       <div class="sd-neg"><b>${esc(tr('Ou abre já o teu negócio'))}</b><p>${esc(tr('Uma Cantina vende todos os dias, mesmo quando não jogas.'))}</p>
-        <button class="btn full" data-sd="ouro">🪙 ${esc((temOuro ? tr('Abrir uma Cantina com {0} Ouro') : tr('Abrir uma Cantina com Ouro ({0} Ouro)')).replace('{0}', milhar(ouro)))}</button>
+        <button class="btn full" data-sd="ouro">🪙 ${esc((temOuro ? tr('Abrir uma Cantina com {0} Rubi') : tr('Abrir uma Cantina com Rubi ({0} Rubi)')).replace('{0}', milhar(ouro)))}</button>
         ${podeCredito() ? `<button class="btn ghost full" data-sd="credito">🏦 ${esc(tr('Pedir crédito ao banco'))}</button>` : `<small>${esc(tr('O crédito do banco fica disponível depois do teu 1.º dia de jogo.'))}</small>`}
       </div>
       <div class="nov-botoes"><button class="btn ghost full" data-sd="guia">💰 ${esc(tr('Como ganhar dinheiro'))}</button></div>
@@ -102,7 +102,7 @@ function mostrarSemDinheiro(forcar) {
   });
   document.body.appendChild(v);
 }
-let empPagarOuro = false;   // veio do «abrir com Ouro»: o formulário das empresas oferece logo o Ouro
+let empPagarOuro = false;   // veio do «abrir com Rubi»: o formulário das empresas oferece logo o Rubi
 
 /* ---------- 3) cartão único no início ---------- */
 function mostrarCartaoGuia() {

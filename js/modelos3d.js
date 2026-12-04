@@ -235,7 +235,7 @@ function quad(T, a, b, c, d, mat) {
   g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.computeVertexNormals();
   return new T.Mesh(g, mat);
 }
-// 6 nov (Gold Exclusive C): acabamento com Ouro (dourado / diamante) — vale só enquanto se constrói o modelo «<id>__ouro» / «<id>__diamante»
+// 6 nov (Gold Exclusive C): acabamento com Rubi (dourado / diamante) — vale só enquanto se constrói o modelo «<id>__ouro» / «<id>__diamante»
 let ACAB_ATUAL = null;
 function tintaAcab(T) {
   if (ACAB_ATUAL === 'ouro') return new T.MeshPhysicalMaterial({ color: 0xa87a12, metalness: 1, roughness: 0.3, clearcoat: 0.4, clearcoatRoughness: 0.12 });
@@ -512,7 +512,7 @@ export function pessoaRig(T, o) {
   const fixo = (cor, r = 0.6) => mat('fixo', cor, r);
   const acc = (cor, r = 0.35, m = 0.6) => { const x = new T.MeshStandardMaterial({ color: cor, roughness: r, metalness: m }); x.userData.camada = 'acc'; return x; };
   const mSapato = fixo(0x1d1d1f, 0.4), mFato = fixo(0x24272d, 0.8);
-  const r = o.roupa || 0, saia = r === 1, fato = r === 2, vestido = r === 3, pano = r === 4, luxo = r === 5, marca = r === 6;   // 5 fato de luxo · 6 vestido de marca (Ouro)
+  const r = o.roupa || 0, saia = r === 1, fato = r === 2, vestido = r === 3, pano = r === 4, luxo = r === 5, marca = r === 6;   // 5 fato de luxo · 6 vestido de marca (Rubi)
   const mDourado = fixo(0xd9b04a, 0.3);
   const caps = (pai, rr, l, m, x, y, z) => { const me = new T.Mesh(new T.CapsuleGeometry(rr, l, SEG(8, 2), SEG(18, 6)), m); me.rotation.x = Math.PI / 2; me.position.set(x, y, z); pai.add(me); return me; };
   const esf = (pai, rr, m, x, y, z, sx = 1, sy = 1, sz = 1) => { const me = new T.Mesh(new T.SphereGeometry(rr, SEG(28, 8), SEG(20, 6)), m); me.scale.set(sx, sy, sz); me.position.set(x, y, z); pai.add(me); return me; };
@@ -567,7 +567,7 @@ export function pessoaRig(T, o) {
   };
   if (temAcc('colar')) corrente(0.075, 0.075, 0.0065, acc(0xf2c84b), 0.009);
   if (temAcc('corrente_ouro')) corrente(0.09, 0.1, 0.011, acc(0xffcf3a, 0.25, 0.9), 0.02, 0.014);
-  // 6 nov (Ouro exclusivo): colar de diamantes — fio de platina e pedra grande e clara ao peito
+  // 6 nov (Rubi exclusivo): colar de diamantes — fio de platina e pedra grande e clara ao peito
   if (temAcc('colar_diamante')) corrente(0.082, 0.09, 0.0085, acc(0xe9eef4, 0.18, 0.95), 0.024, 0.012);
   // braços: ombro → braço → cotovelo → antebraço + mão
   const ombros = [], cotovelos = [];

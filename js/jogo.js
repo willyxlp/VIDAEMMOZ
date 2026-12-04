@@ -153,22 +153,22 @@ function tempoRel(iso) { const s = (Date.now() - new Date(iso)) / 1000; if (s < 
 function minhaAparencia() { return ls.get('vel_ap_' + uid) || J.aparencia || {}; }
 
 /* ---------- servidor ---------- */
-// 0cz-5 / 0dd-2: pagar com Ouro (1 Ouro = 100 Kz) — as compras normais podem ser pagas em Ouro, por escolha ou quando falta Kz
+// 0cz-5 / 0dd-2: pagar com Rubi (1 Rubi = 100 Kz) — as compras normais podem ser pagas em Rubi, por escolha ou quando falta Kz
 const PAGA_OURO = new Set(['comprar', 'encomendar_veiculo', 'comprar_movel', 'comprar_casa', 'arrendar']);
 const pagarComOuro = () => { try { return localStorage.getItem('vel_pagar') === 'ouro'; } catch { return false; } };
-// dono 5 nov (bug): quem escolheu «pagar em Ouro» ficava sem forma de pagar em Kz — agora a pergunta tem sempre «Pagar em Kz»
+// dono 5 nov (bug): quem escolheu «pagar em Rubi» ficava sem forma de pagar em Kz — agora a pergunta tem sempre «Pagar em Kz»
 async function oferecerOuro(fn, args, motivo, podeKz = false) {
   const { data, error } = await sb.rpc('pagar_com_ouro', { p_acao: fn, p_args: args, p_simular: true });
   if (error) {
     if (podeKz) return 'kz';
-    if (/Não tens Ouro/i.test(error.message) && typeof sugerirOuro === 'function') { sugerirOuro(null, limparErro(error.message)); return null; }   // 0dp-2: falta Ouro → pacote de 9,99 €
+    if (/Não tens Rubi/i.test(error.message) && typeof sugerirOuro === 'function') { sugerirOuro(null, limparErro(error.message)); return null; }   // 0dp-2: falta Rubi → pacote de 9,99 €
     toast(limparErro(error.message), 'mau'); return null;
   }
-  const ok = await perguntar(`${motivo ? motivo + ' ' : ''}${tr('Pagar com {0} Ouro? (tens {1})').replace('{0}', data.ouro).replace('{1}', J.ouro || 0)}`, '🪙 ' + tr('Pagar com Ouro'), podeKz ? tr('Pagar em MT') : tr('Cancelar'));
+  const ok = await perguntar(`${motivo ? motivo + ' ' : ''}${tr('Pagar com {0} Rubi? (tens {1})').replace('{0}', data.ouro).replace('{1}', J.ouro || 0)}`, '🪙 ' + tr('Pagar com Rubi'), podeKz ? tr('Pagar em MT') : tr('Cancelar'));
   if (ok === false && podeKz) return 'kz';
   if (!ok) return null;
   const r = await acao('pagar_com_ouro', { p_acao: fn, p_args: args });
-  if (r?.ouro_gasto) toast(`🪙 −${r.ouro_gasto} ${tr('Ouro')}`, 'info', 3000);
+  if (r?.ouro_gasto) toast(`🪙 −${r.ouro_gasto} ${tr('Rubi')}`, 'info', 3000);
   return r;
 }
 async function acao(fn, args = {}, { silencio = false } = {}) {
@@ -180,7 +180,7 @@ async function acao(fn, args = {}, { silencio = false } = {}) {
     if (error) {
       let m = limparErro(error.message);
       if (/conta foi suspensa/i.test(error.message) && !document.getElementById('suspensao')) { mostrarSuspensao(); return null; }   // suspenso a meio do jogo
-      if (PAGA_OURO.has(fn) && (J?.ouro || 0) > 0 && /kumbu|custa /i.test(error.message)) { ocupado = false; return oferecerOuro(fn, args, m); }   // falta Kz → pagar com Ouro?
+      if (PAGA_OURO.has(fn) && (J?.ouro || 0) > 0 && /kumbu|custa /i.test(error.message)) { ocupado = false; return oferecerOuro(fn, args, m); }   // falta Kz → pagar com Rubi?
       if (/Could not find the function|does not exist/i.test(m)) { m = 'Esta parte ainda está a ser instalada no servidor. Tenta mais tarde!'; servidorAntigo = true; }
       if (!silencio && typeof avisoDoErro === 'function' && avisoDoErro(m)) return null;   // 0am: erro com solução à mão → aviso com botões
       toast(m, 'mau'); return null;
@@ -189,10 +189,10 @@ async function acao(fn, args = {}, { silencio = false } = {}) {
     if (data?.jogador) setJogador(data.jogador);
     // 8 nov (0fe-4): a confirmação da tua ação já não vem outra vez pelo tempo real — entra aqui na lista de notificações
     if (data?.msg && data?.jogador && Array.isArray(eventos)) { eventos.unshift({ id: 'r' + Date.now(), jogador_id: uid, texto: data.msg, tipo: data.tipo || 'info', criado_em: new Date().toISOString() }); eventos = eventos.slice(0, 20); if (typeof atualizarPontoTel === 'function') atualizarPontoTel(); }
-    // 0am: ganhaste kumbu ou Ouro a sério → cartão de recompensa (as palavras do servidor ficam por baixo)
+    // 0am: ganhaste kumbu ou Rubi a sério → cartão de recompensa (as palavras do servidor ficam por baixo)
     const ganhou = data?.jogador && kAntes != null ? J.kumbu - kAntes : 0, ganhouOuro = data?.jogador && oAntes != null ? (J.ouro || 0) - oAntes : 0;
     if (!silencio && typeof janelaRecompensa === 'function' && !emJogoAgora() && (ganhouOuro > 0 || (ganhou >= RECOMPENSA_MIN && data.tipo !== 'mau'))) {
-      janelaRecompensa(ganhouOuro > 0 ? { etiqueta: tr('Ouro'), valor: '+' + ganhouOuro + ' ' + tr('Ouro'), texto: data.msg ? tr(data.msg) : '', ouro: true }
+      janelaRecompensa(ganhouOuro > 0 ? { etiqueta: tr('Rubi'), valor: '+' + ganhouOuro + ' ' + tr('Rubi'), texto: data.msg ? tr(data.msg) : '', ouro: true }
         : { etiqueta: tr('Recebeste'), valor: '+' + fmtMt(ganhou), texto: data.msg ? tr(data.msg) : '' });
     } else if (data?.msg && !silencio) toast(data.msg, data.tipo || 'info');
     document.dispatchEvent(new CustomEvent('vb:acao', { detail: { fn } }));   // 8 nov (Onboarding): o guia do novato ouve as ações (js/guia.js)
@@ -259,7 +259,7 @@ function criadorHTML(ap, id) {
   </div>`;
 }
 const ROUPAS = ['Calças', 'Saia', 'Fato', 'Vestido de gala', 'Pano africano', 'Fato de luxo', 'Vestido de marca'], ROUPA_ITEM = [null, null, 'fato', 'vestido', 'pano', 'fato_luxo', 'vestido_marca'];
-// 6 nov (Ouro exclusivo): a cor dourada só aparece a quem comprou «cor_ouro»
+// 6 nov (Rubi exclusivo): a cor dourada só aparece a quem comprou «cor_ouro»
 const coresRoupa = () => J && tem('cor_ouro') ? [...CORES_ROUPA, '#d4af37'] : CORES_ROUPA;
 const ACESSORIOS = ['oculos', 'chapeu', 'brincos', 'colar', 'relogio', 'auscultadores', 'oculos_ouro', 'corrente_ouro', 'coroa', 'brincos_ouro', 'anel_diamante', 'colar_diamante', 'relogio_diamante'], ANIMAIS = ['cao', 'gato', 'galinhas', 'papagaio', 'cavalo_branco'];
 function ligarCriador(host, ap, id, onChange) {
@@ -767,7 +767,7 @@ function filaSaltarDesenhar(el) {
     filaDiag('tocar');
     el.innerHTML = `<div class="fv-pagar">
       <p style="margin:0 0 4px;font-weight:800;font-size:16px">${esc(tr('Entra já no jogo por {0}.').replace('{0}', preco))}</p>
-      <p style="margin:0 0 10px;font-size:12.5px;opacity:.8">${esc(tr('Pagas na Stripe. Se entrares sozinho/a antes de o pagamento acabar, recebes {0} Ouro.').replace('{0}', _filaPreco === 99 ? 100 : 200))}</p>
+      <p style="margin:0 0 10px;font-size:12.5px;opacity:.8">${esc(tr('Pagas na Stripe. Se entrares sozinho/a antes de o pagamento acabar, recebes {0} Rubi.').replace('{0}', _filaPreco === 99 ? 100 : 200))}</p>
       <button type="button" class="btn" data-fs="pagar" style="width:100%;font-size:15px;padding:10px 14px;line-height:1.2">${esc(tr('Pagar {0}').replace('{0}', preco))}</button>
       <button type="button" class="btn ghost" data-fs="nao" style="width:100%;margin-top:6px;font-size:14px;padding:8px 14px;line-height:1.2">${esc(tr('Agora não'))}</button>
       <p data-fs="msg" style="margin:6px 0 0;font-size:13px;color:#ffb3b3"></p></div>`;
@@ -924,7 +924,7 @@ async function entrarNoJogo(session) {
     if (pKz) { history.replaceState(null, '', location.pathname); toast(pKz === 'ok' ? tr('Pagamento recebido! Os teus MT chegam em segundos.') : tr('Pagamento cancelado.'), pKz === 'ok' ? 'bom' : 'info', 6000); }
     if (/[?&]fila=/.test(location.search)) history.replaceState(null, '', location.pathname);
     const pOuro = new URLSearchParams(location.search).get('ouro');
-    if (pOuro) { history.replaceState(null, '', location.pathname); toast(pOuro === 'ok' ? 'Pagamento recebido! O teu Ouro chega em segundos.' : 'Pagamento cancelado.', pOuro === 'ok' ? 'bom' : 'info', 6000); if (pOuro === 'ok') setTimeout(async () => { const { data } = await sb.rpc('estado'); if (data) setJogador(data.jogador); }, 5000); }
+    if (pOuro) { history.replaceState(null, '', location.pathname); toast(pOuro === 'ok' ? 'Pagamento recebido! O teu Rubi chega em segundos.' : 'Pagamento cancelado.', pOuro === 'ok' ? 'bom' : 'info', 6000); if (pOuro === 'ok') setTimeout(async () => { const { data } = await sb.rpc('estado'); if (data) setJogador(data.jogador); }, 5000); }
     const comTutorial = novo && !ls.get('vel_tut_' + uid);
     if (comTutorial) ls.set('vel_tut_' + uid, 1);
     const primeiro = typeof guiaIniciar === 'function' ? guiaIniciar : tutorial;   // 8 nov (Onboarding): guia do novato em 5 passos (js/guia.js); sem ele, o texto antigo
@@ -2190,7 +2190,7 @@ function etiqueta(sx, sy, txt, minha, ic = 'ponto') {
 }
 function nomeTag(sx, sy, txt, cor, vip) {
   ctx.font = '800 11px Figtree, sans-serif'; ctx.textAlign = 'center';
-  if (vip) {   // 👑 VIP (só com Ouro): nome dourado com brilho e o selo «VIP» à esquerda
+  if (vip) {   // 👑 VIP (só com Rubi): nome dourado com brilho e o selo «VIP» à esquerda
     const tw = ctx.measureText(txt).width, pw = 24, x0 = sx - (tw + pw + 4) / 2;
     const g = ctx.createLinearGradient(0, sy - 10, 0, sy + 2); g.addColorStop(0, '#fff3b0'); g.addColorStop(0.5, '#ffcb00'); g.addColorStop(1, '#c9962a');
     ctx.fillStyle = g; rrect(ctx, x0, sy - 10, pw, 13, 6.5); ctx.fill();
@@ -2526,7 +2526,7 @@ async function abrirLugar(o) {
       if (J.casa === c.id || (donoLar() && casal?.casa === c.id)) minhas.push(linhaCasa(J.casa === c.id ? 'A tua casa' : 'A vossa casa', 'eu'));
       if (casal?.casa === c.id && casal.id !== donoLar() && !(casal.lar === uid && !casal.casa)) minhas.push(linhaCasa(`Casa de ${esc(casal.nome)}`, 'conjuge'));
       if (minhas.length) h += `<div class="list">${minhas.join('')}</div>`;
-      else if (c.preco_ouro) h += `<p class="m">${esc(tr(c.descricao))}</p>`;   // 8 nov: casa VIP — só se compra com Ouro (em baixo)
+      else if (c.preco_ouro) h += `<p class="m">${esc(tr(c.descricao))}</p>`;   // 8 nov: casa VIP — só se compra com Rubi (em baixo)
       else h += `<p class="m">${esc(c.descricao)}</p><div class="list"><div class="row"><img class="mini" alt="" src="${retratoLugar(o, 120, 96)}"><div class="t"><b>${esc(c.nome)}</b><small>Renda diária, cobrada automaticamente · ${c.largura}×${c.fundo} · conforto ${'★'.repeat(c.conforto)}</small></div><button class="btn sm" data-a="arrendar" data-v="${c.id}">${fmtMt(c.renda)}/dia</button></div></div>`;
       h += `<div data-imoveis="${c.id}"></div>`;
     }
@@ -2542,7 +2542,7 @@ async function abrirLugar(o) {
     if (a.t === 'grupos' && a.tipo === 'clube') h += `<div class="sec"><h4>⚽ ${tr('Penáltis')}</h4><span>${tr('até 5 por dia')}</span></div><div class="list"><div class="row"><span class="e">🥅</span><div class="t"><b>${tr('Bater penáltis')}</b><small>${tr('5 remates contra o guarda-redes do bairro. Até 64 MT.')}</small></div><button class="btn sm" data-penaltis>${tr('Jogar')}</button></div></div>`;
     if (a.t === 'moda') h += `<div class="sec"><h4>💃 ${tr('Desafio de estilo')}</h4><span>${tr('até 5 por dia')}</span></div><div class="list"><div class="row"><span class="e">👗</span><div class="t"><b>${tr('Vestir uma cliente')}</b><small>${tr('Ela diz o tema; tu escolhes roupa, cores, penteado e acessórios. Até 86 MT.')}</small></div><button class="btn sm" data-moda>${tr('Jogar')}</button></div></div>`;
     if (a.t === 'barco') h += barcoHTML();
-    if (a.t === 'moda_loja') h +=   /* 9 nov: lojas de roupa no jogo a sério */ `<div class="sec"><h4>👗 ${esc(tr('Loja de moda'))}</h4><span>${esc(tr('coleção da semana'))}</span></div><div class="list"><div class="row"><span class="e">🛍️</span><div class="t"><b>${esc(tr('Ver a coleção e experimentar'))}</b><small>${esc(tr('Peças em MT e edições limitadas em Ouro.'))}</small></div><button class="btn sm" data-loja-moda>${esc(tr('Entrar'))}</button></div>
+    if (a.t === 'moda_loja') h +=   /* 9 nov: lojas de roupa no jogo a sério */ `<div class="sec"><h4>👗 ${esc(tr('Loja de moda'))}</h4><span>${esc(tr('coleção da semana'))}</span></div><div class="list"><div class="row"><span class="e">🛍️</span><div class="t"><b>${esc(tr('Ver a coleção e experimentar'))}</b><small>${esc(tr('Peças em MT e edições limitadas em Rubi.'))}</small></div><button class="btn sm" data-loja-moda>${esc(tr('Entrar'))}</button></div>
       <div class="row"><span class="lj-ic">${icone('roupa', 20)}</span><div class="t"><b>${esc(tr('O meu guarda-roupa'))}</b><small>${esc(tr('Experimenta e veste o que já compraste.'))}</small></div><button class="btn sm ghost" data-guarda-roupa>${esc(tr('Abrir'))}</button></div></div>`;
     if (a.t === 'cemiterio') h += `<div class="sec"><h4>🪦 ${esc(tr('Campas'))}</h4><span>💐 ${fmtMt(140)}</span></div><div class="list" id="campas"><div class="empty">…</div></div>
       <div class="sec"><h4>👻 ${esc(tr('Histórias de fantasmas'))}</h4><span>${esc(tr('só à noite'))}</span></div><div class="list"><div class="row"><span class="e">👻</span><div class="t"><b>${esc(tr('Ouvir histórias à volta da fogueira'))}</b><small>${esc(tr('Das 20h às 5h. Diversão garantida… e às vezes um susto.'))}</small></div><button class="btn sm" data-fantasmas>${esc(tr('Ouvir'))}</button></div></div>`;

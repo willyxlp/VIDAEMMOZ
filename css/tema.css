@@ -1823,3 +1823,10 @@ html #telefone .ui2-ourocard .ui2-ic svg { stroke: #3a0612 !important; color: #3
 html #telefone .ui2-ourocard b { color: #ff5d73 !important; }
 html #telefone :is(button[data-recarga], button[data-vantagem], button[data-protecao], button[data-ouro]) { background: linear-gradient(135deg, #ff8fa3, #d6224a) !important; color: #2b0610 !important; }
 html #telefone :is(button[data-recarga], button[data-vantagem], button[data-protecao], button[data-ouro]).ghost { background: rgba(255,77,109,.16) !important; color: #ff5d73 !important; }
+
+/* HUD v2.1: sem moldura no canto, kumbu + Rubi sempre à esquerda do telemóvel */
+@media (min-width: 760px) { #hud .topo { left: 0 !important; top: 0 !important; width: auto !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; outline: 0 !important; background: none !important; padding: calc(12px + env(safe-area-inset-top)) 0 0 14px !important; } }
+#hud .topo, #hud .topo * { outline: 0; }
+#hud .lado button { outline: 0 !important; }
+@media (min-width: 900px) { body.com-tel #hudDir, body.com-tel #hud .lado { right: calc(clamp(420px, 36vw, 540px) + 44px) !important; } }
+@media (min-width: 1280px) { body.com-tel #hudDir, body.com-tel #hud .lado { right: calc(clamp(480px, 32vw, 560px) + 44px) !important; } }

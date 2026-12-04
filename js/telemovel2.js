@@ -82,7 +82,7 @@ async function renderTel2(sub, body) {
 
 /* ---------- ⚙️ Definições (redesenho: ícones, interruptores, perfil, pré-visualização, Sons) ---------- */
 const TIER_NOME_MIN = { 1: 'Budget', 2: 'Okay', 3: 'Good', 4: 'Flagship', 5: 'Imperial' };
-const TIER_DESBLOQUEIA = { 2: 'Mais fundos e cores de destaque.', 3: 'Forma dos ícones e toques à escolha.', 4: 'Tudo, e podes esconder o relógio.', 5: 'Preto e ouro: só se compra com Ouro.' };
+const TIER_DESBLOQUEIA = { 2: 'Mais fundos e cores de destaque.', 3: 'Forma dos ícones e toques à escolha.', 4: 'Tudo, e podes esconder o relógio.', 5: 'Preto e ouro: só se compra com Rubi.' };
 const PAPEL_BG = { padrao: 'linear-gradient(165deg,#0e1736,#2a1348)', marrabenta: 'linear-gradient(160deg,#1d3c2e,#1f7a52 55%,#7fd6b0)', mar: 'linear-gradient(180deg,#0b3a5b,#1e7fb5 60%,#8fd3f4)', noite: 'linear-gradient(180deg,#05070f,#1a1f3a)', baobab: 'linear-gradient(180deg,#f2a65a,#7a3e1d 70%,#2b1a0f)', capulana: 'repeating-linear-gradient(45deg,#1f7a52 0 6px,#8fd6e0 6px 12px,#1d3c4a 12px 18px)', savana: 'linear-gradient(180deg,#ffd78a,#c58a3a 65%,#6b7a2e)', ilha: 'linear-gradient(180deg,#7fe0d8,#2aa6a0 55%,#f6e2b0)', aurora: 'linear-gradient(200deg,#0d1b3d,#2d8a6e 50%,#b46bd6)', dourado: 'radial-gradient(70% 60% at 80% 8%,rgba(212,175,55,.6),transparent 65%),linear-gradient(170deg,#0a0a0c,#1b1608 60%,#050505)' };
 const defIc = (n, cor) => `<span class="def-ic" style="background:${cor}" aria-hidden="true">${icone(n, 18)}</span>`;
 const defSw = (id, on) => `<span class="def-sw"><input type="checkbox" id="${id}" ${on ? 'checked' : ''}><i></i></span>`;
@@ -252,7 +252,7 @@ const LOJA_NOTA = {
 const TIER_IC = { budget: 'telefone', okay: 'telefone', good: 'telefone', flagship: 'gema', imperial: 'coroa' };
 const lojaOnlineTel = p => Math.ceil(p * 115 / 100) + 36;   // igual ao servidor (tel_comprar_online)
 function renderTelemoveisApp(body, T) {
-  const info = { budget: 'Fundo limitado, botões físicos.', okay: 'Mais fundos e cores de destaque.', good: 'Forma dos ícones e toques à escolha.', flagship: 'Tudo, e podes esconder o relógio.', imperial: 'Preto e ouro: só se compra com Ouro e não se vende.' };
+  const info = { budget: 'Fundo limitado, botões físicos.', okay: 'Mais fundos e cores de destaque.', good: 'Forma dos ícones e toques à escolha.', flagship: 'Tudo, e podes esconder o relógio.', imperial: 'Preto e ouro: só se compra com Rubi e não se vende.' };
   const G = T.guardados || [], tem = new Set([T.tier, ...G.map(g => g.tier)]), meus = T.melhorias || [], TODAS = [...MELHORIAS, ...PROTECOES];
   const partido = e => e > 0 ? ` · ${esc(tr(['', 'rachadela', 'ecrã partido', 'ecrã destruído'][e]))}` : '';
   const ic = t => `<span class="lj-ic">${icone(TIER_IC[t] || 'telefone', 22)}</span>`;
@@ -271,7 +271,7 @@ function renderTelemoveisApp(body, T) {
   body.querySelectorAll('[data-tonline]').forEach(b => b.onclick = async () => {
     const t = b.dataset.tonline, po = T.precos_ouro?.[t];
     if (po && (J.ouro || 0) < po && typeof sugerirOuro === 'function') return sugerirOuro(po);
-    const pr = po ? `${po} ${tr('Ouro')}` : fmtMt(lojaOnlineTel(T.precos[t]));
+    const pr = po ? `${po} ${tr('Rubi')}` : fmtMt(lojaOnlineTel(T.precos[t]));
     if (!await perguntar(`${tr('Comprar o telemóvel')} ${TIERS[t][0]} (${pr})? ${tr('Passas a usá-lo já.')}${po ? ' ' + tr('Não se pode vender.') : ''}`)) return;
     if (await acao(po ? 'tel_comprar' : 'tel_comprar_online', { p_tier: t })) await depois();
   });
@@ -285,7 +285,7 @@ function renderTelemoveisApp(body, T) {
 async function renderTelemoveis(body, T0, volta) {
   const T = T0 || await telCarregar(true); if (!T) { body.innerHTML = `<div class="empty">${esc(tr('Esta parte ainda está a ser instalada no servidor. Tenta mais tarde!'))}</div>`; return; }
   if (!volta) return renderTelemoveisApp(body, T);   // na app: só os teus telemóveis; melhorias e preço de loja só nas lojas
-  const info = { budget: 'Fundo limitado, botões físicos.', okay: 'Mais fundos e cores de destaque.', good: 'Forma dos ícones e toques à escolha.', flagship: 'Tudo, e podes esconder o relógio.', imperial: 'Preto e ouro: só se compra com Ouro e não se vende.' };
+  const info = { budget: 'Fundo limitado, botões físicos.', okay: 'Mais fundos e cores de destaque.', good: 'Forma dos ícones e toques à escolha.', flagship: 'Tudo, e podes esconder o relógio.', imperial: 'Preto e ouro: só se compra com Rubi e não se vende.' };
   const G = T.guardados || [], tem = new Set([T.tier, ...G.map(g => g.tier)]);
   const partido = e => e > 0 ? ' · 💥 ' + esc(tr(['', 'rachadela', 'ecrã partido', 'ecrã destruído'][e])) : '';
   const comprar = TIER_ORDEM.filter(t => !tem.has(t));
@@ -300,7 +300,7 @@ async function renderTelemoveis(body, T0, volta) {
     corpo = `<p class="m">${esc(tr('Os telemóveis só mudam o aspeto e a personalização: apps e velocidade são iguais. Compra um novo para o usares já; o antigo fica guardado e podes voltar a usá-lo ou vendê-lo.'))}</p>
   <div class="sub2">📱 ${esc(tr('O que estás a usar'))}</div><div class="list"><div class="row mine"><span class="e">${TIERS[T.tier][1]}</span><div class="t"><b>${esc(TIERS[T.tier][0])} · ${esc(tr('o teu'))}</b><small>${esc(tr(info[T.tier]))}${partido(T.ecra)}</small></div>${T.ecra > 0 ? `<button class="btn sm" id="tReparar">🔧 ${fmtMt(T.reparo[T.ecra])}</button>` : ''}</div></div>
   ${G.length ? `<div class="sub2">🎒 ${esc(tr('Guardados'))}</div><div class="list">${G.map(g => `<div class="row"><span class="e">${TIERS[g.tier][1]}</span><div class="t"><b>${esc(TIERS[g.tier][0])}</b><small>${esc(tr(info[g.tier]))}${partido(g.ecra)}</small></div><button class="btn sm" data-tusar="${g.i}">${esc(tr('Usar'))}</button>${g.vendavel === false ? `<small>🔒 ${esc(tr('não se vende'))}</small>` : `<button class="btn sm ghost" data-tvender="${g.i}" data-tval="${g.venda}" data-tnome="${esc(TIERS[g.tier][0])}">${esc(tr('Vender'))} ${fmtMt(g.venda)}</button>`}</div>`).join('')}</div>` : ''}
-  ${comprar.length ? `<div class="sub2">🛒 ${esc(tr('Comprar'))}</div><div class="list">${comprar.map(t => `<div class="row"><span class="e">${TIERS[t][1]}</span><div class="t"><b>${esc(TIERS[t][0])}</b><small>${esc(tr(info[t]))}</small></div><button class="btn sm ghost" data-tprever="${t}">${icone('olho', 14)} ${esc(tr('Pré-ver'))}</button> <button class="btn sm" data-tcomprar="${t}">${T.precos_ouro?.[t] ? '🪙 ' + T.precos_ouro[t] + ' ' + esc(tr('Ouro')) : fmtMt(T.precos[t])}</button></div>`).join('')}</div>` : ''}`;
+  ${comprar.length ? `<div class="sub2">🛒 ${esc(tr('Comprar'))}</div><div class="list">${comprar.map(t => `<div class="row"><span class="e">${TIERS[t][1]}</span><div class="t"><b>${esc(TIERS[t][0])}</b><small>${esc(tr(info[t]))}</small></div><button class="btn sm ghost" data-tprever="${t}">${icone('olho', 14)} ${esc(tr('Pré-ver'))}</button> <button class="btn sm" data-tcomprar="${t}">${T.precos_ouro?.[t] ? '🪙 ' + T.precos_ouro[t] + ' ' + esc(tr('Rubi')) : fmtMt(T.precos[t])}</button></div>`).join('')}</div>` : ''}`;
   } else {
     const itens = LOJA_GRUPO[cat].map(id => TODAS.find(x => x[0] === id)).filter(Boolean);
     corpo = `<p class="m">${esc(tr(LOJA_NOTA[cat]))} ${esc(tr('Ficam contigo, mesmo que mudes de telemóvel. Compram-se nas lojas de telemóveis do mapa.'))}</p>
@@ -314,7 +314,7 @@ async function renderTelemoveis(body, T0, volta) {
   body.querySelectorAll('[data-tcomprar]').forEach(b => b.onclick = async () => {
     const po = T.precos_ouro?.[b.dataset.tcomprar];
     if (po && (J.ouro || 0) < po && typeof sugerirOuro === 'function') return sugerirOuro(po);
-    if (!await perguntar(`${tr('Comprar o telemóvel')} ${TIERS[b.dataset.tcomprar][0]} (${po ? po + ' ' + tr('Ouro') : fmtMt(T.precos[b.dataset.tcomprar])})? ${tr('Passas a usá-lo já.')}${po ? ' ' + tr('Não se pode vender.') : ''}`)) return;
+    if (!await perguntar(`${tr('Comprar o telemóvel')} ${TIERS[b.dataset.tcomprar][0]} (${po ? po + ' ' + tr('Rubi') : fmtMt(T.precos[b.dataset.tcomprar])})? ${tr('Passas a usá-lo já.')}${po ? ' ' + tr('Não se pode vender.') : ''}`)) return;
     if (await acao('tel_comprar', { p_tier: b.dataset.tcomprar })) await depois();
   });
   body.querySelectorAll('[data-tmel]').forEach(b => b.onclick = async () => {

@@ -28,7 +28,7 @@ function atualizarPillDiario() {
 }
 // quanto falta para a meia-noite de Maputo (o baú e a roda voltam)
 function faltaAmanha() { const t = Date.now() + 3600e3, m = 864e5 - (t % 864e5); const h = Math.floor(m / 36e5), mi = Math.floor(m % 36e5 / 6e4); return `${h}h ${String(mi).padStart(2, '0')}m`; }
-// rótulo curto de cada fatia (o ícone já diz se é dinheiro, energia, humor, barriga ou Ouro)
+// rótulo curto de cada fatia (o ícone já diz se é dinheiro, energia, humor, barriga ou Rubi)
 const curto = p => p.kz ? (p.kz >= 1000 ? (p.kz / 1000) + 'k' : String(p.kz)) : p.ouro ? '+' + p.ouro : '+' + (p.energia || p.humor || p.fome || 0);
 function rodaSVG(premios) {
   const cores = ['#FFCB00', '#cc092f', '#ffe28a', '#141012', '#FFCB00', '#cc092f', '#ffe28a', '#2c6fb0'], tinta = ['#141012', '#fff', '#141012', '#FFCB00', '#141012', '#fff', '#141012', '#fff'];
@@ -51,7 +51,7 @@ function roloHTML(premios) {
 }
 function diarioHTML() {
   if (!dia) return '<div class="empty">A carregar…</div>';
-  const marcos = [[7, '1 Ouro + 1 gelo'], [30, '3 Ouro + 1 gelo'], [100, '10 Ouro'], [365, '30 Ouro']];
+  const marcos = [[7, '1 Rubi + 1 gelo'], [30, '3 Rubi + 1 gelo'], [100, '10 Rubi'], [365, '30 Rubi']];
   const prox = dia.proximo || 365, ant = [0, 7, 30, 100, 365].filter(m => m < prox).pop() || 0, pct = Math.max(4, Math.min(100, (dia.dias - ant) / (prox - ant) * 100));
   return `<div class="rel diario-cartao">
       <div class="chama">${icone('fogo', 46)}</div><div class="dias"><b>${dia.dias}</b><small>${dia.dias === 1 ? 'dia seguido' : 'dias seguidos'}</small></div>
@@ -59,12 +59,12 @@ function diarioHTML() {
       <small class="m">${tr('Faltam')} ${Math.max(0, prox - dia.dias)} ${tr('dias para o próximo marco')} (${prox}) · ${tr('Melhor')}: ${dia.melhor}</small>
     </div>
     <div class="list" style="margin-top:10px">
-      <div class="row ${dia.bau ? 'ob-ativo' : 'mine'}"><span class="lj-ic">${icone('presente', 22)}</span><div class="t"><b>Baú do dia</b><small>${dia.bau ? `${tr('Hoje')}: +${fmtMt(dia.premio.kz)}${dia.premio.ouro ? ` · 🏆 +${dia.premio.ouro} Ouro` : ''}` : `${tr('Aberto. Volta daqui a')} ${faltaAmanha()}`}</small></div>${dia.bau ? '<button class="btn sm" id="bBau">Abrir</button>' : `<span class="price ob-feito">${icone('ok', 18)}</span>`}</div>
+      <div class="row ${dia.bau ? 'ob-ativo' : 'mine'}"><span class="lj-ic">${icone('presente', 22)}</span><div class="t"><b>Baú do dia</b><small>${dia.bau ? `${tr('Hoje')}: +${fmtMt(dia.premio.kz)}${dia.premio.ouro ? ` · 🏆 +${dia.premio.ouro} Rubi` : ''}` : `${tr('Aberto. Volta daqui a')} ${faltaAmanha()}`}</small></div>${dia.bau ? '<button class="btn sm" id="bBau">Abrir</button>' : `<span class="price ob-feito">${icone('ok', 18)}</span>`}</div>
     </div>
     <div class="roda-caixa">${roloHTML(dia.premios_roda)}
       <button class="btn ${dia.roda ? '' : 'ghost'}" id="bRoda" ${dia.roda ? '' : 'disabled'}>${dia.roda ? icone('sorte', 18) + ' Rodar (grátis)' : `${tr('Volta daqui a')} ${faltaAmanha()}`}</button></div>
     <div class="list" style="margin-top:12px">
-      <div class="row"><span class="lj-ic">${icone('gelo', 22)}</span><div class="t"><b>Gelos</b><small>Se falhares um dia, um gelo salva a tua sequência. Tens ${dia.gelos} de 2.</small></div>${dia.gelos < 2 ? `<button class="btn sm ghost" id="bGelo">1 Ouro</button>` : ''}</div>
+      <div class="row"><span class="lj-ic">${icone('gelo', 22)}</span><div class="t"><b>Gelos</b><small>Se falhares um dia, um gelo salva a tua sequência. Tens ${dia.gelos} de 2.</small></div>${dia.gelos < 2 ? `<button class="btn sm ghost" id="bGelo">1 Rubi</button>` : ''}</div>
       ${marcos.map(([m, p]) => `<div class="row ${dia.melhor >= m ? 'mine' : m === prox ? 'ob-ativo' : 'lock'}"><span class="lj-ic ${dia.melhor >= m ? 'ob-feito' : ''}">${icone(dia.melhor >= m ? 'ok' : 'cadeado', 20)}</span><div class="t"><b>${m} ${tr('dias seguidos')}</b><small>${p}${dia.melhor >= m ? '' : ' · ' + tr('faltam') + ' ' + Math.max(0, m - dia.dias) + ' ' + tr('dias')}</small></div></div>`).join('')}
     </div>`;
 }
@@ -75,7 +75,7 @@ function ligarDiario(body) {
     if (r) { festejar(e.target); await carregarDiario(); desenharObjetivos(body); } else e.target.disabled = false;
   });
   body.querySelector('#bGelo')?.addEventListener('click', async e => {
-    if (!await perguntar('Comprar um gelo por 1 Ouro?')) return;
+    if (!await perguntar('Comprar um gelo por 1 Rubi?')) return;
     if (await acao('diario_gelo')) { await carregarDiario(); desenharObjetivos(body); }
   });
   body.querySelector('#bRoda')?.addEventListener('click', async e => {

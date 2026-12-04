@@ -1,7 +1,7 @@
 /* ============================================================
    Vida na Banda — LOJA DE MODA e GUARDA-ROUPA (FILA 0dn-4, dono 6 nov)
    «When you click Hang Out at Maputo Shopping Center, it should take you to… the actual drops in the clothes stores…
-   charge MT for some things and Ouro for some things… vary the prices based on the size of the trend.
+   charge MT for some things and Rubi for some things… vary the prices based on the size of the trend.
    The whole wardrobe scene where you change clothes is what it should look like… try on… buy and they go to your
    wardrobe… the background changes to your home, while in the store the background is the store.»
    Sem deslizar para baixo: as peças passam para o lado (‹ ›), 3 de cada vez.
@@ -42,7 +42,7 @@ function descPeca(d) {
 }
 
 // 7 nov 15:43 (dono): «anything bought can be kept in the wardrobe … the wardrobe also has the dress up experience»
-// O guarda-roupa guarda tudo o que é teu: a roupa de sempre, os fatos e vestidos comprados, os do Ouro, as peças das coleções e os acessórios.
+// O guarda-roupa guarda tudo o que é teu: a roupa de sempre, os fatos e vestidos comprados, os do Rubi, as peças das coleções e os acessórios.
 const GR_BASES = [['fato', 2, '🤵'], ['vestido', 3, '👗'], ['pano', 4, '🧣'], ['fato_luxo', 5, '🤵'], ['vestido_marca', 6, '👗']];
 const GR_ACESS = ['oculos', 'chapeu', 'brincos', 'colar', 'relogio', 'auscultadores', 'oculos_ouro', 'corrente_ouro', 'coroa', 'brincos_ouro', 'anel_diamante', 'colar_diamante', 'relogio_diamante'];
 const GR_BASE_COR = { fato: ['#cc092f', '#22252b'], vestido: ['#7a1fd0', '#7a1fd0'], pano: ['#e0a030', '#2a3b55'], fato_luxo: ['#1f1f1f', '#f2f2f2'], vestido_marca: ['#7a4b8c', '#7a4b8c'] };
@@ -82,7 +82,7 @@ function desenharLojaModa(v, st) {
   const TABS = st.modo === 'casa' ? [['roupa', '👗 ' + tr('Roupa')], ['acess', '💍 ' + tr('Acessórios')]] : [['esta', tr('Esta semana')], ['passada', tr('Semana passada')], ['fatos', '🤵 ' + tr('Fatos')], ['acess', '💍 ' + tr('Acessórios')]];
   const abas = `<div class="lm-abas">${TABS.map(([k, t]) => `<button class="${st.tab === k ? 'on' : ''}" data-aba="${k}">${esc(t)}</button>`).join('')}<span>${pecas.length ? `${Math.floor(st.i / N) + 1}/${Math.ceil(pecas.length / N)}` : ''}</span></div>`;
   const acessOn = a => (st.ap.acess || []).includes(a);
-  const preco = p => p.preco_ouro ? `🪙 ${p.preco_ouro} ${tr('Ouro')}` : fmtMt(p.preco);
+  const preco = p => p.preco_ouro ? `🪙 ${p.preco_ouro} ${tr('Rubi')}` : fmtMt(p.preco);
   const cartao = p => `<button class="lm-peca ${st.sel === p.id ? 'on' : ''}" data-p="${esc(p.id)}">
       <span class="lm-cores">${p.visual ? `<i style="background:${esc(p.visual.camisa)}"></i><i style="background:${esc(p.visual.calca)}"></i>` : '<i style="background:#888"></i>'}</span>
       <b>${p.acess ? esc(p.emoji + ' ' + tr(p.nome)) : esc(nomePeca(p))}</b>

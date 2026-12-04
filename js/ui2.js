@@ -721,7 +721,7 @@ function ui2Empresas(body, minhas, nOutras) {
   if (intro.length) { const d = document.createElement('details'); d.className = 'ui2-como'; d.innerHTML = `<summary>${icone('ajuda', 18)}<span>${esc(tr('Como funcionam os negócios'))}</span><b aria-hidden="true">›</b></summary>`; intro.forEach(p => d.appendChild(p)); body.appendChild(d); }
 }
 
-/* ================= grupo 5 (dono 8 nov 17:51 «yes.»): Câmbio, Transferir, Ouro, Sorte, Lavras, Rádio, Ajuda ================= */
+/* ================= grupo 5 (dono 8 nov 17:51 «yes.»): Câmbio, Transferir, Rubi, Sorte, Lavras, Rádio, Ajuda ================= */
 /* ---------- 💵 Câmbio: os teus dólares, depois onde trocar ---------- */
 let cambioOnde = null, cambioUsd = 100;
 function ui2Dolares(body, c) {
@@ -786,7 +786,7 @@ async function ui2Kumbu(body, extra, nomes, recentes) {
   desenhar();
 }
 
-/* ---------- 🪙 Ouro: o saldo, «Comprar Ouro» e quatro portas (o código das compras não muda: é do chat do dinheiro) ---------- */
+/* ---------- 🪙 Rubi: o saldo, «Comprar Rubi» e quatro portas (o código das compras não muda: é do chat do dinheiro) ---------- */
 let ouroSec = null;
 function ui2Ouro(body) {
   if (Date.now() - (ui2Ouro.t || 0) > 60000) ouroSec = null;
@@ -798,11 +798,11 @@ function ui2Ouro(body) {
   const MARCA = [['[data-comprar-ouro],[data-moeda],[data-comprar-kz],[data-ouro-kz],.pacotes', 'comprar'], ['[data-pagar]', 'pagar'], ['[data-protecao]', 'protecao'], ['[data-vantagem],[data-recarga]', 'vip'], ['[data-acab],[data-ouro]', 'extras']];
   const partes = {};
   grupos.forEach((g, i) => { const k = i === 0 ? 'topo' : (MARCA.find(([sel]) => g.some(el => el.matches(sel) || el.querySelector(sel))) || [, 'outro'])[1]; (partes[k] = partes[k] || []).push(...g); });
-  const voltar = titulo => { const c = document.createElement('div'); c.innerHTML = ui2Voltar4('Ouro', titulo); c.querySelector('[data-ui2v]').onclick = () => { ouroSec = null; renderOuro(body); }; return c.firstElementChild; };
+  const voltar = titulo => { const c = document.createElement('div'); c.innerHTML = ui2Voltar4('Rubi', titulo); c.querySelector('[data-ui2v]').onclick = () => { ouroSec = null; renderOuro(body); }; return c.firstElementChild; };
   filhos.forEach(el => el.hidden = true);
   if (ouroSec) {
     (partes[ouroSec] || []).forEach(el => el.hidden = false);
-    const NOMES = { comprar: 'Comprar Ouro', vip: 'Passes', extras: 'Móveis, animais e carros', protecao: 'Proteção contra roubos' };
+    const NOMES = { comprar: 'Comprar Rubi', vip: 'Passes', extras: 'Móveis, animais e carros', protecao: 'Proteção contra roubos' };
     body.prepend(voltar(NOMES[ouroSec] || '')); body.scrollTop = 0; return;
   }
   const precoMin = l => l.length ? Math.min(...l) : 0;
@@ -810,24 +810,24 @@ function ui2Ouro(body) {
   const pExt = precoMin([...D.itens.filter(i => i.preco_ouro != null).map(i => i.preco_ouro), ...D.moveis.filter(m => m.preco_ouro != null).map(m => m.preco_ouro)]);
   const ouroT = (k, ic, cor, nome, sub, preco) => `<button type="button" class="ouro-t" data-os="${k}">${defIc(ic, cor)}<b>${esc(nome)}</b><small>${esc(sub)}</small><em>${preco}</em></button>`;
   const casa = document.createElement('div');
-  casa.innerHTML = `<div class="ui2-estado ui2-ourocard"><span class="ui2-ic">${icone('gema', 26)}</span><div><b style="font-size:24px;color:#ff5d73">${esc(tr('{0} Ouro').replace('{0}', (J.ouro || 0).toLocaleString('pt-PT')))}</b><small>${esc(tr('É teu para sempre, mesmo se a personagem morrer'))}</small></div></div>
-    <button class="btn full ui2-grande" data-os="comprar">${esc(tr('Comprar Ouro'))}<span>${esc(tr('Ver pacotes'))} ›</span></button>
-    <p class="ui2-q">${esc(tr('O que queres com o teu Ouro?'))}</p>
+  casa.innerHTML = `<div class="ui2-estado ui2-ourocard"><span class="ui2-ic">${icone('gema', 26)}</span><div><b style="font-size:24px;color:#ff5d73">${esc(tr('{0} Rubi').replace('{0}', (J.ouro || 0).toLocaleString('pt-PT')))}</b><small>${esc(tr('É teu para sempre, mesmo se a personagem morrer'))}</small></div></div>
+    <button class="btn full ui2-grande" data-os="comprar">${esc(tr('Comprar Rubi'))}<span>${esc(tr('Ver pacotes'))} ›</span></button>
+    <p class="ui2-q">${esc(tr('O que queres com o teu Rubi?'))}</p>
     <div class="ouro-grelha">
       ${ouroT('vip', 'coroa', '#e0a800', tr('Passes'), tr('Proteção, salário +10% e mais'), pVip ? `${esc(tr('desde'))} ${pVip} ›` : '›')}
       ${ouroT('casas', 'casa', '#3fcf9f', tr('Casas VIP'), tr('Penthouse e Costa do Sol'), `${esc(tr('desde'))} 5.000 ›`)}
       ${ouroT('extras', 'sofa', '#8a7bff', tr('Móveis, animais e carros'), tr('Piano, trono, papagaio…'), pExt ? `${esc(tr('desde'))} ${pExt} ›` : '›')}
       ${ouroT('protecao', 'admin', '#e5484d', tr('Proteção'), tr('Contra roubos'), esc(tr('Ver')) + ' ›')}
     </div>
-    <div class="ui2-eu" id="ui2PagarOuro" style="cursor:pointer"><span class="t"><b>${esc(tr('Pagar compras com Ouro'))}</b><small>${esc(tr('1 Ouro = 100 MT nas lojas'))}</small></span><span class="def-sw" role="switch" aria-checked="${pagarComOuro()}"><input type="checkbox" tabindex="-1" style="pointer-events:none" ${pagarComOuro() ? 'checked' : ''}><i></i></span></div>`;
+    <div class="ui2-eu" id="ui2PagarOuro" style="cursor:pointer"><span class="t"><b>${esc(tr('Pagar compras com Rubi'))}</b><small>${esc(tr('1 Rubi = 100 MT nas lojas'))}</small></span><span class="def-sw" role="switch" aria-checked="${pagarComOuro()}"><input type="checkbox" tabindex="-1" style="pointer-events:none" ${pagarComOuro() ? 'checked' : ''}><i></i></span></div>`;
   body.prepend(casa);
   casa.querySelectorAll('[data-os]').forEach(b => b.onclick = () => {
-    if (b.dataset.os === 'casas') { const el = sheet(`<h3>${esc(tr('Casas VIP'))}</h3><p class="m">${esc(tr('A Penthouse VIP fica na Marginal, no Bairro Central. A vivenda VIP fica na Costa do Sol. Vai lá e toca no prédio para comprar com Ouro.'))}</p><button class="btn full" data-ir-paragem>${esc(tr('Ir à paragem'))}</button>`); el.querySelector('[data-ir-paragem]').onclick = () => { fecharSheets(); irParaParagem(); }; return; }
+    if (b.dataset.os === 'casas') { const el = sheet(`<h3>${esc(tr('Casas VIP'))}</h3><p class="m">${esc(tr('A Penthouse VIP fica na Marginal, no Bairro Central. A vivenda VIP fica na Costa do Sol. Vai lá e toca no prédio para comprar com Rubi.'))}</p><button class="btn full" data-ir-paragem>${esc(tr('Ir à paragem'))}</button>`); el.querySelector('[data-ir-paragem]').onclick = () => { fecharSheets(); irParaParagem(); }; return; }
     ouroSec = b.dataset.os; ui2Ouro(body);
   });
   casa.querySelector('#ui2PagarOuro').onclick = () => { try { localStorage.setItem('vel_pagar', pagarComOuro() ? 'kz' : 'ouro'); } catch { } renderOuro(body); };
   const intro = partes.topo?.[0]?.querySelector('p.m');
-  if (intro) { const d = document.createElement('details'); d.className = 'ui2-como'; d.innerHTML = `<summary>${icone('ajuda', 18)}<span>${esc(tr('Como funciona o Ouro'))}</span><b aria-hidden="true">›</b></summary>`; d.appendChild(intro.cloneNode(true)); body.appendChild(d); }
+  if (intro) { const d = document.createElement('details'); d.className = 'ui2-como'; d.innerHTML = `<summary>${icone('ajuda', 18)}<span>${esc(tr('Como funciona o Rubi'))}</span><b aria-hidden="true">›</b></summary>`; d.appendChild(intro.cloneNode(true)); body.appendChild(d); }
 }
 
 /* ---------- 🎲 Sorte: a lotaria em grande, depois raspadinha e blackjack ---------- */
@@ -975,7 +975,7 @@ function ui2Radio(body, lista) {
 /* ---------- ❓ Ajuda: o que fazer agora, procurar, quatro temas ---------- */
 let ajudaTema = null;
 const AJUDA_TEMAS = {
-  dinheiro: ['💰', '#4cc38a', 'Ganhar dinheiro', 'Trabalho, estudo, negócios', ['Arranjar emprego', 'Ganhar dinheiro', 'Estudar', 'Abrir um negócio', 'Guardar dinheiro no banco', 'Enviar kumbu a alguém', 'Ganhar Ouro']],
+  dinheiro: ['💰', '#4cc38a', 'Ganhar dinheiro', 'Trabalho, estudo, negócios', ['Arranjar emprego', 'Ganhar dinheiro', 'Estudar', 'Abrir um negócio', 'Guardar dinheiro no banco', 'Enviar kumbu a alguém', 'Ganhar Rubi']],
   casa: ['🏠', '#ffcb00', 'Casa', 'Arrendar, comprar, decorar', ['Arrendar ou comprar casa', 'Decorar a casa', 'Comprar móveis', 'Contratar empregados', 'Convidar alguém para a tua casa', 'Voltar para casa']],
   amigos: ['💞', '#ff8fb1', 'Amigos e amor', 'Conversar, namorar, casar', ['Fazer amigos', 'Mensagens privadas', 'Visitar a casa de um amigo', 'Namorar', 'Casar', 'Ter um bebé ou adotar']],
   energia: ['⚡', '#ff8fa0', 'Energia e saúde', 'Comer, dormir, stress', ['Comer', 'Dormir e recuperar energia', 'Dormir fora (pensão ou hotel)', 'Ir à praia', 'Rezar ou ir ao culto', 'Viajar para outro bairro']],
