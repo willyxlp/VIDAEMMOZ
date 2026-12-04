@@ -1847,3 +1847,7 @@ html :is(button[data-comprar], button[data-comprar-kz], button[data-pagar], butt
 html :is(button[data-comprar], button[data-comprar-kz], button[data-pagar], button[data-pag]) .price, html button.btn:has(.price) .price { color: inherit !important; }
 html button.btn.pg-mula:not(.ghost):not(:disabled):not(.lock) { background: linear-gradient(135deg, #4ade80, #16a34a) !important; color: #04210f !important; border-color: transparent !important; box-shadow: 0 3px 12px rgba(34,197,94,.3); }
 html button.btn.pg-mula.ghost { color: #4ade80 !important; background: rgba(74,222,128,.1) !important; box-shadow: inset 0 0 0 1px rgba(74,222,128,.5) !important; }
+
+/* Chama dos Objetivos: a caixa tem a cor do fogo */
+#telefone .ecra.ui2-objetivos .ui2-seq.info .ob-chama { background: linear-gradient(145deg, rgba(251,146,60,.38), rgba(239,68,68,.22)) !important; color: #ff9a4d !important; box-shadow: 0 0 22px rgba(251,146,60,.5), inset 0 0 0 1px rgba(251,146,60,.5) !important; }
+#telefone .ecra.ui2-objetivos .ui2-seq.info .ob-chama svg { stroke: #ff9a4d !important; color: #ff9a4d !important; }
