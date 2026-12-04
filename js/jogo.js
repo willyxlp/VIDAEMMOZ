@@ -2521,13 +2521,13 @@ async function abrirLugar(o) {
     if (a.t === 'casa') {
       const c = casaDe(a.id);
       // casas tuas aqui: a tua (ou a do casal, se moras com o/a cônjuge) e a casa separada do/a cônjuge no mesmo prédio
-      const linhaCasa = (titulo, k) => `<div class="row mine"><img class="mini" alt="" src="${retratoLugar(o, 120, 96)}"><div class="t"><b>${titulo} · ${esc(c.nome)}</b><small>${fmtMt(c.renda)}/dia · ${c.largura}×${c.fundo} · conforto ${'★'.repeat(c.conforto)}</small></div><button class="btn sm" data-entrar="${k}">Entrar em casa</button></div>`;
+      const linhaCasa = (titulo, k) => `<div class="row mine"><img class="mini" alt="" src="${retratoLugar(o, 120, 96)}"><div class="t"><b>${titulo} · ${esc(c.nome)}</b><small>${fmtMt(c.renda)}/dia · ${c.largura}×${c.fundo} · ${esc(ESC_CASA[c.escalao] || '')} ${'★'.repeat(c.conforto)}</small></div><button class="btn sm" data-entrar="${k}">Entrar em casa</button></div>`;
       const minhas = [];
       if (J.casa === c.id || (donoLar() && casal?.casa === c.id)) minhas.push(linhaCasa(J.casa === c.id ? 'A tua casa' : 'A vossa casa', 'eu'));
       if (casal?.casa === c.id && casal.id !== donoLar() && !(casal.lar === uid && !casal.casa)) minhas.push(linhaCasa(`Casa de ${esc(casal.nome)}`, 'conjuge'));
       if (minhas.length) h += `<div class="list">${minhas.join('')}</div>`;
       else if (c.preco_ouro) h += `<p class="m">${esc(tr(c.descricao))}</p>`;   // 8 nov: casa VIP — só se compra com Rubi (em baixo)
-      else h += `<p class="m">${esc(c.descricao)}</p><div class="list"><div class="row"><img class="mini" alt="" src="${retratoLugar(o, 120, 96)}"><div class="t"><b>${esc(c.nome)}</b><small>Renda diária, cobrada automaticamente · ${c.largura}×${c.fundo} · conforto ${'★'.repeat(c.conforto)}</small></div><button class="btn sm" data-a="arrendar" data-v="${c.id}">${fmtMt(c.renda)}/dia</button></div></div>`;
+      else h += `<p class="m">${esc(c.descricao)}</p><div class="list"><div class="row"><img class="mini" alt="" src="${retratoLugar(o, 120, 96)}"><div class="t"><b>${esc(c.nome)}</b><small>Renda diária, cobrada automaticamente · ${c.largura}×${c.fundo} · ${esc(ESC_CASA[c.escalao] || '')} ${'★'.repeat(c.conforto)}</small></div><button class="btn sm" data-a="arrendar" data-v="${c.id}">${fmtMt(c.renda)}/dia</button></div></div>`;
       h += `<div data-imoveis="${c.id}"></div>`;
     }
     if (a.t === 'paragem') h += J.bairro === 'cadeia' ? '<p class="m">⛓️ Daqui não sai nenhum autocarro para ti. Cumpre a pena ou paga a fiança na secretaria.</p>' : paragemHTML() + corridaHTML();

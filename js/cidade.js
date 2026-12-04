@@ -532,6 +532,8 @@ const CORES_PAREDE = ['#e9dcc4', '#f5f1e8', '#f3d36b', '#e9a3b4', '#9ccf9a', '#8
 // (o que sobra é quintal). Linha da frente (y 0..2) = F, linha de trás = R, parede entre as duas em y = fd.
 // Segmento de parede {a,b,p}: p = quadrados abertos (portas). A porta da rua fica em (W-2, 0).
 // Bandas (linhas de divisões) de cima para baixo: B(h, ...nomes). A última banda ocupa o que sobrar. 'Corredor' = banda de circulação que liga as divisões.
+// escalões de casas por preço/conforto (coluna casas.escalao): 1 barraca/quarto … 5 luxo
+const ESC_CASA = ['', 'Humilde', 'Simples', 'Confortável', 'Superior', 'Luxo'];
 const B = (h, ...r) => ({ h, r });
 const PLANOS = {
   quintal_polana:         { bh: 8, B: [B(3, 'Quarto', 'Hall'), B(0, 'Casa de banho', 'Sala e cozinha')], ext: 'terra', arv: 3 },
