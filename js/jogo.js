@@ -2642,7 +2642,7 @@ async function renderEmpregados(body) {
   const { data } = await sb.from('empregados_casa').select('tipo');
   const meus = new Set((data || []).map(x => x.tipo));
   if (typeof ui2 === 'function' && ui2()) return ui2Empregados(body, meus);   // 8 nov: redesenho (teste)
-  body.innerHTML = `<p class="m">${J.casa ? 'Contrata ajuda para a tua casa. O salário paga-se sozinho todos os dias; se ficares sem kumbu, vão-se embora.' : 'Primeiro precisas de uma casa (arrenda ou compra em 📱 → Imóveis).'}</p>
+  body.innerHTML = `<p class="m">${J.casa ? 'Contrata ajuda para a tua casa. O salário paga-se sozinho todos os dias; se ficares sem mula, vão-se embora.' : 'Primeiro precisas de uma casa (arrenda ou compra em 📱 → Imóveis).'}</p>
     <div class="list">${Object.entries(EMPREGADOS).map(([k, [e, n, sal, txt]]) => `<div class="row ${meus.has(k) ? 'mine' : ''}"><span class="e">${e}</span><div class="t"><b>${n}</b><small>${txt} · ${fmtMt(sal)}/dia</small></div>
       ${meus.has(k) ? `<button class="btn sm ghost" data-desp="${k}">Despedir</button>` : `<button class="btn sm" data-contr="${k}" ${J.casa ? '' : 'disabled'}>Contratar</button>`}</div>`).join('')}</div>`;
   body.querySelectorAll('[data-contr]').forEach(b => b.onclick = async () => { b.disabled = true; if (await acao('contratar_empregado', { p_tipo: b.dataset.contr })) renderEmpregados(body); else b.disabled = false; });
@@ -3476,7 +3476,7 @@ async function abrirTelemovel(sub, extra) {
       <div data-tr-html class="ev renda">🏠 Arrenda uma casa num prédio ou quintal. A renda é cobrada todos os dias. Lá dentro, carrega em <b>🔨 Decorar</b>.</div>
       <div data-tr-html class="ev">🛋️ Móveis compram-se no 📱 <b>Telemóvel → 🛒 Loja</b> (com entrega), ou mais baratos nos <b>Móveis do Mercado Central</b>. Cama boa = sono melhor; fogão = comida barata.</div>
       <div data-tr-html class="ev bom">📈 Trabalha para ganhar reputação, estuda na Universidade (Baixa) e sobe de categoria — cada nível de cargo paga +25%.</div>
-      <div data-tr-html class="ev">👥 Toca noutros jogadores para conversar, elogiar, dar presentes, enviar kumbu ou visitar a casa deles. A amizade sobe com cada conversa.</div>
+      <div data-tr-html class="ev">👥 Toca noutros jogadores para conversar, elogiar, dar presentes, enviar mula ou visitar a casa deles. A amizade sobe com cada conversa.</div>
       <div data-tr-html class="ev">💞 Podes <b>namoriscar</b> e pedir em <b>namoro</b> quem quiseres — quanto mais se conhecem, mais fácil é. Para <b>casar</b> têm de namorar primeiro; o alambamento custa 7.100 MT. Pedidos e fofocas ficam em 📱 → Social.</div>
       <div data-tr-html class="ev">🌹 Toca em alguém → <b>Convidar para sair</b>: praia, Costa do Sol, marrabenta, cinema ou jantar. Quem convida paga.</div>
       <div data-tr-html class="ev renda">💍 Casados podem <b>morar juntos</b> (📱 → Perfil → Mudar para a casa…), decorar a mesma casa e ter uma <b>conta do casal</b>. No divórcio, a conta é dividida ao meio e quem se mudou volta a ficar sem casa.</div>

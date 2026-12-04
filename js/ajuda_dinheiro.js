@@ -55,7 +55,7 @@ function renderGuiaDinheiro(body) {
     ${passos.map(([ic, t, a, b, app, bt], i) => `<div class="gd-passo gd-${i + 1}${feitos[i] ? ' feito' : i === atualPasso ? ' agora' : ''}"><span class="gd-ic" aria-hidden="true">${feitos[i] ? icone('ok', 22) : ic}</span><div class="gd-t"><b>${esc(t)}</b><p>${esc(a)}</p><small>${esc(b)}</small>
       <button class="btn sm" data-gd="${app}">${esc(bt)}</button></div></div>`).join('')}
     <div class="gd-fim"><a class="btn ghost full" href="${guiaDinheiroUrl()}" target="_blank" rel="noopener">${esc(tr('Ver o guia completo'))}</a>
-      <a class="btn ghost full" href="https://wa.me/?text=${encodeURIComponent(tr('Como ganhar kumbu no Vida na Banda:') + ' ' + guiaDinheiroUrl())}" target="_blank" rel="noopener">${esc(tr('Partilhar no WhatsApp'))}</a></div>
+      <a class="btn ghost full" href="https://wa.me/?text=${encodeURIComponent(tr('Como ganhar mula no Vida na Banda:') + ' ' + guiaDinheiroUrl())}" target="_blank" rel="noopener">${esc(tr('Partilhar no WhatsApp'))}</a></div>
   </div>`;
   body.querySelectorAll('[data-gd]').forEach(b => b.onclick = () => abrirTelemovel(b.dataset.gd));
 }
@@ -108,7 +108,7 @@ let empPagarOuro = false;   // veio do «abrir com Rubi»: o formulário das emp
 function mostrarCartaoGuia() {
   if (document.querySelector('.cartao-guia')) return;
   const c = document.createElement('div'); c.className = 'cartao-guia'; c.setAttribute('role', 'status');
-  c.innerHTML = `<span aria-hidden="true">💰</span><div><b>${esc(tr('Queres ganhar kumbu?'))}</b><small>${esc(tr('Do primeiro emprego ao teu negócio, passo a passo.'))}</small></div>
+  c.innerHTML = `<span aria-hidden="true">💰</span><div><b>${esc(tr('Queres ganhar mula?'))}</b><small>${esc(tr('Do primeiro emprego ao teu negócio, passo a passo.'))}</small></div>
     <button class="btn sm" data-cg="ir">${esc(tr('Ver'))}</button><button class="cg-x" data-cg="x" aria-label="${esc(tr('Fechar'))}">✕</button>`;
   const fim = () => { try { localStorage.setItem('vel_cartao_guia_' + uid, '1'); } catch { } c.remove(); };
   c.querySelector('[data-cg="x"]').onclick = fim;

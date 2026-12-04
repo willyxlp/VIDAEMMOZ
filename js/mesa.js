@@ -1,7 +1,7 @@
 /* ============================================================
    Vida na Banda — 🎲 JOGOS DE MESA (0k-D, dono 27 out)
    Nos bares, cafés e cantinas: Damas e Ludo contra o computador.
-   (Contra outros jogadores e apostas com Kumbu grátis vêm depois, com o LL6.)
+   (Contra outros jogadores e apostas com mula grátis vêm depois, com o LL6.)
    Ganhar dá um prémio pequeno no servidor (jogo_mesa_resultado, com teto diário).
    ============================================================ */
 

@@ -1388,8 +1388,8 @@ async function renderFamilia(body) {
     </div>
     ${propinas || amas ? `<div class="row" style="margin-top:8px"><div class="t"><small>${tr('Custos da família esta semana')}</small><b>${[amas ? `${tr('Ama/creche')} ${fmtMt(amas)}` : '', propinas ? `${tr('Colégio')} ${fmtMt(propinas)}` : ''].filter(Boolean).join(' · ')}</b></div></div>` : ''}
     <div class="sub2">📜 Testamento</div>
-    <div class="rel" style="margin-top:0"><p class="m" style="margin:0">Quando morreres, continuas a jogar como <b>${herdeiro ? esc(herdeiro.nome) : meus.length ? 'o/a filho/a mais velho/a' : 'um/a sobrinho/a (sem filhos, o Estado fica com 30%)'}</b>, com a tua casa e o teu kumbu.</p>
-      ${casal ? `<label>Parte do kumbu para ${esc(casal.nome)}</label><select class="inp" id="sParte">${[0, 25, 50, 75].map(v => `<option value="${v}" ${(J.parte_conjuge ?? 25) === v ? 'selected' : ''}>${v}%</option>`).join('')}</select>` : ''}
+    <div class="rel" style="margin-top:0"><p class="m" style="margin:0">Quando morreres, continuas a jogar como <b>${herdeiro ? esc(herdeiro.nome) : meus.length ? 'o/a filho/a mais velho/a' : 'um/a sobrinho/a (sem filhos, o Estado fica com 30%)'}</b>, com a tua casa e a tua mula.</p>
+      ${casal ? `<label>Parte da mula para ${esc(casal.nome)}</label><select class="inp" id="sParte">${[0, 25, 50, 75].map(v => `<option value="${v}" ${(J.parte_conjuge ?? 25) === v ? 'selected' : ''}>${v}%</option>`).join('')}</select>` : ''}
     </div>
     ${irmaos.length ? `<div class="sub2">Irmãos</div><div class="list">${irmaos.map(f => `<div class="row"><span class="e">${faseFilho(idadeDe(f))[0]}</span><div class="t"><b>${esc(f.nome)}</b><small>${idadeDe(f)} ano${idadeDe(f) === 1 ? '' : 's'}</small></div></div>`).join('')}</div>` : ''}`;
   if (typeof ui2Familia === 'function') ui2Familia(body);   // 8 nov: redesenho (teste)

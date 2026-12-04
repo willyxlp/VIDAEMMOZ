@@ -58,7 +58,7 @@ if (window.VEL_TESTE) document.addEventListener('DOMContentLoaded', () => {   //
   try {
     const l = (localStorage.getItem('vel_lingua') || navigator.language || 'pt').slice(0, 2);
     const T = {
-      pt: ['Pára!', 'Isto é uma ferramenta para programadores. Se alguém te disse para copiar e colar algo aqui para "desbloquear" uma função do Vida na Banda, ganhar kumbu ou Rubi, ou entrar na conta de outra pessoa, é uma burla — vai dar-lhe acesso à TUA conta.'],
+      pt: ['Pára!', 'Isto é uma ferramenta para programadores. Se alguém te disse para copiar e colar algo aqui para "desbloquear" uma função do Vida na Banda, ganhar mula ou Rubi, ou entrar na conta de outra pessoa, é uma burla — vai dar-lhe acesso à TUA conta.'],
       en: ['Stop!', 'This is a browser feature for developers. If someone told you to copy and paste something here to "unlock" a Vida na Banda feature, get free kumbu or Rubi, or get into someone else\'s account, it\'s a scam — it will give them access to YOUR account.'],
       fr: ['Stop !', "Ceci est un outil pour les développeurs. Si quelqu'un t'a dit de copier-coller quelque chose ici pour « débloquer » une fonction de Vida na Banda, avoir du kumbu ou de l'Rubi gratuit, ou entrer dans le compte de quelqu'un d'autre, c'est une arnaque — cela lui donnera accès à TON compte."],
     }[l] || null;
