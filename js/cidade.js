@@ -536,21 +536,21 @@ const CORES_PAREDE = ['#e9dcc4', '#f5f1e8', '#f3d36b', '#e9a3b4', '#9ccf9a', '#8
 const ESC_CASA = ['', 'Humilde', 'Simples', 'Confortável', 'Superior', 'Luxo'];
 const B = (h, ...r) => ({ h, r });
 const PLANOS = {
-  quintal_polana:         { bh: 13, B: [B(6, 'Sala e cozinha'), B(0, 'Quarto', 'Casa de banho')], ext: 'terra', arv: 3 },
-  casa_magoanine:         { bh: 13, B: [B(6, 'Casa de banho', 'Sala e cozinha'), B(0, 'Quarto', 'Quarto')], ext: 'terra', arv: 3 },
-  casa_bloco_maxaquene:   { bh: 13, B: [B(6, 'Quarto', 'Sala e cozinha'), B(0, 'Casa de banho', 'Quarto')], ext: 'terra', arv: 2 },
-  casa_mussequene:        { bh: 14, B: [B(7, 'Sala e cozinha'), B(0, 'Quarto', 'Casa de banho', 'Quarto')], ext: 'relva', arv: 3 },
-  casa_catembe:           { bh: 13, B: [B(6, 'Cozinha', 'Sala'), B(0, 'Quarto', 'Casa de banho', 'Suite')], ext: 'areia', arv: 3 },
+  quintal_polana:         { bh: 13, yq: 3, B: [B(6, 'Sala e cozinha'), B(0, 'Quarto', 'Casa de banho')], ext: 'terra', arv: 3 },
+  casa_magoanine:         { bh: 13, yq: 3, B: [B(6, 'Casa de banho', 'Sala e cozinha'), B(0, 'Quarto', 'Quarto')], ext: 'terra', arv: 3 },
+  casa_bloco_maxaquene:   { bh: 13, yq: 3, B: [B(6, 'Quarto', 'Sala e cozinha'), B(0, 'Casa de banho', 'Quarto')], ext: 'terra', arv: 2 },
+  casa_mussequene:        { bh: 14, yq: 4, B: [B(7, 'Sala e cozinha'), B(0, 'Quarto', 'Casa de banho', 'Quarto')], ext: 'relva', arv: 3 },
+  casa_catembe:           { bh: 13, yq: 3, B: [B(6, 'Cozinha', 'Sala'), B(0, 'Quarto', 'Casa de banho', 'Suite')], ext: 'areia', arv: 3 },
   apart_alto_mae:         { bh: 12, apt: true, B: [B(6, 'Quarto', 'Sala e cozinha'), B(0, 'Casa de banho', 'Quarto')] },
   apartamento_baixa:      { bh: 13, apt: true, B: [B(7, 'Sala e cozinha'), B(0, 'Quarto', 'Casa de banho', 'Quarto')] },
-  casa_praia_costa_do_sol:{ bh: 14, B: [B(7, 'Cozinha', 'Sala'), B(0, 'Quarto', 'Casa de banho', 'Suite')], ext: 'areia', piscina: true, arv: 4 },
-  vivenda_central:        { bh: 14, gar: 4, andares: 2,
+  casa_praia_costa_do_sol:{ bh: 14, yq: 5, B: [B(7, 'Cozinha', 'Sala'), B(0, 'Quarto', 'Casa de banho', 'Suite')], ext: 'areia', piscina: true, arv: 4 },
+  vivenda_central:        { bh: 14, yq: 4, gar: 4, andares: 2,
                             B: [B(7, 'Sala', 'Hall'), B(0, 'Cozinha', 'Casa de banho', 'Escritório')],
                             B1: [B(7, 'Suite', 'Casa de banho', 'Patamar'), B(0, 'Quarto', 'Quarto')], ext: 'relva', arv: 4 },
-  vivenda_sommerschield:  { bh: 14, gar: 5, andares: 2,
+  vivenda_sommerschield:  { bh: 14, yq: 5, gar: 5, andares: 2,
                             B: [B(7, 'Sala', 'Sala de jantar', 'Hall'), B(0, 'Cozinha', 'Escritório', 'Casa de banho')],
                             B1: [B(7, 'Suite', 'Casa de banho', 'Patamar'), B(0, 'Quarto', 'Ginásio', 'Quarto')], ext: 'relva', piscina: true, arv: 5 },
-  vivenda_vip_costa_do_sol:{ bh: 16, gar: 6, andares: 2,
+  vivenda_vip_costa_do_sol:{ bh: 16, yq: 5, gar: 6, andares: 2,
                             B: [B(8, 'Sala', 'Sala de jantar', 'Hall'), B(0, 'Cozinha', 'Ginásio', 'Casa de banho')],
                             B1: [B(8, 'Suite', 'Closet', 'Casa de banho', 'Suite', 'Patamar'), B(0, 'Quarto', 'Biblioteca', 'Sala de estar')], ext: 'relva', piscina: true, arv: 6 },
   penthouse_marginal:     { bh: 13, andares: 2, nobackyard: true,
@@ -592,7 +592,9 @@ function plantaDeCasa(casa) {
   }
   const seg = (a, b, p) => ({ a, b, p: p || [] });
   const semente = [...id].reduce((s, c) => (s * 31 + c.charCodeAt(0)) >>> 0, 7);
-  const andares = P.andares || 1, bh = Math.min(P.bh, H), temQuintal = H > bh && !P.nobackyard;
+  // o lote manda: o que sobra em fundo para além do quintal base reparte-se (metade para o edifício, metade para o jardim); a largura extra vai para as divisões
+  const semQuintal = P.apt || P.nobackyard, extra = Math.max(0, H - P.bh - (P.yq || 0));
+  const andares = P.andares || 1, bh = semQuintal ? H : Math.min(H, P.bh + Math.ceil(extra / 2)), temQuintal = H > bh && !P.nobackyard;
   const yb = temQuintal ? bh - 1 : null;              // parede de trás (porta do quintal)
   const yTop = temQuintal ? bh - 2 : bh - 1;
   const wHall = andares > 1 ? 4 : 3;
@@ -678,7 +680,7 @@ function plantaDeCasa(casa) {
     ext = { y0, chao: cr, arvores: [], garagem: g ? { x0: 0, y0: 0, x1: g - 1, y1: yTop, vagas: g >= 6 ? 3 : 2 } : null };
     zonas.push({ andar: 0, x0: 0, y0, x1: W - 1, y1, chao: cr, nome: 'Quintal', k: '0-Quintal-1', ext: true });
     if (P.piscina) {
-      const pw = Math.min(7, W - 6), pd = Math.min(4, y1 - y0 - 1), px = 2, py = y0 + 1;
+      const pw = Math.min(Math.max(7, Math.floor(W / 3)), W - 6), pd = Math.min(y1 - y0 > 7 ? 5 : 4, y1 - y0 - 1), px = 2, py = y0 + 1;
       ext.piscina = { x: px, y: py, w: pw, d: pd };
       zonas.push({ andar: 0, x0: px - 1, y0: py - 1, x1: px + pw, y1: py + pd, chao: 'pedra', nome: 'Deck', k: '0-Deck-1', ext: true, fixo: true });
     }
