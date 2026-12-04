@@ -349,11 +349,11 @@ const NOT_CAT = [
   ['premios', /conquista|prémio|recolhe|objetivo|coroa|ouro|vip/i, '#ffcb00', '🏆'],
   ['casa', /casa|arrend|móve|armaz|renda|vivenda|apartamento|quarto|penthouse/i, '#ffcb00', '🏠'],
   ['pessoas', /amizade|amig|namor|casou|casar|bebé|filh|mensagem|elogi|presente|festa|seguir|segue/i, '#8fa8ff', '👥'],
-  ['dinheiro', /kz|banco|salário|pag|dívida|kumbu|empréstimo|imposto/i, '#4cc38a', '💰']];
+  ['dinheiro', /kz|banco|salário|pag|dívida|kumbu|mula|empréstimo|imposto/i, '#4cc38a', '💰']];
 const notCats = ev => NOT_CAT.filter(([, re]) => re.test(ev.texto)).map(([k]) => k);
 const NT_TIPOS = [   // a primeira que bater é a categoria da notificação
   ['premios', /conquista|prémio|marco|recolhe|objetivo|coroa|\bouro\b|vip|ambição/i, 'presente', '#a78bfa'],
-  ['dinheiro', /mola-?pay|m-?kumbu|banco|salário|\bkz\b|\bmt\b|\bpag|dívida|kumbu|empréstimo|imposto/i, 'carteira', '#4cc38a'],
+  ['dinheiro', /mola-?pay|m-?kumbu|mula|banco|salário|\bkz\b|\bmt\b|\bpag|dívida|kumbu|mula|empréstimo|imposto/i, 'carteira', '#4cc38a'],
   ['casa', /casa|arrend|móve|armaz|renda|vivenda|apartamento|quarto|penthouse/i, 'casa', '#ff9a5a'],
   ['pessoas', /amizade|amig|namor|casou|casar|bebé|filh|mensagem|elogi|presente|festa|seguir|segue/i, 'pessoas', '#ff8fb1']];
 const ntCat = t => NT_TIPOS.find(([, re]) => re.test(t)) || ['outras', null, 'noticias', '#8fa8ff'];
@@ -1103,3 +1103,20 @@ function ui2Pessoa(el) {
 
 // toque leve nos botões principais (só onde o aparelho suporta e o jogador não pediu menos movimento)
 document.addEventListener('click', e => { try { if (!navigator.vibrate || matchMedia('(prefers-reduced-motion: reduce)').matches) return; if (e.target.closest?.('.baixo button, #telefone .btn, #telefone .grelha button')) navigator.vibrate(8); } catch { } }, true);
+
+/* Botões de compra com dinheiro (Mula) ficam verdes: qualquer botão cujo texto traz um preço em MT (e não é Rubi nem «Vender») */
+(function () {
+  const RE = /\d[\d.,\s]*(?:mil|M|k)?\s?MT\b/i, SKIP = /rubi|vender|receber|ganhas|ganho|\+\s*\d/i;
+  let pend = false;
+  const marcar = () => {
+    pend = false;
+    document.querySelectorAll('button.btn:not(.pg-mula):not([data-ouro]):not([data-comprar-ouro])').forEach(b => {
+      if (b.closest('#hud, #toast')) return;
+      const t = (b.textContent || '').trim();
+      if (t.length > 60 || !RE.test(t) || SKIP.test(t)) return;
+      b.classList.add('pg-mula');
+    });
+  };
+  const agendar = () => { if (!pend) { pend = true; requestAnimationFrame(marcar); } };
+  try { new MutationObserver(agendar).observe(document.body, { childList: true, subtree: true }); agendar(); } catch (e) { }
+})();

@@ -180,7 +180,7 @@ async function acao(fn, args = {}, { silencio = false } = {}) {
     if (error) {
       let m = limparErro(error.message);
       if (/conta foi suspensa/i.test(error.message) && !document.getElementById('suspensao')) { mostrarSuspensao(); return null; }   // suspenso a meio do jogo
-      if (PAGA_OURO.has(fn) && (J?.ouro || 0) > 0 && /kumbu|custa /i.test(error.message)) { ocupado = false; return oferecerOuro(fn, args, m); }   // falta Kz → pagar com Rubi?
+      if (PAGA_OURO.has(fn) && (J?.ouro || 0) > 0 && /kumbu|mula|custa /i.test(error.message)) { ocupado = false; return oferecerOuro(fn, args, m); }   // falta Kz → pagar com Rubi?
       if (/Could not find the function|does not exist/i.test(m)) { m = 'Esta parte ainda está a ser instalada no servidor. Tenta mais tarde!'; servidorAntigo = true; }
       if (!silencio && typeof avisoDoErro === 'function' && avisoDoErro(m)) return null;   // 0am: erro com solução à mão → aviso com botões
       toast(m, 'mau'); return null;
