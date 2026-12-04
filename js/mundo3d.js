@@ -18,6 +18,7 @@
    ============================================================ */
 
 import * as T from './vendor/three/three.min.js';
+import './fachada3d.js';
 import { MODELOS, predio, pessoaRig, QUALIDADE, animal3d } from './modelos3d.js';
 import { criarTransito } from './transito3d.js?v=aed73f0';
 import { arredores } from './arredores3d.js?v=88df5ac';

@@ -2520,6 +2520,7 @@ async function abrirLugar(o) {
     }
     if (a.t === 'casa') {
       const c = casaDe(a.id);
+      h += `<canvas class="fachada3d" data-fachada="${c.escalao || 1}"></canvas>`;
       // casas tuas aqui: a tua (ou a do casal, se moras com o/a cônjuge) e a casa separada do/a cônjuge no mesmo prédio
       const linhaCasa = (titulo, k) => `<div class="row mine"><img class="mini" alt="" src="${retratoLugar(o, 120, 96)}"><div class="t"><b>${titulo} · ${esc(c.nome)}</b><small>${fmtMt(c.renda)}/dia · ${c.largura}×${c.fundo} · ${esc(ESC_CASA[c.escalao] || '')} ${'★'.repeat(c.conforto)}</small></div><button class="btn sm" data-entrar="${k}">Entrar em casa</button></div>`;
       const minhas = [];
