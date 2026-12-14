@@ -1874,8 +1874,8 @@ html button.btn.pg-mula.ghost { color: #4ade80 !important; background: rgba(74,2
 /* ===== Streak v2: caminho dos marcos, calendário, ranking-pódio, festa, chama em risco ===== */
 .trilha { position: relative; margin: 6px 0 18px; }
 .tr-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.tr-svg path { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.tr-base { stroke: rgba(255,255,255,.14); stroke-width: 6; stroke-dasharray: 2 12; }
+.tr-svg path { fill: none; stroke-linecap: round; }
+.tr-base { stroke: rgba(255,255,255,.16); stroke-width: 4; stroke-dasharray: .1 11; }
 .tr-feito { stroke: var(--c); stroke-width: 7; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--c) 60%, transparent)); }
 .tr-no { position: absolute; transform: translate(-50%, -50%); z-index: 2; }
 .tr-bola { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #17141a; color: #6b6672; box-shadow: inset 0 0 0 2px rgba(255,255,255,.12); }
@@ -1911,3 +1911,11 @@ html button.btn.pg-mula.ghost { color: #4ade80 !important; background: rgba(74,2
 
 /* fachada 3D na ficha da casa */
 .fachada3d{display:block;width:100%;height:190px;margin:8px 0;border-radius:16px;background:radial-gradient(120% 90% at 50% 100%,#2a3b2e 0%,#17141a 70%);touch-action:pan-y;cursor:grab}
+
+/* Cartão da chama nos Objetivos: a caixa usa a cor do nível (ganha ao azul-água da app) */
+#telefone .ecra.ui2-objetivos .ui2-seq.info[style*="--fogo"] { background: linear-gradient(135deg, color-mix(in srgb, var(--fogo) 24%, #17141a), #17141a 78%) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fogo) 50%, transparent), 0 0 26px color-mix(in srgb, var(--fogo) 14%, transparent) !important; }
+#telefone .ecra.ui2-objetivos .ui2-seq.info[style*="--fogo"] i u { background: var(--fogo) !important; }
+#telefone .ecra.ui2-objetivos .ui2-seq.info[style*="--fogo"] small { color: color-mix(in srgb, var(--fogo) 35%, #c9c4cf); }
+/* caminho a 0 dias: o início acende e pulsa */
+.trilha.zero .tr-no.ini .tr-bola { animation: trPulso 1.8s ease-in-out infinite; box-shadow: inset 0 0 0 3px var(--c), 0 0 22px color-mix(in srgb, var(--c) 50%, transparent); }
+.trilha.zero .tr-txt.ini b { color: var(--c); }

@@ -44,7 +44,7 @@ function atualizarPillDiario() {
 // quanto falta para a meia-noite de Maputo (o baú e a roda voltam)
 function faltaAmanha() { const t = Date.now() + 3600e3, m = 864e5 - (t % 864e5); const h = Math.floor(m / 36e5), mi = Math.floor(m % 36e5 / 6e4); return `${h}h ${String(mi).padStart(2, '0')}m`; }
 // rótulo curto de cada fatia (o ícone já diz se é dinheiro, energia, humor, barriga ou Rubi)
-const curto = p => p.kz ? (p.kz >= 1000 ? (p.kz / 1000) + 'k' : String(p.kz)) : p.ouro ? '+' + p.ouro : '+' + (p.energia || p.humor || p.fome || 0);
+const curto = p => p.kz ? (p.kz >= 1000 ? (p.kz / 1000) + 'k' : String(p.kz)) : p.ouro ? '+' + p.ouro + ' Rubi' : (p.energia || p.humor || p.fome || 0) >= 100 ? 'Cheio' : '+' + (p.energia || p.humor || p.fome || 0);
 function rodaSVG(premios) {
   const cores = ['#FFCB00', '#cc092f', '#ffe28a', '#141012', '#FFCB00', '#cc092f', '#ffe28a', '#2c6fb0'], tinta = ['#141012', '#fff', '#141012', '#FFCB00', '#141012', '#fff', '#141012', '#fff'];
   const R = 100, n = premios.length, seg = 360 / n;
@@ -58,7 +58,7 @@ function rodaSVG(premios) {
 // 3 dez: a roda deu lugar a um rolo horizontal (como a abertura de caixas): o prémio pára debaixo da marca
 const ROLO_L = 84, ROLO_G = 8, ROLO_REP = 9;
 function roloHTML(premios) {
-  const cores = ['#f5c542', '#e0313f', '#ffe28a', '#8b8794', '#f5c542', '#e0313f', '#ffe28a', '#3b82f6'];
+  const cores = ['#4ade80', '#4ade80', '#fbbf24', '#f472b6', '#fb923c', '#4ade80', '#ff5d73', '#4ade80'];   // Mula verde, Rubi vermelho
   const itens = [];
   for (let r = 0; r < ROLO_REP; r++) premios.forEach((p, i) => itens.push(`<div class="rolo-i" style="--c:${cores[i % 8]}"><span>${icone(p.kz ? 'dinheiro' : p.ouro ? 'ouro' : p.energia ? 'energia' : p.humor ? 'humor' : 'fome', 28)}</span><b>${curto(p)}</b></div>`));
   const n = premios.length;
@@ -81,7 +81,7 @@ function diarioHTML() {
     <div class="list" style="margin-top:10px">
       ${tarefas}
       <div class="row"><span class="lj-ic" style="color:#38bdf8">${icone('escudo', 22)}</span><div class="t"><b>${tr('Escudos')}: ${dia.gelos}</b><small>${dia.gelos_gratis} ${tr('grátis')} + ${dia.gelos_extra} ${tr('comprados')}. ${tr('Ganhas 1 grátis ao domingo (daqui a')} ${dia.dias_domingo} ${tr('dias')}). ${tr('Os grátis que sobrarem desaparecem no fim do mês (daqui a')} ${dia.dias_fim_mes} ${tr('dias')}). ${tr('Cada escudo salva um dia falhado.')}</small></div>${dia.gelos_extra < 3 ? `<button class="btn sm ghost" id="bGelo">2 Rubi</button>` : ''}</div>
-      <div class="row ${dia.bau ? 'ob-ativo' : 'mine'}"><span class="lj-ic">${icone('presente', 22)}</span><div class="t"><b>Baú do dia</b><small>${dia.bau ? `${tr('Hoje')}: +${fmtMt(dia.premio.kz)}` : `${tr('Aberto. Volta daqui a')} ${faltaAmanha()}`}</small></div>${dia.bau ? `<button class="btn sm" id="bBau">Abrir</button>` : ''}</div>
+      <div class="row ${dia.bau ? 'ob-ativo' : 'mine'}"><span class="lj-ic">${icone('presente', 22)}</span><div class="t"><b>Baú do dia</b><small>${dia.bau ? `${tr('Hoje')}: +${fmtMt(dia.premio.kz)}${dia.premio.ouro ? ` + ${dia.premio.ouro} Rubi` : ''}` : `${tr('Aberto. Volta daqui a')} ${faltaAmanha()}`}</small></div>${dia.bau ? `<button class="btn sm" id="bBau">Abrir</button>` : ''}</div>
     </div>
     <div class="roda-caixa">${roloHTML(dia.premios_roda)}
       <button class="btn ${dia.roda ? '' : 'ghost'}" id="bRoda" ${dia.roda ? '' : 'disabled'}>${dia.roda ? icone('sorte', 18) + ' Rodar (grátis)' : `${tr('Volta daqui a')} ${faltaAmanha()}`}</button></div>
@@ -105,15 +105,36 @@ function trilhaHTML(nv, pg) {
     const n = streakNivel(p.d), feito = i === 0 || dia.dias >= p.d, antes = !feito && dia.melhor >= p.d, prox = !feito && p.d === pg.prox;
     const cls = i === 0 ? 'ini' : feito ? 'feito' : antes ? 'antes' : prox ? 'prox' : 'lock';
     const lado = p.x < 50 ? 'e' : p.x > 50 ? 'd' : 'c';
-    const titulo = i === 0 ? tr('Início') : `${p.d} ${tr('dias')} · ${tr(n.nome)}`;
-    const premio = i === 0 ? '' : `${fmtMt(p.kz)}${p.ouro ? ` + ${p.ouro} Rubi` : ''}`;
+    const titulo = i === 0 ? (dia.dias === 0 ? tr('Começa aqui') : tr('Início')) : `${p.d} ${tr('dias')} · ${tr(n.nome)}`;
+    const premio = i === 0 ? (dia.dias === 0 ? tr('Recolhe as 3 tarefas de hoje para acender a chama') : '') : `${fmtMt(p.kz)}${p.ouro ? ` + ${p.ouro} Rubi` : ''}`;
     const falta = i === 0 || feito ? '' : ` · ${tr('faltam')} ${Math.max(0, p.d - dia.dias)}`;
     return `<div class="tr-no ${cls}" style="left:${p.x}%;top:${p.y}px;--c:${n.cor}"><span class="tr-bola">${icone(feito && i ? 'ok' : 'fogo', 22)}</span></div>
       <div class="tr-txt ${lado} ${cls}" style="top:${p.y}px;--c:${n.cor};${lado === 'e' ? `left:calc(${p.x}% + 36px);right:3%` : lado === 'd' ? `right:calc(${100 - p.x}% + 36px);left:3%` : `left:calc(50% + 36px);right:3%`}"><b>${titulo}</b><small>${premio}${falta}</small></div>`;
   }).join('');
-  return `<div class="trilha" style="height:${H}px;--c:${nv.cor}"><svg class="tr-svg" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true">
-      <path class="tr-base" d="${dpath}" pathLength="1000"/><path class="tr-feito" d="${dpath}" pathLength="1000" style="stroke-dasharray:${Math.round(prog * 1000)} 1000"/></svg>${nos}
-    <div class="tr-eu" style="left:${ex}%;top:${ey}px;--c:${nv.cor}"><span>${icone('fogo', 20)}</span><b>${dia.dias}</b></div></div>`;
+  const zero = dia.dias === 0;
+  return `<div class="trilha${zero ? ' zero' : ''}" style="height:${H}px;--c:${nv.cor}" data-h="${H}" data-si="${si}" data-frac="${frac}" data-pts="${pts.map(q => q.x + ',' + q.y).join(';')}"><svg class="tr-svg" aria-hidden="true">
+      <path class="tr-base" d="${dpath}"/><path class="tr-feito" d="${dpath}"/></svg>${nos}
+    ${zero ? '' : `<div class="tr-eu" style="left:${ex}%;top:${ey}px;--c:${nv.cor}"><span>${icone('fogo', 20)}</span><b>${dia.dias}</b></div>`}</div>`
+    + (requestAnimationFrame(() => requestAnimationFrame(ajustarTrilhas)), '');
+}
+// o caminho é desenhado em pixéis reais (sem esticar): traço nítido, pontos redondos e progresso exato
+function ajustarTrilhas() {
+  document.querySelectorAll('.trilha[data-pts]').forEach(el => {
+    const W = el.clientWidth; if (!W) return;
+    const H = +el.dataset.h, si = +el.dataset.si, frac = +el.dataset.frac, pts = el.dataset.pts.split(';').map(t => t.split(',').map(Number));
+    const P = pts.map(([x, y]) => [x * W / 100, y]), N = P.length - 1;
+    const seg = i => { const A = P[i], B = P[i + 1], ym = (A[1] + B[1]) / 2; return ` C${A[0]} ${ym} ${B[0]} ${ym} ${B[0]} ${B[1]}`; };
+    let d = `M${P[0][0]} ${P[0][1]}`; for (let i = 0; i < N; i++) d += seg(i);
+    const svg = el.querySelector('.tr-svg'), base = svg.querySelector('.tr-base'), fe = svg.querySelector('.tr-feito');
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); base.setAttribute('d', d); fe.setAttribute('d', d);
+    // comprimento do caminho até cada marco (para o progresso coincidir com as bolas)
+    const pref = [0]; let dd = `M${P[0][0]} ${P[0][1]}`;
+    for (let i = 0; i < N; i++) { dd += seg(i); base.setAttribute('d', dd); pref.push(base.getTotalLength()); }
+    base.setAttribute('d', d);
+    const feito = si >= N ? pref[N] : pref[si] + frac * (pref[si + 1] - pref[si]);
+    fe.style.strokeDasharray = `${feito} ${pref[N] + 10}`; fe.style.display = feito < 1 ? 'none' : '';
+    const eu = el.querySelector('.tr-eu'); if (eu) { const q = fe.getPointAtLength(feito); eu.style.left = q.x + 'px'; eu.style.top = q.y + 'px'; }
+  });
 }
 /* ---------- 📅 O mês: dias feitos, escudos usados e hoje ---------- */
 async function calendarioChama(body) {

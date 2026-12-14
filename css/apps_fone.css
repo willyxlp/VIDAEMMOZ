@@ -182,3 +182,19 @@ html[data-fone2] #telefone .ecra.app.ui2-eu .topo .t { flex-direction: row; alig
 html[data-fone2] #telefone[data-fone="1"] .ecra.app .app-body { padding-top: 16px; scroll-padding-top: 16px; }
 html[data-fone2] #telefone[data-fone="1"] .ecra.app .tel-tabs { margin-bottom: 2px; }
 html[data-fone2] #telefone[data-fone="1"] .ecra.app .app-body > :first-child { margin-top: 0; }
+
+/* ===== Budget (tier 1): ecrã inicial mais cheio, apps sem cortes, separadores com ar ===== */
+html[data-fone2] #telefone[data-fone="1"] { --f-ic: 56px; --f-nm: 12px; --f-gap: 20px; }
+html[data-fone2] #telefone[data-fone="1"] .icapp .nm { font-size: 12px; line-height: 1.2; margin-top: 5px; opacity: 1; }
+html[data-fone2] #telefone[data-fone="1"] .ecra.home .grade { margin-top: 14px; }
+html[data-fone2] #telefone[data-fone="1"] .ecra.home .busca { margin-bottom: 4px; }
+html[data-fone2] #telefone[data-fone="1"] .dock .icapp .ic { width: 52px; height: 52px; }
+html[data-fone2] #telefone[data-fone="1"] .ecra.app .app-body { padding: 18px 14px 36px; scroll-padding-bottom: 36px; }
+html[data-fone2] #telefone[data-fone="1"] .ecra.app .app-body::after { content: ""; display: block; height: 28px; flex: none; }
+html[data-fone2] #telefone[data-fone="1"] .ecra.app .tel-tabs { margin: 0; padding: 0 4px; min-height: 46px; align-items: stretch; }
+html[data-fone2] #telefone[data-fone="1"] .ecra.app .tel-tabs button { padding: 14px 16px; font-size: 13px; }
+html[data-fone2] #telefone[data-fone="1"] .ecra.app .topo { padding-bottom: 12px; }
+html[data-fone2] #telefone[data-fone="1"] .ecra.app .app-body :is(.rel, .ui2-seq, .ui2-acao, .jn-calmo) { border-radius: 8px; }
+html[data-fone2] #telefone[data-fone="1"] .ecra.app .app-body .ui2-seq { margin-top: 2px; }
+html[data-fone2] #telefone[data-fone="1"] .ecra.app .app-body .ui2-q { margin: 16px 2px 8px; }
+html[data-fone2] #telefone[data-fone="1"] .ecra.app .app-body .ui2-grid { gap: 10px; }
