@@ -33,7 +33,8 @@ function telCustom(T) {
   T = T || TEL; const c = T?.custom || {}, r = telRank(T?.tier), o = {};
   const papel = PAPEIS.find(p => p[0] === c.papel); o.papel = papel && r >= papel[2] ? c.papel : 'padrao';
   o.cor = c.cor in CORES && r >= 2 ? c.cor : 'mar';
-  o.icones = r >= 3 ? (c.icones || 'redondo') : 'redondo';
+  o.icones = r >= 3 ? (c.icones === 'ouro' && r < 5 ? 'redondo' : (c.icones || 'redondo')) : 'redondo';
+  o.sons = r >= 5 && c.sons !== 'padrao' ? 'imperial' : 'padrao';
   o.toque = c.toque ? (c.toque === 'imperial' ? (r >= 5 ? c.toque : 'sino') : r >= 3 ? c.toque : 'sino') : 'sino';
   o.esconde_relogio = r >= 4 ? (c.esconde_relogio || 'nao') : 'nao';
   return o;
@@ -108,7 +109,7 @@ async function renderAparencia(body) {
   body.innerHTML = `${defPreviewHTML(c, T)}${cartao}
     ${defSec('Fundo')}<div class="ap-wps">${wp}</div>
     ${defSec('Cor de destaque')}<div class="ap-cores">${Object.keys(CORES).map(k => { const bloq = r < 2, on = c.cor === k; return `<button type="button" class="ap-cor ${on ? 'on' : ''}" data-tc="cor" data-tv="${k}" ${bloq ? 'disabled' : ''} aria-label="${esc(k)}" style="--k:${CORES[k]}">${bloq ? '🔒' : on ? '✓' : ''}</button>`; }).join('')}${r < 2 ? `<small class="m">${esc(defMin(2))}</small>` : ''}</div>
-    ${defSec('Forma dos ícones')}<div class="def-list"><div class="def-row">${defIc('arte', '#6b7cff')}<div class="t"><b>${esc(tr('Forma dos ícones'))}</b><small>${r < 3 ? '🔒 ' + esc(defMin(3)) : esc(tr('Como os ícones aparecem no ecrã inicial'))}</small></div></div><div class="ap-linha">${[['redondo', 'Redondo'], ['quadrado', 'Quadrado'], ['circulo', 'Círculo']].map(([v, n]) => chip('icones', v, n, 3)).join('')}</div></div>
+    ${defSec('Forma dos ícones')}<div class="def-list"><div class="def-row">${defIc('arte', '#6b7cff')}<div class="t"><b>${esc(tr('Forma dos ícones'))}</b><small>${r < 3 ? '🔒 ' + esc(defMin(3)) : esc(tr('Como os ícones aparecem no ecrã inicial'))}</small></div></div><div class="ap-linha">${[['redondo', 'Redondo'], ['quadrado', 'Quadrado'], ['circulo', 'Círculo'], ['ouro', '✦ Ouro', 5]].map(([v, n, m]) => chip('icones', v, n, m || 3)).join('')}</div></div>
     ${defSec('Ecrã inicial')}<div class="def-list"><div class="def-row">${defIc('relogio', '#f19a62')}<div class="t"><b>${esc(tr('Relógio'))}</b><small>${r < 4 ? '🔒 ' + esc(defMin(4)) : esc(tr('Mostrar ou esconder o relógio grande'))}</small></div></div><div class="ap-linha">${chip('esconde_relogio', 'nao', 'Mostrar', 4)}${chip('esconde_relogio', 'sim', 'Esconder', 4)}</div></div>
     ${defSec('Visual do jogo')}<div class="def-list">
       <label class="def-row">${defIc('estrela', '#9b6bff')}<div class="t"><b>${esc(tr('Animações'))}</b><small>${esc(tr('Transições ao abrir apps. Desliga se o telemóvel for lento.'))}</small></div>${defSw('aAnim', animOn)}</label>
@@ -134,7 +135,7 @@ async function renderSons(body) {
   const T = await telCarregar(true); if (!T) { body.innerHTML = `<div class="empty">${esc(tr('Esta parte ainda está a ser instalada no servidor. Tenta mais tarde!'))}</div>`; return; }
   const r = telRank(T.tier), c = telCustom(T), toques = [['sino', 'Sino', 1], ['chapa', 'Chapa', 3], ['marrabenta', 'Marrabenta', 3], ['imperial', '👑 Imperial', 5], ['silencio', 'Silêncio', 1]];
   body.innerHTML = `${defSec('Toque das mensagens')}<div class="def-list">${toques.map(([v, n, m]) => { const bloq = r < m; return `<div class="def-row ${c.toque === v ? 'sel' : ''}">${defIc(v === 'silencio' ? 'mudo' : 'som', '#f5b942')}<div class="t"><b>${esc(tr(n))}</b>${bloq ? `<small>🔒 ${esc(defMin(m))}</small>` : c.toque === v ? `<small>${esc(tr('Em uso'))}</small>` : ''}</div>${v !== 'silencio' && !bloq ? `<button type="button" class="ap-play" data-play="${v}" aria-label="${esc(tr('Ouvir'))}">▶</button>` : ''}<button type="button" class="btn sm ${c.toque === v ? '' : 'ghost'}" data-tv="${v}" ${bloq || c.toque === v ? 'disabled' : ''}>${esc(tr(c.toque === v ? 'Ativo' : 'Usar'))}</button></div>`; }).join('')}</div>
-    ${defSec('Vibração')}<div class="def-list"><label class="def-row">${defIc('telefone', '#3fcf9f')}<div class="t"><b>${esc(tr('Vibrar ao receber mensagens'))}</b><small>${esc(tr('Só em telemóveis que vibram.'))}</small></div>${defSw('sVibra', vibraLigada())}</label></div>
+    ${r >= 5 ? `${defSec('Sons do sistema')}<div class="def-list"><div class="def-row ${c.sons === 'imperial' ? 'sel' : ''}">${defIc('som', '#d4af37')}<div class="t"><b>${esc(tr('Pacote Imperial'))}</b><small>${esc(tr('Som ao ligar, ao tocar nos ícones e ao desbloquear'))}</small></div><button type="button" class="ap-play" data-play="imp_ligar" aria-label="${esc(tr('Ouvir'))}">▶</button><button type="button" class="btn sm ${c.sons === 'imperial' ? '' : 'ghost'}" data-ts="${c.sons === 'imperial' ? 'padrao' : 'imperial'}">${esc(tr(c.sons === 'imperial' ? 'Desligar' : 'Ligar'))}</button></div></div>` : ''}${defSec('Vibração')}<div class="def-list"><label class="def-row">${defIc('telefone', '#3fcf9f')}<div class="t"><b>${esc(tr('Vibrar ao receber mensagens'))}</b><small>${esc(tr('Só em telemóveis que vibram.'))}</small></div>${defSw('sVibra', vibraLigada())}</label></div>
     ${defSec('Avisos no ecrã')}<div class="def-list"><label class="def-row">${defIc('mudo', '#c08cff')}<div class="t"><b>${esc(tr('Não incomodar'))}</b><small>${esc(tr('Só aparecem os avisos importantes (ganhos e erros).'))}</small></div>${defSw('sDnd', !!ls.get('vel_dnd'))}</label></div>
     <button class="btn full" id="sTestar" style="margin-top:14px">🔔 ${esc(tr('Testar'))}</button>
     <p class="m" style="margin-top:10px">${esc(tr('Para ouvir os avisos, toca no ecrã uma vez depois de abrires o jogo (o navegador exige isso).'))}</p>`;
@@ -142,6 +143,7 @@ async function renderSons(body) {
   body.querySelector('#sVibra').onchange = ev => { try { localStorage.setItem('vel_vibra', ev.currentTarget.checked ? 'on' : 'off'); } catch { } if (ev.currentTarget.checked) try { navigator.vibrate?.(60); } catch { } };
   body.querySelector('#sDnd').onchange = ev => ls.set('vel_dnd', ev.currentTarget.checked);
   body.querySelector('#sTestar').onclick = () => { tocarToque(); if (vibraLigada() && c.toque !== 'silencio') try { navigator.vibrate?.([120, 60, 120]); } catch { } };
+  body.querySelectorAll('[data-ts]').forEach(b => b.onclick = async () => { if (await acao('tel_personalizar', { p_chave: 'sons', p_valor: b.dataset.ts }, { silencio: true })) { await telCarregar(true); if (b.dataset.ts === 'imperial') tocarToque('imp_ligar'); renderSons(body); } });
   body.querySelectorAll('[data-tv]').forEach(b => b.onclick = async () => { if (await acao('tel_personalizar', { p_chave: 'toque', p_valor: b.dataset.tv }, { silencio: true })) { await telCarregar(true); tocarToque(b.dataset.tv); renderSons(body); } });
 }
 
@@ -217,6 +219,9 @@ const TOQUES = {
   sino: [[0, 880, 1.1, 'sine', .22], [0, 1760, .6, 'sine', .08], [.28, 1318.5, 1.0, 'sine', .2]],
   chapa: [[0, 415.3, .16, 'sawtooth', .1], [0, 523.25, .16, 'sawtooth', .08], [.24, 415.3, .3, 'sawtooth', .1], [.24, 523.25, .3, 'sawtooth', .08]],
   marrabenta: [[0, 130.8, .3, 'sine', .3], [0, 523.25, .2, 'triangle', .22], [.16, 659.25, .2, 'triangle', .22], [.32, 783.99, .2, 'triangle', .22], [.48, 130.8, .3, 'sine', .3], [.56, 659.25, .2, 'triangle', .22], [.72, 523.25, .2, 'triangle', .22], [.88, 587.33, .35, 'triangle', .22]],
+  imp_ligar: [[0, 261.6, 1.4, 'sine', .14], [0, 523.25, 1.4, 'sine', .08], [.25, 659.25, 1.1, 'triangle', .1], [.5, 783.99, 1.1, 'triangle', .1], [.75, 1046.5, 1.4, 'triangle', .12], [.75, 2093, 1.6, 'sine', .04]],
+  imp_toque: [[0, 1568, .09, 'sine', .07], [.03, 2349.3, .12, 'sine', .04]],
+  imp_desbloq: [[0, 783.99, .18, 'triangle', .1], [.09, 1046.5, .3, 'triangle', .1], [.09, 2093, .4, 'sine', .03]],
   imperial: [[0, 523.25, .5, 'triangle', .2], [0, 1046.5, .5, 'sine', .06], [.18, 659.25, .5, 'triangle', .2], [.36, 783.99, .5, 'triangle', .2], [.54, 1046.5, .9, 'triangle', .22], [.54, 2093, 1.3, 'sine', .05], [.54, 1318.5, 1.1, 'sine', .08]]
 };
 // os navegadores só deixam tocar sons depois de um toque/clique do jogador: preparamos o áudio no primeiro (senão os avisos que chegam sozinhos ficam mudos)
@@ -238,6 +243,11 @@ function tocarToque(nome) {
     o.connect(g); g.connect(ac.destination); o.start(t0 + t); o.stop(t0 + t + d + .05);
   }
 }
+// sons de sistema do Imperial (só se o áudio já estiver livre; nunca mostra aviso)
+function somImp(nome) {
+  try { if (!TEL || TEL.tier !== 'imperial') return; const c = telCustom(TEL); if (c.sons !== 'imperial' || c.toque === 'silencio') return; if (!_ac || _ac.state !== 'running') return; tocarToque(nome); } catch { }
+}
+window.somImp = somImp;
 // chamada quando chega uma mensagem (SMS ou conversa); no máximo uma vez a cada 2 s
 function toqueNotificacao() { if (Date.now() - _toqueEm < 2000) return; _toqueEm = Date.now(); try { tocarToque(); } catch (e) { console.warn('toque', e); } try { if ((TEL ? telCustom(TEL).toque : 'sino') !== 'silencio' && vibraLigada()) navigator.vibrate?.([120, 60, 120]); } catch { } }
 

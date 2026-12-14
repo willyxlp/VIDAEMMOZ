@@ -6,13 +6,23 @@
    ============================================================ */
 const precoCasa = c => c.preco_ouro ? 0 : c.renda * 60;   // 8 nov: casas VIP (Rubi) não têm preço em Kz
 
+/* ---------- 👑 Cartão Imperial (só visual; vira ao tocar) ---------- */
+function cartaoImperial() {
+  const id = String(J.id || J.nome || 'x'); let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const n = String(h % 10000).padStart(4, '0'), m = String((h >>> 8) % 10000).padStart(4, '0'), serie = String(h % 9000 + 1).padStart(5, '0');
+  return `<div class="cart-imp" onclick="this.classList.toggle('vira')" role="button" tabindex="0"><div class="ci-in">
+    <div class="ci-f"><span class="ci-coroa">${icone('coroa', 26)}</span><b class="ci-tit">IMPERIAL</b><i class="ci-chip"></i><span class="ci-num" data-sem-traducao>•••• •••• ${m} ${n}</span><span class="ci-nome" data-sem-traducao>${esc((J.nome || '').toUpperCase())}</span></div>
+    <div class="ci-t"><span class="ci-faixa"></span><small>${esc(tr('Edição Imperial'))}</small><b data-sem-traducao>Nº ${serie}</b><small>${esc(tr('Cartão de colecionador. Não dá vantagens no jogo.'))}</small></div>
+  </div></div>`;
+}
+
 /* ---------- 🏦 Banco ---------- */
 async function renderBanco(body) {
   if (J.poupanca == null) { body.innerHTML = '<div class="empty">Esta parte ainda está a ser instalada no servidor. Tenta mais tarde!</div>'; return; }
   const [{ data: cr }, { data: irt }] = await Promise.all([sb.rpc('meu_credito'), sb.rpc('meus_impostos')]);
   const atraso = J.divida > 0 && J.divida_prazo && new Date(J.divida_prazo) < new Date();
   const prazo = J.divida > 0 && J.divida_prazo ? Math.ceil((new Date(J.divida_prazo) - Date.now()) / 864e5) : null;
-  if (typeof ui2 === 'function' && ui2()) return ui2Banco(body, cr, irt, atraso, prazo);   // 8 nov: redesenho (teste)
+  if (typeof ui2 === 'function' && ui2()) { ui2Banco(body, cr, irt, atraso, prazo); if (typeof TEL !== 'undefined' && TEL?.tier === 'imperial') body.insertAdjacentHTML('afterbegin', cartaoImperial()); return; }   // 8 nov: redesenho (teste)
   body.innerHTML = `
     <div class="rel" style="margin-top:0">
       <div class="lbl"><span>👛 Carteira</span><span class="price">${saldoMt()}</span></div>

@@ -3383,8 +3383,8 @@ async function abrirTelemovel(sub, extra) {
       ${blocoCarreira()}
       ${blocoPosses()}
       <div id="coroasTycoon"></div><div id="meuRegisto"></div>
-      <div class="chips pf-perc"><span class="chip">${icone('capelo', 14)} Estudo ${J.estudo}/12</span><span class="chip">${icone('estrela', 14)} Reputação ${J.reputacao}</span></div>
-      ${(J.itens || []).length ? `<div class="ui2-rot pf-bens-t">${esc(tr('Os teus bens'))}</div><div class="chips pf-bens">${(J.itens || []).map(i => { const it = D.itens.find(x => x.id === i); return it ? `<span class="chip">${itemIc(it)} ${esc(it.nome)}</span>` : ''; }).join('')}</div>` : ''}
+      <div class="pf-tiles"><div class="pf-tile t-est">${icone('capelo', 22)}<div class="t"><b>${esc(tr('Estudo'))}</b><span>${J.estudo}/12</span><i class="gv-bar"><u style="width:${Math.min(100, Math.round(J.estudo / 12 * 100))}%"></u></i><small>${esc(tr('Sobe quando estudas na universidade'))}</small></div></div><div class="pf-tile t-rep">${icone('estrela', 22)}<div class="t"><b>${esc(tr('Reputação'))}</b><span>${J.reputacao}</span><i class="gv-bar"><u style="width:${Math.min(100, Math.max(0, J.reputacao))}%"></u></i><small>${esc(tr('Sobe com o trabalho, ajudas e bom comportamento'))}</small></div></div></div>
+      ${bensHTML(J.itens || [])}
       <div class="list" style="margin-top:14px">
         ${e && !e.bairro && (cena?.tipo === 'casa' || cena?.tipo === 'interior') ? `<div class="row">${arteListaHTML('emprego', e.id, e.emoji)}<div class="t"><b>${esc(tr(e.nome))}</b><small>${esc(tr('Sai à rua (em qualquer bairro) para fazer um turno.'))}</small></div></div>` : ''}
         ${e && !e.bairro && !(cena?.tipo === 'casa' || cena?.tipo === 'interior') ? `<div class="row mine">${arteListaHTML('emprego', e.id, e.emoji)}<div class="t"><b>Trabalhar aqui mesmo</b><small>${esc(e.nome)} · ${e.id === 'zungueira' ? 'lucro variável' : '+' + fmtMt(e.salario)}</small></div><button class="btn sm red" data-a="trabalhar">Trabalhar</button></div>` : ''}
@@ -3576,6 +3576,17 @@ function hud() {
 }
 
 /* ---------- teclado e rato (computador) ---------- */
+// "Os teus bens": lista por categoria, com a origem de cada bem
+const BENS_CAT = [['veiculo', 'carro', 'Transporte', 'Está na tua garagem: comprado na Loja de veículos'], ['aviao', 'aviao', 'Aviação', 'Está no hangar: comprado na Loja de aviação'], ['moda', 'roupa', 'Moda', 'Está no teu guarda-roupa: comprado na Loja de moda'], ['telemovel', 'telefone', 'Tecnologia', 'Comprado na Loja'], ['outros', 'caixa', 'Em casa', 'Comprado na Loja']];
+function bensHTML(ids) {
+  const its = ids.map(i => D.itens.find(x => x.id === i)).filter(Boolean); if (!its.length) return '';
+  const grupo = c => c === 'telemovel' ? 'outros' : c;
+  const sec = BENS_CAT.filter(c => c[0] !== 'telemovel').map(([c, ic, nome, orig]) => {
+    const l = its.filter(it => grupo(it.categoria || 'outros') === c); if (!l.length) return '';
+    return `<div class="pf-cat"><div class="pf-cat-t">${icone(ic, 16)} ${esc(tr(nome))} <i>${l.length}</i></div>${l.map(it => `<div class="pf-bem">${itemIc(it).replace(/width="14"/, 'width="26"').replace(/height="14"/, 'height="26"')}<div class="t"><b>${esc(it.nome)}</b><small>${esc(tr(orig))}</small></div></div>`).join('')}</div>`;
+  }).join('');
+  return `<div class="ui2-rot pf-bens-t">${esc(tr('Os teus bens'))}</div><div class="pf-bens">${sec}</div>`;
+}
 // ícone de linha de um bem (por nome ou categoria)
 function itemIc(it) {
   const n = (it.nome || '') + ' ' + (it.id || '');

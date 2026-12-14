@@ -205,8 +205,8 @@ html[data-fone2] #telefone[data-fone="1"] .ecra.app .topo { top: 0; }
 html[data-fone2] #telefone[data-fone="1"] .ecra.app { padding-bottom: 0; }
 
 /* Okay e Flagship: o cabeçalho das apps vinha 14px mais baixo (top herdado do HUD) e invadia os separadores */
-html[data-fone2] #telefone:is([data-fone="2"],[data-fone="4"]) .ecra.app .topo { top: 0; }
+html[data-fone2] #telefone:is([data-fone="2"],[data-fone="4"],[data-fone="5"]) .ecra.app .topo { top: 0; }
 /* Okay, Good e Flagship: sem a faixa morta de 50px por baixo das apps (a barra de gestos já fica sobre o conteúdo, que tem 48px de respiro) */
-html[data-fone2] #telefone:is([data-fone="2"],[data-fone="3"],[data-fone="4"]) .ecra.app { padding-bottom: 0; }
+html[data-fone2] #telefone:is([data-fone="2"],[data-fone="3"],[data-fone="4"],[data-fone="5"]) .ecra.app { padding-bottom: 0; }
 /* Flagship: preço das divisões da Loja ("desde 14M MT ›") com o tamanho e a cor dos outros tiers (a regra do chevron apanhava-o) */
-html[data-fone2] #telefone[data-fone="4"] .ecra.app .app-body button.row > span.dest-preco:last-child:not(.e):not(.t) { color: #2fd6c0; font-size: 14px; line-height: 1.3; }
+html[data-fone2] #telefone[data-fone="4"] .ecra.app .app-body button.row > span.dest-preco, html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body button.row > span.dest-preco:last-child:not(.e):not(.t) { color: #2fd6c0; font-size: 14px; line-height: 1.3; }
