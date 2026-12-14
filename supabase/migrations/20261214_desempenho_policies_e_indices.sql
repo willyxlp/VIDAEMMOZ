@@ -1,0 +1,5 @@
+-- Fase 2 (desempenho), aplicada em 2026-12-14.
+-- 1) Políticas: auth.uid()/auth.jwt()/auth.role() → (select auth.xxx()) (uma avaliação por pedido).
+-- 2) Índices nas chaves estrangeiras sem índice (nome idx_fk_<constraint>).
+-- Desfazer: supabase/rollback/20261214_desempenho_desfazer.sql
+-- (SQL idêntico ao aplicado; ver historial de migrações do Supabase: desempenho_policies_initplan_e_indices_fk)
