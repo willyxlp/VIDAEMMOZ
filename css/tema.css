@@ -1977,3 +1977,9 @@ html[data-tema=b] #telefone:not([data-fone="5"]) .ecra.ui2-muxima .mb-abas butto
 html[data-tema=b] #telefone:not([data-fone="5"]) .ecra.ui2-muxima .mb-abas button.on svg { color: inherit; }
 html[data-tema=b] #telefone:not([data-fone="5"]) .ui2-lotaria b { color: #14703a; }
 html[data-tema=b] #telefone[data-fone="5"] .ecra.ui2-ouro .ouro-t em { color: #ff7d93 !important; }
+
+/* Dia: toasts e folhas fora do telefone */
+html[data-tema=b] #toast .tst { background: rgba(255,255,255,.97) !important; color: var(--ink) !important; border: 2px solid var(--ink) !important; box-shadow: 3px 3px 0 var(--ink) !important; }
+html[data-tema=b] #toast .tst .tx { color: var(--ink) !important; }
+html[data-tema=b] #toast .tst .tn { filter: brightness(.6); }
+html[data-tema=b] .sheet .dest-preco, html[data-tema=b] .sheet .dest-card small[style*="gold"] { color: #0b6b5d !important; }
