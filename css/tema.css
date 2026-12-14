@@ -1938,3 +1938,22 @@ html button.btn.pg-mula.ghost { color: #4ade80 !important; background: rgba(74,2
 #telefone .pf-bem { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.06); }
 #telefone .pf-bem > svg { flex: none; padding: 8px; box-sizing: content-box; border-radius: 12px; background: rgba(45,212,191,.12); color: #2dd4bf; }
 #telefone .pf-bem .t { display: grid; gap: 2px; } #telefone .pf-bem small { color: var(--muted); }
+
+/* ===== Tema Dia: HUD do jogo (perfil, barras, dinheiro, botões) ===== */
+html[data-tema=b] :is(#hudChip, #bars, #hCash, #hOuro, .lado, #chatBtn, #bFalar, #bCasa, #chatBtn) { background: rgba(255, 255, 255, .94) !important; color: var(--ink) !important; border: 2px solid var(--ink) !important; box-shadow: 2px 2px 0 var(--ink) !important; backdrop-filter: none !important; }
+html[data-tema=b] :is(#hudChip, #bars, .lado, #bFalar, #bCasa, #chatBtn) * { text-shadow: none !important; }
+html[data-tema=b] #hudChip :is(small, .m, span, div) { color: var(--muted); }
+html[data-tema=b] #hudChip b, html[data-tema=b] #hudChip strong { color: var(--ink); }
+html[data-tema=b] #hCash { color: #1d7a45 !important; }
+html[data-tema=b] #hCash small, html[data-tema=b] #hCash :is(span, i) { color: var(--muted) !important; }
+html[data-tema=b] #hCash b { color: #1d7a45 !important; text-shadow: none !important; }
+html[data-tema=b] #hOuro, html[data-tema=b] #hOuro * { color: #b3173b !important; }
+html[data-tema=b] .lado button { background: #fff !important; color: var(--ink) !important; border: 0 !important; box-shadow: none !important; }
+html[data-tema=b] .lado button svg, html[data-tema=b] #chatBtn svg, html[data-tema=b] :is(#bFalar, #bCasa) svg { color: var(--ink) !important; stroke: currentColor; }
+html[data-tema=b] :is(#bFalar, #bCasa) { color: var(--ink) !important; }
+html[data-tema=b] #bars .rgi { background: #fff !important; box-shadow: inset 0 0 0 2px var(--ink); }
+html[data-tema=b] #bars .rgi svg { filter: none; }
+html[data-tema=b] .baixo #bTel { background: var(--gold) !important; color: var(--ink) !important; border: 2px solid var(--ink) !important; box-shadow: 3px 3px 0 var(--ink) !important; }
+html[data-tema=b] .baixo #bTel * { color: var(--ink) !important; }
+html[data-tema=b] #bDiario.pill-diario { background: #fff4c7 !important; color: var(--ink) !important; }
+html[data-tema=b] #hudChip #avMini, html[data-tema=b] #avMini { background: var(--gold); }
