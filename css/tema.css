@@ -1967,3 +1967,9 @@ html[data-tema=b] #telefone:not([data-fone="5"]) .ui2-vaga small { color: var(--
 html[data-tema=b] #telefone:not([data-fone="5"]) .pf-cat-t { color: #0b8f7c; }
 html[data-tema=b] #telefone:not([data-fone="5"]) .ecra.ui2-perfil .ui2-topo h3 { background: linear-gradient(90deg, #141012, #0b6b5d); -webkit-background-clip: text; background-clip: text; }
 html[data-tema=b] #telefone:not([data-fone="5"]) .ecra.ui2-perfil .ui2-topo { color: var(--ink); }
+
+/* Dia: cores néon inline/fixas escurecidas para ler em fundo claro */
+html[data-tema=b] #telefone:not([data-fone="5"]) :is(.ou-tag,.chip,.ui2-pil)[style*="color"] { filter: brightness(.58) saturate(1.25); background: rgba(20,16,18,.07); }
+html[data-tema=b] :is(#telefone:not([data-fone="5"]) .ecra.ui2-muxima .compor .fotos button.on, #telefone:not([data-fone="5"]) .mb-fotos button.on, .sheet .mb-fotos button.on) { color: #5b2a99 !important; background: rgba(192,140,255,.28) !important; }
+html[data-tema=b] button.btn.pg-mula.ghost { color: #14703a !important; background: rgba(22,163,74,.1) !important; box-shadow: inset 0 0 0 1.5px rgba(22,163,74,.6) !important; }
+html[data-tema=b] #telefone:not([data-fone="5"]) .ui2-vaga .ui2-paga small, html[data-tema=b] #telefone:not([data-fone="5"]) .ui2-paga small { color: var(--muted) !important; }
