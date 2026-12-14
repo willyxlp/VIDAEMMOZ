@@ -1,5 +1,37 @@
 /* ============================================================
-   Vida em Moz — o jogo
+   Vida em Moz — o jogo (ficheiro principal)
+   ============================================================
+   O QUE FAZ
+     Arranque, login, estado do jogador, tempo real, desenho do mapa, toques, painéis dos edifícios,
+     modo decoração e o ecrã do telemóvel. É o ficheiro maior; os outros (vida.js, dinheiro.js, ui2.js…)
+     acrescentam funções por cima, partilhando as variáveis globais definidas aqui.
+
+   ÍNDICE (procura o título em maiúsculas com Ctrl+F)
+     ENTRADA + CRIADOR DE PERSONAGEM  login, registo, escolha de aspeto
+     ARRANQUE                         carregar o jogador (arranque_tudo), ligar o tempo real, pulso
+     CENAS                            bairro ↔ interior de edifício ↔ casa
+     📣 OUTDOORS                      publicidade no mundo
+     MOVIMENTO                        andar, teclas, A* (caminhos)
+     MULTIJOGADOR                     presença, chat, outros jogadores
+     DESENHO                          loop() → atualizar() + desenhar() (2.5D) ou desenhar3D()
+     TOQUES                           cliques no mapa, o que acontece ao tocar numa pessoa/porta
+     LUGARES                          painéis dos edifícios (restaurante, banco, ginásio…)
+     CASA: MODO DECORAÇÃO             pôr e mover mobília
+     PESSOAS, TELEMÓVEL, PERFIL       lista de pessoas, apps principais, HUD (hud())
+
+   VARIÁVEIS GLOBAIS MAIS IMPORTANTES
+     J        jogador atual (objeto vindo do servidor: nome, mola, ouro=Rubi, bairro, casa…)
+     uid      id do jogador (auth.uid)
+     D        dados estáticos do jogo (bairros, itens…)
+     eu       a minha personagem desenhada; outros = Map de jogadores; npcs = lista de NPCs
+     cena     a cena atual (objetos, tamanho, tipo: 'bairro' | 'interior' | 'casa')
+     sb       cliente Supabase
+
+   REGRAS DA CASA
+     · O servidor decide tudo: o cliente chama acao('nome_da_rpc', {args}) e desenha o resultado.
+     · Texto de jogadores só entra em innerHTML através de esc().
+     · Dinheiro em MT com fmtMt(); a moeda coloquial é «Mola».
+   Mais detalhes: docs/ARQUITETURA.md
    ============================================================ */
 const SUPA_URL = window.VEL_SUPA?.url || '';   // site de teste → base de teste (ver erros.js)
 const SUPA_KEY = window.VEL_SUPA?.key || '';
@@ -20,10 +52,12 @@ if (typeof window.rtCanal !== 'function') window.rtCanal = (n, c) => sb.channel(
 if (typeof window.rtRemover !== 'function') window.rtRemover = ch => { try { ch && (ch._rt ? ch.fechar() : sb.removeChannel(ch)); } catch { } };
 for (const n of ['ui2Como', 'ui2LojaLigar', 'ui2Social', 'ui2Conversas', 'ui2Familia']) if (typeof window[n] !== 'function') window[n] = () => { };
 const $ = s => document.querySelector(s);
+/** Escapa HTML (& < > " '). OBRIGATÓRIO para qualquer texto de jogador antes de o pôr em innerHTML. */
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // LL10: quem chega por um link de convite (?c=<código>) guarda o código até criar conta
 (() => { try { const c = new URLSearchParams(location.search).get('c'); if (c && /^[0-9a-f]{10}$/i.test(c)) localStorage.setItem('vel_convite', c.toLowerCase()); } catch { } })();
 function conviteGuardado() { try { const c = localStorage.getItem('vel_convite'); return c && /^[0-9a-f]{10}$/.test(c) ? c : null; } catch { return null; } }
+/** Formata dinheiro em MT com ponto de milhares: 12500 → «12.500 MT». */
 const fmtMt = n => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' MT';
 // dono, 3 nov: nas contas da equipa com dinheiro sem fim (9.000.000.000.000.000) o saldo mostra-se como ∞
 const saldoMt = () => J?.admin && J.mola >= 1e15 ? '∞ MT' : fmtMt(J.mola);
@@ -68,6 +102,13 @@ addEventListener('resize', redimensionar); redimensionar();
 
 /* ---------- utilidades de UI ---------- */
 // pergunta sim/não dentro do jogo (o confirm() do browser não aparece em alguns telemóveis e apps)
+/**
+ * Mostra uma pergunta de sim/não por cima do jogo.
+ * @param {string} texto  a pergunta (vai como texto, não HTML)
+ * @param {string} [sim]  texto do botão de confirmar
+ * @param {string} [nao]  texto do botão de cancelar
+ * @returns {Promise<boolean>} true se confirmou
+ */
 function perguntar(texto, sim = 'Sim', nao = 'Cancelar') {
   return new Promise(res => {
     const v = document.createElement('div'); v.className = 'pergunta';
@@ -83,6 +124,12 @@ function perguntar(texto, sim = 'Sim', nao = 'Cancelar') {
 // 0bf (Cinnss, 1 nov): as mensagens ficam no ecrã pelo menos 5 minutos; no máximo 3 de cada vez (sai a mais antiga); tocar fecha.
 const TOAST_MIN = 4000, TOAST_LIM = 6000, TOAST_MAX = 2;   // 4 dez: avisos curtos, no máximo dois ao mesmo tempo
 const TOAST_IC = { bom: 'ok', mau: 'aviso', ouro: 'ouro', info: 'noticias' };
+/**
+ * Aviso curto que aparece e desaparece sozinho.
+ * @param {string} txt  mensagem
+ * @param {'info'|'bom'|'mau'|'ouro'} [tipo]  cor/importância; «info» não aparece em modo Não incomodar
+ * @param {number} [ms]  duração (limitada entre TOAST_MIN e TOAST_LIM)
+ */
 function toast(txt, tipo = 'info', ms = 3400) {
   const caixa = $('#toast'); if (!caixa) return;
   if (tipo === 'info' && ls.get('vel_dnd')) return;   // «Não incomodar»: só passam os avisos importantes
@@ -111,6 +158,12 @@ addEventListener('popstate', () => {
   if (telAberto) { if (telSub) { abrirTelemovel(); empurrarHist('tel'); } else fecharTelemovel(true); return; }
   if (document.querySelector('.veil')) fecharSheets(true);
 });
+/**
+ * Abre uma folha deslizante com HTML próprio (dentro do telemóvel, se estiver aberto).
+ * @param {string} html  conteúdo (já escapado com esc() onde houver texto de jogador)
+ * @param {Function} [onclose]  chamada ao fechar
+ * @returns {HTMLElement} o elemento da folha
+ */
 function sheet(html, onclose) {
   if (telAberto && document.getElementById('telVeil')) return sheetTel(html, onclose);
   const havia = !!document.querySelector('.veil');
@@ -157,6 +210,10 @@ function minhaAparencia() { return ls.get('vel_ap_' + uid) || J.aparencia || {};
 const PAGA_OURO = new Set(['comprar', 'encomendar_veiculo', 'comprar_movel', 'comprar_casa', 'arrendar']);
 const pagarComOuro = () => { try { return localStorage.getItem('vel_pagar') === 'ouro'; } catch { return false; } };
 // dono 5 nov (bug): quem escolheu «pagar em Rubi» ficava sem forma de pagar em MT — agora a pergunta tem sempre «Pagar em MT»
+/**
+ * Quando falta MT, oferece pagar a mesma ação com Rubi (pagar_com_ouro).
+ * @returns {Promise<object|null|'kz'>} resultado, null se cancelou, ou 'kz' se o jogador escolheu pagar em MT
+ */
 async function oferecerOuro(fn, args, motivo, podeKz = false) {
   const { data, error } = await sb.rpc('pagar_com_ouro', { p_acao: fn, p_args: args, p_simular: true });
   if (error) {
@@ -171,6 +228,15 @@ async function oferecerOuro(fn, args, motivo, podeKz = false) {
   if (r?.ouro_gasto) toast(`💎 −${r.ouro_gasto} ${tr('Rubi')}`, 'info', 3000);
   return r;
 }
+/**
+ * ÚNICA porta para o servidor nas ações do jogo: chama a função (RPC) `fn`, atualiza `J`,
+ * mostra a recompensa/aviso e devolve os dados.
+ * Ignora cliques repetidos enquanto uma ação está a decorrer (`ocupado`).
+ * @param {string} fn  nome da função no Supabase (ex.: 'enviar_mola')
+ * @param {object} [args]  argumentos nomeados da função (ex.: {p_nome, p_valor})
+ * @param {{silencio?: boolean}} [opc]  silencio: não mostrar avisos/recompensas
+ * @returns {Promise<object|null>} dados devolvidos, ou null se houve erro (já mostrado ao jogador)
+ */
 async function acao(fn, args = {}, { silencio = false } = {}) {
   if (ocupado) return null;
   if (PAGA_OURO.has(fn) && pagarComOuro() && (J?.ouro || 0) > 0) { const r = await oferecerOuro(fn, args, '', true); if (r !== 'kz') return r; }
@@ -180,7 +246,7 @@ async function acao(fn, args = {}, { silencio = false } = {}) {
     if (error) {
       let m = limparErro(error.message);
       if (/conta foi suspensa/i.test(error.message) && !document.getElementById('suspensao')) { mostrarSuspensao(); return null; }   // suspenso a meio do jogo
-      if (PAGA_OURO.has(fn) && (J?.ouro || 0) > 0 && /mola|mola|custa /i.test(error.message)) { ocupado = false; return oferecerOuro(fn, args, m); }   // falta MT → pagar com Rubi?
+      if (PAGA_OURO.has(fn) && (J?.ouro || 0) > 0 && /mola|custa /i.test(error.message)) { ocupado = false; return oferecerOuro(fn, args, m); }   // falta MT → pagar com Rubi?
       if (/Could not find the function|does not exist/i.test(m)) { m = 'Esta parte ainda está a ser instalada no servidor. Tenta mais tarde!'; servidorAntigo = true; }
       if (!silencio && typeof avisoDoErro === 'function' && avisoDoErro(m)) return null;   // 0am: erro com solução à mão → aviso com botões
       toast(m, 'mau'); return null;
@@ -222,6 +288,11 @@ function avisoDoente(d) {
   v.querySelector('[data-ok]').onclick = () => { v.remove(); abrirTelemovel('saude'); };
   document.body.appendChild(v);
 }
+/**
+ * Guarda o novo estado do jogador (`J`) vindo do servidor e reage às mudanças:
+ * avisos de doença, mudança de geração, números flutuantes de ganho/perda de MT e redesenho do HUD.
+ * @param {object} j  jogador completo devolvido por estado/arranque_tudo/qualquer ação
+ */
 function setJogador(j) {
   _jogadorEm = Date.now();
   const antes = J?.mola, gerAntes = J?.geracao, doenteAntes = J ? J.doenca : undefined; J = j;
@@ -1636,6 +1707,7 @@ function pessoasDoQuadro() {
 function horaMaputo() { if (typeof window.__horaMaputo === 'number') return window.__horaMaputo; const d = new Date(); return (d.getUTCHours() + 2 + d.getUTCMinutes() / 60) % 24; }   // (os testes podem fixar a hora)
 function escuridao() { const h = horaMaputo(); if (h >= 19.5 || h < 5.5) return 0.48; if (h >= 18) return (h - 18) / 1.5 * 0.48; if (h < 7) return (7 - h) / 1.5 * 0.48; return 0; }
 
+/** Ciclo principal (requestAnimationFrame): atualiza a lógica e desenha, salvo quando o telemóvel tapa a cidade. */
 function loop(now) {
   const ms = now - ultimo, dt = Math.min(0.05, ms / 1000); ultimo = now;
   // no telemóvel o ecrã do telemóvel do jogo tapa a cidade toda: não vale a pena desenhá-la
@@ -1643,6 +1715,7 @@ function loop(now) {
   if (cena && eu) { atualizar(dt); if (!tapada) { desenhar(now / 1000); vigiarQualidade(now, ms); } }
   requestAnimationFrame(loop);
 }
+/** Lógica por quadro: movimento da personagem, NPCs, outros jogadores. @param {number} dt segundos desde o quadro anterior (máx. 0,05) */
 function atualizar(dt) {
   atualizarPersonagem(eu, dt);
   outros.forEach(o => atualizarPersonagem(o, dt));
@@ -1779,6 +1852,7 @@ function registarVisita(bairro, lugar = '') {
 }
 // 8 nov (0fe-1): UM pedido de minuto a minuto em vez de ~6 (sessão, manutenção, anúncios, sala, SMS, dilema, estado)
 let _pulsoSms = null, _pulsoDil = undefined, _pulsoEm = 0;
+/** Pulso de minuto a minuto: UM pedido que traz sessão, manutenção, anúncios, sala, SMS e dilemas (em vez de vários). */
 async function pulsar() {
   if (!J || document.hidden || _pulsoEm > Date.now() - 20000) return;
   _pulsoEm = Date.now();
@@ -2030,6 +2104,7 @@ function carregar3D() {
 }
 // interiores incluídos — mundo3d.js já sabe desenhar móveis (mesa, cadeira, balcão, etc.)
 const m3dAtivo = () => m3dPedido && !!window.M3D && !!cena && (cena.tipo === 'bairro' || cena.tipo === 'casa' || cena.tipo === 'interior') && !!eu;
+/** Desenho com o motor 3D (mundo3d.js) + sobreposições 2D (nomes, chuva, toques). Volta ao 2.5D se o 3D falhar. */
 function desenhar3D(t) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, CW, CH_);
   cv.style.background = 'transparent';
@@ -2102,6 +2177,7 @@ function vigiar3D() {
   // 27 nov: já não cai para o desenho 2D por ser lento — fica sempre em 3D (no modo leve, sem sombras e com menos detalhe)
 }
 const viagemAtiva = () => !!document.getElementById('viagemFP') || !!document.getElementById('jetski');
+/** Desenho 2.5D clássico (isométrico em canvas). Usado quando o 3D está desligado ou falhou. @param {number} t tempo em segundos */
 function desenhar(t) {
   if (m3dAtivo()) return desenhar3D(t);
   if (window.M3D) { M3D.esconder(); cv.style.background = ''; }
@@ -3565,6 +3641,7 @@ function fluxoKz(d) {
   const e = document.createElement('span'); e.className = 'kz-flux ' + (d > 0 ? 'mais' : 'menos'); e.textContent = (d > 0 ? '+' : '−') + fmtMt(Math.abs(d));
   c.appendChild(e); setTimeout(() => e.remove(), 1800);
 }
+/** Redesenha o cabeçalho do jogo (nome, Mola, Rubi, barras de energia/fome/humor/saúde) a partir de `J`. */
 function hud() {
   if (typeof vozBotao === 'function') vozBotao();   // 9 nov: botão da voz só nas salas privadas
   if (!J) return;

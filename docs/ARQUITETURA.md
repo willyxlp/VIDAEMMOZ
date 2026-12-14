@@ -57,6 +57,15 @@ função SQL `SECURITY DEFINER` no Supabase valida (login, saldo, limites) e esc
 ## Publicar
 `node scripts/hash.mjs` (atualiza `?v=hash`) → `npm run verificar` → commit → push em `main`. O GitHub Pages publica sozinho; o workflow `verificar` corre os testes.
 
+## Como comentar o código (norma da casa)
+1. **Cabeçalho em cada ficheiro** (`/** @file … */` ou o bloco `/* ==== … */`): o que faz, o que exporta, de que depende.
+2. **JSDoc nas funções que outros ficheiros usam**: `@param`, `@returns` e, se chama o servidor, qual função (RPC).
+3. **Comentário «porquê»**, não «o quê»: limites, truques de desempenho, regras do jogo, decisões que não são óbvias. Nada de repetir o código.
+4. **Ficheiros longos** (como `jogo.js`) têm um ÍNDICE no topo e secções com títulos em maiúsculas.
+5. **Notas antigas com data** («9 nov: …») podem ficar enquanto explicarem o porquê; se só contam história, apagar.
+6. **Provisórios** (ex.: `ajuda_dados.js`, `tycoon.js`) levam um aviso `ATENÇÃO` no topo a dizer o que falta.
+7. `catch {}` vazio só com comentário a dizer porque é seguro ignorar.
+
 ## Para o futuro: «Operação Completa» (refator grande, adiada)
 Quando fizer sentido (jogo mais estável e com testes de ponta a ponta):
 1. Passar os scripts clássicos a módulos ES (`import`/`export`), ficheiro a ficheiro, com um objeto `Estado` no lugar das 1.700 globais.

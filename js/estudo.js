@@ -1,3 +1,8 @@
+/**
+ * @file ESTUDO — a app/painel 🎓: licenciaturas, mestrados, exames e cursos curtos.
+ * Mostra o que o servidor devolve (univ_painel e funções ligadas) e envia as escolhas; não calcula notas nem prazos.
+ * Exporta: estudoPainel(el, opts). Usa: sb, acao(), esc(), tr(), fmtMt() (jogo.js).
+ */
 /* ---------- 🎓 Estudo: licenciaturas, mestrados, exames, cursos curtos (servidor: univ_painel & co) ---------- */
 let estArea = 'todas';
 const GRAU_NOME = { licenciatura: 'Licenciatura', mestrado: 'Mestrado' };

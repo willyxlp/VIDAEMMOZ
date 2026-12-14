@@ -1,3 +1,8 @@
+/**
+ * @file MEDIA — redes sociais do jogo: Mbilu (posts, fotos, gostos, comentários), Muxima e stories, fãs/influenciador.
+ * Os limiares de fãs (FAS_RECEITA, FAS_PATROCINIO) têm de coincidir com a função `influencer` no servidor.
+ * Lê as vistas mbilu_posts / mbilu_comentarios / mbilu_stories (só com conta). Texto de jogadores sempre com esc().
+ */
 // limiares do servidor (função influencer): receita diária 14 fãs · post patrocinado 71 fãs
 const FAS_RECEITA = 14, FAS_PATROCINIO = 71;
 /* ============================================================

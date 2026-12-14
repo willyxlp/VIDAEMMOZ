@@ -1,3 +1,9 @@
+/**
+ * @file UI2 — redesenho das apps do telemóvel (Loja, Banco, Vagas, Imóveis, Perfil, Social, Transferir, Ranking…).
+ * Regras do desenho: uma escolha por ecrã; cartões grandes, 2 por linha; nome + uma linha + preço/›;
+ * explicações compridas escondidas em «Como funciona ›». Cada função ui2Xxx(body, …) desenha dentro de `body`.
+ * Se este ficheiro não carregar, jogo.js define versões vazias das funções ui2* para o jogo não rebentar.
+ */
 // 8 nov 08:35 (dono, FILA 0et): «redesign every page on the app to be like [the candongueiro stop] … using claude design».
 // Grupo 1 aprovado às 12:35 («Yes this is it. I like this.»): Loja, Banco, Vagas, Imóveis e Perfil.
 // Regras da paragem: uma escolha por ecrã; cartões grandes 2 por linha com imagem; nome + uma linha + preço/›;
@@ -347,11 +353,11 @@ const NOT_CAT = [
   ['premios', /conquista|prémio|recolhe|objetivo|coroa|ouro|vip/i, '#ffcb00', '🏆'],
   ['casa', /casa|arrend|móve|armaz|renda|vivenda|apartamento|quarto|penthouse/i, '#ffcb00', '🏠'],
   ['pessoas', /amizade|amig|namor|casou|casar|bebé|filh|mensagem|elogi|presente|festa|seguir|segue/i, '#8fa8ff', '👥'],
-  ['dinheiro', /kz|banco|salário|pag|dívida|mola|mola|empréstimo|imposto/i, '#4cc38a', '💰']];
+  ['dinheiro', /kz|banco|salário|pag|dívida|mola|empréstimo|imposto/i, '#4cc38a', '💰']];
 const notCats = ev => NOT_CAT.filter(([, re]) => re.test(ev.texto)).map(([k]) => k);
 const NT_TIPOS = [   // a primeira que bater é a categoria da notificação
   ['premios', /conquista|prémio|marco|recolhe|objetivo|coroa|\bouro\b|vip|ambição/i, 'presente', '#a78bfa'],
-  ['dinheiro', /mola-?pay|m-?mola|m-?mola|mola|banco|salário|\bkz\b|\bmt\b|\bpag|dívida|mola|mola|empréstimo|imposto/i, 'carteira', '#4cc38a'],
+  ['dinheiro', /mola-?pay|m-?mola|m-?mola|banco|salário|\bkz\b|\bmt\b|\bpag|dívida|mola|empréstimo|imposto/i, 'carteira', '#4cc38a'],
   ['casa', /casa|arrend|móve|armaz|renda|vivenda|apartamento|quarto|penthouse/i, 'casa', '#ff9a5a'],
   ['pessoas', /amizade|amig|namor|casou|casar|bebé|filh|mensagem|elogi|presente|festa|seguir|segue/i, 'pessoas', '#ff8fb1']];
 const ntCat = t => NT_TIPOS.find(([, re]) => re.test(t)) || ['outras', null, 'noticias', '#8fa8ff'];

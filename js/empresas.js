@@ -1,3 +1,9 @@
+/**
+ * @file EMPRESAS E CARREIRAS — empregos, promoções e o painel de trabalho.
+ * CARGOS é a escada de cada carreira (Estagiário/a → Chefe). Mudar para outro emprego da mesma perícia mantém o nível.
+ * O servidor decide promoções e salários; aqui só se desenha (listaPromocao, blocoCarreira, carregarTrabEmp, ligarCarreira).
+ * Usa: J, acao(), sb, fmtMt() (jogo.js).
+ */
 /* ============================================================
    Vida em Moz — EMPRESAS E CARREIRAS
    ============================================================ */
