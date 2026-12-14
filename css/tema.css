@@ -1959,3 +1959,9 @@ html[data-tema=b] #bDiario.pill-diario { background: #fff4c7 !important; color: 
 html[data-tema=b] #hudChip #avMini, html[data-tema=b] #avMini { background: var(--gold); }
 
 html[data-tema=b] #chatDock #chatBtn { background: rgba(255, 255, 255, .94) !important; color: var(--ink) !important; border: 2px solid var(--ink) !important; box-shadow: 2px 2px 0 var(--ink) !important; }
+
+/* Dia: pílulas activas, etiquetas "não" e títulos de categoria legíveis */
+html[data-tema=b] #telefone:is([data-fone="4"]) .ecra.app :is(.tel-tabs button.on, .abas button.on, .seg button.on) { background: #141012 !important; color: #fff !important; }
+html[data-tema=b] #telefone:not([data-fone="5"]) :is(.ui2-vaga .ou-tag.vg-nao, .vg-folha .ou-tag.vg-nao) { color: #b3173b; background: #fde4e9; }
+html[data-tema=b] #telefone:not([data-fone="5"]) .ui2-vaga small { color: var(--muted); }
+html[data-tema=b] #telefone:not([data-fone="5"]) .pf-cat-t { color: #0b8f7c; }
