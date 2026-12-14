@@ -1973,3 +1973,7 @@ html[data-tema=b] #telefone:not([data-fone="5"]) :is(.ou-tag,.chip,.ui2-pil)[sty
 html[data-tema=b] :is(#telefone:not([data-fone="5"]) .ecra.ui2-muxima .compor .fotos button.on, #telefone:not([data-fone="5"]) .mb-fotos button.on, .sheet .mb-fotos button.on) { color: #5b2a99 !important; background: rgba(192,140,255,.28) !important; }
 html[data-tema=b] button.btn.pg-mula.ghost { color: #14703a !important; background: rgba(22,163,74,.1) !important; box-shadow: inset 0 0 0 1.5px rgba(22,163,74,.6) !important; }
 html[data-tema=b] #telefone:not([data-fone="5"]) .ui2-vaga .ui2-paga small, html[data-tema=b] #telefone:not([data-fone="5"]) .ui2-paga small { color: var(--muted) !important; }
+html[data-tema=b] #telefone:not([data-fone="5"]) .ecra.ui2-muxima .mb-abas button.on { color: color-mix(in srgb, var(--ac, #2dd4bf) 40%, #000) !important; background: color-mix(in srgb, var(--ac, #2dd4bf) 22%, #fff) !important; }
+html[data-tema=b] #telefone:not([data-fone="5"]) .ecra.ui2-muxima .mb-abas button.on svg { color: inherit; }
+html[data-tema=b] #telefone:not([data-fone="5"]) .ui2-lotaria b { color: #14703a; }
+html[data-tema=b] #telefone[data-fone="5"] .ecra.ui2-ouro .ouro-t em { color: #ff7d93 !important; }
