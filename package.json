@@ -1,0 +1,12 @@
+{
+  "name": "vida-em-moz",
+  "private": true,
+  "description": "Vida em Moz — simulador de vida em Maputo (site estático, GitHub Pages)",
+  "scripts": {
+    "verificar": "node scripts/verificar.mjs",
+    "lint": "eslint js"
+  },
+  "devDependencies": {
+    "eslint": "^9.39.5"
+  }
+}
