@@ -254,8 +254,6 @@ html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body :is(.ui2-acao b, .
 html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .abas, html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .seg { background: none; box-shadow: inset 0 -1px 0 rgba(223, 228, 234, .14); border-radius: 0; }
 html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body :is(.abas button.on, .seg button.on, .ui2-pil.on, .ui2-mini.on) { background: var(--f-ouro) !important; color: #101216 !important; }
 /* ícones do ecrã inicial: mais discretos */
-html[data-fone2] #telefone[data-fone="5"][data-icones="platina"] .icapp .ic { box-shadow: inset 0 0 0 .5px rgba(223, 228, 234, .5), inset 0 1px 0 rgba(255, 255, 255, .18), 0 3px 10px rgba(0, 0, 0, .55) !important; }
-html[data-fone2] #telefone[data-fone="5"][data-icones="platina"] .icapp .ic :is(svg, svg *) { filter: none; }
 
 /* Perfil no Imperial: tudo em platina (sem verde-azulado/roxo/rosa) */
 html[data-fone2] #telefone[data-fone="5"] .ecra.ui2-perfil :is(.pf-cat-t, .pf-tile > svg, .chips .chip svg) { color: #dfe4ea !important; }

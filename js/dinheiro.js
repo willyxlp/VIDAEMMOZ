@@ -11,8 +11,8 @@ function cartaoImperial() {
   const id = String(J.id || J.nome || 'x'); let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   const n = String(h % 10000).padStart(4, '0'), m = String((h >>> 8) % 10000).padStart(4, '0'), serie = String(h % 9000 + 1).padStart(5, '0');
   return `<div class="cart-imp" onclick="this.classList.toggle('vira')" role="button" tabindex="0"><div class="ci-in">
-    <div class="ci-f"><span class="ci-coroa">${icone('coroa', 26)}</span><b class="ci-tit">IMPERIAL</b><i class="ci-chip"></i><span class="ci-num" data-sem-traducao>•••• •••• ${m} ${n}</span><span class="ci-nome" data-sem-traducao>${esc((J.nome || '').toUpperCase())}</span></div>
-    <div class="ci-t"><span class="ci-faixa"></span><small>${esc(tr('Edição Imperial'))}</small><b data-sem-traducao>Nº ${serie}</b><small>${esc(tr('Cartão de colecionador. Não dá vantagens no jogo.'))}</small></div>
+    <div class="ci-f"><div class="ci-top"><b class="ci-tit">Imperial</b><span class="ci-mem">${esc(tr('MEMBRO'))}</span></div><i class="ci-chip"></i><span class="ci-nfc">${icone('radio', 20)}</span><span class="ci-num" data-sem-traducao>•••• •••• ${m} ${n}</span><span class="ci-nome" data-sem-traducao>${esc((J.nome || '').toUpperCase())}</span><span class="ci-cor">${icone('coroa', 22)}</span></div>
+    <div class="ci-t"><span class="ci-faixa"></span><span class="ci-ass" data-sem-traducao>${esc(J.nome || '')}</span><span class="ci-cvv" data-sem-traducao>${serie.slice(-3)}</span><small>${esc(tr('Edição Imperial'))} · Nº ${serie}. ${esc(tr('Cartão de colecionador. Não dá vantagens no jogo.'))}</small></div>
   </div></div>`;
 }
 
