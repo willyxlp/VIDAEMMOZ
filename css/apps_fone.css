@@ -209,7 +209,7 @@ html[data-fone2] #telefone:is([data-fone="2"],[data-fone="4"],[data-fone="5"]) .
 /* Okay, Good e Flagship: sem a faixa morta de 50px por baixo das apps (a barra de gestos já fica sobre o conteúdo, que tem 48px de respiro) */
 html[data-fone2] #telefone:is([data-fone="2"],[data-fone="3"],[data-fone="4"],[data-fone="5"]) .ecra.app { padding-bottom: 0; }
 /* Flagship: preço das divisões da Loja ("desde 14M MT ›") com o tamanho e a cor dos outros tiers (a regra do chevron apanhava-o) */
-html[data-fone2] #telefone[data-fone="4"] .ecra.app .app-body button.row > span.dest-preco, html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body button.row > span.dest-preco:last-child:not(.e):not(.t) { color: #2fd6c0; font-size: 14px; line-height: 1.3; }
+html[data-fone2] #telefone[data-fone="4"] .ecra.app .app-body button.row > span.dest-preco { color: #2fd6c0; font-size: 14px; line-height: 1.3; }
 
 /* ===== Imperial · tema Platina: o único tier com layout próprio nas apps =====
    Vidro fosco, fios finos, título grande à esquerda, separadores de linha, botões em platina. Mesmo tipo de letra dos outros. */
@@ -263,3 +263,11 @@ html[data-fone2] #telefone[data-fone="5"] .ecra.ui2-perfil .ui2-topo { backgroun
 html[data-fone2] #telefone[data-fone="5"] .ecra.ui2-perfil .ui2-topo canvas { box-shadow: 0 0 0 1.5px rgba(223, 228, 234, .6); background: radial-gradient(circle at 50% 70%, rgba(223, 228, 234, .25), rgba(0, 0, 0, .35)) !important; }
 html[data-fone2] #telefone[data-fone="5"] .ecra.ui2-perfil .ui2-topo h3 { background: none; -webkit-text-fill-color: #eef1f5; }
 html[data-fone2] #telefone[data-fone="5"] .ecra.ui2-perfil .ui2-hoje > .row { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), inset 0 0 0 1px rgba(223, 228, 234, .1) !important; }
+
+/* Imperial: um só tom (platina). Acentos de cor escolhidos pelo jogador e verdes-azulados de origem não se aplicam aqui. */
+html[data-fone2] #telefone[data-fone="5"] { --tel-acc: #dfe4ea !important; --tel-on: #101216 !important; --gold: #5ee59a; }
+html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body :is(.ui2-acao, .ui2-q) { --ac: #dfe4ea !important; --gl: rgba(223, 228, 234, .16) !important; }
+html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body :is(.dest-preco, .ui2-ouro, .ou-tag:not(.vg-sim):not(.vg-nao)) { color: #dfe4ea !important; }
+html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .ui2-av { border-color: rgba(223, 228, 234, .5) !important; box-shadow: none !important; }
+html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body button.on:not(.btn) { background: var(--f-ouro) !important; color: #101216 !important; border-color: transparent !important; }
+html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .ui2-acao .ui2-ic, html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .ui2-acao > i:first-child { background: rgba(255, 255, 255, .08) !important; color: #dfe4ea !important; }

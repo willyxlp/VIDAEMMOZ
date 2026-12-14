@@ -519,3 +519,5 @@ html[data-fone2] #telefone[data-fone="5"][data-icones="platina"] .icapp .nm { co
 #telefone .cart-imp .ci-cvv { position: absolute; right: 18px; top: 78px; width: 44px; height: 28px; border-radius: 3px; background: #eef1f5; color: #20242b; display: flex; align-items: center; justify-content: center; font: 600 11px ui-monospace, monospace; }
 #telefone .cart-imp .ci-t small { position: absolute; left: 18px; right: 18px; bottom: 14px; font-size: 9.5px; line-height: 1.35; color: #8d95a1; }
 @media (prefers-reduced-motion: reduce) { #telefone .cart-imp .ci-in { transition: none; } }
+
+html[data-fone2] #telefone[data-fone="5"] .ecra.home .widget .hora, html[data-fone2] #telefone[data-fone="5"] .widget .hora { font-weight: 400 !important; }

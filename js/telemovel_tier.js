@@ -11,8 +11,8 @@
   try { if (/[?&]fone2=0\b/.test(location.search)) sessionStorage.setItem('fone2off', '1'); if (/[?&]fone2=1\b/.test(location.search)) sessionStorage.removeItem('fone2off'); localStorage.removeItem('vel_visual'); ativo = sessionStorage.getItem('fone2off') !== '1'; } catch { ativo = true; }
   if (!ativo) return;
   document.documentElement.dataset.fone2 = '1';
-  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'css/telemovel.css?v=c8961ac'; document.head.appendChild(css);
-  const css2 = document.createElement('link'); css2.rel = 'stylesheet'; css2.href = 'css/apps_fone.css?v=a155d3f'; document.head.appendChild(css2);
+  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'css/telemovel.css?v=4dbc6d8'; document.head.appendChild(css);
+  const css2 = document.createElement('link'); css2.rel = 'stylesheet'; css2.href = 'css/apps_fone.css?v=b6397f4'; document.head.appendChild(css2);
 
   const REDE = { 1: '4G', 2: '4G', 3: '4G+', 4: '5G', 5: '5G+' };
   const CLASSE = { musseque: 1, media: 2, rica: 3 };
