@@ -198,3 +198,6 @@ html[data-fone2] #telefone[data-fone="1"] .ecra.app .app-body :is(.rel, .ui2-seq
 html[data-fone2] #telefone[data-fone="1"] .ecra.app .app-body .ui2-seq { margin-top: 2px; }
 html[data-fone2] #telefone[data-fone="1"] .ecra.app .app-body .ui2-q { margin: 16px 2px 8px; }
 html[data-fone2] #telefone[data-fone="1"] .ecra.app .app-body .ui2-grid { gap: 10px; }
+
+/* Budget: o cabeçalho das apps vinha deslocado 14px para baixo (top herdado do HUD) e tapava o topo dos separadores */
+html[data-fone2] #telefone[data-fone="1"] .ecra.app .topo { top: 0; }
