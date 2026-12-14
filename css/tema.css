@@ -11,7 +11,7 @@
   --borda:1px; --sombra:none; --sombra-sm:none;
   --f-disp:"Bricolage Grotesque"; --f-corpo:Figtree;
   --b-energia:#ffcb00; --b-fome:#4cbf74; --b-humor:#5aa7e0; --b-saude:#ff5a6e; --b-trilho:rgba(255,255,255,.14);
-  --tile-k:#2a2328; --tile-k-ink:#f6efe6;
+  --tile-k:#2a2328; --tile-k-ink:#f6efe6; --k17:#17141a;
   /* Bandeira de Moçambique: verde | preto | amarelo | vermelho com estrela */
   --faixa:linear-gradient(to right, #009246 0 30%, #000 30% 36%, #FFD700 36% 42%, #000 42% 48%, #cc092f 48% 100%);
   --faixa-h:6px;
@@ -26,7 +26,7 @@
   --borda:2px; --sombra:4px 4px 0 #141012; --sombra-sm:3px 3px 0 #141012;
   --f-disp:Unbounded; --f-corpo:"DM Sans";
   --b-energia:#ffcb00; --b-fome:#2f8f5b; --b-humor:#2c6fb0; --b-saude:#cc092f; --b-trilho:#efe7dc;
-  --tile-k:#ffffff; --tile-k-ink:#141012;
+  --tile-k:#ffffff; --tile-k-ink:#141012; --k17:#f3efe9;
   /* Capulana — padrão geométrico moçambicano: verde, amarelo, vermelho, preto */
   --faixa:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='14'%3E%3Crect width='40' height='14' fill='%23009246'/%3E%3Crect x='0' y='0' width='10' height='14' fill='%23FFD700'/%3E%3Crect x='10' y='0' width='2' height='14' fill='%23141012'/%3E%3Crect x='20' y='0' width='10' height='14' fill='%23cc092f'/%3E%3Crect x='30' y='0' width='2' height='14' fill='%23141012'/%3E%3C/svg%3E") repeat-x left center / 40px 14px;
   --faixa-h:12px;
@@ -1277,16 +1277,16 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 
 /* ===== Perfil + Família: fundo preto, cartões pretos e mais cor ===== */
 #telefone .ecra.ui2-perfil, #telefone .ecra.ui2-familia { background: var(--bg) !important; box-shadow: none !important; border: 0 !important; }
-#telefone .ecra.ui2-perfil .app-body :is(.row, .rel, .ui2-stat, .ui2-hoje > .row, .ui2-como), #telefone .ecra.ui2-familia .app-body :is(.row, .ui2-como) { background: #17141a !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06) !important; border: 0 !important; }
-#telefone .ecra.ui2-perfil .app-body .ui2-topo { background: linear-gradient(135deg, rgba(45,212,191,.28), rgba(139,92,246,.24) 55%, #17141a) !important; box-shadow: inset 0 0 0 1px rgba(45,212,191,.35), 0 8px 24px rgba(139,92,246,.18) !important; border: 0 !important; }
+#telefone .ecra.ui2-perfil .app-body :is(.row, .rel, .ui2-stat, .ui2-hoje > .row, .ui2-como), #telefone .ecra.ui2-familia .app-body :is(.row, .ui2-como) { background: var(--k17) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06) !important; border: 0 !important; }
+#telefone .ecra.ui2-perfil .app-body .ui2-topo { background: linear-gradient(135deg, rgba(45,212,191,.28), rgba(139,92,246,.24) 55%, var(--k17)) !important; box-shadow: inset 0 0 0 1px rgba(45,212,191,.35), 0 8px 24px rgba(139,92,246,.18) !important; border: 0 !important; }
 #telefone .ecra.ui2-perfil .ui2-topo canvas { background: radial-gradient(circle at 50% 70%, rgba(45,212,191,.35), rgba(0,0,0,.35)) !important; box-shadow: 0 0 0 2px rgba(45,212,191,.5), 0 0 18px rgba(45,212,191,.35); }
 #telefone .ecra.ui2-perfil .ui2-topo h3 { font-size: 22px; background: linear-gradient(90deg, #fff, #7ee8d9); -webkit-background-clip: text; background-clip: text; color: transparent; }
-#telefone .ecra.ui2-perfil .ui2-stats .ui2-stat:nth-child(1) { background: linear-gradient(160deg, rgba(74,222,128,.20), #17141a 70%) !important; }
-#telefone .ecra.ui2-perfil .ui2-stats .ui2-stat:nth-child(2) { background: linear-gradient(160deg, rgba(45,212,191,.20), #17141a 70%) !important; }
-#telefone .ecra.ui2-perfil .ui2-stats .ui2-stat:nth-child(3) { background: linear-gradient(160deg, rgba(251,146,60,.20), #17141a 70%) !important; }
-#telefone .ecra.ui2-perfil .ui2-stats .ui2-stat:nth-child(4) { background: linear-gradient(160deg, rgba(139,92,246,.22), #17141a 70%) !important; }
+#telefone .ecra.ui2-perfil .ui2-stats .ui2-stat:nth-child(1) { background: linear-gradient(160deg, rgba(74,222,128,.20), var(--k17) 70%) !important; }
+#telefone .ecra.ui2-perfil .ui2-stats .ui2-stat:nth-child(2) { background: linear-gradient(160deg, rgba(45,212,191,.20), var(--k17) 70%) !important; }
+#telefone .ecra.ui2-perfil .ui2-stats .ui2-stat:nth-child(3) { background: linear-gradient(160deg, rgba(251,146,60,.20), var(--k17) 70%) !important; }
+#telefone .ecra.ui2-perfil .ui2-stats .ui2-stat:nth-child(4) { background: linear-gradient(160deg, rgba(139,92,246,.22), var(--k17) 70%) !important; }
 #telefone .ecra.ui2-perfil #bFesta { background: linear-gradient(135deg, #ff6fb1, #8b5cf6) !important; color: #fff !important; box-shadow: 0 4px 16px rgba(255,111,177,.35); }
-#telefone .ecra.ui2-perfil .chips .chip { background: #17141a !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+#telefone .ecra.ui2-perfil .chips .chip { background: var(--k17) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
 #telefone .ecra.ui2-perfil .chips .chip:nth-child(3n+1) svg { color: #2dd4bf; }
 #telefone .ecra.ui2-perfil .chips .chip:nth-child(3n+2) svg { color: #f5c542; }
 #telefone .ecra.ui2-perfil .chips .chip:nth-child(3n) svg { color: #ff8fb1; }
@@ -1300,13 +1300,13 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 #telefone .ecra.ui2-perfil .ui2-hoje > .row:nth-child(3n+2) { box-shadow: inset 0 2px 0 #2dd4bf, inset 0 0 0 1px rgba(255,255,255,.06) !important; }
 #telefone .ecra.ui2-perfil .ui2-hoje > .row:nth-child(3n) { box-shadow: inset 0 2px 0 #f5c542, inset 0 0 0 1px rgba(255,255,255,.06) !important; }
 /* Família */
-#telefone .ecra.ui2-familia .app-body > button.row.mine { background: linear-gradient(135deg, rgba(255,111,177,.28), rgba(139,92,246,.2) 60%, #17141a) !important; box-shadow: inset 0 0 0 1px rgba(255,111,177,.4), 0 8px 22px rgba(255,111,177,.15) !important; }
+#telefone .ecra.ui2-familia .app-body > button.row.mine { background: linear-gradient(135deg, rgba(255,111,177,.28), rgba(139,92,246,.2) 60%, var(--k17)) !important; box-shadow: inset 0 0 0 1px rgba(255,111,177,.4), 0 8px 22px rgba(255,111,177,.15) !important; }
 #telefone .ecra.ui2-familia .fam-pais { margin-bottom: 4px; }
 #telefone .ecra.ui2-familia .fam-pais .row .e { background: linear-gradient(145deg, rgba(45,212,191,.3), rgba(45,212,191,.08)); color: #2dd4bf; }
 #telefone .ecra.ui2-familia .sub2 { display: flex; align-items: center; gap: 8px; }
 #telefone .ecra.ui2-familia .sub2::before { content: ''; width: 4px; height: 14px; border-radius: 3px; background: linear-gradient(#ff6fb1, #8b5cf6); }
-#telefone .ecra.ui2-familia #bAdotar { background: linear-gradient(135deg, rgba(255,111,177,.25), #17141a 80%) !important; box-shadow: inset 0 0 0 1px rgba(255,111,177,.4) !important; }
-#telefone .ecra.ui2-familia #bArvore { background: linear-gradient(135deg, rgba(74,222,128,.25), #17141a 80%) !important; box-shadow: inset 0 0 0 1px rgba(74,222,128,.4) !important; }
+#telefone .ecra.ui2-familia #bAdotar { background: linear-gradient(135deg, rgba(255,111,177,.25), var(--k17) 80%) !important; box-shadow: inset 0 0 0 1px rgba(255,111,177,.4) !important; }
+#telefone .ecra.ui2-familia #bArvore { background: linear-gradient(135deg, rgba(74,222,128,.25), var(--k17) 80%) !important; box-shadow: inset 0 0 0 1px rgba(74,222,128,.4) !important; }
 #telefone .ecra.ui2-familia .fam-info > .row:only-child { grid-column: 1 / -1; }
 #telefone .ecra.ui2-familia #bPaisWrap > div { display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px; }
 #telefone .ecra.ui2-familia #bPaisWrap button { width: 100%; justify-content: center; padding: 12px; border-radius: 14px; }
@@ -1314,12 +1314,12 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 
 /* ===== Lazer + Social: o mesmo visual do Perfil (preto, cor, brilho) ===== */
 #telefone .ecra:is(.ui2-radio, .ui2-sorte, .ui2-apostas, .ui2-social) { background: var(--bg) !important; box-shadow: none !important; border: 0 !important; }
-#telefone .ecra:is(.ui2-radio, .ui2-sorte, .ui2-apostas, .ui2-social) .app-body :is(.row, .rel, .ui2-como, .ap-jogo, .ap-res, .ap-min, .ui2-pessoas .row) { background: #17141a !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06) !important; border: 0 !important; }
+#telefone .ecra:is(.ui2-radio, .ui2-sorte, .ui2-apostas, .ui2-social) .app-body :is(.row, .rel, .ui2-como, .ap-jogo, .ap-res, .ap-min, .ui2-pessoas .row) { background: var(--k17) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06) !important; border: 0 !important; }
 #telefone .ecra:is(.ui2-radio, .ui2-sorte, .ui2-apostas, .ui2-social) :is(.sub2, .sec h4) { display: flex; align-items: center; gap: 8px; }
 #telefone .ecra:is(.ui2-radio, .ui2-sorte, .ui2-apostas, .ui2-social) :is(.sub2, .sec h4)::before { content: ''; width: 4px; height: 15px; border-radius: 3px; background: linear-gradient(#c08cff, #ff6fb1); }
-#telefone .ecra:is(.ui2-radio, .ui2-sorte, .ui2-apostas, .ui2-social) .chips .chip, #telefone .ecra:is(.ui2-radio, .ui2-sorte, .ui2-apostas, .ui2-social) .ui2-chips button:not(.on) { background: #17141a !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+#telefone .ecra:is(.ui2-radio, .ui2-sorte, .ui2-apostas, .ui2-social) .chips .chip, #telefone .ecra:is(.ui2-radio, .ui2-sorte, .ui2-apostas, .ui2-social) .ui2-chips button:not(.on) { background: var(--k17) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
 /* Lazer */
-#telefone .ecra:is(.ui2-radio, .ui2-sorte, .ui2-apostas) .app-body > .row:first-of-type, #telefone .ecra:is(.ui2-radio, .ui2-sorte, .ui2-apostas) .app-body > .rel:first-child { background: linear-gradient(135deg, rgba(192,140,255,.28), rgba(255,111,177,.18) 60%, #17141a) !important; box-shadow: inset 0 0 0 1px rgba(192,140,255,.4), 0 8px 24px rgba(139,92,246,.18) !important; }
+#telefone .ecra:is(.ui2-radio, .ui2-sorte, .ui2-apostas) .app-body > .row:first-of-type, #telefone .ecra:is(.ui2-radio, .ui2-sorte, .ui2-apostas) .app-body > .rel:first-child { background: linear-gradient(135deg, rgba(192,140,255,.28), rgba(255,111,177,.18) 60%, var(--k17)) !important; box-shadow: inset 0 0 0 1px rgba(192,140,255,.4), 0 8px 24px rgba(139,92,246,.18) !important; }
 #telefone .ecra.ui2-apostas .ap-jogo:nth-child(3n+1) { box-shadow: inset 0 2px 0 #c08cff, inset 0 0 0 1px rgba(255,255,255,.06) !important; }
 #telefone .ecra.ui2-apostas .ap-jogo:nth-child(3n+2) { box-shadow: inset 0 2px 0 #2dd4bf, inset 0 0 0 1px rgba(255,255,255,.06) !important; }
 #telefone .ecra.ui2-apostas .ap-jogo:nth-child(3n) { box-shadow: inset 0 2px 0 #f5c542, inset 0 0 0 1px rgba(255,255,255,.06) !important; }
@@ -1333,12 +1333,12 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 
 /* ===== Trabalho (Vagas · Guia · Estudos): preto, cor e brilho ===== */
 #telefone .ecra:is(.ui2-vagas, .ui2-dinheiro, .ui2-universidade) { background: var(--bg) !important; box-shadow: none !important; border: 0 !important; }
-#telefone .ecra:is(.ui2-vagas, .ui2-dinheiro, .ui2-universidade) .app-body :is(.row, .rel, .ui2-como, .gd-passo, .es-ativa) { background: #17141a !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06) !important; border: 0 !important; }
+#telefone .ecra:is(.ui2-vagas, .ui2-dinheiro, .ui2-universidade) .app-body :is(.row, .rel, .ui2-como, .gd-passo, .es-ativa) { background: var(--k17) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06) !important; border: 0 !important; }
 #telefone .ecra:is(.ui2-vagas, .ui2-dinheiro, .ui2-universidade) .sec h4 { display: flex; align-items: center; gap: 8px; }
 #telefone .ecra:is(.ui2-vagas, .ui2-dinheiro, .ui2-universidade) .sec h4::before { content: ''; width: 4px; height: 15px; border-radius: 3px; background: linear-gradient(#8b5cf6, #2dd4bf); }
-#telefone .ecra:is(.ui2-vagas, .ui2-universidade) .chips .chip, #telefone .ecra:is(.ui2-vagas, .ui2-universidade) .ui2-chips button:not(.on) { background: #17141a !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+#telefone .ecra:is(.ui2-vagas, .ui2-universidade) .chips .chip, #telefone .ecra:is(.ui2-vagas, .ui2-universidade) .ui2-chips button:not(.on) { background: var(--k17) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
 /* Vagas */
-#telefone .ecra.ui2-vagas .app-body > .list:first-child > .row { background: linear-gradient(135deg, rgba(139,92,246,.28), rgba(45,212,191,.16) 65%, #17141a) !important; box-shadow: inset 0 0 0 1px rgba(139,92,246,.4), 0 8px 22px rgba(139,92,246,.16) !important; }
+#telefone .ecra.ui2-vagas .app-body > .list:first-child > .row { background: linear-gradient(135deg, rgba(139,92,246,.28), rgba(45,212,191,.16) 65%, var(--k17)) !important; box-shadow: inset 0 0 0 1px rgba(139,92,246,.4), 0 8px 22px rgba(139,92,246,.16) !important; }
 #telefone .ui2-vaga .ui2-paga { color: var(--green) !important; font-weight: 800; }
 #telefone .ui2-vaga .ui2-paga small { color: var(--muted); font-weight: 600; }
 #telefone .ui2-vaga .vg-onde { display: flex; align-items: center; gap: 4px; }
@@ -1361,7 +1361,7 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 #telefone .guia-din .gd-passo .btn { background: linear-gradient(135deg, #2dd4bf, #22a6e0) !important; color: #03221f !important; }
 /* Estudos */
 #telefone .es-topo { display: flex; justify-content: space-between; align-items: center; }
-#telefone .es-ativa { border-radius: 18px; padding: 14px; margin: 8px 0 12px; display: grid; gap: 10px; background: linear-gradient(135deg, rgba(139,92,246,.26), rgba(45,212,191,.12) 70%, #17141a) !important; box-shadow: inset 0 0 0 1px rgba(139,92,246,.4), 0 8px 22px rgba(139,92,246,.16) !important; }
+#telefone .es-ativa { border-radius: 18px; padding: 14px; margin: 8px 0 12px; display: grid; gap: 10px; background: linear-gradient(135deg, rgba(139,92,246,.26), rgba(45,212,191,.12) 70%, var(--k17)) !important; box-shadow: inset 0 0 0 1px rgba(139,92,246,.4), 0 8px 22px rgba(139,92,246,.16) !important; }
 #telefone .es-cab { display: flex; gap: 12px; align-items: center; }
 #telefone .es-cab .t { display: grid; gap: 2px; min-width: 0; }
 #telefone .es-cab small { color: var(--muted); display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
@@ -1397,9 +1397,9 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 #telefone [data-lv=namoro] { --lv: #ff6fb1; }
 #telefone [data-lv=casados] { --lv: #ff4d6d; }
 #telefone [data-lv=inimigo] { --lv: #f97316; }
-#telefone .ui2-pessoas > .row[data-lv] { background: linear-gradient(160deg, color-mix(in srgb, var(--lv) 14%, #17141a), #17141a 62%) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lv) 38%, transparent) !important; }
+#telefone .ui2-pessoas > .row[data-lv] { background: linear-gradient(160deg, color-mix(in srgb, var(--lv) 14%, var(--k17)), var(--k17) 62%) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lv) 38%, transparent) !important; }
 #telefone .ui2-pessoas > .row[data-lv] > .ui2-av { box-shadow: 0 0 0 2px var(--lv), 0 0 16px color-mix(in srgb, var(--lv) 35%, transparent) !important; border-color: var(--lv) !important; }
-#telefone .ui2-pessoas > .row[data-lv] > .ui2-tag { background: color-mix(in srgb, var(--lv) 22%, #17141a) !important; color: var(--lv) !important; }
+#telefone .ui2-pessoas > .row[data-lv] > .ui2-tag { background: color-mix(in srgb, var(--lv) 22%, var(--k17)) !important; color: var(--lv) !important; }
 #telefone .ui2-pessoas > .row[data-lv] > .price { color: var(--lv) !important; }
 #telefone .lv-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 14px; }
 #telefone .lv-chips .ou-tag { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); font-size: 11px; }
@@ -1429,10 +1429,10 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 #telefone .ui2-vaga { cursor: pointer; }
 /* ===== Estudos: cores por tipo, diplomas compactos, faculdades, cursos curtos ===== */
 #telefone .es-dips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
-#telefone .es-dip-c { display: flex; align-items: center; gap: 8px; padding: 7px 12px 7px 7px; border-radius: 14px; background: linear-gradient(135deg, rgba(245,197,66,.22), #17141a 80%); box-shadow: inset 0 0 0 1px rgba(245,197,66,.3); }
+#telefone .es-dip-c { display: flex; align-items: center; gap: 8px; padding: 7px 12px 7px 7px; border-radius: 14px; background: linear-gradient(135deg, rgba(245,197,66,.22), var(--k17) 80%); box-shadow: inset 0 0 0 1px rgba(245,197,66,.3); }
 #telefone .es-dip-c .lj-ic { width: 28px; height: 28px; color: #f5c542; background: rgba(245,197,66,.18); }
 #telefone .es-dip-c b { font-size: 13px; } #telefone .es-dip-c small { color: var(--muted); font-size: 11.5px; }
-#telefone .es-uni { border-radius: 16px; background: #17141a; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); margin-bottom: 8px; }
+#telefone .es-uni { border-radius: 16px; background: var(--k17); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); margin-bottom: 8px; }
 #telefone .es-uni > summary { list-style: none; display: flex; align-items: center; gap: 12px; padding: 10px 12px; cursor: pointer; }
 #telefone .es-uni > summary::-webkit-details-marker { display: none; }
 #telefone .es-uni > summary > b { color: var(--muted); font-size: 18px; transition: transform .15s; }
@@ -1443,7 +1443,7 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 #telefone .es-curso .lj-ic { background: linear-gradient(145deg, rgba(139,92,246,.35), rgba(139,92,246,.1)); color: #c4a8ff; }
 #telefone .es-bol .lj-ic { background: linear-gradient(145deg, rgba(124,183,255,.35), rgba(124,183,255,.1)); color: #7cb7ff; }
 #telefone .es-curtos { display: grid; gap: 10px; }
-#telefone .es-curto { display: grid; gap: 8px; padding: 12px; border-radius: 16px; background: linear-gradient(160deg, rgba(251,146,60,.14), #17141a 55%); box-shadow: inset 0 0 0 1px rgba(251,146,60,.28); }
+#telefone .es-curto { display: grid; gap: 8px; padding: 12px; border-radius: 16px; background: linear-gradient(160deg, rgba(251,146,60,.14), var(--k17) 55%); box-shadow: inset 0 0 0 1px rgba(251,146,60,.28); }
 #telefone .es-curto-cab { display: flex; align-items: center; gap: 12px; }
 #telefone .es-curto-cab .t { flex: 1; display: grid; gap: 2px; min-width: 0; }
 #telefone .es-curto-cab small { color: var(--muted); }
@@ -1455,12 +1455,12 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 
 /* ===== Casa: Imóveis e Empregados ===== */
 #telefone .ecra:is(.ui2-imoveis, .ui2-empregados) { background: var(--bg) !important; box-shadow: none !important; border: 0 !important; }
-#telefone .im-resumo { display: grid; gap: 6px; padding: 14px; border-radius: 18px; margin-bottom: 12px; background: linear-gradient(135deg, rgba(217,171,123,.30), rgba(139,92,246,.18) 65%, #17141a); box-shadow: inset 0 0 0 1px rgba(217,171,123,.4), 0 8px 22px rgba(217,171,123,.12); }
+#telefone .im-resumo { display: grid; gap: 6px; padding: 14px; border-radius: 18px; margin-bottom: 12px; background: linear-gradient(135deg, rgba(217,171,123,.30), rgba(139,92,246,.18) 65%, var(--k17)); box-shadow: inset 0 0 0 1px rgba(217,171,123,.4), 0 8px 22px rgba(217,171,123,.12); }
 #telefone .im-resumo small { color: var(--muted); } #telefone .im-resumo > b { font-size: 26px; }
-#telefone .im-card { border-radius: 18px; overflow: hidden; background: #17141a; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); margin-bottom: 12px; }
+#telefone .im-card { border-radius: 18px; overflow: hidden; background: var(--k17); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); margin-bottom: 12px; }
 #telefone .im-foto { position: relative; height: 96px; }
 #telefone .im-foto img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: .85; }
-#telefone .im-foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 20%, #17141a); }
+#telefone .im-foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 20%, var(--k17)); }
 #telefone .im-nome { position: absolute; left: 12px; bottom: 8px; z-index: 1; display: grid; gap: 2px; }
 #telefone .im-nome b { font-size: 16px; } #telefone .im-nome span { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
 #telefone .im-vip { position: absolute; top: 10px; right: 10px; z-index: 1; display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 99px; color: #2b2000; background: linear-gradient(135deg, #ffe08a, #e0a800); }
@@ -1475,9 +1475,9 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 #telefone .im-b.im-verm { width: 100%; color: #ff9b9b; }
 #telefone .im-nota { display: flex; align-items: center; gap: 6px; margin: 0; }
 /* Empregados */
-#telefone .em-topo { background: linear-gradient(135deg, rgba(45,212,191,.22), rgba(139,92,246,.16) 65%, #17141a) !important; box-shadow: inset 0 0 0 1px rgba(45,212,191,.35) !important; border: 0 !important; }
+#telefone .em-topo { background: linear-gradient(135deg, rgba(45,212,191,.22), rgba(139,92,246,.16) 65%, var(--k17)) !important; box-shadow: inset 0 0 0 1px rgba(45,212,191,.35) !important; border: 0 !important; }
 #telefone .em-lista { display: grid; gap: 10px; margin-bottom: 8px; }
-#telefone .em-card { display: grid; gap: 8px; padding: 12px; border-radius: 16px; background: linear-gradient(160deg, color-mix(in srgb, var(--c) 14%, #17141a), #17141a 58%); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 32%, transparent); }
+#telefone .em-card { display: grid; gap: 8px; padding: 12px; border-radius: 16px; background: linear-gradient(160deg, color-mix(in srgb, var(--c) 14%, var(--k17)), var(--k17) 58%); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 32%, transparent); }
 #telefone .em-viol { --c: #8b5cf6; } #telefone .em-laranja { --c: #fb923c; } #telefone .em-verm { --c: #ff6b6b; } #telefone .em-azul { --c: #4aa8ff; }
 #telefone .em-cab { display: flex; align-items: center; gap: 12px; } #telefone .em-cab .t { flex: 1; display: grid; gap: 2px; min-width: 0; } #telefone .em-cab small { color: var(--muted); }
 #telefone .em-cab .lj-ic { background: color-mix(in srgb, var(--c) 28%, transparent); color: var(--c); filter: brightness(1.3); }
@@ -1488,7 +1488,7 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 #telefone .em-card .ui2-link { color: var(--muted); text-decoration: underline; }
 #telefone .ecra:is(.ui2-imoveis, .ui2-empregados) .sec h4 { display: flex; align-items: center; gap: 8px; }
 #telefone .ecra:is(.ui2-imoveis, .ui2-empregados) .sec h4::before { content: ''; width: 4px; height: 15px; border-radius: 3px; background: linear-gradient(#d9ab7b, #8b5cf6); }
-#telefone .ecra:is(.ui2-imoveis, .ui2-empregados) .ui2-como { background: #17141a !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06) !important; border: 0 !important; }
+#telefone .ecra:is(.ui2-imoveis, .ui2-empregados) .ui2-como { background: var(--k17) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06) !important; border: 0 !important; }
 #telefone .em-tag { display: inline-flex !important; flex-direction: row !important; align-items: center; gap: 5px; white-space: nowrap; padding: 5px 10px; border-radius: 99px; font-size: 11px; font-weight: 800; color: #4ade80; background: rgba(74,222,128,.14); }
 #telefone .em-tag svg { flex: none; } #telefone .em-tag span { line-height: 1; }
 #telefone .em-desp { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 12px; border: 0; font: inherit; font-size: 12.5px; font-weight: 700; color: #ff9b9b; background: rgba(255,107,107,.12); box-shadow: inset 0 0 0 1px rgba(255,107,107,.35); cursor: pointer; text-decoration: none; }
@@ -1496,24 +1496,24 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 
 /* ===== Negócios: Empresas e Machambas ===== */
 #telefone .ecra:is(.ui2-empresas, .ui2-lavras) { background: var(--bg) !important; box-shadow: none !important; border: 0 !important; }
-#telefone .ecra:is(.ui2-empresas, .ui2-lavras) .app-body :is(.rel, .row, .ui2-como, .dest-card, .ui2-heroi) { background: #17141a !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06) !important; border: 0 !important; }
+#telefone .ecra:is(.ui2-empresas, .ui2-lavras) .app-body :is(.rel, .row, .ui2-como, .dest-card, .ui2-heroi) { background: var(--k17) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06) !important; border: 0 !important; }
 #telefone .ecra.ui2-empresas .ui2-rot { display: flex; align-items: center; gap: 8px; }
 #telefone .ecra:is(.ui2-empresas, .ui2-lavras) .sub2 { display: flex; align-items: center; gap: 8px; }
 #telefone .ecra:is(.ui2-empresas, .ui2-lavras) .sub2::before { content: ''; width: 4px; height: 15px; border-radius: 3px; background: linear-gradient(#8b5cf6, #2dd4bf); }
 #telefone .sub2.sc-m::before { background: #2dd4bf !important; } #telefone .sub2.sc-a::before { background: #fb923c !important; } #telefone .sub2.sc-f::before { background: #c08cff !important; } #telefone .sub2.sc-g::before { background: #4aa8ff !important; }
-#telefone .ecra.ui2-empresas .ui2-fundar { background: linear-gradient(135deg, rgba(45,212,191,.22), rgba(139,92,246,.18) 70%, #17141a) !important; box-shadow: inset 0 0 0 1px rgba(45,212,191,.35) !important; }
+#telefone .ecra.ui2-empresas .ui2-fundar { background: linear-gradient(135deg, rgba(45,212,191,.22), rgba(139,92,246,.18) 70%, var(--k17)) !important; box-shadow: inset 0 0 0 1px rgba(45,212,191,.35) !important; }
 #telefone .ecra.ui2-empresas .ui2-jogar { background: linear-gradient(135deg, #2dd4bf, #22a6e0) !important; color: #03221f !important; font-weight: 800; display: inline-flex; align-items: center; gap: 4px; }
 #telefone .ecra.ui2-empresas .dest-card .dest-preco { color: var(--green); font-weight: 800; }
 #telefone .ecra.ui2-empresas .dest-card .es-pips { margin-top: 4px; }
 #telefone .ecra.ui2-empresas .ty-entrar { background: linear-gradient(135deg, #2dd4bf, #22a6e0) !important; color: #03221f !important; display: flex !important; flex-direction: column; align-items: center; gap: 3px; border: 0; }
 #telefone .ecra.ui2-empresas .ty-entrar small { color: rgba(3,34,31,.75) !important; font-weight: 600; text-align: center; font-size: 11.5px; line-height: 1.25; }
-#telefone .ecra.ui2-empresas .em-caixa { padding: 12px; border-radius: 14px; background: linear-gradient(135deg, rgba(74,222,128,.18), #17141a 70%); box-shadow: inset 0 0 0 1px rgba(74,222,128,.3); margin-top: 8px; }
+#telefone .ecra.ui2-empresas .em-caixa { padding: 12px; border-radius: 14px; background: linear-gradient(135deg, rgba(74,222,128,.18), var(--k17) 70%); box-shadow: inset 0 0 0 1px rgba(74,222,128,.3); margin-top: 8px; }
 #telefone .ecra.ui2-empresas .em-caixa .price { font-size: 20px; font-weight: 800; }
-#telefone .ecra.ui2-empresas .contasEmp { margin-top: 8px; padding: 10px 12px; border-radius: 14px; background: linear-gradient(135deg, rgba(139,92,246,.18), #17141a 70%); box-shadow: inset 0 0 0 1px rgba(139,92,246,.3); }
+#telefone .ecra.ui2-empresas .contasEmp { margin-top: 8px; padding: 10px 12px; border-radius: 14px; background: linear-gradient(135deg, rgba(139,92,246,.18), var(--k17) 70%); box-shadow: inset 0 0 0 1px rgba(139,92,246,.3); }
 #telefone .ecra.ui2-empresas .contasEmp:empty { display: none; }
 #telefone .ecra.ui2-empresas .grelha { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 #telefone .ecra.ui2-empresas .grelha.g-m { --c: #2dd4bf; } #telefone .ecra.ui2-empresas .grelha.g-a { --c: #fb923c; } #telefone .ecra.ui2-empresas .grelha.g-f { --c: #c08cff; } #telefone .ecra.ui2-empresas .grelha.g-g { --c: #4aa8ff; } #telefone .ecra.ui2-empresas .grelha.g-r { --c: #ff6b6b; }
-#telefone .ecra.ui2-empresas .grelha[class*="g-"] > button { background: linear-gradient(160deg, color-mix(in srgb, var(--c) 14%, #17141a), #17141a 62%) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 30%, transparent) !important; border: 0 !important; min-height: 56px; }
+#telefone .ecra.ui2-empresas .grelha[class*="g-"] > button { background: linear-gradient(160deg, color-mix(in srgb, var(--c) 14%, var(--k17)), var(--k17) 62%) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 30%, transparent) !important; border: 0 !important; min-height: 56px; }
 #telefone .ecra.ui2-empresas .grelha[class*="g-"] > button > .e { background: color-mix(in srgb, var(--c) 24%, transparent) !important; clip-path: none !important; border-radius: 12px !important; }
 #telefone .ecra.ui2-empresas .grelha[class*="g-"] > button > .e svg, #telefone .ecra.ui2-empresas .grelha[class*="g-"] > button > .e i { color: var(--c) !important; filter: brightness(1.25); }
 #telefone .ecra.ui2-empresas .grelha[class*="g-"] > button:disabled { opacity: .55; }
@@ -1522,12 +1522,12 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 #telefone .em-risco { margin-top: 12px; padding: 4px 12px 12px; border-radius: 14px; background: rgba(255,107,107,.06); box-shadow: inset 0 0 0 1px rgba(255,107,107,.25); }
 #telefone .em-risco > summary { color: #ff9b9b; font-weight: 700; padding-top: 8px; }
 #telefone .em-tipos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0 12px; }
-#telefone .em-tipo { display: flex; align-items: center; gap: 10px; text-align: left; padding: 10px; border: 0; border-radius: 14px; font: inherit; color: var(--ink); cursor: pointer; background: linear-gradient(160deg, color-mix(in srgb, var(--c) 14%, #17141a), #17141a 62%); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 28%, transparent); }
+#telefone .em-tipo { display: flex; align-items: center; gap: 10px; text-align: left; padding: 10px; border: 0; border-radius: 14px; font: inherit; color: var(--ink); cursor: pointer; background: linear-gradient(160deg, color-mix(in srgb, var(--c) 14%, var(--k17)), var(--k17) 62%); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 28%, transparent); }
 #telefone .em-tipo .lj-ic { flex: none; background: color-mix(in srgb, var(--c) 26%, transparent); color: var(--c); filter: brightness(1.25); }
 #telefone .em-tipo .t { display: grid; gap: 2px; min-width: 0; } #telefone .em-tipo b { font-size: 13px; line-height: 1.2; } #telefone .em-tipo small { color: var(--muted); font-size: 11.5px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 #telefone .em-tipo.sel { box-shadow: inset 0 0 0 2px #2dd4bf, 0 0 16px rgba(45,212,191,.2); }
 #telefone .em-tipo:disabled { opacity: .5; cursor: default; }
-#telefone .em-gasosa { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: #17141a; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); cursor: pointer; margin: 8px 0; }
+#telefone .em-gasosa { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: var(--k17); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); cursor: pointer; margin: 8px 0; }
 #telefone .em-gasosa input { position: absolute; opacity: 0; pointer-events: none; }
 #telefone .em-gasosa .t { display: grid; gap: 2px; flex: 1; } #telefone .em-gasosa small { color: var(--muted); font-size: 12px; line-height: 1.3; }
 #telefone .em-sw { flex: none; position: relative; width: 44px; height: 26px; border-radius: 99px; background: rgba(255,255,255,.15); transition: background .15s; }
@@ -1541,8 +1541,8 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 #telefone .em-lin > .e svg, #telefone .em-lin > .e i { color: var(--c) !important; filter: brightness(1.25); }
 /* Machambas */
 #telefone .lv-epoca { margin: 0 0 10px; }
-#telefone .ecra.ui2-lavras .ui2-heroi { background: linear-gradient(135deg, rgba(74,222,128,.22), #17141a 70%) !important; box-shadow: inset 0 0 0 1px rgba(74,222,128,.32) !important; }
-#telefone .ecra.ui2-lavras .ui2-fundar { background: linear-gradient(135deg, rgba(74,222,128,.2), #17141a 70%) !important; box-shadow: inset 0 0 0 1px rgba(74,222,128,.3) !important; }
+#telefone .ecra.ui2-lavras .ui2-heroi { background: linear-gradient(135deg, rgba(74,222,128,.22), var(--k17) 70%) !important; box-shadow: inset 0 0 0 1px rgba(74,222,128,.32) !important; }
+#telefone .ecra.ui2-lavras .ui2-fundar { background: linear-gradient(135deg, rgba(74,222,128,.2), var(--k17) 70%) !important; box-shadow: inset 0 0 0 1px rgba(74,222,128,.3) !important; }
 #telefone .ecra.ui2-lavras .ui2-barra u { background: linear-gradient(90deg, #4ade80, #a3e635) !important; }
 #telefone .ecra.ui2-lavras .btn:not(.ghost):not(:disabled) { background: linear-gradient(135deg, #4ade80, #22c55e) !important; color: #052e16 !important; }
 
@@ -1554,10 +1554,10 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 #telefone .ecra.ui2-empresas .ty-entrar { background: rgba(45,212,191,.12) !important; color: #2dd4bf !important; box-shadow: inset 0 0 0 1px rgba(45,212,191,.4) !important; padding: 14px !important; gap: 6px; }
 #telefone .ecra.ui2-empresas .ty-entrar > span { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; }
 #telefone .ecra.ui2-empresas .ty-entrar small { color: var(--muted) !important; font-size: 12px; line-height: 1.35; }
-#telefone .ecra.ui2-empresas .em-caixa { background: #17141a !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08) !important; padding: 14px; margin-top: 12px; align-items: center; }
+#telefone .ecra.ui2-empresas .em-caixa { background: var(--k17) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08) !important; padding: 14px; margin-top: 12px; align-items: center; }
 #telefone .ecra.ui2-empresas .em-caixa > span:first-child { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-weight: 700; }
 #telefone .ecra.ui2-empresas .em-caixa .price { font-size: 22px; }
-#telefone .ecra.ui2-empresas .contasEmp { background: #17141a !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08) !important; padding: 14px; }
+#telefone .ecra.ui2-empresas .contasEmp { background: var(--k17) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08) !important; padding: 14px; }
 .ct-topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; font-size: 13.5px; }
 .ct-topo span { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); } .ct-topo b { font-size: 18px; }
 .ct-grelha { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
@@ -1569,22 +1569,22 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 #telefone .ecra.ui2-empresas .sub2::before { background: #2dd4bf !important; }
 #telefone .ecra.ui2-empresas .em-info > summary { padding: 6px 0 10px; }
 #telefone .ecra.ui2-empresas .grelha { gap: 10px; margin-top: 10px; }
-#telefone .ecra.ui2-empresas .grelha[class*="g-"] > button { background: #17141a !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08) !important; padding: 12px; gap: 12px; min-height: 64px; align-items: center; }
+#telefone .ecra.ui2-empresas .grelha[class*="g-"] > button { background: var(--k17) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08) !important; padding: 12px; gap: 12px; min-height: 64px; align-items: center; }
 #telefone .ecra.ui2-empresas .grelha[class*="g-"] > button > .e, #telefone .em-lin > .e { flex: none; width: 40px; height: 40px; display: grid !important; place-items: center; padding: 0; margin: 0; line-height: 0; background: rgba(255,255,255,.06) !important; }
 #telefone .ecra.ui2-empresas .grelha[class*="g-"] > button > .e > *, #telefone .em-lin > .e > * { position: static !important; margin: 0 !important; display: block; }
 #telefone .ecra.ui2-empresas .grelha[class*="g-"] > button > .e svg { filter: none; }
 #telefone .ecra.ui2-empresas .grelha[class*="g-"] > button > span:not(.e) { display: grid; gap: 2px; line-height: 1.25; }
 #telefone .ecra.ui2-empresas .grelha.g-r > button { box-shadow: inset 0 0 0 1px rgba(255,107,107,.3) !important; }
-#telefone .ecra.ui2-empresas .em-tipo { background: #17141a; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); padding: 12px; }
+#telefone .ecra.ui2-empresas .em-tipo { background: var(--k17); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); padding: 12px; }
 #telefone .ecra.ui2-empresas .em-tipo.sel { box-shadow: inset 0 0 0 2px #2dd4bf; }
 #telefone .ecra.ui2-empresas #fEmp .btn[type=submit] { background: #2dd4bf !important; }
-#telefone .ecra.ui2-empresas .ui2-fundar { background: #17141a !important; box-shadow: inset 0 0 0 1px rgba(45,212,191,.3) !important; }
+#telefone .ecra.ui2-empresas .ui2-fundar { background: var(--k17) !important; box-shadow: inset 0 0 0 1px rgba(45,212,191,.3) !important; }
 #telefone .ecra.ui2-empresas .contasEmp { margin-top: 12px; }
 /* botão Jogar nos cartões */
 #telefone .ecra.ui2-empresas .ui2-jogar { position: absolute; right: 10px; bottom: 10px; top: auto; display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 999px; background: rgba(10,10,12,.78) !important; color: #2dd4bf !important; box-shadow: inset 0 0 0 1px rgba(45,212,191,.55), 0 2px 8px rgba(0,0,0,.5) !important; backdrop-filter: blur(6px); font-size: 12px; font-weight: 800; }
 #telefone .ecra.ui2-empresas .ui2-jogar svg { color: #2dd4bf; }
 /* Machambas: menos cor também */
-#telefone .ecra.ui2-lavras .ui2-heroi, #telefone .ecra.ui2-lavras .ui2-fundar { background: #17141a !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08) !important; }
+#telefone .ecra.ui2-lavras .ui2-heroi, #telefone .ecra.ui2-lavras .ui2-fundar { background: var(--k17) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08) !important; }
 #telefone .ecra.ui2-lavras .btn:not(.ghost):not(:disabled) { background: #4ade80 !important; }
 
 /* Mbilu: ordem do Explorar e pesquisa */
@@ -1595,12 +1595,12 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 
 /* ===== Mbilu redesenhado ===== */
 #telefone .ecra.ui2-muxima { background: var(--bg) !important; box-shadow: none !important; border: 0 !important; }
-#telefone .ecra.ui2-muxima .app-body :is(.post, .compor, .rel, .row, .procurar .list) { background: #17141a !important; border: 0 !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07) !important; }
+#telefone .ecra.ui2-muxima .app-body :is(.post, .compor, .rel, .row, .procurar .list) { background: var(--k17) !important; border: 0 !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07) !important; }
 #telefone .ecra.ui2-muxima .mb-abas { display: flex; gap: 8px; align-items: center; }
-#telefone .ecra.ui2-muxima .mb-abas button.on { background: color-mix(in srgb, var(--ac, #2dd4bf) 18%, #17141a) !important; color: var(--ac, #2dd4bf) !important; box-shadow: inset 0 0 0 1.5px var(--ac, #2dd4bf) !important; }
+#telefone .ecra.ui2-muxima .mb-abas button.on { background: color-mix(in srgb, var(--ac, #2dd4bf) 18%, var(--k17)) !important; color: var(--ac, #2dd4bf) !important; box-shadow: inset 0 0 0 1.5px var(--ac, #2dd4bf) !important; }
 #telefone .ecra.ui2-muxima .mb-abas button.on svg { color: var(--ac, #2dd4bf); }
 #telefone .ecra.ui2-muxima .mb-abas [data-aba=feed] { --ac: #2dd4bf; } #telefone .ecra.ui2-muxima .mb-abas [data-aba=explorar] { --ac: #fb923c; } #telefone .ecra.ui2-muxima .mb-abas [data-aba=eu] { --ac: #c08cff; }
-#telefone .ecra.ui2-muxima .mb-lupa { margin-left: auto; width: 38px; height: 38px; flex: none; padding: 0; display: grid; place-items: center; border-radius: 50%; background: #17141a; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+#telefone .ecra.ui2-muxima .mb-lupa { margin-left: auto; width: 38px; height: 38px; flex: none; padding: 0; display: grid; place-items: center; border-radius: 50%; background: var(--k17); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
 #telefone .mb-proc { margin-bottom: 4px; } #telefone .mb-proc[hidden] { display: none; }
 /* stories */
 #telefone .ecra.ui2-muxima .mbst .novo { border-color: #2dd4bf; color: #2dd4bf; }
@@ -1692,12 +1692,12 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 }
 /* cartões principais com gradiente suave na cor da app */
 #telefone .ecra:is(.ui2-mensagens, .ui2-grupos, .ui2-canal, .ui2-noticias, .ui2-objetivos, .ui2-jornal, .ui2-saude, .ui2-loja, .ui2-telemoveis, .ui2-conta, .ui2-aparencia, .ui2-sons, .ui2-ajuda, .ui2-vagas, .ui2-dinheiro, .ui2-universidade, .ui2-imoveis, .ui2-empregados, .ui2-banco, .ui2-kumbu, .ui2-dolares, .ui2-ouro, .ui2-governo, .ui2-justica, .ui2-eleicoes) .app-body :is(.ui2-heroi, .ui2-acao, .jn-calmo, .ui2-seq, .ui2-fundar, .ui2-pessoa, .ui2-saldo, .ui2-topo, .dest-card):not(.lock):not(.ui2-ourocard) {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--ac) var(--gl), #17141a), #17141a 72%) !important;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--ac) var(--gl), var(--k17)), var(--k17) 72%) !important;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ac) calc(var(--gl) * 1.8), rgba(255,255,255,.04)) !important; border: 0 !important;
 }
 /* cartões normais pretos, com fio fino */
 #telefone .ecra:is(.ui2-mensagens, .ui2-grupos, .ui2-canal, .ui2-noticias, .ui2-objetivos, .ui2-jornal, .ui2-saude, .ui2-loja, .ui2-telemoveis, .ui2-conta, .ui2-aparencia, .ui2-sons, .ui2-ajuda, .ui2-vagas, .ui2-dinheiro, .ui2-universidade, .ui2-imoveis, .ui2-empregados, .ui2-banco, .ui2-kumbu, .ui2-dolares, .ui2-ouro, .ui2-governo, .ui2-justica, .ui2-eleicoes) .app-body :is(.rel, .row, .pacote, .ui2-como):not(.lock):not(.on):not(.ui2-heroi) {
-  background: #17141a !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07) !important; border: 0 !important;
+  background: var(--k17) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07) !important; border: 0 !important;
 }
 /* ícones em quadrados com a cor da app */
 #telefone .ecra:is(.ui2-mensagens, .ui2-grupos, .ui2-canal, .ui2-noticias, .ui2-objetivos, .ui2-jornal, .ui2-saude, .ui2-loja, .ui2-telemoveis, .ui2-conta, .ui2-aparencia, .ui2-sons, .ui2-ajuda, .ui2-vagas, .ui2-dinheiro, .ui2-universidade, .ui2-imoveis, .ui2-empregados, .ui2-banco, .ui2-kumbu, .ui2-dolares, .ui2-ouro, .ui2-governo, .ui2-justica, .ui2-eleicoes) .app-body :is(.lj-ic, .ui2-ic):not([style*="background"]):not(.ob-chama):not(.ui2-ourocard .ui2-ic) {
@@ -1706,14 +1706,14 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 
 /* Objetivos: chama vermelha e Ambição na cor da ambição */
 #telefone .ecra.ui2-objetivos .ui2-seq.info .ob-chama { background: rgba(255,122,138,.2) !important; color: #ff8a7a !important; box-shadow: 0 0 22px rgba(255,122,138,.45) !important; }
-#telefone .ecra.ui2-objetivos .ob-c-ambicao { background: linear-gradient(150deg, color-mix(in srgb, var(--ac) 26%, transparent), color-mix(in srgb, var(--ac) 5%, transparent) 70%), #17141a !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ac) 38%, transparent) !important; }
+#telefone .ecra.ui2-objetivos .ob-c-ambicao { background: linear-gradient(150deg, color-mix(in srgb, var(--ac) 26%, transparent), color-mix(in srgb, var(--ac) 5%, transparent) 70%), var(--k17) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ac) 38%, transparent) !important; }
 #telefone .ecra.ui2-objetivos .ob-c-ambicao .ui2-ic { --ac: inherit; }
 
 /* ===== Interface geral: cabeçalho, dock, chat, controlos ===== */
 #hud .bars { display: flex !important; gap: 10px; margin-top: 8px; align-items: center; }
 #hud .bars .rg { --d: 36px; position: relative; width: var(--d); height: var(--d); border-radius: 50%; flex: none; display: grid; place-items: center; background: conic-gradient(var(--c) calc(var(--v) * 1%), rgba(255,255,255,.14) 0); }
-#hud .bars .rg .rgi { width: calc(var(--d) - 7px); height: calc(var(--d) - 7px); border-radius: 50%; background: #17141a; display: grid; place-items: center; color: var(--c); }
-#hud .bars .rg b { position: absolute; right: -6px; bottom: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 99px; background: #ff4d5e; color: #fff; font-size: 10.5px; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px #17141a; }
+#hud .bars .rg .rgi { width: calc(var(--d) - 7px); height: calc(var(--d) - 7px); border-radius: 50%; background: var(--k17); display: grid; place-items: center; color: var(--c); }
+#hud .bars .rg b { position: absolute; right: -6px; bottom: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 99px; background: #ff4d5e; color: #fff; font-size: 10.5px; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px var(--k17); }
 #hud .bars .rg.low { animation: rgpulso 1.4s ease-in-out infinite; }
 @keyframes rgpulso { 50% { filter: drop-shadow(0 0 6px rgba(255,77,94,.9)); } }
 #hud .topo { background: linear-gradient(rgba(14,11,9,.7), rgba(14,11,9,0)); }
@@ -1726,7 +1726,7 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 #hud .baixo #bTel, #hud .baixo button.on { background: #2dd4bf; color: #03221f; border-color: #2dd4bf; box-shadow: 0 4px 18px rgba(45,212,191,.28); }
 #hud .baixo button { background: rgba(23,20,26,.88); border-color: rgba(255,255,255,.08); backdrop-filter: blur(8px); }
 #hud .baixo #bTel svg, #hud .baixo #bTel .e { color: #03221f; }
-#telDot { background: #ff4d5e; border-color: #17141a; box-shadow: 0 0 8px rgba(255,77,94,.7); }
+#telDot { background: #ff4d5e; border-color: var(--k17); box-shadow: 0 0 8px rgba(255,77,94,.7); }
 /* chat */
 #fChat #iMsg { border: 1px solid rgba(255,255,255,.14) !important; background: rgba(255,255,255,.06) !important; box-shadow: none !important; }
 #fChat #iMsg:focus { border-color: #2dd4bf !important; outline: none; }
@@ -1760,7 +1760,7 @@ body.hud-limpo #hud > :not(.lado) { display: none !important; }
 body.hud-limpo #hud .lado button:not(#bLimpar) { display: none; }
 body.hud-limpo #hud .lado { opacity: .5; }
 /* distintivo do fogo no avatar */
-#hud .avwrap .pill-diario { position: absolute !important; left: auto !important; top: auto !important; right: -12px !important; bottom: -8px !important; margin: 0; display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px 2px 6px; border-radius: 99px; font-size: 11px; font-weight: 800; line-height: 1.3; background: #17141a; color: var(--dim); border: 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); animation: none; transform: none; }
+#hud .avwrap .pill-diario { position: absolute !important; left: auto !important; top: auto !important; right: -12px !important; bottom: -8px !important; margin: 0; display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px 2px 6px; border-radius: 99px; font-size: 11px; font-weight: 800; line-height: 1.3; background: var(--k17); color: var(--dim); border: 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); animation: none; transform: none; }
 #hud .avwrap .pill-diario span { display: inline; margin: 0; font-size: inherit; }
 #hud .avwrap .pill-diario svg { color: #8b8794; }
 #hud .avwrap .pill-diario.on { color: #fdba74; box-shadow: inset 0 0 0 1px rgba(251,146,60,.8), 0 0 14px rgba(251,146,60,.6); animation: fgBrilha 1.8s ease-in-out infinite; }
@@ -1776,7 +1776,7 @@ body.hud-limpo #hud .lado { opacity: .5; }
 #telDot:empty { min-width: 12px; height: 12px !important; padding: 0; }
 /* chat em balão */
 #chatDock #chatBtn { position: relative; width: 46px; height: 46px; padding: 0 !important; border-radius: 50% !important; display: grid; place-items: center; background: rgba(14,11,16,.78) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1) !important; border: 0 !important; }
-.cb-n { position: absolute; top: -3px; right: -3px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 99px; background: #ff4d5e; color: #fff; font: 800 10.5px/18px Figtree, sans-serif; font-style: normal; text-align: center; box-shadow: 0 0 0 2px #17141a; }
+.cb-n { position: absolute; top: -3px; right: -3px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 99px; background: #ff4d5e; color: #fff; font: 800 10.5px/18px Figtree, sans-serif; font-style: normal; text-align: center; box-shadow: 0 0 0 2px var(--k17); }
 .rg-folha { display: grid; gap: 10px; margin-top: 12px; } .rg-folha .btn { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .mp-res { margin-top: 10px; display: grid; gap: 8px; } .mp-res .row { text-align: left; }
 /* avisos novos: cartões que descem do topo */
@@ -1801,9 +1801,9 @@ body.com-tel #toast { bottom: auto !important; }
 #hud .bars { background: rgba(14,11,16,.7); backdrop-filter: blur(10px); padding: 10px 8px !important; margin: 4px 0 0 0 !important; border-radius: 28px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 8px 22px rgba(0,0,0,.4); }
 /* pop-up dos círculos: ao centro do ecrã */
 .rg-ov { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: rgba(5,4,7,.55); backdrop-filter: blur(4px); animation: rgOv .18s ease-out; }
-.rg-card { width: min(320px, calc(100vw - 40px)); display: grid; justify-items: center; gap: 10px; padding: 24px 20px 20px; border-radius: 26px; background: #17141a; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), 0 24px 60px rgba(0,0,0,.6); animation: rgCard .22s cubic-bezier(.2,.9,.3,1.2); }
+.rg-card { width: min(320px, calc(100vw - 40px)); display: grid; justify-items: center; gap: 10px; padding: 24px 20px 20px; border-radius: 26px; background: var(--k17); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), 0 24px 60px rgba(0,0,0,.6); animation: rgCard .22s cubic-bezier(.2,.9,.3,1.2); }
 .rg-card .rg.big { --d: 84px; position: relative; width: var(--d); height: var(--d); border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--c) calc(var(--v) * 1%), rgba(255,255,255,.14) 0); }
-.rg-card .rg.big .rgi { width: 72px; height: 72px; border-radius: 50%; background: #17141a; display: grid; place-items: center; color: var(--c); }
+.rg-card .rg.big .rgi { width: 72px; height: 72px; border-radius: 50%; background: var(--k17); display: grid; place-items: center; color: var(--c); }
 .rg-card .rg-t { font-size: 18px; } .rg-card .rg-v { color: var(--muted); margin-top: -6px; font-weight: 700; }
 .rg-card .btn { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 2px; }
 @keyframes rgOv { from { opacity: 0; } } @keyframes rgCard { from { opacity: 0; transform: translateY(14px) scale(.94); } }
@@ -1855,10 +1855,10 @@ html button.btn.pg-mula.ghost { color: #4ade80 !important; background: rgba(74,2
 /* ===== Streak: chama colorida por nível, escudos, ranking, partilha ===== */
 #hud .avwrap .pill-diario[style*="--fogo"] svg { color: var(--fogo) !important; }
 #hud .avwrap .pill-diario.on[style*="--fogo"] { color: var(--fogo); box-shadow: inset 0 0 0 1px var(--fogo), 0 0 14px color-mix(in srgb, var(--fogo) 60%, transparent); }
-#telefone .ecra.ui2-objetivos .ui2-seq.info[style*="--fogo"] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fogo) 45%, transparent); background: linear-gradient(135deg, color-mix(in srgb, var(--fogo) 16%, #17141a), #17141a); }
+#telefone .ecra.ui2-objetivos .ui2-seq.info[style*="--fogo"] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fogo) 45%, transparent); background: linear-gradient(135deg, color-mix(in srgb, var(--fogo) 16%, var(--k17)), var(--k17)); }
 #telefone .ecra.ui2-objetivos .ui2-seq.info[style*="--fogo"] .ob-chama { background: linear-gradient(145deg, color-mix(in srgb, var(--fogo) 38%, transparent), color-mix(in srgb, var(--fogo) 14%, transparent)) !important; color: var(--fogo) !important; box-shadow: 0 0 22px color-mix(in srgb, var(--fogo) 50%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--fogo) 55%, transparent) !important; }
 #telefone .ecra.ui2-objetivos .ui2-seq.info[style*="--fogo"] .ob-chama svg { stroke: var(--fogo) !important; color: var(--fogo) !important; }
-#telefone .diario-cartao { background: linear-gradient(160deg, color-mix(in srgb, var(--fogo, #fb923c) 18%, #17141a), #141012) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fogo, #fb923c) 40%, transparent); }
+#telefone .diario-cartao { background: linear-gradient(160deg, color-mix(in srgb, var(--fogo, #fb923c) 18%, var(--k17)), #141012) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fogo, #fb923c) 40%, transparent); }
 #telefone .diario-cartao .chama svg { filter: drop-shadow(0 4px 14px color-mix(in srgb, var(--fogo, #fb923c) 70%, transparent)); }
 .seg-streak { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; margin-bottom: 12px; border-radius: 16px; background: rgba(255,255,255,.06); }
 .seg-streak button { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 6px; border-radius: 12px; background: transparent; color: var(--muted); font-weight: 700; }
@@ -1878,9 +1878,9 @@ html button.btn.pg-mula.ghost { color: #4ade80 !important; background: rgba(74,2
 .tr-base { stroke: rgba(255,255,255,.16); stroke-width: 4; stroke-dasharray: .1 11; }
 .tr-feito { stroke: var(--c); stroke-width: 7; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--c) 60%, transparent)); }
 .tr-no { position: absolute; transform: translate(-50%, -50%); z-index: 2; }
-.tr-bola { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #17141a; color: #6b6672; box-shadow: inset 0 0 0 2px rgba(255,255,255,.12); }
+.tr-bola { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--k17); color: #6b6672; box-shadow: inset 0 0 0 2px rgba(255,255,255,.12); }
 .tr-no.feito .tr-bola, .tr-no.ini .tr-bola { background: var(--c); color: #1a0d02; box-shadow: 0 0 18px color-mix(in srgb, var(--c) 55%, transparent); }
-.tr-no.ini .tr-bola { background: #17141a; color: var(--c); box-shadow: inset 0 0 0 2px var(--c); }
+.tr-no.ini .tr-bola { background: var(--k17); color: var(--c); box-shadow: inset 0 0 0 2px var(--c); }
 .tr-no.antes .tr-bola { color: var(--c); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c) 45%, transparent); }
 .tr-no.prox .tr-bola { color: var(--c); box-shadow: inset 0 0 0 3px var(--c), 0 0 18px color-mix(in srgb, var(--c) 45%, transparent); animation: trPulso 1.8s ease-in-out infinite; }
 @keyframes trPulso { 50% { transform: scale(1.1); } }
@@ -1888,9 +1888,9 @@ html button.btn.pg-mula.ghost { color: #4ade80 !important; background: rgba(74,2
 .tr-txt.e { text-align: left; } .tr-txt.d { text-align: right; } .tr-txt.c { text-align: left; }
 .tr-txt b { font-size: 14px; } .tr-txt small { color: var(--muted); font-size: 12px; line-height: 1.3; }
 .tr-txt.feito b, .tr-txt.prox b { color: var(--c); } .tr-txt.lock { opacity: .55; }
-.tr-eu { position: absolute; transform: translate(-50%, -50%); z-index: 3; display: flex; align-items: center; gap: 4px; padding: 5px 10px 5px 7px; border-radius: 99px; background: #17141a; color: var(--c); box-shadow: 0 0 0 2px var(--c), 0 6px 18px rgba(0,0,0,.5); font-weight: 800; }
+.tr-eu { position: absolute; transform: translate(-50%, -50%); z-index: 3; display: flex; align-items: center; gap: 4px; padding: 5px 10px 5px 7px; border-radius: 99px; background: var(--k17); color: var(--c); box-shadow: 0 0 0 2px var(--c), 0 6px 18px rgba(0,0,0,.5); font-weight: 800; }
 .tr-eu span { display: grid; place-items: center; }
-.cal-chama { margin-top: 12px; padding: 12px; border-radius: 18px; background: #17141a; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+.cal-chama { margin-top: 12px; padding: 12px; border-radius: 18px; background: var(--k17); box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
 .cal-cab { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; } .cal-cab small { color: var(--muted); display: inline-flex; gap: 4px; align-items: center; }
 .cal-sem, .cal-grelha { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; }
 .cal-sem i { font-style: normal; font-size: 11px; color: var(--muted); padding-bottom: 4px; }
@@ -1910,21 +1910,21 @@ html button.btn.pg-mula.ghost { color: #4ade80 !important; background: rgba(74,2
 @keyframes fgRisco { 50% { transform: scale(1.12); } }
 
 /* fachada 3D na ficha da casa */
-.fachada3d{display:block;width:100%;height:190px;margin:8px 0;border-radius:16px;background:radial-gradient(120% 90% at 50% 100%,#2a3b2e 0%,#17141a 70%);touch-action:pan-y;cursor:grab}
+.fachada3d{display:block;width:100%;height:190px;margin:8px 0;border-radius:16px;background:radial-gradient(120% 90% at 50% 100%,#2a3b2e 0%,var(--k17) 70%);touch-action:pan-y;cursor:grab}
 
 /* Cartão da chama nos Objetivos: a caixa usa a cor do nível (ganha ao azul-água da app) */
-#telefone .ecra.ui2-objetivos .ui2-seq.info[style*="--fogo"] { background: linear-gradient(135deg, color-mix(in srgb, var(--fogo) 24%, #17141a), #17141a 78%) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fogo) 50%, transparent), 0 0 26px color-mix(in srgb, var(--fogo) 14%, transparent) !important; }
+#telefone .ecra.ui2-objetivos .ui2-seq.info[style*="--fogo"] { background: linear-gradient(135deg, color-mix(in srgb, var(--fogo) 24%, var(--k17)), var(--k17) 78%) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fogo) 50%, transparent), 0 0 26px color-mix(in srgb, var(--fogo) 14%, transparent) !important; }
 #telefone .ecra.ui2-objetivos .ui2-seq.info[style*="--fogo"] i u { background: var(--fogo) !important; }
 #telefone .ecra.ui2-objetivos .ui2-seq.info[style*="--fogo"] small { color: color-mix(in srgb, var(--fogo) 35%, #c9c4cf); }
 /* caminho a 0 dias: o início acende e pulsa */
 .trilha.zero .tr-no.ini .tr-bola { animation: trPulso 1.8s ease-in-out infinite; box-shadow: inset 0 0 0 3px var(--c), 0 0 22px color-mix(in srgb, var(--c) 50%, transparent); }
 .trilha.zero .tr-txt.ini b { color: var(--c); }
 /* Cartão da chama: especificidade acima da regra genérica dos cartões (que o deixava azul-água) */
-#telefone .ecra.ui2-objetivos .app-body .ui2-seq.info[style*="--fogo"]:not(.lock):not(.ui2-ourocard) { background: linear-gradient(135deg, color-mix(in srgb, var(--fogo) 26%, #17141a), #17141a 80%) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fogo) 55%, transparent), 0 0 26px color-mix(in srgb, var(--fogo) 14%, transparent) !important; border: 0 !important; }
+#telefone .ecra.ui2-objetivos .app-body .ui2-seq.info[style*="--fogo"]:not(.lock):not(.ui2-ourocard) { background: linear-gradient(135deg, color-mix(in srgb, var(--fogo) 26%, var(--k17)), var(--k17) 80%) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fogo) 55%, transparent), 0 0 26px color-mix(in srgb, var(--fogo) 14%, transparent) !important; border: 0 !important; }
 
 /* ===== Perfil: Estudo/Reputação em cartões e bens por categoria ===== */
 #telefone .pf-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
-#telefone .pf-tile { display: flex; gap: 10px; padding: 12px; border-radius: 14px; background: #17141a; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+#telefone .pf-tile { display: flex; gap: 10px; padding: 12px; border-radius: 14px; background: var(--k17); box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
 #telefone .pf-tile .t { display: grid; gap: 4px; min-width: 0; flex: 1; }
 #telefone .pf-tile span { font-size: 20px; font-weight: 800; }
 #telefone .pf-tile small { color: var(--muted); font-size: 11px; line-height: 1.3; }
@@ -1932,7 +1932,7 @@ html button.btn.pg-mula.ghost { color: #4ade80 !important; background: rgba(74,2
 #telefone .pf-tile .gv-bar { display: block; height: 6px; border-radius: 4px; background: rgba(255,255,255,.1); overflow: hidden; }
 #telefone .pf-tile .gv-bar u { display: block; height: 100%; border-radius: 4px; text-decoration: none; }
 #telefone .pf-tile.t-est .gv-bar u { background: #8b5cf6; } #telefone .pf-tile.t-rep .gv-bar u { background: #f472b6; }
-#telefone .pf-cat { background: #17141a; border-radius: 14px; padding: 6px 10px; margin-bottom: 8px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+#telefone .pf-cat { background: var(--k17); border-radius: 14px; padding: 6px 10px; margin-bottom: 8px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
 #telefone .pf-cat-t { display: flex; align-items: center; gap: 8px; font-weight: 700; padding: 8px 0 4px; color: #2dd4bf; }
 #telefone .pf-cat-t i { margin-left: auto; font-style: normal; color: var(--muted); font-weight: 600; }
 #telefone .pf-bem { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.06); }
@@ -1957,3 +1957,5 @@ html[data-tema=b] .baixo #bTel { background: var(--gold) !important; color: var(
 html[data-tema=b] .baixo #bTel * { color: var(--ink) !important; }
 html[data-tema=b] #bDiario.pill-diario { background: #fff4c7 !important; color: var(--ink) !important; }
 html[data-tema=b] #hudChip #avMini, html[data-tema=b] #avMini { background: var(--gold); }
+
+html[data-tema=b] #chatDock #chatBtn { background: rgba(255, 255, 255, .94) !important; color: var(--ink) !important; border: 2px solid var(--ink) !important; box-shadow: 2px 2px 0 var(--ink) !important; }

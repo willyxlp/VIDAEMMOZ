@@ -330,7 +330,7 @@ html[data-fone2] #telefone[data-fone] .fr-card .ic .em { display: block; line-he
 html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .fr-card .ic .em { font-size: 38px; }
 
 /* Imperial fica sempre escuro (preto e ouro), seja qual for o tema do jogo */
-html[data-fone2] #telefone[data-fone="5"] { --bg: #121014; --bg2: #19161a; --card: #1e1a1d; --card2: #2a2328; --line: #3a3035; --ink: #f6efe6; --muted: #b3a79a; --dim: #8f8378; --green: #4cbf74; --blue: #5aa7e0; --borda: 1px; --sombra: none; --sombra-sm: none; color-scheme: dark; }
+html[data-fone2] #telefone[data-fone="5"] { --k17: #17141a; --bg: #121014; --bg2: #19161a; --card: #1e1a1d; --card2: #2a2328; --line: #3a3035; --ink: #f6efe6; --muted: #b3a79a; --dim: #8f8378; --green: #4cbf74; --blue: #5aa7e0; --borda: 1px; --sombra: none; --sombra-sm: none; color-scheme: dark; }
 
 /* ---------- tema Dia (claro) ---------- */
 html[data-fone2][data-tema="b"] #telefone[data-fone]:not([data-fone="5"]) { --line: #ddd7cf; --borda: 1px; --sombra: none; --sombra-sm: none; --card2: #f3f0ec; --muted: #55606e; --dim: #6b7685; }
