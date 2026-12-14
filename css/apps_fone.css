@@ -190,7 +190,6 @@ html[data-fone2] #telefone[data-fone="1"] .ecra.home .grade { margin-top: 14px; 
 html[data-fone2] #telefone[data-fone="1"] .ecra.home .busca { margin-bottom: 4px; }
 html[data-fone2] #telefone[data-fone="1"] .dock .icapp .ic { width: 52px; height: 52px; }
 html[data-fone2] #telefone[data-fone="1"] .ecra.app .app-body { padding: 18px 14px 36px; scroll-padding-bottom: 36px; }
-html[data-fone2] #telefone[data-fone="1"] .ecra.app .app-body::after { content: ""; display: block; height: 28px; flex: none; }
 html[data-fone2] #telefone[data-fone="1"] .ecra.app .tel-tabs { margin: 0; padding: 0 4px; min-height: 46px; align-items: stretch; }
 html[data-fone2] #telefone[data-fone="1"] .ecra.app .tel-tabs button { padding: 14px 16px; font-size: 13px; }
 html[data-fone2] #telefone[data-fone="1"] .ecra.app .topo { padding-bottom: 12px; }
@@ -201,3 +200,6 @@ html[data-fone2] #telefone[data-fone="1"] .ecra.app .app-body .ui2-grid { gap: 1
 
 /* Budget: o cabeçalho das apps vinha deslocado 14px para baixo (top herdado do HUD) e tapava o topo dos separadores */
 html[data-fone2] #telefone[data-fone="1"] .ecra.app .topo { top: 0; }
+
+/* Budget: sem a faixa morta de 50px por baixo das apps (reserva antiga da barra inicial); o conteúdo corre até à barra de botões */
+html[data-fone2] #telefone[data-fone="1"] .ecra.app { padding-bottom: 0; }
