@@ -1,12 +1,12 @@
 /* ============================================================
-   Vida na Banda — GOVERNO E SERVIÇOS PÚBLICOS
+   Vida em Moz — GOVERNO E SERVIÇOS PÚBLICOS
    Municípios, administradores, eleições, campanha, orçamento;
    cortes de luz, falta de água, estradas, segurança, gasolina.
    ============================================================ */
 let municipios = [], combustivel = { hoje: 90, ontem: 90 };
 const SERVICOS = { energia: ['💡', 'Energia', 'menos cortes de luz'], agua: ['🚰', 'Água', 'menos falta de água'], estradas: ['🛣️', 'Estradas', 'viagens menos cansativas, menos pneus furados'], seguranca: ['👮', 'Segurança', 'menos carteiristas e assaltos'] };
 // partidos 100% inventados (nada a ver com partidos reais)
-const PARTIDOS = { MKT: 'Movimento Mula para Todos', PLS: 'Partido da Luz Sempre', UBU: 'União dos Bairros Unidos', FDF: 'Frente do Funge' };
+const PARTIDOS = { MKT: 'Movimento Mola para Todos', PLS: 'Partido da Luz Sempre', UBU: 'União dos Bairros Unidos', FDF: 'Frente do Funge' };
 const partidoDe = nome => { const m = /\(([A-Z]{2,4})\)\s*$/.exec(nome || ''); return m ? PARTIDOS[m[1]] || null : null; };
 const MEIOS_GASOLINA = ['candongueiro', 'kupapata', 'taxi', 'mota', 'carro', 'autocarro'];
 

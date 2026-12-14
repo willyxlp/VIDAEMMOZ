@@ -332,7 +332,7 @@ async function renderEmpresas(body) {
         <div class="barra"><i style="width:${pc}%"></i></div>
         <small>${tr('{0}% do que o negócio fatura vai para o banco até pagares tudo. Falta {1}.').replace('{0}', Math.round(c.pct * 100)).replace('{1}', fmtMt(falta))}</small>
         <button class="btn ghost sm" data-credpagar>${tr('Pagar o crédito')}</button></div>`);
-      el.querySelector('[data-credpagar]').onclick = () => pedirValor(tr('Pagar o crédito'), tr('Sai da tua carteira. Falta {0}.').replace('{0}', fmtMt(falta)), Math.min(falta, Math.max(100, J.kumbu || 0)),
+      el.querySelector('[data-credpagar]').onclick = () => pedirValor(tr('Pagar o crédito'), tr('Sai da tua carteira. Falta {0}.').replace('{0}', fmtMt(falta)), Math.min(falta, Math.max(100, J.mola || 0)),
         async v => { if (await acao('credito_pagar', { p_valor: v })) { fecharSheets(); depois(); } });
     }
   });
@@ -366,7 +366,7 @@ async function renderEmpresas(body) {
     const tipo = body.querySelector('#eTipo').value, nome = body.querySelector('#eNome').value, gas = body.querySelector('#eGasosa').checked, t = TIPOS_EMP[tipo];
     if (extra && (J.ouro || 0) < OURO_EMP_EXTRA && typeof sugerirOuro === 'function') return sugerirOuro(OURO_EMP_EXTRA);
     // 0fy (dono, 9 nov): sem dinheiro para o 1.º negócio → crédito do banco, pago com uma parte do que o negócio faturar
-    const total = t.custo + 25000 + (gas ? 40000 : 0), falta = total - Math.max(0, J.kumbu || 0);
+    const total = t.custo + 25000 + (gas ? 40000 : 0), falta = total - Math.max(0, J.mola || 0);
     // 0gj (dono, 10 nov): também se pode pagar o que falta com Rubi (1 Rubi = 100 MT), em qualquer negócio
     const podeCred = !minhas.length && t.custo <= 1000000;
     if (falta > 0) {

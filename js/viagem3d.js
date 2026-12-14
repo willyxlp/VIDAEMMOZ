@@ -1,5 +1,5 @@
 /* ============================================================
-   Vida na Banda — viagens em 3D a sério (FILA item 0, 26 out)
+   Vida em Moz — viagens em 3D a sério (FILA item 0, 26 out)
    Cada viagem é uma cena three.js vista de dentro do veículo, com os MESMOS modelos do jogo (js/modelos3d.js):
    prédios e casas, as 5 árvores, carros no trânsito, e os passageiros são as personagens 3D sentadas.
    O mundo anda para trás (o veículo fica parado): tudo o que se repete é instanciado e reciclado ao longo de um anel.

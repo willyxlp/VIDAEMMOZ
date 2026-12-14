@@ -2,7 +2,7 @@
    Os preços vêm sempre do servidor (um só cálculo: admin_fin_* / _fin_calcular). Aqui só se mostra, simula e aprova.
    Só para admins (o servidor recusa os outros). Textos em PT; o idioma.js traduz (en/fr em i18n/manual). */
 let finAba = 'precos', finDados = null, finSim = null, finConfirmar = 0;
-const FIN_MOEDAS = ['GBP', 'USD', 'NGN', 'AOA', 'EUR'];
+const FIN_MOEDAS = ['GBP', 'USD', 'NGN', 'MZN', 'EUR'];
 const FIN_PERIODO = { mes: 'Todos os meses', ano: 'Uma vez por ano', unico: 'Só uma vez' };
 const FIN_ESTADO = { proposta: 'Proposta', aprovada: 'Aprovada', publicada: 'Publicada', substituida: 'Substituída', rejeitada: 'Posta de lado', real: 'Real', previsto: 'Previsto', anulada: 'Anulada' };
 const FIN_MISTURA = { equilibrado: 'Equilibrado', caros_primeiro: 'Os caros primeiro', baratos_primeiro: 'Os baratos primeiro' };
@@ -12,7 +12,7 @@ const FIN_BASES = [['Small', 2, 15], ['Medium', 4, 60], ['Large', 8, 110], ['XL'
 const finNum = (v, d = 2) => (Math.round((+v || 0) * 10 ** d) / 10 ** d).toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d });
 const finGbp = v => (v < 0 ? '−£' : '£') + finNum(Math.abs(v));
 const finEur = c => '€' + finNum((c || 0) / 100);
-function finOutras(gbp) {   // £ → ₦ · Kz · $ (com os câmbios gravados)
+function finOutras(gbp) {   // £ → ₦ · MT · $ (com os câmbios gravados)
   const c = finDados?.cambios || {}, f = (m, s, d = 0) => c[m] ? s + finNum(gbp * c[m].por_gbp, d) : '';
   return [f('NGN', '₦'), f('MZN', 'MT ', 0), f('USD', '$', 2)].filter(Boolean).join(' · ');
 }

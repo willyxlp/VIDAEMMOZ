@@ -7,7 +7,7 @@ const SUPA_KEY = window.VEL_SUPA?.key || '';
 // Agora espera cada vez mais (2 s, 4 s, 8 s… até 2 min), com folga ao acaso para não voltarem todos ao mesmo tempo.
 const sb = supabase.createClient(SUPA_URL, SUPA_KEY, { realtime: { reconnectAfterMs: n => Math.min(120000, 2000 * 2 ** Math.max(0, n - 1)) * (0.7 + Math.random() * 0.6) } });
 if (typeof rtRapidoInstalar === 'function') rtRapidoInstalar();   // 9 nov: via rápida (js/tempo_real.js)
-// stubs de funções da Vida na Banda não portadas ainda
+// stubs de funções da Vida em Moz não portadas ainda
 const turnoPreso = () => false;
 const almoco = { aoAndar: () => {} };
 
@@ -26,7 +26,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 function conviteGuardado() { try { const c = localStorage.getItem('vel_convite'); return c && /^[0-9a-f]{10}$/.test(c) ? c : null; } catch { return null; } }
 const fmtMt = n => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' MT';
 // dono, 3 nov: nas contas da equipa com dinheiro sem fim (9.000.000.000.000.000) o saldo mostra-se como ∞
-const saldoMt = () => J?.admin && J.kumbu >= 1e15 ? '∞ MT' : fmtMt(J.kumbu);
+const saldoMt = () => J?.admin && J.mola >= 1e15 ? '∞ MT' : fmtMt(J.mola);
 const ls = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } } };
 
 /* ---------- estado ---------- */
@@ -153,10 +153,10 @@ function tempoRel(iso) { const s = (Date.now() - new Date(iso)) / 1000; if (s < 
 function minhaAparencia() { return ls.get('vel_ap_' + uid) || J.aparencia || {}; }
 
 /* ---------- servidor ---------- */
-// 0cz-5 / 0dd-2: pagar com Rubi (1 Rubi = 100 Kz) — as compras normais podem ser pagas em Rubi, por escolha ou quando falta Kz
+// 0cz-5 / 0dd-2: pagar com Rubi (1 Rubi = 100 MT) — as compras normais podem ser pagas em Rubi, por escolha ou quando falta MT
 const PAGA_OURO = new Set(['comprar', 'encomendar_veiculo', 'comprar_movel', 'comprar_casa', 'arrendar']);
 const pagarComOuro = () => { try { return localStorage.getItem('vel_pagar') === 'ouro'; } catch { return false; } };
-// dono 5 nov (bug): quem escolheu «pagar em Rubi» ficava sem forma de pagar em Kz — agora a pergunta tem sempre «Pagar em Kz»
+// dono 5 nov (bug): quem escolheu «pagar em Rubi» ficava sem forma de pagar em MT — agora a pergunta tem sempre «Pagar em MT»
 async function oferecerOuro(fn, args, motivo, podeKz = false) {
   const { data, error } = await sb.rpc('pagar_com_ouro', { p_acao: fn, p_args: args, p_simular: true });
   if (error) {
@@ -180,17 +180,17 @@ async function acao(fn, args = {}, { silencio = false } = {}) {
     if (error) {
       let m = limparErro(error.message);
       if (/conta foi suspensa/i.test(error.message) && !document.getElementById('suspensao')) { mostrarSuspensao(); return null; }   // suspenso a meio do jogo
-      if (PAGA_OURO.has(fn) && (J?.ouro || 0) > 0 && /kumbu|mula|custa /i.test(error.message)) { ocupado = false; return oferecerOuro(fn, args, m); }   // falta Kz → pagar com Rubi?
+      if (PAGA_OURO.has(fn) && (J?.ouro || 0) > 0 && /mola|mola|custa /i.test(error.message)) { ocupado = false; return oferecerOuro(fn, args, m); }   // falta MT → pagar com Rubi?
       if (/Could not find the function|does not exist/i.test(m)) { m = 'Esta parte ainda está a ser instalada no servidor. Tenta mais tarde!'; servidorAntigo = true; }
       if (!silencio && typeof avisoDoErro === 'function' && avisoDoErro(m)) return null;   // 0am: erro com solução à mão → aviso com botões
       toast(m, 'mau'); return null;
     }
-    const kAntes = J?.kumbu, oAntes = J?.ouro;
+    const kAntes = J?.mola, oAntes = J?.ouro;
     if (data?.jogador) setJogador(data.jogador);
     // 8 nov (0fe-4): a confirmação da tua ação já não vem outra vez pelo tempo real — entra aqui na lista de notificações
     if (data?.msg && data?.jogador && Array.isArray(eventos)) { eventos.unshift({ id: 'r' + Date.now(), jogador_id: uid, texto: data.msg, tipo: data.tipo || 'info', criado_em: new Date().toISOString() }); eventos = eventos.slice(0, 20); if (typeof atualizarPontoTel === 'function') atualizarPontoTel(); }
-    // 0am: ganhaste kumbu ou Rubi a sério → cartão de recompensa (as palavras do servidor ficam por baixo)
-    const ganhou = data?.jogador && kAntes != null ? J.kumbu - kAntes : 0, ganhouOuro = data?.jogador && oAntes != null ? (J.ouro || 0) - oAntes : 0;
+    // 0am: ganhaste mola ou Rubi a sério → cartão de recompensa (as palavras do servidor ficam por baixo)
+    const ganhou = data?.jogador && kAntes != null ? J.mola - kAntes : 0, ganhouOuro = data?.jogador && oAntes != null ? (J.ouro || 0) - oAntes : 0;
     if (!silencio && typeof janelaRecompensa === 'function' && !emJogoAgora() && (ganhouOuro > 0 || (ganhou >= RECOMPENSA_MIN && data.tipo !== 'mau'))) {
       janelaRecompensa(ganhouOuro > 0 ? { etiqueta: tr('Rubi'), valor: '+' + ganhouOuro + ' ' + tr('Rubi'), texto: data.msg ? tr(data.msg) : '', ouro: true }
         : { etiqueta: tr('Recebeste'), valor: '+' + fmtMt(ganhou), texto: data.msg ? tr(data.msg) : '' });
@@ -224,12 +224,12 @@ function avisoDoente(d) {
 }
 function setJogador(j) {
   _jogadorEm = Date.now();
-  const antes = J?.kumbu, gerAntes = J?.geracao, doenteAntes = J ? J.doenca : undefined; J = j;
+  const antes = J?.mola, gerAntes = J?.geracao, doenteAntes = J ? J.doenca : undefined; J = j;
   if (doenteAntes === null && j?.doenca) setTimeout(() => avisoDoente(j.doenca), 400);   // FILA 0dn-12: ficaste doente → janela que explica
   if (j?.nome_forcado_motivo) setTimeout(pedirNomeNovo, 0);
   else if (j?.cfb_em && !j.cfb_recurso_em) talvezRecursoCfb();   // 6 nov: «their appeal thing isn't working» — abre sozinho   // (6 nov: tinha ficado dentro do comentário acima)
   if (gerAntes && j.geracao > gerAntes) setTimeout(aoMudarGeracao, 300);
-  if (antes != null && antes !== j.kumbu && eu) floats.push({ x: eu.x, y: eu.y, txt: (j.kumbu > antes ? '+' : '−') + fmtMt(Math.abs(j.kumbu - antes)), cor: j.kumbu > antes ? '#7ee39b' : '#ff9b9b', t: 0 });
+  if (antes != null && antes !== j.mola && eu) floats.push({ x: eu.x, y: eu.y, txt: (j.mola > antes ? '+' : '−') + fmtMt(Math.abs(j.mola - antes)), cor: j.mola > antes ? '#7ee39b' : '#ff9b9b', t: 0 });
   hud(); verDetencao(); atualizarPontoTel();
   // mudou de bairro sem viajar (ex.: hospital) → muda de cena
   if (cena && cena.tipo === 'bairro' && cena.id !== J.bairro) irParaBairro(J.bairro, true);
@@ -393,7 +393,7 @@ async function verAparelhoCheio(forcar) {
   return aparelhoCheio;
 }
 document.addEventListener('DOMContentLoaded', () => prepararTurnstile());
-// links dos emails: https://vidanabanda.com/?token_hash=…&type=email|recovery (o link fica no nosso domínio, menos spam)
+// links dos emails: https://willyxlp.github.io/?token_hash=…&type=email|recovery (o link fica no nosso domínio, menos spam)
 const _q = new URLSearchParams(location.search), TOKEN_LINK = _q.get('token_hash'), TIPO_LINK = _q.get('type');
 let recuperando = /type=recovery/.test(location.hash) || (TOKEN_LINK && TIPO_LINK === 'recovery');
 const authMsg = (erro, ok = '') => { $('#authErr').textContent = erro || ''; $('#authOk').textContent = ok; };
@@ -577,7 +577,7 @@ function mostrarNascimento(n, depois) {
     const txt = el.querySelector('#nascTxt');
     txt.innerHTML = `<p class="nascS">${esc(fim.s)}</p>
       <p>Nasceste filho/a de <b>${esc(nomePais)}</b>.${origem} Cresceste em <b>${esc(bairroNome)}</b>.</p>
-      <p>Começas com <b>${fmtMt(n.kumbu || 0)}</b>, ${esc(listaBens)}.</p>
+      <p>Começas com <b>${fmtMt(n.mola || 0)}</b>, ${esc(listaBens)}.</p>
       ${n.chance ? `<p class="m">${esc(tr('Só {0}% dos jogadores nascem assim.').replace('{0}', n.chance))}</p>` : ''}`;
     setTimeout(() => { txt.classList.remove('hide'); el.querySelector('#bNasc').classList.remove('hide'); }, calmo ? 0 : 450);
   };
@@ -2643,7 +2643,7 @@ async function renderEmpregados(body) {
   const { data } = await sb.from('empregados_casa').select('tipo');
   const meus = new Set((data || []).map(x => x.tipo));
   if (typeof ui2 === 'function' && ui2()) return ui2Empregados(body, meus);   // 8 nov: redesenho (teste)
-  body.innerHTML = `<p class="m">${J.casa ? 'Contrata ajuda para a tua casa. O salário paga-se sozinho todos os dias; se ficares sem mula, vão-se embora.' : 'Primeiro precisas de uma casa (arrenda ou compra em 📱 → Imóveis).'}</p>
+  body.innerHTML = `<p class="m">${J.casa ? 'Contrata ajuda para a tua casa. O salário paga-se sozinho todos os dias; se ficares sem mola, vão-se embora.' : 'Primeiro precisas de uma casa (arrenda ou compra em 📱 → Imóveis).'}</p>
     <div class="list">${Object.entries(EMPREGADOS).map(([k, [e, n, sal, txt]]) => `<div class="row ${meus.has(k) ? 'mine' : ''}"><span class="e">${e}</span><div class="t"><b>${n}</b><small>${txt} · ${fmtMt(sal)}/dia</small></div>
       ${meus.has(k) ? `<button class="btn sm ghost" data-desp="${k}">Despedir</button>` : `<button class="btn sm" data-contr="${k}" ${J.casa ? '' : 'disabled'}>Contratar</button>`}</div>`).join('')}</div>`;
   body.querySelectorAll('[data-contr]').forEach(b => b.onclick = async () => { b.disabled = true; if (await acao('contratar_empregado', { p_tipo: b.dataset.contr })) renderEmpregados(body); else b.disabled = false; });
@@ -2746,7 +2746,7 @@ function comBoleia(meios, d, dest) {
   const base = meios.filter(m => m === 'candongueiro' || m === 'autocarro');
   if (!base.length || ['mussulo', 'cabinda'].includes(dest) || ['mussulo', 'cabinda'].includes(J.bairro)) return meios;
   const barato = Math.min(...base.map(m => ajustarViagem(m, MEIOS[m](d), dest).p));
-  return J.kumbu < barato ? [...meios, 'boleia'] : meios;
+  return J.mola < barato ? [...meios, 'boleia'] : meios;
 }
 // dono 3 nov 20:53: destinos em cartões, 2 por linha, com uma fotografia do bairro (tirada no próprio jogo: tools/fotos_bairros.py)
 // 0cz (7): com um só transporte, tocar no cartão viaja logo; com vários, abre os transportes em cartões (com fotografia, preço e energia)
@@ -2755,8 +2755,8 @@ function linhaDestino(b, meios, nota) {
   const xs = ms.map(m => [m, ajustarViagem(m, MEIOS[m](d), b.id)]), barato = Math.min(...xs.map(([, x]) => x.p));
   const foto = `<div class="dest-foto"><span class="e">${b.emoji}</span><img src="img/bairros/${esc(b.id)}.webp" alt="" loading="lazy" draggable="false"></div>`;
   if (ms.length === 1) {
-    const [m, x] = xs[0], ok = J.kumbu >= x.p;   // 27 out: o cansaço nunca impede de viajar (chega-se exausto/a)
-    const porque = ok ? (J.energia < x.en ? tr('Vais chegar exausto/a') : '') : tr('Faltam') + ' ' + fmtMt(x.p - J.kumbu);
+    const [m, x] = xs[0], ok = J.mola >= x.p;   // 27 out: o cansaço nunca impede de viajar (chega-se exausto/a)
+    const porque = ok ? (J.energia < x.en ? tr('Vais chegar exausto/a') : '') : tr('Faltam') + ' ' + fmtMt(x.p - J.mola);
     return `<button class="row dest-card" data-viajar="${b.id}" data-meio="${m}" ${ok ? '' : 'disabled'} title="${esc(porque || b.descricao || '')}">${foto}
       <div class="t"><b>${esc(b.nome)}</b>${nota ? `<small>${esc(nota)}</small>` : ''}</div>
       <span class="dest-preco">${x.e} ${m === 'boleia' ? esc(tr('Grátis')) : fmtMt(x.p)}${porque ? `<small>${esc(porque)}</small>` : ''}</span></button>`;
@@ -3224,8 +3224,8 @@ function rotaPara(dest) {
 // 0an (dono, 30 out): «I have a plane and a driver, why do i have to take public transport» — o teu transporte vem primeiro
 // (motorista, avião, carro, mota), o transporte público por baixo; cada opção com imagem grande, nome e preço (menos texto para ler).
 function opcaoViagem(dest, m, titulo) {
-  const a = bairro(J.bairro), b = bairro(dest), d = Math.hypot(a.x - b.x, a.y - b.y), x = ajustarViagem(m, MEIOS[m](d), dest), ok = J.kumbu >= x.p;
-  const nota = ok ? (J.energia < x.en ? tr('Vais chegar exausto/a') : x.en <= 3 ? tr('Quase sem cansaço') : '') : tr('Faltam') + ' ' + fmtMt(x.p - J.kumbu);
+  const a = bairro(J.bairro), b = bairro(dest), d = Math.hypot(a.x - b.x, a.y - b.y), x = ajustarViagem(m, MEIOS[m](d), dest), ok = J.mola >= x.p;
+  const nota = ok ? (J.energia < x.en ? tr('Vais chegar exausto/a') : x.en <= 3 ? tr('Quase sem cansaço') : '') : tr('Faltam') + ' ' + fmtMt(x.p - J.mola);
   // 0cz (7): cartão com a fotografia do transporte (o teu carro/mota/avião, ou a viagem por dentro: tools/fotos_meios.py)
   return `<button class="row dest-card viagemOp" data-viajar="${dest}" data-meio="${m}" ${ok ? '' : 'disabled'} title="${esc(nota)}">
     <div class="dest-foto"><span class="e">${x.e}</span><img src="${fotoMeio(m)}" alt="" loading="lazy" draggable="false"></div>
@@ -3244,7 +3244,7 @@ function fotoMeio(m) {
   return id && MOD3D.idx?.[id]?.mini ? `img/modelos/${id}_mini.webp` : `img/meios/${m === 'privado' ? 'fretado' : m === 'mota' ? 'kupapata' : m === 'carro' ? 'taxi' : m}.webp`;
 }
 async function folhaLonge(destCasa) {
-  const r = rotaPara(destCasa), pobre = J.kumbu < 2500, b = bairro(destCasa);
+  const r = rotaPara(destCasa), pobre = J.mola < 2500, b = bairro(destCasa);
   const { data: emp } = await sb.from('empregados_casa').select('tipo');
   const motorista = (emp || []).some(e => e.tipo === 'motorista') && temCarro();
   const agua = ['mussulo', 'cabinda'].includes(destCasa) || ['mussulo', 'cabinda'].includes(J.bairro);   // atravessar água: só barco ou avião
@@ -3451,9 +3451,9 @@ async function abrirTelemovel(sub, extra) {
     (async () => {
       try {
         const { data, error } = await sb.from('jogadores')
-          .select('nome, kumbu, bairro, aparencia')
+          .select('nome, mola, bairro, aparencia')
           .eq('esconder_ricos', false)
-          .order('kumbu', { ascending: false })
+          .order('mola', { ascending: false })
           .limit(20);
         if (error || !data?.length) { body.innerHTML = '<div class="empty">Ainda não há dados. Joga mais para aparecer aqui! 🏆</div>'; return; }
         const eu = J?.id;
@@ -3461,14 +3461,14 @@ async function abrirTelemovel(sub, extra) {
           const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`;
           const bNome = (D.bairros || []).find(b => b.id === p.bairro)?.nome || p.bairro || 'Maputo';
           const isEu = p.nome === J?.nome;
-          return `<div class="row${isEu ? ' mine' : ''}"><span class="e">${medal}</span><div class="t"><b>${esc(p.nome)}</b><small>${esc(bNome)} · ${fmtMt(p.kumbu || 0)}</small></div></div>`;
+          return `<div class="row${isEu ? ' mine' : ''}"><span class="e">${medal}</span><div class="t"><b>${esc(p.nome)}</b><small>${esc(bNome)} · ${fmtMt(p.mola || 0)}</small></div></div>`;
         }).join('')}</div>`;
       } catch (e) {
         body.innerHTML = '<div class="empty">Não foi possível carregar o ranking. Tenta mais tarde.</div>';
       }
     })();
-  } else if (telSub === 'kumbu') {
-    renderKumbu(body, extra);
+  } else if (telSub === 'mola') {
+    renderMola(body, extra);
   } else {
     body.innerHTML = `<div class="feed">
       <div data-tr-html class="ev">👆 <b>Toca no chão</b> para andar. Toca num <b>edifício</b> para entrar. Arrasta para olhar à volta e usa ＋/－ para zoom.</div>
@@ -3477,7 +3477,7 @@ async function abrirTelemovel(sub, extra) {
       <div data-tr-html class="ev renda">🏠 Arrenda uma casa num prédio ou quintal. A renda é cobrada todos os dias. Lá dentro, carrega em <b>🔨 Decorar</b>.</div>
       <div data-tr-html class="ev">🛋️ Móveis compram-se no 📱 <b>Telemóvel → 🛒 Loja</b> (com entrega), ou mais baratos nos <b>Móveis do Mercado Central</b>. Cama boa = sono melhor; fogão = comida barata.</div>
       <div data-tr-html class="ev bom">📈 Trabalha para ganhar reputação, estuda na Universidade (Baixa) e sobe de categoria — cada nível de cargo paga +25%.</div>
-      <div data-tr-html class="ev">👥 Toca noutros jogadores para conversar, elogiar, dar presentes, enviar mula ou visitar a casa deles. A amizade sobe com cada conversa.</div>
+      <div data-tr-html class="ev">👥 Toca noutros jogadores para conversar, elogiar, dar presentes, enviar mola ou visitar a casa deles. A amizade sobe com cada conversa.</div>
       <div data-tr-html class="ev">💞 Podes <b>namoriscar</b> e pedir em <b>namoro</b> quem quiseres — quanto mais se conhecem, mais fácil é. Para <b>casar</b> têm de namorar primeiro; o alambamento custa 7.100 MT. Pedidos e fofocas ficam em 📱 → Social.</div>
       <div data-tr-html class="ev">🌹 Toca em alguém → <b>Convidar para sair</b>: praia, Costa do Sol, marrabenta, cinema ou jantar. Quem convida paga.</div>
       <div data-tr-html class="ev renda">💍 Casados podem <b>morar juntos</b> (📱 → Perfil → Mudar para a casa…), decorar a mesma casa e ter uma <b>conta do casal</b>. No divórcio, a conta é dividida ao meio e quem se mudou volta a ficar sem casa.</div>
@@ -3549,7 +3549,7 @@ function hud() {
   const gente = outros.size;
   const prov = cena?.tipo === 'bairro' ? bairro(J.bairro)?.provincia : null;
   $('#hLoc').textContent = `📍 ${onde}${cena?.tipo === 'bairro' && typeof salaAtiva !== 'undefined' && salaAtiva ? ' · ' + (typeof nomeSala === 'function' ? nomeSala(salaAtual) : tr('Sala {0}').replace('{0}', salaAtual)) : ''}${prov && prov !== onde ? ' · ' + prov : ''}${gente ? ` · 👥 ${gente + 1}` : ''} · ${cena?.tipo === 'bairro' ? tempoEmoji() : ''}${semLuzAqui() ? '🕯️' : ''}${humor()[0]} ${preso() ? '⛓️ Preso/a · ' + tempoFalta(J.preso_ate) : J.detencao ? '🚔 Detido/a!' : J.emprego ? (emprego(J.emprego)?.nome || J.emprego) : 'Desempregado'}`;
-  { const kz = $('#hKz'), v = Number(J.kumbu) || 0, txt = v >= 1e7 && !(J.admin && v >= 1e15) && typeof ui2CurtoMt === 'function' ? ui2CurtoMt(v) : saldoMt();
+  { const kz = $('#hKz'), v = Number(J.mola) || 0, txt = v >= 1e7 && !(J.admin && v >= 1e15) && typeof ui2CurtoMt === 'function' ? ui2CurtoMt(v) : saldoMt();
     if (kz.textContent !== txt) kz.textContent = txt; kz.title = saldoMt();
     if (typeof hud._kz === 'number' && v !== hud._kz && Math.abs(v - hud._kz) < 1e14) fluxoKz(v - hud._kz); hud._kz = v; }
   const barras = [['energia', J.energia, 'var(--b-energia)', 'Energia'], ['fome', J.fome, 'var(--b-fome)', 'Barriga'], ['humor', J.felicidade, 'var(--b-humor)', 'Humor'], ['vida', J.saude, 'var(--b-saude)', 'Saúde']];

@@ -1,5 +1,5 @@
 /* ============================================================
-   Vida na Banda — ARTE DAS LISTAS
+   Vida em Moz — ARTE DAS LISTAS
    Desenhos (no lugar dos emojis) para a comida, o lazer, os
    empregos e o retrato de cada edifício no topo do painel.
    Tudo desenhado num espaço de 120×96 e guardado em cache.

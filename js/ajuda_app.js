@@ -1,14 +1,14 @@
 /* ============================================================
-   Vida na Banda — 📱 AJUDA redesenhada (FILA 0gm, dono 10 nov 07:24 «it isn't really helpful. It needs to be fully redesigned»)
+   Vida em Moz — 📱 AJUDA redesenhada (FILA 0gm, dono 10 nov 07:24 «it isn't really helpful. It needs to be fully redesigned»)
    · Uma caixa de procura grande que responde em perguntas e respostas (as mesmas do site: ajuda/perguntas.json)
    · «O que fazer agora» (fome, energia, sem emprego…) no topo, temas em botões, as perguntas mais comuns
    · Cada resposta tem «Levar-me lá»; também aparecem sítios e apps que batem com a procura
    · Não encontraste? Pergunta-nos: a pergunta vai para a lista do dia (perguntar); a resposta sai no guia e no jogo
    ============================================================ */
 let ajTema = null;
-const AJ_COMUNS = ['how-do-i-make-money-kumbu', 'how-do-i-get-a-job', 'why-do-i-have-to-wait-in-a-queue-to-get-in', 'i-don-t-have-money-to-open-a-business-what-now',
+const AJ_COMUNS = ['how-do-i-make-money-mola', 'how-do-i-get-a-job', 'why-do-i-have-to-wait-in-a-queue-to-get-in', 'i-don-t-have-money-to-open-a-business-what-now',
   'how-do-i-rent-or-buy-a-house', 'how-do-i-make-friends', 'how-do-i-get-my-energy-back', 'i-bought-gold-and-it-hasn-t-shown-up-what-do-i-d'];
-const ajSite = () => 'https://www.vidanabanda.com/guia/' + (typeof lingua !== 'undefined' && lingua !== 'pt' && ['en', 'fr'].includes(lingua) ? lingua + '/' : '') + 'perguntas.html';
+const ajSite = () => 'https://www.willyxlp.github.io/guia/' + (typeof lingua !== 'undefined' && lingua !== 'pt' && ['en', 'fr'].includes(lingua) ? lingua + '/' : '') + 'perguntas.html';
 const ajNorm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
 function ajProcurar(q) {

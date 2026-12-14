@@ -1,5 +1,5 @@
 /* ============================================================
-   Vida na Banda — mini-jogos de perícias (LL13, 27 out)
+   Vida em Moz — mini-jogos de perícias (LL13, 27 out)
    🏋️ Ginásio: segura para encher e larga no verde (3 séries).
    🏃 Correr: toca quando o marcador passa no verde (3 passadas).
    🍳 Cozinhar: os ingredientes pela ordem certa.

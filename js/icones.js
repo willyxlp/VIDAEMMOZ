@@ -1,8 +1,8 @@
 /* ============================================================
-   Vida na Banda — ÍCONES e TEMAS
+   Vida em Moz — ÍCONES e TEMAS
    Ícones de linha (SVG) no lugar dos emojis da interface.
    Temas: A «Noite de Kizomba» (escuro, por defeito), B «Samakaka»
-   (claro, panos angolanos) e Automático (B de dia, A de noite).
+   (claro, capulanas) e Automático (B de dia, A de noite).
    ============================================================ */
 const ICONES = {
   objetivos: 'M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8a4 4 0 0 0 0 8zM12 12h.01',
@@ -20,7 +20,7 @@ const ICONES = {
   empresas: 'M4 21V7l8-4 8 4v14M9 21v-5h6v5M8 9h.01M12 9h.01M16 9h.01M8 13h.01M12 13h.01M16 13h.01',
   banco: 'M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18',
   dolares: 'M12 3v18M16 7.5c0-1.5-1.8-2.5-4-2.5s-4 1-4 3 2 2.5 4 3 4 1 4 3-1.8 3-4 3-4-1-4-2.5',
-  kumbu: 'M4 12h14M13 6l6 6-6 6',
+  mola: 'M4 12h14M13 6l6 6-6 6',
   imoveis: 'M8 15a4 4 0 1 1 0-8a4 4 0 0 1 0 8zM11 11h10M18 11v3M21 11v3',
   loja: 'M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0',
   ouro: 'M6 4h12l3 5-9 11L3 9zM3 9h18M9 4l3 16 3-16',
@@ -174,7 +174,7 @@ async function instalarApp() {
     ? `<p class="m" data-tr-html>No Safari: toca em <b>Partilhar</b> (o quadrado com a seta para cima), depois em <b>Adicionar ao ecrã principal</b> e confirma com <b>Adicionar</b>.</p>`
     : `<p class="m" data-tr-html>No Chrome: toca no menu <b>⋮</b> (os três pontos em cima, à direita) e escolhe <b>Instalar app</b> ou <b>Adicionar ao ecrã principal</b>.</p>`;
   const el = sheet(`<h3>${ehIOS() ? 'Instalar no iPhone' : 'Instalar no telemóvel'}</h3>${passos}
-    <p class="m">O Vida na Banda fica no teu ecrã como uma app, sem barra do navegador.</p>
+    <p class="m">O Vida em Moz fica no teu ecrã como uma app, sem barra do navegador.</p>
     <button class="btn full" type="button" data-fechar-inst>Percebi</button>`);
   el.querySelector('[data-fechar-inst]').onclick = () => { const m = el.closest('.tel-modal'); if (m) m.remove(); else fecharSheets(); };
 }

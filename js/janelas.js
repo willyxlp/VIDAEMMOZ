@@ -1,11 +1,11 @@
 /* ============================================================
-   Vida na Banda — 🪟 janelas com forma própria (FILA 0am, fase 2; dono 31 out: «start stage 2 now»)
+   Vida em Moz — 🪟 janelas com forma própria (FILA 0am, fase 2; dono 31 out: «start stage 2 now»)
    Desenho aprovado no Claude Design (Linguagem visual): sabes o que é antes de ler — e as palavras ficam.
    · Recompensa: cartão ao centro com brilho dourado, moeda grande, número grande, um botão («Recolher»).
    · Aviso: sobe de baixo com faixa vermelha e triângulo, diz o que falta e dá botões para resolver.
    · Pedido: desce de cima com a cara (inicial) da pessoa, em rosa; Aceitar / Agora não.
    ============================================================ */
-const RECOMPENSA_MIN = 1000;   // a partir de quanto kumbu ganho aparece o cartão (abaixo disso fica o aviso curto)
+const RECOMPENSA_MIN = 1000;   // a partir de quanto mola ganho aparece o cartão (abaixo disso fica o aviso curto)
 const emJogoAgora = () => !!document.getElementById('jetski') || !!document.getElementById('kart') || !!document.querySelector('.mj-veil, #viagem:not(.hide)');
 
 function fecharJanela(el) { if (!el || el.__fecha) return; el.__fecha = true; el.classList.add('sai'); setTimeout(() => el.remove(), 220); }
@@ -69,8 +69,8 @@ function avisoDoErro(m) {   // m vem do servidor sempre em português; o texto m
       acoes: [{ ic: 'fome', cat: 'corpo', nome: tr('Comer'), sub: tr('Aqui perto'), fn: () => { fecharSheets?.(); comerPerto(); } }] });
     return true;
   }
-  if (/kumbu|mula|dinheiro suficiente|não tens dinheiro|faltam/i.test(m) && !/conta do casal|adotar|adoção/i.test(m)) {
-    janelaAviso({ titulo: tr('Falta kumbu'), texto: t,
+  if (/mola|mola|dinheiro suficiente|não tens dinheiro|faltam/i.test(m) && !/conta do casal|adotar|adoção/i.test(m)) {
+    janelaAviso({ titulo: tr('Falta mola'), texto: t,
       acoes: [{ ic: 'vagas', cat: 'trabalho', nome: tr('Trabalhar'), sub: tr('Ver vagas'), fn: () => abrirTelemovel('vagas') },
               { ic: 'banco', cat: 'dinheiro', nome: tr('Banco'), sub: tr('Poupanças e empréstimos'), fn: () => abrirTelemovel('banco') }] });
     return true;

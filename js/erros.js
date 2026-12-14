@@ -1,9 +1,9 @@
 /* ============================================================
-   Vida na Banda — ERROS
+   Vida em Moz — ERROS
    Quando alguma coisa rebenta no telemóvel de um jogador, manda um
    resumo para o Supabase (sem dados pessoais) para corrigirmos depressa.
    ============================================================ */
-// FILA 0ba-A (dono, 1 nov): site de teste — em teste.vidanabanda.com (e nas pré-visualizações da Vercel) o jogo usa a base de TESTE, nunca a real.
+// FILA 0ba-A (dono, 1 nov): site de teste — em teste.willyxlp.github.io (e nas pré-visualizações da Vercel) o jogo usa a base de TESTE, nunca a real.
 window.VEL_TESTE = /^teste\./.test(location.hostname) || /\.vercel\.app$/.test(location.hostname);
 window.VEL_LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
 window.VEL_SUPA = window.VEL_CONFIG && window.VEL_CONFIG.url && !/YOUR-PROJECT-REF/.test(window.VEL_CONFIG.url) ? window.VEL_CONFIG : null;
@@ -58,9 +58,9 @@ if (window.VEL_TESTE) document.addEventListener('DOMContentLoaded', () => {   //
   try {
     const l = (localStorage.getItem('vel_lingua') || navigator.language || 'pt').slice(0, 2);
     const T = {
-      pt: ['Pára!', 'Isto é uma ferramenta para programadores. Se alguém te disse para copiar e colar algo aqui para "desbloquear" uma função do Vida na Banda, ganhar mula ou Rubi, ou entrar na conta de outra pessoa, é uma burla — vai dar-lhe acesso à TUA conta.'],
-      en: ['Stop!', 'This is a browser feature for developers. If someone told you to copy and paste something here to "unlock" a Vida na Banda feature, get free kumbu or Rubi, or get into someone else\'s account, it\'s a scam — it will give them access to YOUR account.'],
-      fr: ['Stop !', "Ceci est un outil pour les développeurs. Si quelqu'un t'a dit de copier-coller quelque chose ici pour « débloquer » une fonction de Vida na Banda, avoir du kumbu ou de l'Rubi gratuit, ou entrer dans le compte de quelqu'un d'autre, c'est une arnaque — cela lui donnera accès à TON compte."],
+      pt: ['Pára!', 'Isto é uma ferramenta para programadores. Se alguém te disse para copiar e colar algo aqui para "desbloquear" uma função do Vida em Moz, ganhar mola ou Rubi, ou entrar na conta de outra pessoa, é uma burla — vai dar-lhe acesso à TUA conta.'],
+      en: ['Stop!', 'This is a browser feature for developers. If someone told you to copy and paste something here to "unlock" a Vida em Moz feature, get free mola or Rubi, or get into someone else\'s account, it\'s a scam — it will give them access to YOUR account.'],
+      fr: ['Stop !', "Ceci est un outil pour les développeurs. Si quelqu'un t'a dit de copier-coller quelque chose ici pour « débloquer » une fonction de Vida em Moz, avoir du mola ou de l'Rubi gratuit, ou entrer dans le compte de quelqu'un d'autre, c'est une arnaque — cela lui donnera accès à TON compte."],
     }[l] || null;
     const [titulo, texto] = T || [];
     console.log('%c' + (titulo || 'Pára!'), 'color:#cc092f;font:900 52px system-ui,sans-serif;-webkit-text-stroke:1px #000;text-shadow:2px 2px 0 #ffcb00');

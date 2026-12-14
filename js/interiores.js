@@ -1,5 +1,5 @@
 /* ============================================================
-   Vida na Banda — interiores dos edifícios
+   Vida em Moz — interiores dos edifícios
    Entra-se em restaurantes, ginásios, discotecas, bancos, lojas,
    clínicas, escritórios, universidades, igrejas… e faz-se tudo
    lá dentro, nos balcões e "estações" de cada sítio.

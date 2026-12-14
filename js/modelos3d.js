@@ -1,4 +1,4 @@
-/* Modelos 3D do Vida na Banda — usados pelo estúdio (tools/modelos, fotografa-os) e pelo mundo 3D em tempo real (js/mundo3d.js). Coordenadas do jogo: x e y no chão (quadrados), z para cima.
+/* Modelos 3D do Vida em Moz — usados pelo estúdio (tools/modelos, fotografa-os) e pelo mundo 3D em tempo real (js/mundo3d.js). Coordenadas do jogo: x e y no chão (quadrados), z para cima.
    A origem (0,0,0) de cada modelo é o ponto onde o jogo o "pousa". Os aviões apontam o nariz para +y. */
 
 // ---------- utilitários ----------
@@ -78,7 +78,7 @@ function pintura(T, L, R, o) {
   const pr = (u0, u1, t0, t1) => { g.beginPath(); g.roundRect(U(u0), Y(t1), U(u1 - u0), Y(t0) - Y(t1), 18); g.stroke(); };
   if (o.porta !== false) pr(0.76, 0.85, L - 1.75, L - 1.25);
   if (o.extra) o.extra(g, U, Y, pu, W, H);
-  // matrícula angolana (D2-) atrás, nos dois lados
+  // matrícula moçambicana (D2-) atrás, nos dois lados
   if (o.matricula) {
     g.fillStyle = o.letras || '#222'; g.font = `700 ${Math.round(0.2 / L * H)}px Arial`; g.textAlign = 'center'; g.textBaseline = 'middle';
     for (const [uc, rot] of [[0.21, -Math.PI / 2], [0.79, Math.PI / 2]]) { g.save(); g.translate(U(uc), Y(1.55)); g.rotate(rot); g.scale(-1, 1); g.fillText(o.matricula, 0, 0); g.restore(); }

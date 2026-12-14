@@ -1,5 +1,5 @@
 /* ============================================================
-   Vida na Banda — os bairros
+   Vida em Moz — os bairros
    Mapa 33x33: estradas em 9-10, 20-21, 31-32; quarteirões 3x3.
    Cada quarteirão tem 2 lotes: lado 0 (frente para baixo, porta +y)
    e lado 1 (à direita, porta +x). Lote n = quarteirão*2 + lado.

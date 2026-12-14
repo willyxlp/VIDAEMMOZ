@@ -131,7 +131,7 @@ function ui2Banco(body, cr, irt, atraso, prazo) {
       ${J.divida ? `<small class="ui2-aviso${atraso ? ' mau' : ''}">${esc(atraso ? tr('📞 Em atraso! Os cobradores levam 30% da carteira por dia e, ao fim de 7 dias, penhoram um imóvel.') : tr('Prazo: {0} dias.').replace('{0}', prazo))}</small>` : ''}</div>
     ${defSec('O que queres fazer')}<div class="def-list">
       ${lin('depositar', 'dolares', '#3fcf9f', 'Pôr na poupança', esc(tr('Rende 0,5% por dia, até 71.000 MT')))}
-      ${lin('levantar', 'kumbu', '#f19a62', 'Levantar', esc(tr('Volta para a carteira')))}
+      ${lin('levantar', 'mola', '#f19a62', 'Levantar', esc(tr('Volta para a carteira')))}
       ${J.divida ? lin('pagar', 'ok', '#e5484d', 'Pagar dívida', fmtMt(J.divida)) : ''}
       ${lin('emprestar', 'banco', '#5aa0f0', 'Pedir empréstimo', (cr ? esc(tr('Até {0}').replace('{0}', podePedir)) : esc(tr('Indisponível agora'))) + (J.bairro !== 'baixa' ? ' · ' + esc(tr('só ao balcão, na Baixa')) : ''), J.bairro !== 'baixa' || !cr)}
       ${cr ? `<div class="def-row">${defIc('ranking', '#9b6bff')}<div class="t"><b>${esc(tr('Património'))}</b><small>${fmtMt(cr.patrimonio)}</small></div></div>` : ''}
@@ -347,11 +347,11 @@ const NOT_CAT = [
   ['premios', /conquista|prémio|recolhe|objetivo|coroa|ouro|vip/i, '#ffcb00', '🏆'],
   ['casa', /casa|arrend|móve|armaz|renda|vivenda|apartamento|quarto|penthouse/i, '#ffcb00', '🏠'],
   ['pessoas', /amizade|amig|namor|casou|casar|bebé|filh|mensagem|elogi|presente|festa|seguir|segue/i, '#8fa8ff', '👥'],
-  ['dinheiro', /kz|banco|salário|pag|dívida|kumbu|mula|empréstimo|imposto/i, '#4cc38a', '💰']];
+  ['dinheiro', /kz|banco|salário|pag|dívida|mola|mola|empréstimo|imposto/i, '#4cc38a', '💰']];
 const notCats = ev => NOT_CAT.filter(([, re]) => re.test(ev.texto)).map(([k]) => k);
 const NT_TIPOS = [   // a primeira que bater é a categoria da notificação
   ['premios', /conquista|prémio|marco|recolhe|objetivo|coroa|\bouro\b|vip|ambição/i, 'presente', '#a78bfa'],
-  ['dinheiro', /mola-?pay|m-?kumbu|m-?mula|mula|banco|salário|\bkz\b|\bmt\b|\bpag|dívida|kumbu|mula|empréstimo|imposto/i, 'carteira', '#4cc38a'],
+  ['dinheiro', /mola-?pay|m-?mola|m-?mola|mola|banco|salário|\bkz\b|\bmt\b|\bpag|dívida|mola|mola|empréstimo|imposto/i, 'carteira', '#4cc38a'],
   ['casa', /casa|arrend|móve|armaz|renda|vivenda|apartamento|quarto|penthouse/i, 'casa', '#ff9a5a'],
   ['pessoas', /amizade|amig|namor|casou|casar|bebé|filh|mensagem|elogi|presente|festa|seguir|segue/i, 'pessoas', '#ff8fb1']];
 const ntCat = t => NT_TIPOS.find(([, re]) => re.test(t)) || ['outras', null, 'noticias', '#8fa8ff'];
@@ -489,7 +489,7 @@ function ui2Canal(body) {
 }
 
 /* ---------- 🏆 Ricos: pódio, filtros e a tua posição sempre à vista ---------- */
-let ricosFiltro = 'angola', ricosAmigos = null;
+let ricosFiltro = 'maputo', ricosAmigos = null;
 async function ui2Ranking(body, data) {
   if (ricosFiltro === 'amigos' && !ricosAmigos) {
     const { data: rel } = await sb.from('relacoes').select('a,b').or(`a.eq.${uid},b.eq.${uid}`);
@@ -547,7 +547,7 @@ function ui2Saude(body) {
   // o cartão certo para o teu estado fica com contorno
   const ordem = s < 30 ? ['hospital', 'clinica', 'centro'] : J.doenca === 'tifoide' ? ['centro', 'clinica', 'hospital'] : J.doenca && J.doenca !== 'gripe' ? ['farmacia', 'centro', 'clinica', 'hospital'] : J.doenca ? ['farmacia', 'centro'] : s < 60 ? ['clinica', 'centro', 'hospital'] : s < 80 ? ['centro', 'clinica'] : [];
   const rec = ordem.find(k => pode[k]);
-  const pr = (k, v) => !pode[k] ? esc(aqui(k) ? tr('Não precisas') : tr('Em {0}').replace('{0}', onde(k))) : `<span style="${J.kumbu < v ? 'color:var(--red)' : ''}">${v === 0 ? esc(tr('Grátis')) : fmtMt(v)}</span> ›`;
+  const pr = (k, v) => !pode[k] ? esc(aqui(k) ? tr('Não precisas') : tr('Em {0}').replace('{0}', onde(k))) : `<span style="${J.mola < v ? 'color:var(--red)' : ''}">${v === 0 ? esc(tr('Grátis')) : fmtMt(v)}</span> ›`;
   const card = (k, ic, c, nome, sub) => `<button class="sd-card${rec === k ? ' sd-rec' : ''}" data-tratar="${k}" ${pode[k] ? '' : 'disabled'}${rec === k ? ` title="${esc(tr('Recomendado'))}"` : ''}><span class="sd-ic" style="--c:${c}">${icone(ic, 26)}</span><b>${esc(nome)}</b><small>${esc(sub)}</small><em>${pr(k, preco[k])}</em></button>`;
   const lin = (k, ic, nome, sub, dir, off) => `<button class="row sd-lin" data-tratar="${k}" ${off ? 'disabled' : ''}><span class="lj-ic">${icone(ic, 22)}</span><span class="t"><b>${esc(nome)}</b><small>${esc(sub)}</small></span><b class="sd-dir">${dir}</b></button>`;
   const ateTxt = seguro ? new Date(J.seguro_ate).toLocaleDateString(typeof provLoc === 'function' ? provLoc() : 'pt-PT', { weekday: 'long' }) : '';
@@ -662,7 +662,7 @@ function ui2Universidade(body) { renderUniversidade(body); }
 /* ---------- 🧹 Empregados: quanto pagas e quem queres ---------- */
 function ui2Empregados(body, meus) {
   const total = Object.entries(EMPREGADOS).filter(([k]) => meus.has(k)).reduce((s, [, v]) => s + v[2], 0);
-  const c = J.casa ? casaDe(J.casa) : null, dias = total ? Math.floor(Math.max(0, J.kumbu || 0) / total) : 0;
+  const c = J.casa ? casaDe(J.casa) : null, dias = total ? Math.floor(Math.max(0, J.mola || 0) / total) : 0;
   const duracao = d => { const u = (n, a, b) => `${n} ${tr(n === 1 ? a : b)}`; if (d >= 36500) return tr('mais de 100 anos'); if (d >= 365) return u(Math.floor(d / 365), 'ano', 'anos'); if (d >= 30) return u(Math.floor(d / 30), 'mês', 'meses'); return u(d, 'dia', 'dias'); };
   const COR = { empregada: 'viol', cozinheiro: 'laranja', seguranca: 'verm', motorista: 'azul' };
   const cartao = ([k, [e, n, sal, txt]]) => {
@@ -675,11 +675,11 @@ function ui2Empregados(body, meus) {
   };
   const todos = Object.entries(EMPREGADOS), emCasa = todos.filter(([k]) => meus.has(k)), livres = todos.filter(([k]) => !meus.has(k));
   body.innerHTML = `<div class="ui2-estado em-topo">${c ? `<img src="img/bairros/${esc(c.bairro)}.webp" alt="">` : `<span class="ui2-ic">${icone('casa', 24)}</span>`}<div><small>${c ? esc(tr('A tua casa')) + ' · ' + esc(bairro(c.bairro)?.nome || '') : esc(tr('Sem casa'))}</small>
-      <b style="font-size:18px">${c ? esc(tr('{0} por dia').replace('{0}', fmtMt(total))) : esc(tr('Primeiro precisas de uma casa'))}</b><small>${esc(tr(c ? 'Paga-se sozinho. Sem kumbu, vão-se embora.' : 'Arrenda ou compra em 📱 → Imóveis.'))}</small>
+      <b style="font-size:18px">${c ? esc(tr('{0} por dia').replace('{0}', fmtMt(total))) : esc(tr('Primeiro precisas de uma casa'))}</b><small>${esc(tr(c ? 'Paga-se sozinho. Sem mola, vão-se embora.' : 'Arrenda ou compra em 📱 → Imóveis.'))}</small>
       ${c ? `<div class="es-tags"><span class="ou-tag">${icone('social', 12)} ${esc(tr('{0} em casa').replace('{0}', meus.size))}</span>${total ? `<span class="ou-tag" style="color:${dias >= 7 ? 'var(--green)' : dias >= 2 ? 'var(--gold)' : 'var(--red)'}">${icone('relogio', 12)} ${esc(tr('O teu saldo paga {0}').replace('{0}', duracao(dias)))}</span>` : ''}</div>` : ''}</div></div>
     ${emCasa.length ? `<div class="sec"><h4>${icone('casa', 18)} ${esc(tr('Em casa'))}</h4></div><div class="em-lista">${emCasa.map(cartao).join('')}</div>` : ''}
     ${livres.length ? `<div class="sec"><h4>${icone('mais', 18)} ${esc(tr('Contratar'))}</h4></div><div class="em-lista">${livres.map(cartao).join('')}</div>` : ''}
-    <p class="m">${esc(tr('O salário sai sozinho da tua carteira todos os dias. Se não tiveres kumbu, vão-se embora. Podes despedir quando quiseres.'))}</p>`;
+    <p class="m">${esc(tr('O salário sai sozinho da tua carteira todos os dias. Se não tiveres mola, vão-se embora. Podes despedir quando quiseres.'))}</p>`;
   body.querySelectorAll('[data-contr]').forEach(b => b.onclick = async () => { b.disabled = true; if (await acao('contratar_empregado', { p_tipo: b.dataset.contr })) renderEmpregados(body); else b.disabled = false; });
   body.querySelectorAll('[data-desp]').forEach(b => b.onclick = async () => { if (!await perguntar('Despedir?')) return; if (await acao('contratar_empregado', { p_tipo: b.dataset.desp, p_sim: false })) renderEmpregados(body); });
   ui2Como(body, 'Como funcionam os salários');
@@ -747,39 +747,39 @@ function ui2Dolares(body, c) {
 }
 
 /* ---------- 💸 Transferir: para quem, quanto, e um botão que diz tudo ---------- */
-let kumbuPara = '', kumbuVal = 500;
-async function ui2Kumbu(body, extra, nomes, recentes) {
-  if (extra) kumbuPara = extra;
+let molaPara = '', molaVal = 500;
+async function ui2Mola(body, extra, nomes, recentes) {
+  if (extra) molaPara = extra;
   const desenhar = () => {
-    const ok = kumbuPara.trim() && kumbuVal >= 1 && kumbuVal <= J.kumbu;
-    body.querySelector('#kvVal').innerHTML = `<b>${(kumbuVal || 0).toLocaleString('pt-PT')}</b><span>MT</span>`;
-    body.querySelector('#ui2Env').textContent = kumbuPara.trim() ? tr('Enviar {0} a {1}').replace('{0}', fmtMt(kumbuVal || 0)).replace('{1}', kumbuPara.trim()) : tr('Escolhe para quem');
+    const ok = molaPara.trim() && molaVal >= 1 && molaVal <= J.mola;
+    body.querySelector('#kvVal').innerHTML = `<b>${(molaVal || 0).toLocaleString('pt-PT')}</b><span>MT</span>`;
+    body.querySelector('#ui2Env').textContent = molaPara.trim() ? tr('Enviar {0} a {1}').replace('{0}', fmtMt(molaVal || 0)).replace('{1}', molaPara.trim()) : tr('Escolhe para quem');
     body.querySelector('#ui2Env').disabled = !ok;
-    body.querySelector('#ui2Fica').textContent = kumbuVal > J.kumbu ? tr('Não tens tanto kumbu') : tr('Ficas com {0}').replace('{0}', fmtMt(J.kumbu - (kumbuVal || 0)));
-    body.querySelectorAll('[data-kn]').forEach(b => b.classList.toggle('on', b.dataset.kn.toLowerCase() === kumbuPara.trim().toLowerCase()));
-    body.querySelectorAll('[data-kv]').forEach(b => b.classList.toggle('on', +b.dataset.kv === kumbuVal));
+    body.querySelector('#ui2Fica').textContent = molaVal > J.mola ? tr('Não tens tanto mola') : tr('Ficas com {0}').replace('{0}', fmtMt(J.mola - (molaVal || 0)));
+    body.querySelectorAll('[data-kn]').forEach(b => b.classList.toggle('on', b.dataset.kn.toLowerCase() === molaPara.trim().toLowerCase()));
+    body.querySelectorAll('[data-kv]').forEach(b => b.classList.toggle('on', +b.dataset.kv === molaVal));
   };
   body.innerHTML = `<p class="ui2-q">${esc(tr('Para quem?'))}</p>
     ${nomes.length ? `<div class="ui2-fila ui2-kfila">${nomes.slice(0, 8).map(n => `<button type="button" data-kn="${esc(n)}"><span class="ui2-av"><b>${esc(n.slice(0, 2).toUpperCase())}</b></span><span data-sem-traducao>${esc(n)}</span></button>`).join('')}</div>` : ''}
-    <label class="ui2-busca">${icone('procurar', 18)}<input id="ui2Para" maxlength="16" autocomplete="off" placeholder="${esc(tr('Nome do jogador'))}" aria-label="${esc(tr('Nome do jogador'))}" value="${esc(kumbuPara)}"></label>
+    <label class="ui2-busca">${icone('procurar', 18)}<input id="ui2Para" maxlength="16" autocomplete="off" placeholder="${esc(tr('Nome do jogador'))}" aria-label="${esc(tr('Nome do jogador'))}" value="${esc(molaPara)}"></label>
     <div class="kp-valor" id="kvVal" aria-live="polite"></div><small class="ui2-fica kp-fica" id="ui2Fica"></small>
     <div class="ui2-qts kp-chips">${[100, 500, 1000, 5000].map(v => `<button type="button" data-kv="${v}">${v.toLocaleString('pt-PT')}</button>`).join('')}</div>
     <div class="kp-teclas">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '00', '0', '⌫'].map(k => `<button type="button" data-kp="${k}" aria-label="${k === '⌫' ? esc(tr('Apagar')) : k}">${k === '⌫' ? '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7z"/><path d="M12.500 9.500l5 5M17.500 9.500l-5 5"/></svg>' : k}</button>`).join('')}</div>
     <button class="btn full ui2-grande" id="ui2Env" style="justify-content:center"></button>
     <small class="ui2-fica">${esc(tr('Chega na hora, sem taxas.'))}</small>`;
   const ip = body.querySelector('#ui2Para');
-  ip.oninput = () => { kumbuPara = ip.value; desenhar(); };
-  body.querySelectorAll('[data-kn]').forEach(b => b.onclick = () => { kumbuPara = ip.value = b.dataset.kn; desenhar(); });
-  body.querySelectorAll('[data-kv]').forEach(b => b.onclick = () => { kumbuVal = +b.dataset.kv; desenhar(); });
+  ip.oninput = () => { molaPara = ip.value; desenhar(); };
+  body.querySelectorAll('[data-kn]').forEach(b => b.onclick = () => { molaPara = ip.value = b.dataset.kn; desenhar(); });
+  body.querySelectorAll('[data-kv]').forEach(b => b.onclick = () => { molaVal = +b.dataset.kv; desenhar(); });
   body.querySelectorAll('[data-kp]').forEach(b => b.onclick = () => {
     const k = b.dataset.kp;
-    kumbuVal = k === '⌫' ? Math.floor((kumbuVal || 0) / 10) : Math.min(999999999, parseInt(String(kumbuVal || '') + k, 10) || 0);
+    molaVal = k === '⌫' ? Math.floor((molaVal || 0) / 10) : Math.min(999999999, parseInt(String(molaVal || '') + k, 10) || 0);
     desenhar();
   });
   body.querySelector('#ui2Env').onclick = async e => {
-    const nome = kumbuPara.trim(); e.target.disabled = true;
-    const r = await acao('enviar_kumbu', { p_nome: nome, p_valor: kumbuVal });
-    if (r) { ls.set('vel_env_' + uid, [nome, ...recentes.filter(x => x.toLowerCase() !== nome.toLowerCase())].slice(0, 5)); kumbuPara = ''; kumbuVal = 500; renderKumbu(body); } else desenhar();
+    const nome = molaPara.trim(); e.target.disabled = true;
+    const r = await acao('enviar_mola', { p_nome: nome, p_valor: molaVal });
+    if (r) { ls.set('vel_env_' + uid, [nome, ...recentes.filter(x => x.toLowerCase() !== nome.toLowerCase())].slice(0, 5)); molaPara = ''; molaVal = 500; renderMola(body); } else desenhar();
   };
   desenhar();
 }
@@ -916,7 +916,7 @@ function bjDesenhar(body, s, est, mao, anima) {
     ${ativa ? `<div class="bj-acoes"><button class="btn" data-bj="pedir">${esc(tr('Pedir carta'))}</button><button class="btn ghost" data-bj="parar">${esc(tr('Parar'))}</button>${mao.pode_dobrar ? `<button class="btn ghost" data-bj="dobrar">${esc(tr('Dobrar'))} · ${fmtMt(mao.aposta)}</button>` : ''}</div>`
       : `<div class="bj-fichas">${fichas.map(v => `<button type="button" class="btn sm ${v === bjAposta ? '' : 'ghost'}" data-bjf="${v}">${fmtMt(v)}</button>`).join('')}</div>
       <div class="bj-acoes"><input class="inp" id="bjValor" type="number" min="${est.min}" max="${est.max}" step="1" value="${bjAposta}" aria-label="${esc(tr('Valor da aposta'))}"><button class="btn" id="bjDar" ${fechado ? 'disabled' : ''}>${esc(tr(fim ? 'Outra mão' : 'Dar cartas'))}</button></div>`}
-    <small class="bj-nota">${esc(tr('Tens'))} ${fmtMt(J?.kumbu || 0)} · ${esc(tr('aposta de {0} a {1}').replace('{0}', fmtMt(est.min)).replace('{1}', fmtMt(est.max)))} · ${esc(tr('hoje'))} ${fmtMt(est.hoje)} / ${fmtMt(est.limite)}</small>
+    <small class="bj-nota">${esc(tr('Tens'))} ${fmtMt(J?.mola || 0)} · ${esc(tr('aposta de {0} a {1}').replace('{0}', fmtMt(est.min)).replace('{1}', fmtMt(est.max)))} · ${esc(tr('hoje'))} ${fmtMt(est.hoje)} / ${fmtMt(est.limite)}</small>
     <details class="ui2-como"><summary>${icone('ajuda', 18)}<span>${esc(tr('Regras e jogo responsável'))}</span><b aria-hidden="true">›</b></summary><p class="m">${esc(tr('Chega o mais perto de 21 sem passar. Cartas de 2 a 10 valem o número, J, Q e K valem 10 e o ás vale 1 ou 11. Pede carta, pára ou dobra a aposta (só com as duas primeiras cartas; recebes mais uma e a mão acaba). A banca joga depois de ti e pára em 17. Vences e recebes o dobro da aposta; blackjack (ás com 10 à primeira) paga 3 para 2; empate devolve a aposta. Sem separar cartas nem seguro. Joga só o que podes perder.'))}</p></details>`;
   body.querySelector('[data-ui2v]').onclick = () => { sorteSec = null; ui2Sorte(body, s); };
   const jogar = async (fn, args) => {
@@ -966,7 +966,7 @@ function ui2Radio(body, lista) {
     <p class="ui2-q">${esc(tr('Estações'))}</p>
     <div class="ui2-tres3">${ESTACOES.map(e => `<button class="ui2-tile ui2-est${musicaAtual()?.id === e.id ? ' on' : ''}" data-musica="${e.id}" data-lista="radio"><b>${esc(e.gen[0].toUpperCase() + e.gen.slice(1))}</b><small>${esc(tr(e.titulo))}</small></button>`).join('')}</div>
     ${lista.length ? `<div class="ui2-rot">${esc(tr('Música dos artistas'))}</div><div class="list">${lista.map(x => linhaMusica(x, 'radio')).join('')}</div><p class="adPub">${esc(tr('Músicas promovidas pelos artistas'))}</p>` : ''}
-    <a class="row ui2-fundar" href="mailto:${CONTACTO_MUSICA}?subject=${encodeURIComponent('Promover música no Vida na Banda')}"><span class="ui2-ic">${icone('megafone', 22)}</span><div class="t"><b>${esc(tr('És artista?'))}</b><small>${esc(tr('Põe a tua música na rádio e nas discotecas'))}</small></div><span class="dest-preco">›</span></a>`;
+    <a class="row ui2-fundar" href="mailto:${CONTACTO_MUSICA}?subject=${encodeURIComponent('Promover música no Vida em Moz')}"><span class="ui2-ic">${icone('megafone', 22)}</span><div class="t"><b>${esc(tr('És artista?'))}</b><small>${esc(tr('Põe a tua música na rádio e nas discotecas'))}</small></div><span class="dest-preco">›</span></a>`;
   const atualizar = () => { if (telSub === 'radio' && body.isConnected) ui2Radio(body, musicasPara('radio')); };
   if (radio.audio) { radio.audio.onplay = atualizar; radio.audio.onpause = atualizar; }
   body.querySelectorAll('[data-musica], [data-rm]').forEach(b => b.addEventListener('click', () => setTimeout(atualizar, 150)));
@@ -975,7 +975,7 @@ function ui2Radio(body, lista) {
 /* ---------- ❓ Ajuda: o que fazer agora, procurar, quatro temas ---------- */
 let ajudaTema = null;
 const AJUDA_TEMAS = {
-  dinheiro: ['💰', '#4cc38a', 'Ganhar dinheiro', 'Trabalho, estudo, negócios', ['Arranjar emprego', 'Ganhar dinheiro', 'Estudar', 'Abrir um negócio', 'Guardar dinheiro no banco', 'Enviar kumbu a alguém', 'Ganhar Rubi']],
+  dinheiro: ['💰', '#4cc38a', 'Ganhar dinheiro', 'Trabalho, estudo, negócios', ['Arranjar emprego', 'Ganhar dinheiro', 'Estudar', 'Abrir um negócio', 'Guardar dinheiro no banco', 'Enviar mola a alguém', 'Ganhar Rubi']],
   casa: ['🏠', '#ffcb00', 'Casa', 'Arrendar, comprar, decorar', ['Arrendar ou comprar casa', 'Decorar a casa', 'Comprar móveis', 'Contratar empregados', 'Convidar alguém para a tua casa', 'Voltar para casa']],
   amigos: ['💞', '#ff8fb1', 'Amigos e amor', 'Conversar, namorar, casar', ['Fazer amigos', 'Mensagens privadas', 'Visitar a casa de um amigo', 'Namorar', 'Casar', 'Ter um bebé ou adotar']],
   energia: ['⚡', '#ff8fa0', 'Energia e saúde', 'Comer, dormir, stress', ['Comer', 'Dormir e recuperar energia', 'Dormir fora (pensão ou hotel)', 'Ir à praia', 'Rezar ou ir ao culto', 'Viajar para outro bairro']],
@@ -1047,7 +1047,7 @@ function ui2Lugar(el, o) {
     l.classList.add('ui2-menu');
     if ((J.fome ?? 100) < 50) {
       let melhor = null, mv = 0;
-      l.querySelectorAll('[data-a="comer"]').forEach(b => { const c = D.comidas.find(x => x.id === b.dataset.v); if (c && c.preco <= J.kumbu && c.fome > mv) { mv = c.fome; melhor = b.closest('.row'); } });
+      l.querySelectorAll('[data-a="comer"]').forEach(b => { const c = D.comidas.find(x => x.id === b.dataset.v); if (c && c.preco <= J.mola && c.fome > mv) { mv = c.fome; melhor = b.closest('.row'); } });
       if (melhor && mv >= 20) melhor.insertAdjacentHTML('afterbegin', `<i class="ui2-selo ouro">${esc(tr('Mata a fome'))}</i>`);
     }
   });
@@ -1088,7 +1088,7 @@ function ui2Pessoa(el) {
   const grelhas = [...el.querySelectorAll(':scope > .grelha')]; if (!grelhas.length) return;
   el.classList.add('ui2-pessoa');
   const pega = ac => el.querySelector(`.grelha [data-ac="${ac}"]`);
-  const escolha = ['conversar', 'elogiar', 'presente', 'kumbu', 'sair', 'visitar', 'mensagem', 'namoriscar', 'encontro'].map(pega).filter(Boolean).slice(0, 6);
+  const escolha = ['conversar', 'elogiar', 'presente', 'mola', 'sair', 'visitar', 'mensagem', 'namoriscar', 'encontro'].map(pega).filter(Boolean).slice(0, 6);
   if (escolha.length < 3) return;
   const g = document.createElement('div'); g.className = 'ui2-pgrid';
   escolha.forEach(b => g.appendChild(b));
@@ -1104,17 +1104,17 @@ function ui2Pessoa(el) {
 // toque leve nos botões principais (só onde o aparelho suporta e o jogador não pediu menos movimento)
 document.addEventListener('click', e => { try { if (!navigator.vibrate || matchMedia('(prefers-reduced-motion: reduce)').matches) return; if (e.target.closest?.('.baixo button, #telefone .btn, #telefone .grelha button')) navigator.vibrate(8); } catch { } }, true);
 
-/* Botões de compra com dinheiro (Mula) ficam verdes: qualquer botão cujo texto traz um preço em MT (e não é Rubi nem «Vender») */
+/* Botões de compra com dinheiro (Mola) ficam verdes: qualquer botão cujo texto traz um preço em MT (e não é Rubi nem «Vender») */
 (function () {
   const RE = /\d[\d.,\s]*(?:mil|M|k)?\s?MT\b/i, SKIP = /rubi|vender|receber|ganhas|ganho|\+\s*\d/i;
   let pend = false;
   const marcar = () => {
     pend = false;
-    document.querySelectorAll('button.btn:not(.pg-mula):not([data-ouro]):not([data-comprar-ouro])').forEach(b => {
+    document.querySelectorAll('button.btn:not(.pg-mola):not([data-ouro]):not([data-comprar-ouro])').forEach(b => {
       if (b.closest('#hud, #toast')) return;
       const t = (b.textContent || '').trim();
       if (t.length > 60 || !RE.test(t) || SKIP.test(t)) return;
-      b.classList.add('pg-mula');
+      b.classList.add('pg-mola');
     });
   };
   const agendar = () => { if (!pend) { pend = true; requestAnimationFrame(marcar); } };

@@ -1,5 +1,5 @@
 /* ============================================================
-   Vida na Banda — IDIOMAS
+   Vida em Moz — IDIOMAS
    O jogo é escrito em português. Esta camada traduz o que aparece
    no ecrã (textos, botões, avisos, mensagens do servidor) usando os
    dicionários em i18n/<lingua>.json. O que ainda não tem tradução
@@ -182,7 +182,7 @@ const observador = new MutationObserver(ms => {
   }
 });
 function aplicarDirecao() {
-  document.documentElement.lang = lingua === 'pt' ? 'pt-AO' : lingua;
+  document.documentElement.lang = lingua === 'pt' ? 'pt-MZ' : lingua;
   document.documentElement.dir = LINGUA_RTL.has(lingua) ? 'rtl' : 'ltr';
 }
 async function mudarLingua(l) {

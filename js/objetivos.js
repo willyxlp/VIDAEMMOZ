@@ -1,5 +1,5 @@
 /* ============================================================
-   Vida na Banda — OBJETIVOS
+   Vida em Moz — OBJETIVOS
    Tarefas do dia, ambição de vida e conquistas (app ⭐ Objetivos
    e o cartão "Hoje" no ecrã inicial do telemóvel).
    ============================================================ */
@@ -58,7 +58,7 @@ function rodaSVG(premios) {
 // 3 dez: a roda deu lugar a um rolo horizontal (como a abertura de caixas): o prémio pára debaixo da marca
 const ROLO_L = 84, ROLO_G = 8, ROLO_REP = 9;
 function roloHTML(premios) {
-  const cores = ['#4ade80', '#4ade80', '#fbbf24', '#f472b6', '#fb923c', '#4ade80', '#ff5d73', '#4ade80'];   // Mula verde, Rubi vermelho
+  const cores = ['#4ade80', '#4ade80', '#fbbf24', '#f472b6', '#fb923c', '#4ade80', '#ff5d73', '#4ade80'];   // Mola verde, Rubi vermelho
   const itens = [];
   for (let r = 0; r < ROLO_REP; r++) premios.forEach((p, i) => itens.push(`<div class="rolo-i" style="--c:${cores[i % 8]}"><span>${icone(p.kz ? 'dinheiro' : p.ouro ? 'ouro' : p.energia ? 'energia' : p.humor ? 'humor' : 'fome', 28)}</span><b>${curto(p)}</b></div>`));
   const n = premios.length;
@@ -283,7 +283,7 @@ function desenharObjetivos(body) {
 
   if (objAba === 'hoje') {
     const t = obj.hoje, rec = t.recolhidas || [], todas = rec.length === t.lista.length;
-    h += `<p class="m">Três tarefas novas todos os dias. Cada uma dá kumbu e bom humor; as três juntas dão um bónus.</p><div class="list">
+    h += `<p class="m">Três tarefas novas todos os dias. Cada uma dá mola e bom humor; as três juntas dão um bónus.</p><div class="list">
       ${t.lista.map((x, i) => ({ x, i })).sort((p, q) => ((q.x.feito >= q.x.n && !rec.includes(q.i)) - (p.x.feito >= p.x.n && !rec.includes(p.i))) || ((rec.includes(p.i)) - (rec.includes(q.i)))).map(({ x, i }) => { const ok = x.feito >= x.n, r = rec.includes(i); return `<div class="row ${r ? 'mine' : ok ? 'ob-ativo' : ''}">${ok ? `<span class="lj-ic ob-feito">${icone('ok', 20)}</span>` : `<span class="e">${x.e}</span>`}<div class="t"><b>${esc(x.t)}</b><small>${r ? 'Prémio recolhido' : ok ? 'Feito! Recolhe o prémio' : x.n > 1 ? `${x.feito}/${x.n}` : 'Por fazer'}</small></div>${ok && !r ? `<button class="btn sm" data-rec="tarefa" data-i="${i}">${icone('presente', 16)} Recolher</button>` : ''}</div>`; }).join('')}
       <div class="row ${t.bonus ? 'mine' : todas ? '' : 'lock'}"><span class="lj-ic">${icone('estrela', 20)}</span><div class="t"><b>Bónus do dia</b><small>${t.bonus ? 'Recolhido. Volta amanhã!' : `${t.lista.filter(z => z.feito >= z.n).length} de ${t.lista.length} feitas · 360 MT e +1 reputação`}</small></div>${todas && !t.bonus ? `<button class="btn sm" data-rec="bonus">${icone('presente', 16)} Recolher</button>` : ''}</div>
     </div>`;

@@ -31,7 +31,7 @@ _ap.vagas = _ap.trabalho;
 _ap.empresas = _ap.negocios;
 _ap.banco = '<path class="a" d="M24 6L6.500 16.500h35z"/><rect class="a" x="10" y="20.500" width="5.500" height="15" rx="1.200"/><rect class="a" x="21.300" y="20.500" width="5.500" height="15" rx="1.200"/><rect class="a" x="32.500" y="20.500" width="5.500" height="15" rx="1.200"/><rect class="a" x="7" y="38" width="34" height="4" rx="1.800"/><circle class="k" cx="24" cy="12.500" r="2.200"/>';
 _ap.dolares = '<rect class="a" x="4.500" y="12" width="39" height="24" rx="4.500"/><circle class="k" cx="24" cy="24" r="6.500"/><circle class="a" cx="24" cy="24" r="2.800"/><circle class="k" cx="11.500" cy="24" r="2"/><circle class="k" cx="36.500" cy="24" r="2"/>';
-_ap.kumbu = '<path class="a" d="M6 22.500h24v-9L44 24 30 34.500v-9H6z"/>';
+_ap.mola = '<path class="a" d="M6 22.500h24v-9L44 24 30 34.500v-9H6z"/>';
 _ap.imoveis = _ap.casa;
 _ap.ouro = '<circle class="a" cx="24" cy="24" r="18"/><circle class="k" cx="24" cy="24" r="13.500"/><path class="a" d="M24 12l3.600 7.400 8.100 1.100-5.900 5.700 1.400 8.100L24 30.300l-7.200 3.900 1.400-8.100-5.900-5.700 8.100-1.100z"/>';
 _ap.radio = '<rect class="a" x="5" y="15" width="38" height="25" rx="5"/><path class="s" d="M12 15L34 6.500"/><circle class="k" cx="17.500" cy="27.500" r="6.500"/><rect class="k" x="28" y="21" width="10" height="2.600" rx="1.300"/><rect class="k" x="28" y="26.500" width="10" height="2.600" rx="1.300"/><rect class="k" x="28" y="32" width="6" height="2.600" rx="1.300"/>';

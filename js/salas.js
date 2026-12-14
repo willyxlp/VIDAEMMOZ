@@ -1,5 +1,5 @@
 /* ============================================================
-   Vida na Banda — SALAS por bairro (FILA 0ez-2, dono 8 nov 19:38/19:43)
+   Vida em Moz — SALAS por bairro (FILA 0ez-2, dono 8 nov 19:38/19:43)
    «put people in different servers with smart matching … see their friends but also meet new people» · 75 por sala ·
    sala visível e «Juntar-me» no Social · chat por sala. O servidor escolhe (escolher_sala): amigos/par/família/grupo/DMs,
    mesma região (fuso) e língua, mesmas horas de jogo, salas com vida e um pouco de acaso. A sala 1 usa os nomes antigos.

@@ -1,10 +1,10 @@
 /* ============================================================
-   Vida na Banda — DINHEIRO E IMÓVEIS
+   Vida em Moz — DINHEIRO E IMÓVEIS
    Banco (poupança, empréstimos), comprar casas, ser senhorio,
    vender, e o ranking pelo património.
    Usa as variáveis globais de jogo.js e vida.js.
    ============================================================ */
-const precoCasa = c => c.preco_ouro ? 0 : c.renda * 60;   // 8 nov: casas VIP (Rubi) não têm preço em Kz
+const precoCasa = c => c.preco_ouro ? 0 : c.renda * 60;   // 8 nov: casas VIP (Rubi) não têm preço em MT
 
 /* ---------- 👑 Cartão Imperial (só visual; vira ao tocar) ---------- */
 function cartaoImperial() {
@@ -193,13 +193,13 @@ async function renderRanking(body) {
 }
 
 /* ---------- 💸 Transferir: sem complicações ---------- */
-async function renderKumbu(body, extra) {
+async function renderMola(body, extra) {
   const recentes = ls.get('vel_env_' + uid) || [];
   const { data: rel } = await sb.from('relacoes').select('a,b,nivel').or(`a.eq.${uid},b.eq.${uid}`).order('nivel', { ascending: false }).limit(12);
   const ids = (rel || []).map(r => r.a === uid ? r.b : r.a);
   const nm = await nomesDe(ids);   // 8 nov (I4): nomes guardados no telemóvel
   const nomes = [...new Set([...recentes, ...ids.map(i => nm[i]).filter(Boolean)])].slice(0, 10);
-  if (typeof ui2 === 'function' && ui2()) return ui2Kumbu(body, extra, nomes, recentes);   // 8 nov: redesenho (teste)
+  if (typeof ui2 === 'function' && ui2()) return ui2Mola(body, extra, nomes, recentes);   // 8 nov: redesenho (teste)
   body.innerHTML = `<div class="rel" style="margin-top:0;text-align:center"><small class="m">O teu saldo</small><div style="font-family:'Bricolage Grotesque';font-size:30px;font-weight:800;color:var(--gold)">${saldoMt()}</div></div>
     <form id="fEnviar" style="margin-top:12px"><label>Para quem?</label><input class="inp" id="iDest" required maxlength="16" value="${esc(extra || '')}" placeholder="Nome do jogador" autocomplete="off">
       ${nomes.length ? `<div class="chips">${nomes.map(n => `<button type="button" class="chip" data-n="${esc(n)}">👤 ${esc(n)}</button>`).join('')}</div>` : ''}
@@ -213,8 +213,8 @@ async function renderKumbu(body, extra) {
     e.preventDefault();
     const nome = body.querySelector('#iDest').value.trim(), v = parseInt(body.querySelector('#iVal').value, 10);
     const bt = body.querySelector('button[type=submit]'); bt.disabled = true;
-    const r = await acao('enviar_kumbu', { p_nome: nome, p_valor: v });
+    const r = await acao('enviar_mola', { p_nome: nome, p_valor: v });
     bt.disabled = false;
-    if (r) { ls.set('vel_env_' + uid, [nome, ...recentes.filter(x => x.toLowerCase() !== nome.toLowerCase())].slice(0, 5)); renderKumbu(body); }
+    if (r) { ls.set('vel_env_' + uid, [nome, ...recentes.filter(x => x.toLowerCase() !== nome.toLowerCase())].slice(0, 5)); renderMola(body); }
   };
 }

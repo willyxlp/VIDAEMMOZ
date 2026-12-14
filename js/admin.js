@@ -1,5 +1,5 @@
 /* ============================================================
-   Vida na Banda — PAINEL DE ADMIN por páginas (FILA 0bi, item 3; dono 2 nov 21:34: «I need pages, segregations»)
+   Vida em Moz — PAINEL DE ADMIN por páginas (FILA 0bi, item 3; dono 2 nov 21:34: «I need pages, segregations»)
    Início · Jogadores · Um jogador · Anúncios · Dinheiro · Segurança. Tudo vem de RPCs só para admins (o servidor recusa os outros).
    Textos em PT; o idioma.js traduz (en/fr em i18n/manual).
    ============================================================ */
@@ -199,7 +199,7 @@ async function admJogadores(body) {
   lj.innerHTML = `<small class="m" data-sem-traducao>${admN(data.total)} ${tr(data.total === 1 ? 'jogador' : 'jogadores')}</small>
     ${R.length ? `<div class="list">${R.map(j => `<button class="row admJ ${j.banido ? 'mau' : ''}" type="button" data-j="${j.id}" style="text-align:left"><span class="admAv" style="background:${['#2c6fb0', '#7a4b8c', '#2f8f5b', '#f07c2a', '#16a3a3', '#cc092f'][(j.nome || '?').charCodeAt(0) % 6]}" data-sem-traducao>${esc((j.nome || '?')[0].toUpperCase())}${online(j) ? '<i></i>' : ''}</span><div class="t">
       <b data-sem-traducao>${esc(j.nome)}${j.admin ? ' 🛡️' : ''}${j.banido ? ' ⛔' : ''}${j.mudo_ate && new Date(j.mudo_ate) > new Date() ? ' 🔇' : ''}${j.alertas > 0 ? ` 🚨${j.alertas}` : ''}${j.denuncias > 0 ? ` 🚩${j.denuncias}` : ''}</b>
-      <small><span data-sem-traducao>${esc(bairro(j.bairro)?.nome || j.bairro || '')}</span> · ${online(j) ? `<span class="ok">${esc(tr('online'))}</span>` : `${tr('visto')} ${j.visto_em ? admT(j.visto_em) : '—'}`}</small></div><b class="admKz" data-sem-traducao>${fmtMt(j.kumbu)}</b></button>`).join('')}</div>` : '<div class="empty">Ninguém com esses filtros.</div>'}
+      <small><span data-sem-traducao>${esc(bairro(j.bairro)?.nome || j.bairro || '')}</span> · ${online(j) ? `<span class="ok">${esc(tr('online'))}</span>` : `${tr('visto')} ${j.visto_em ? admT(j.visto_em) : '—'}`}</small></div><b class="admKz" data-sem-traducao>${fmtMt(j.mola)}</b></button>`).join('')}</div>` : '<div class="empty">Ninguém com esses filtros.</div>'}
     ${paginas > 1 ? `<div class="admPag"><button class="btn ghost" type="button" id="admAnt" aria-label="${esc(tr('Página anterior'))}" ${L.pagina <= 0 ? 'disabled' : ''}>‹</button><small data-sem-traducao>${esc(tr('Página {0} de {1}').replace('{0}', L.pagina + 1).replace('{1}', paginas))}</small><button class="btn" type="button" id="admSeg" aria-label="${esc(tr('Página seguinte'))}" ${L.pagina + 1 >= paginas ? 'disabled' : ''}>›</button></div>` : ''}`;
   lj.querySelectorAll('[data-j]').forEach(b => b.onclick = () => admIr('jogador', b.dataset.j));
   lj.querySelector('#admAnt')?.addEventListener('click', () => { L.pagina--; admIr('jogadores'); });
@@ -211,7 +211,7 @@ const ADM_ACOES = {
   avisar: ['⚠️', 'Avisar', 'O jogador recebe o aviso com o motivo.'],
   mutar: ['🔇', 'Silenciar', 'Não pode escrever no chat nem em mensagens durante as horas que escolheres.'],
   desmutar: ['🔈', 'Tirar o silêncio', ''],
-  tirar_kumbu: ['🏦', 'Tirar dinheiro', 'Tira kumbu da carteira (nunca mais do que tem).'],
+  tirar_mola: ['🏦', 'Tirar dinheiro', 'Tira mola da carteira (nunca mais do que tem).'],
   banir: ['⛔', 'Suspender a conta', 'Não consegue jogar até reativares.'],
   desbanir: ['✅', 'Reativar a conta', ''],
 };
@@ -224,12 +224,12 @@ async function admJogador(body) {
   const real = (j.dinheiro_real || []).map(x => `${admCent(x.centimos, x.moeda)} (${x.vezes}×)`).join(' + ');
   const sec = (t, h) => `<div class="sub2">${t}</div>${h}`;
   const linha = (e, b, s = '') => `<div class="row"><span class="e">${e}</span><div class="t"><b>${b}</b>${s ? `<small>${s}</small>` : ''}</div></div>`;
-  f.innerHTML = `<div class="rel"><div class="lbl"><span data-sem-traducao>${on ? '🟢' : '⚪'} ${esc(j.nome)}</span><span class="price" data-sem-traducao>${fmtMt(j.kumbu)}</span></div>
+  f.innerHTML = `<div class="rel"><div class="lbl"><span data-sem-traducao>${on ? '🟢' : '⚪'} ${esc(j.nome)}</span><span class="price" data-sem-traducao>${fmtMt(j.mola)}</span></div>
       <small style="display:block;color:var(--muted);font-size:12px"><span data-sem-traducao>${esc(bairro(j.bairro)?.nome || j.bairro || '')}</span> · ${tr('visto')} ${j.visto_em ? admT(j.visto_em) : '—'} · ${tr('desde')} ${new Date(j.criado_em).toLocaleDateString('pt-PT')}</small>
       <div class="chips" style="margin-top:8px">${j.banido ? `<span class="chip">⛔ ${tr('Suspensa')}</span>` : ''}${mudo ? `<span class="chip">🔇 ${tr('Silenciado/a até')} ${new Date(j.mudo_ate).toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' })}</span>` : ''}${j.preso_ate && new Date(j.preso_ate) > new Date() ? `<span class="chip">🚔 ${tr('Preso/a')}</span>` : ''}
         <span class="chip">💎 <span data-sem-traducao>${admN(j.ouro)}</span> ${tr('Rubi')}</span><span class="chip">💵 <span data-sem-traducao>${admN(j.dolares)}</span> USD</span><span class="chip">🏦 <span data-sem-traducao>${fmtMt(j.poupanca)}</span></span>${j.divida > 0 ? `<span class="chip">📉 <span data-sem-traducao>${fmtMt(j.divida)}</span></span>` : ''}</div></div>
     <div class="grelha" style="margin-top:10px">${Object.entries(ADM_ACOES).filter(([k]) => !(k === 'desmutar' && !mudo) && !(k === 'mutar' && mudo) && !(k === 'banir' && j.banido) && !(k === 'desbanir' && !j.banido))
-      .map(([k, [e, t]]) => `<button type="button" data-ac="${k}" class="${k === 'banir' || k === 'tirar_kumbu' ? 'perigo' : ''}"><span class="e">${e}</span><span>${t}</span></button>`).join('')}</div>
+      .map(([k, [e, t]]) => `<button type="button" data-ac="${k}" class="${k === 'banir' || k === 'tirar_mola' ? 'perigo' : ''}"><span class="e">${e}</span><span>${t}</span></button>`).join('')}</div>
     ${sec('Vida', `<div class="list">${linha('💼', esc(tr(emp)), j.cargo_nivel ? `${tr('Cargo')} ${j.cargo_nivel}` : '')}${linha('⏱️', `${tr('Turnos hoje')}: <span data-sem-traducao>${admN(j.turnos_hoje)}</span>`, `${tr('Ações hoje')}: <span data-sem-traducao>${admN(j.acoes_hoje)}</span>`)}
       ${linha('🍼', `${tr('Família')}: ${esc(tr({ musseque: 'Musseque', media: 'Classe média', rica: 'Rica', rica_cem: 'Rica (centenas de milhões)', rica_mil: 'Rica (milhares de milhões)' }[j.berco || j.classe] || j.classe || '—'))}`, `${tr('Estudo')} ${j.estudo} · ${tr('Reputação')} ${j.reputacao}`)}
       ${linha('💳', `${tr('Dinheiro real gasto')}: <span data-sem-traducao>${real || '0'}</span>`, j.kz_banco ? `${tr('Pagamentos em MT')}: <span data-sem-traducao>${fmtMt(j.kz_banco)}</span>` : '')}</div>`)}
@@ -243,14 +243,14 @@ async function admJogador(body) {
     const k = b.dataset.ac, [e, t, d] = ADM_ACOES[k];
     const el = sheet(`<h3>${e} ${t}: <span data-sem-traducao>${esc(j.nome)}</span></h3>${d ? `<p class="m">${d}</p>` : ''}
       ${k === 'mutar' ? '<label>Horas</label><input class="inp" id="admV" type="number" min="1" max="8760" value="24">' : ''}
-      ${k === 'tirar_kumbu' ? `<label>Quanto (Kz)</label><input class="inp" id="admV" type="number" min="1" max="${Math.max(1, j.kumbu)}" placeholder="${admN(j.kumbu)}">` : ''}
+      ${k === 'tirar_mola' ? `<label>Quanto (MT)</label><input class="inp" id="admV" type="number" min="1" max="${Math.max(1, j.mola)}" placeholder="${admN(j.mola)}">` : ''}
       <label>Motivo (fica no registo)</label><input class="inp" id="admMot" maxlength="300" placeholder="ex.: farming com 4 contas">
-      <button class="btn full ${k === 'banir' || k === 'tirar_kumbu' ? 'red' : ''}" type="button" id="admSim">${t}</button>`);
+      <button class="btn full ${k === 'banir' || k === 'tirar_mola' ? 'red' : ''}" type="button" id="admSim">${t}</button>`);
     el.querySelector('#admSim').onclick = async () => {
       const mot = el.querySelector('#admMot').value.trim(); if (mot.length < 3) return toast('Escreve o motivo.', 'mau');
       const v = el.querySelector('#admV') ? parseInt(el.querySelector('#admV').value, 10) || null : null;
-      if (k === 'tirar_kumbu' && !v) return toast('Escreve quanto tirar.', 'mau');
-      if ((k === 'banir' || k === 'tirar_kumbu') && !await perguntar(`${t}: ${j.nome}?`)) return;
+      if (k === 'tirar_mola' && !v) return toast('Escreve quanto tirar.', 'mau');
+      if ((k === 'banir' || k === 'tirar_mola') && !await perguntar(`${t}: ${j.nome}?`)) return;
       if (await acao('admin_acao_jogador', { p_id: j.id, p_acao: k, p_valor: v, p_motivo: mot })) { fecharSheets(); admIr('jogador', j.id); }
     };
   });

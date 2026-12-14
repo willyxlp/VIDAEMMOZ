@@ -1,5 +1,5 @@
 /* ============================================================
-   Vida na Banda — GOVERNADORES DAS 7 PROVÍNCIAS (FILA 0dh-5 / 0di, dono 5 nov)
+   Vida em Moz — GOVERNADORES DAS 7 PROVÍNCIAS (FILA 0dh-5 / 0di, dono 5 nov)
    Eleições de 2 em 2 semanas; vota-se onde se nasceu e onde se vive; o candidato escreve uma mensagem que todos veem;
    cartão com a personagem de fato (ou vestido), nome, mensagem, origem e trabalho; barra para votar a todos;
    o governador escolhe uma medida (lista grande: vê 6 de cada vez, baralha e pesquisa), nomeia a equipa e pode desviar.

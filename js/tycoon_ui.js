@@ -1,5 +1,5 @@
 /* ============================================================
-   Vida na Banda — 🎮 abrir o tycoon de um negócio (FILA 0ef). Só no site de teste por agora.
+   Vida em Moz — 🎮 abrir o tycoon de um negócio (FILA 0ef). Só no site de teste por agora.
    O jogo (three.js) está em js/tycoon.js e só se descarrega quando entras.
    As notas do tycoon são só do tycoon (nunca viram MT). O progresso fica neste aparelho (localStorage).
    ============================================================ */

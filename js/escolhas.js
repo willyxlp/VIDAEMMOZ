@@ -1,5 +1,5 @@
 /* ============================================================
-   Vida na Banda — ESCOLHAS
+   Vida em Moz — ESCOLHAS
    Problemas do dia a dia (luz, água, doença, cheias, gasolina)
    chegam como uma decisão com várias opções.
    ============================================================ */

@@ -1,5 +1,5 @@
 /* ============================================================
-   Vida na Banda — 📻 RÁDIO E MÚSICA PROMOVIDA
+   Vida em Moz — 📻 RÁDIO E MÚSICA PROMOVIDA
    Artistas pagam para a sua música tocar no jogo: na app Rádio
    e nos bares e discotecas ("🎶 A tocar agora"). Mini-leitor
    que continua a tocar enquanto andas pela cidade.

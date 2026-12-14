@@ -1,5 +1,5 @@
 /* ============================================================
-   Vida na Banda — 📢 CANAL (FILA 0cl, 3 nov)
+   Vida em Moz — 📢 CANAL (FILA 0cl, 3 nov)
    Publicações da equipa: novidades, eventos, sorteios, avisos (e, mais tarde, patrocinadas).
    Os jogadores só leem; quem publica é um admin (Admin → 📢 Canal). O «não lido» fica neste aparelho.
    ============================================================ */
@@ -28,7 +28,7 @@ async function renderCanal(body) {
   if (typeof atualizarPontoTel === 'function') atualizarPontoTel();
   if (typeof ui2 === 'function' && ui2()) return ui2Canal(body);   // 8 nov: redesenho (teste)
   const appNome = id => (APPS.find(a => a.id === id) || {}).n;
-  body.innerHTML = `<p class="m">${tr('Novidades, eventos e avisos da equipa do Vida na Banda.')}</p>` + (canalPosts.length ? `<div class="list">${canalPosts.map(p => {
+  body.innerHTML = `<p class="m">${tr('Novidades, eventos e avisos da equipa do Vida em Moz.')}</p>` + (canalPosts.length ? `<div class="list">${canalPosts.map(p => {
     const c = canalTexto(p), st = c.proprio ? ' data-sem-traducao' : '';
     return `<div class="rel canalPost">${p.patrocinado ? `<small class="canalPat">${tr('Patrocinado')}${p.marca ? ` · <span data-sem-traducao>${esc(p.marca)}</span>` : ''}</small>` : ''}
       ${p.imagem ? `<img src="${esc(p.imagem)}" alt="" loading="lazy" style="width:100%;border-radius:10px;display:block;margin-bottom:8px">` : ''}

@@ -1,5 +1,5 @@
 /* ============================================================
-   Vida na Banda — CRIME E POLÍCIA
+   Vida em Moz — CRIME E POLÍCIA
    SMS de burla (app Mensagens), app Justiça (queixas, cadastro,
    detenção), esquemas nos becos, contrabando, esquadra e cadeia.
    ============================================================ */

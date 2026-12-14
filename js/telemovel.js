@@ -1,5 +1,5 @@
 /* ============================================================
-   Vida na Banda — O TELEMÓVEL
+   Vida em Moz — O TELEMÓVEL
    Um telemóvel a sério: ecrã inicial com apps, widgets,
    notificações, dock; cada app abre em ecrã inteiro.
    ============================================================ */
@@ -17,13 +17,13 @@ const APPS = [
   { id: 'governo', ic: 'governo', tom: 'k', n: 'Governo', e: '🏛️', c: ['#7fd09f', '#1f6b46'] },
   { id: 'grupos', ic: 'grupos', tom: 'k', n: 'Grupos', e: '🤝', c: ['#7ed39a', '#2f8f5b'] },
   { id: 'empregados', ic: 'casa', tom: 'k', n: 'Empregados', e: '🧹', c: ['#b5e3c4', '#2f8f5b'] },
-  { id: 'dinheiro', ic: 'kumbu', tom: 'g', n: 'Ganhar dinheiro', e: '💰', c: ['#8fe5b0', '#1d8a57'] },   // 0gj (10 nov): como ganhar dinheiro
+  { id: 'dinheiro', ic: 'mola', tom: 'g', n: 'Ganhar dinheiro', e: '💰', c: ['#8fe5b0', '#1d8a57'] },   // 0gj (10 nov): como ganhar dinheiro
   { id: 'universidade', ic: 'capelo', tom: 'k', n: 'Universidade', e: '🎓', c: ['#8fb3ff', '#2b4fa8'] },
   { id: 'vagas', ic: 'vagas', tom: 'r', n: 'Vagas', e: '💼', c: ['#9aa0b5', '#4d5266'] },
   { id: 'empresas', ic: 'empresas', tom: 'k', n: 'Empresas', e: '🏢', c: ['#7387a3', '#2a3b55'] },
   { id: 'banco', ic: 'banco', tom: 'k', n: 'Banco', e: '🏦', c: ['#4fd0e0', '#16768a'] },
   { id: 'dolares', ic: 'dolares', tom: 'k', n: 'Câmbio', e: '💵', c: ['#8fe07b', '#2f8f3a'] },
-  { id: 'kumbu', ic: 'kumbu', tom: 'g', n: 'Transferir', e: '💸', c: ['#6fdccf', '#13867c'] },
+  { id: 'mola', ic: 'mola', tom: 'g', n: 'Transferir', e: '💸', c: ['#6fdccf', '#13867c'] },
   { id: 'imoveis', ic: 'imoveis', tom: 'k', n: 'Imóveis', e: '🏘️', c: ['#d9ab7b', '#8a5a2b'] },
   { id: 'loja', ic: 'loja', tom: 'g', n: 'Loja', e: '🛒', c: ['#ffb07a', '#d9682b'] },
   { id: 'ouro', ic: 'ouro', tom: 'g', n: 'Rubi', e: '💎', c: ['#ffe27a', '#c9962a'] },
@@ -41,7 +41,7 @@ const APPS = [
    Cada grupo abre a 1.ª aba; cada aba é uma «sub» que já existe em abrirTelemovel(). Dock: Mensagens · Mbilu · Carteira · Social. */
 const GRUPOS = {
   mensagens: { n: 'Mensagens', ic: 'mensagens', tom: 'k', e: '💬', c: ['#7be08a', '#25a244'], tabs: [['mensagens', 'Conversas'], ['grupos', 'Grupos'], ['canal', 'Canais']] },
-  carteira: { n: 'Carteira', ic: 'carteira', tom: 'g', e: '🏦', c: ['#4fd0e0', '#16768a'], tabs: [['banco', 'Saldo'], ['kumbu', 'Enviar'], ['dolares', 'Câmbio'], ['ouro', 'Rubi']] },
+  carteira: { n: 'Carteira', ic: 'carteira', tom: 'g', e: '🏦', c: ['#4fd0e0', '#16768a'], tabs: [['banco', 'Saldo'], ['mola', 'Enviar'], ['dolares', 'Câmbio'], ['ouro', 'Rubi']] },
   eu: { n: 'Perfil', ic: 'eu', tom: 'k', e: '👤', c: ['#6f8cff', '#3b4fb0'], tabs: [['eu', 'Perfil'], ['familia', 'Família'], ['ranking', 'Ricos']] },
   jornal: { n: 'Jornal', ic: 'jornal', tom: 'k', e: '📰', c: ['#efe6cf', '#7a6a48'], tabs: [['jornal', 'Hoje']] },
   trabalho: { n: 'Trabalho', ic: 'vagas', tom: 'r', e: '💼', c: ['#9aa0b5', '#4d5266'], tabs: [['vagas', 'Vagas'], ['dinheiro', 'Guia'], ['universidade', 'Estudos']] },

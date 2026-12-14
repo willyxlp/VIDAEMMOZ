@@ -1,7 +1,7 @@
 // 13 nov (lançamento): se o atelier.js não carregar (rede fraca), as personagens desenham-se sem os padrões em vez de rebentar
 const _atl = () => typeof atelier !== 'undefined' ? atelier : { tinta: () => null, motivo: () => '', mapa: () => null };
 /* ============================================================
-   Vida na Banda — motor isométrico
+   Vida em Moz — motor isométrico
    Projeção, desenho de caixas, pessoas, móveis, A*, ordenação.
    ============================================================ */
 const TW = 64, TH = 32;

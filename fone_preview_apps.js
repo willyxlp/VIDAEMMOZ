@@ -58,7 +58,7 @@
   if (/^(sorte|apostas|bj|bjativa|bjfim|bjblack)$/.test(lz || '')) {
     const w = window; w.esc = x => String(x ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     w.tr = x => x; w.fmtMt = n => Number(n).toLocaleString('pt-PT') + ' MT'; w.fmtTaxa = n => Number(n).toFixed(2).replace('.', ','); w.icone = () => '❓';
-    w.J = { kumbu: 5200, comprou_kz: false }; w.ui2Pilula = () => { }; w.ui2Como = () => { }; w.contagemSorte = () => { }; w.toast = () => { };
+    w.J = { mola: 5200, comprou_kz: false }; w.ui2Pilula = () => { }; w.ui2Como = () => { }; w.contagemSorte = () => { }; w.toast = () => { };
     const x = new XMLHttpRequest(); x.open('GET', 'js/ui2.js?x=' + Date.now(), false); x.send(); const src = x.responseText;
     const i1 = src.indexOf('const ui2Card ='), i2 = src.indexOf('const ui2Voltar4'), i2e = src.indexOf('\n', i2);
     const j1 = src.indexOf('/* ---------- 🎲 Sorte'), j2 = src.indexOf('/* ---------- 🌱 Lavras');
@@ -113,7 +113,7 @@
     if (mg === 'canal') D.canal = pg('canal', '📢', 'Canal', null, 0, `<div class="cn-cab"><span class="cn-logo">V</span><div><b>Vida em Moz <i class="cn-ok">✓</i></b><small>Canal oficial · novidades, eventos e avisos</small></div></div><div class="cn-vazio"><span>📢</span><b>Ainda não há publicações</b><small>Quando a equipa tiver novidades, eventos ou sorteios, aparecem aqui.</small></div>`);
     if (mg === 'avisos') D.avisos = pg('mensagens', '💬', 'Mensagens', ['Conversas', 'Grupos', 'Canais'], 0, `<div class="abas"><button>💬 Conversas (1)</button><button class="on">✉️ Avisos (1)</button></div><div class="sms">
       <div class="sms-item nova"><div class="de"><b>Mola-Pay</b><small>agora</small></div><div class="bolha">A tua conta Mola-Pay foi bloqueada. Envia 570 MT para a desbloquear hoje.</div><div class="acoes"><button class="btn sm ghost">Enviar 570 MT</button><button class="btn sm ghost">Apagar</button><button class="btn sm red">Denunciar</button></div></div>
-      <div class="sms-item"><div class="de"><b>M-Kumbu</b><small>1 d</small></div><div class="bolha">Recebeste 3.500 MT por engano! Devolve 570 MT de taxa para desbloquear o saldo.</div><div class="est">💸 Pagaste</div></div>
+      <div class="sms-item"><div class="de"><b>M-Mola</b><small>1 d</small></div><div class="bolha">Recebeste 3.500 MT por engano! Devolve 570 MT de taxa para desbloquear o saldo.</div><div class="est">💸 Pagaste</div></div>
       <div class="sms-item"><div class="de"><b>Mola-Pay</b><small>2 d</small></div><div class="bolha">A tua conta Mola-Pay foi bloqueada. Envia 570 MT para a desbloquear hoje.</div><div class="est">🚩 Denunciada</div></div></div>`);
   }
 
@@ -141,23 +141,23 @@
     })();
   }
 
-  // Carteira: corre ui2Banco / ui2Dolares / ui2Kumbu REAIS. ?app=cwbanco|cwcambio|cwenviar
+  // Carteira: corre ui2Banco / ui2Dolares / ui2Mola REAIS. ?app=cwbanco|cwcambio|cwenviar
   const cq = new URLSearchParams(location.search), cw = cq.get('app');
   if (/^cw(banco|cambio|enviar)$/.test(cw || '')) {
     const w = window; w.esc = x => String(x ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); w.tr = x => x;
     w.icone = (n) => '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/></svg>';
     w.fmtMt = n => Math.round(n).toLocaleString('pt-PT') + ' MT'; w.saldoMt = () => '988.548.020 MT'; w.fmtUsd = n => '$' + Number(n).toFixed(2).replace('.', ','); w.fmtTaxa = n => Number(n).toFixed(2).replace('.', ',');
-    w.J = { kumbu: 988548020, poupanca: 0, divida: 0, bairro: 'baixa', dolares: 310 }; w.ui2Como = () => { }; w.ui2Pilula = () => { }; w.ui2Av = () => '';
+    w.J = { mola: 988548020, poupanca: 0, divida: 0, bairro: 'baixa', dolares: 310 }; w.ui2Como = () => { }; w.ui2Pilula = () => { }; w.ui2Av = () => '';
     const x = new XMLHttpRequest(); x.open('GET', 'js/telemovel2.js?x=' + Date.now(), false); x.send(); const t2 = x.responseText;
     const y = new XMLHttpRequest(); y.open('GET', 'js/ui2.js?x=' + Date.now(), false); y.send(); const u = y.responseText;
     (0, eval)(t2.slice(t2.indexOf('const defIc'), t2.indexOf('function defPreviewHTML')) + '\nwindow.defIc=defIc;window.defSec=defSec;window.defSw=defSw;');
     (0, eval)(u.slice(u.indexOf('function ui2Banco'), u.indexOf('/* ---------- 🏘️ Imóveis')) + '\nwindow.ui2Banco=ui2Banco;');
-    (0, eval)(u.slice(u.indexOf('let cambioOnde'), u.indexOf('/* ---------- 🪙 Ouro:')) + '\nwindow.ui2Dolares=ui2Dolares;window.ui2Kumbu=ui2Kumbu;');
+    (0, eval)(u.slice(u.indexOf('let cambioOnde'), u.indexOf('/* ---------- 🪙 Ouro:')) + '\nwindow.ui2Dolares=ui2Dolares;window.ui2Mola=ui2Mola;');
     (async () => {
       const b = document.createElement('div'); b.className = 'app-body'; const tabs = ['Saldo', 'Enviar', 'Câmbio', 'Ouro'], i = { cwbanco: 0, cwenviar: 1, cwcambio: 2 }[cw];
       if (cw === 'cwbanco') w.ui2Banco(b, { limite: 11720, patrimonio: 109740 }, { taxa: 0, bruto: 0 }, false, null);
       if (cw === 'cwcambio') w.ui2Dolares(b, { oficial: 66.7, banco_compra: 68.4, banco_venda: 66.7, kinguila_compra: 70.45, kinguila_venda: 66.7 });
-      if (cw === 'cwenviar') await w.ui2Kumbu(b, '', ['will123', 'kykasboy_', 'bit_test_2'], []);
+      if (cw === 'cwenviar') await w.ui2Mola(b, '', ['will123', 'kykasboy_', 'bit_test_2'], []);
       D[cw] = pg('carteira', '💼', 'Carteira', tabs, i, b.innerHTML);
       const ec = document.querySelector('#telefone .ecra'); if (ec) ec.outerHTML = D[cw];
     })();

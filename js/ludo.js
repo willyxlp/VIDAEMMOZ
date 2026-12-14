@@ -1,5 +1,5 @@
 /* ============================================================
-   Vida na Banda — 🎲 LUDO COM AMIGOS (0cq, Cinnss via dono, 3 nov)
+   Vida em Moz — 🎲 LUDO COM AMIGOS (0cq, Cinnss via dono, 3 nov)
    2, 3 ou 4 jogadores; o computador preenche os lugares vazios se quiserem.
    Tudo no servidor (dado incluído): ludo_criar / ludo_convidar / ludo_comecar / ludo_estado / ludo_lancar / ludo_mover / ludo_sair.
    O ecrã pergunta o estado de 1,5 em 1,5 s enquanto está aberto. O desenho do tabuleiro usa LUDO_CAMINHO / LUDO_CORES (mesa.js).

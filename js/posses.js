@@ -1,5 +1,5 @@
 /* ============================================================
-   Vida na Banda — POSSES
+   Vida em Moz — POSSES
    Loja por categorias, stand automóvel, boutique, feira dos
    animais, vender, Estilo, animais e corridas de carrinha.
    ============================================================ */
@@ -31,7 +31,7 @@ async function abrirPosesCarro(id) {
     const direto = !bt && noStand && i.onde === 'stand';
     return { id: idv, item: i.id, nome: tr(i.nome), preco: meu ? '✓ ' + tr('É teu') : fmtMt(i.preco),
       comprar: meu || (!bt && !direto) ? null : (bt?.dataset.encomendar ? '🚚 ' : '') + tr('Comprar') + ' · ' + (bt ? bt.textContent.replace(/^🚚\s*/, '').trim() : fmtMt(i.preco)),
-      podeComprar: bt ? !bt.disabled : direto ? J.kumbu >= i.preco : false,
+      podeComprar: bt ? !bt.disabled : direto ? J.mola >= i.preco : false,
       aoComprar: async () => { if (bt) return bt.click(); if (await perguntar(`${tr('Comprar')} ${tr(i.nome)} · ${fmtMt(i.preco)}?`)) await acao('comprar', { p_item: i.id }); } };
   });
   window.STAND3D.abrir(carros, minhaAparencia(), { i: Math.max(0, lista.findIndex(i => i.id === id)) });
@@ -48,7 +48,7 @@ function linhaItem(i, podeComprar) {
   const pose = posarCom(i), cd = custoDiario(i);
   const tags = (cd ? `<i class="ou-tag">${esc(preLoja(cd))}/${esc(tr('dia'))}</i>` : '') + (!meu && !podeComprar && onde ? `<i class="ou-tag">${esc(onde)}</i>` : '') + (i.nivel >= 3 ? `<i class="ou-tag">${icone('gema', 11)} ${esc(tr('Estilo'))} ${i.nivel}</i>` : '');
   return `<div class="row ${meu ? 'mine' : ''}">${pose ? `<button class="posar-mini" data-posar="${i.id}" aria-label="${esc(tr('Ver-me com este carro'))}">${miniaturaHTML('item', i.id)}<span>${icone('olho', 14)}</span></button>` : miniItem(i.id)}<div class="t"${pose ? ` data-posar="${i.id}"` : ''}><b>${esc(tr(i.nome))}${meu ? ` <i class="ou-tag ou-best">${esc(tr('É teu'))}</i>` : ''}</b>${pose ? `<small class="posar-txt">${esc(tr('Ver-me com este carro'))}</small>` : ''}<small>${esc(tr(i.descricao))}</small>${tags ? `<small class="lj-tags">${tags}</small>` : ''}</div>
-    ${meu ? `<button class="btn sm ghost" data-vender="${i.id}">${esc(tr('Vender'))} ${preLoja(Math.round(i.preco / 2))}</button>` : podeComprar ? `<button class="btn sm" data-a="comprar" data-v="${i.id}" ${J.kumbu < i.preco ? 'disabled' : ''}>${preLoja(i.preco)}</button>` : i.onde === 'stand' ? (encomendados.has(i.id) ? `<span class="price">${icone('carro', 14)} ${esc(tr('A caminho'))}</span>` : `<button class="btn sm ghost" data-encomendar="${i.id}" ${J.kumbu < comEntrega(i.preco) ? 'disabled' : ''}>${icone('carro', 14)} ${preLoja(comEntrega(i.preco))}</button>`) : `<span class="price">${preLoja(i.preco)}</span>`}</div>`;
+    ${meu ? `<button class="btn sm ghost" data-vender="${i.id}">${esc(tr('Vender'))} ${preLoja(Math.round(i.preco / 2))}</button>` : podeComprar ? `<button class="btn sm" data-a="comprar" data-v="${i.id}" ${J.mola < i.preco ? 'disabled' : ''}>${preLoja(i.preco)}</button>` : i.onde === 'stand' ? (encomendados.has(i.id) ? `<span class="price">${icone('carro', 14)} ${esc(tr('A caminho'))}</span>` : `<button class="btn sm ghost" data-encomendar="${i.id}" ${J.mola < comEntrega(i.preco) ? 'disabled' : ''}>${icone('carro', 14)} ${preLoja(comEntrega(i.preco))}</button>`) : `<span class="price">${preLoja(i.preco)}</span>`}</div>`;
 }
 function ligarVender(el, depois) {
   el.querySelectorAll('[data-vender]').forEach(b => b.onclick = async () => {
@@ -383,7 +383,7 @@ function renderOuro(body) {
       ${r.contacto ? `<p class="m" style="margin-top:8px">Envia o comprovativo com o código para <b data-sem-traducao>${esc(r.contacto)}</b>.</p>` : ''}
       <button class="btn full" data-fechar>Já percebi</button>`);
   });
-  // 7 nov (dono): comprar Kz — caro, com limite por semana; primeiro confirma que deixa de jogar a dinheiro
+  // 7 nov (dono): comprar MT — caro, com limite por semana; primeiro confirma que deixa de jogar a dinheiro
   body.querySelectorAll('[data-comprar-kz]').forEach(b => b.onclick = async () => {
     const p = (D.pacotesMt || []).find(x => x.id === b.dataset.comprarKz); if (!p) return;
     if (!await perguntar(tr('Comprar {0} por {1}? Depois disto não podes jogar a dinheiro (raspadinha, lotaria, apostas, casino) — nunca mais, nesta conta e nas do mesmo aparelho.').replace('{0}', fmtMt(p.kz)).replace('{1}', precoOuro(p)))) return;

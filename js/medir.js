@@ -1,5 +1,5 @@
 /* ============================================================
-   Vida na Banda — 📈 medição (FILA 0s, dono 30 out: «we should add pixels»)
+   Vida em Moz — 📈 medição (FILA 0s, dono 30 out: «we should add pixels»)
    1) Origem: guarda o primeiro toque (?utm_source=…&utm_campaign=… / ?ref=… / site de onde veio) e,
       quando a personagem nasce, manda-o ao servidor (marcar_origem) — assim sabemos que post trouxe quem.
    2) Vercel Web Analytics: conta visitas sem cookies e sem dados pessoais (só no site a sério).

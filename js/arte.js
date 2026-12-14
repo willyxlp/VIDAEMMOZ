@@ -1,5 +1,5 @@
 /* ============================================================
-   Vida na Banda — ARTE DOS OBJETOS
+   Vida em Moz — ARTE DOS OBJETOS
    Cada móvel e cada coisa que se compra tem o seu próprio desenho
    (2.5D, no estilo do jogo). O mesmo desenho aparece em casa e,
    em ponto grande, na loja — o que vês é o que compras.

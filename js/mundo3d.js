@@ -1,7 +1,7 @@
 /* ============================================================
    Vida em Moz — mundo3d.js
    Motor de renderização 3D em tempo real com Three.js.
-   Baseado no motor original de Vida na Banda (25–26 out).
+   Baseado no motor original de Vida em Moz (25–26 out).
    Coordenadas do jogo: x/y no chão, z para cima (Z=up).
    A raiz troca x/y para Three.js (o jogo usa "mão esquerda").
    Expõe window.M3D com a interface que jogo.js espera:

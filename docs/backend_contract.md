@@ -232,7 +232,7 @@ Gerado automaticamente a partir de `js/*.js`. Estado: `feito` = existe na migrac
 | `encontro_transporte` | p_id, p_meio | pendente |
 | `entrar_grupo` | p_entrar, p_grupo | pendente |
 | `entregar_filho` | p_id, p_modo | pendente |
-| `enviar_kumbu` | p_nome, p_valor | pendente |
+| `enviar_mola` | p_nome, p_valor | pendente |
 | `escolher_ambicao` | p_id | pendente |
 | `estudar` | p_curso, p_online, p_univ | pendente |
 | `festejar` | p_anfitriao | pendente |

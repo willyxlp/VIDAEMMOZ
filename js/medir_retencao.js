@@ -1,5 +1,5 @@
 /* ============================================================
-   Vida na Banda — MEDIR A RETENÇÃO (FILA 0gp, dono 10 nov 09:32 «yeah add all of that» + «apply it»)
+   Vida em Moz — MEDIR A RETENÇÃO (FILA 0gp, dono 10 nov 09:32 «yeah add all of that» + «apply it»)
    1) Onde passam o tempo: 1 em cada 8 jogadores (pelo id) conta os segundos em cada zona e manda-os no pulso (sem pedidos novos).
    2) «O que te trouxe de volta?»: uma pergunta, uma só vez, a partir do 2.º dia de jogo, 3–6 min depois de entrar.
    ============================================================ */

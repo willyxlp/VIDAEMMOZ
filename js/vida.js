@@ -1,5 +1,5 @@
 /* ============================================================
-   Vida na Banda — VIDA E PESSOAS
+   Vida em Moz — VIDA E PESSOAS
    Idade e fases da vida, classe de nascimento, relações entre
    jogadores (amizade, namoro, casamento, família), fofocas e
    moderação (filtro, bloquear, denunciar, painel de admin).
@@ -414,7 +414,7 @@ async function nomesDe(ids) {
 }
 function pedirMaioridade() {
   const el = sheet(`<h3>Antes de continuar 🔞</h3>
-    <p class="m">Vida na Banda agora tem namoro, casamento e drama entre jogadores (nada explícito). É só para quem tem 18 anos ou mais.</p>
+    <p class="m">Vida em Moz agora tem namoro, casamento e drama entre jogadores (nada explícito). É só para quem tem 18 anos ou mais.</p>
     <button class="btn full" id="simMaior">Tenho 18 anos ou mais</button>
     <button class="btn full ghost" id="naoMaior" style="margin-top:8px">Tenho menos de 18</button>`);
   el.querySelector('#simMaior').onclick = async () => { const r = await acao('confirmar_maioridade'); if (r) fecharSheets(); };
@@ -500,7 +500,7 @@ async function tocarPessoa(p, el) {
     <div class="sub2">Conviver</div>
     <div class="grelha">
       ${botao('conversar', '💬', 'Conversar')}${botao('elogiar', '🌟', 'Elogiar')}${botao('piada', '😂', 'Contar piada')}
-      ${(data.maior !== false) === (J.maior !== false) ? botao('sair', '🎉', 'Sair juntos') : ''}${botao('presente', '🎁', 'Presente · 140 MT')}${botao('ola', '👋', 'Cumprimentar')}${botao('kumbu', '💸', 'Enviar kumbu')}
+      ${(data.maior !== false) === (J.maior !== false) ? botao('sair', '🎉', 'Sair juntos') : ''}${botao('presente', '🎁', 'Presente · 140 MT')}${botao('ola', '👋', 'Cumprimentar')}${botao('mola', '💸', 'Enviar mola')}
       ${c && c.bairro === J.bairro && cena.tipo === 'bairro' ? botao('visitar', '🏠', 'Visitar a casa') : ''}
       ${J.casa && (n >= 40 || r?.familia || rom === 'namoro' || rom === 'casados') ? botao('convidarCasa', '🏡', 'Convidar para a minha casa') : ''}
       ${J.casa && (r?.familia || rom === 'namoro' || rom === 'casados') ? botao('chamarMorar', '🏠', 'Chamar para morar comigo') : ''}
@@ -557,7 +557,7 @@ async function tocarPessoa(p, el) {
   de('visitar')?.addEventListener('click', () => { fecharSheets(); irParaCasa(data); });
   de('chamarMorar')?.addEventListener('click', () => confirmar(`Chamar ${esc(p.nome)} para morar contigo? 🏠`, 'A pessoa tem de aceitar. Se aceitar, deixa a casa dela e passa a viver na tua.', 'Chamar', async () => { if (await acao('chamar_morar', { p_alvo: p.id })) fecharSheets(); }));
   de('convidarCasa')?.addEventListener('click', async () => { if (await acao('pedir', { p_alvo: p.id, p_tipo: 'visita' })) fecharSheets(); });
-  de('kumbu')?.addEventListener('click', () => abrirTelemovel('kumbu', p.nome));
+  de('mola')?.addEventListener('click', () => abrirTelemovel('mola', p.nome));
   de('maior')?.addEventListener('click', pedirMaioridade);
   de('namoro')?.addEventListener('click', async () => { if (await acao('pedir', { p_alvo: p.id, p_tipo: 'namoro' })) refaz(); });
   de('casamento')?.addEventListener('click', () => confirmar(`Pedir ${esc(p.nome)} em casamento? 💍`, 'Se aceitar, pagas o alambamento de 7.100 MT à família.', 'Pedir em casamento',
@@ -978,7 +978,7 @@ const REGRA_CRESCER = [
 ];
 const REGRA_BAIRRO = 40;   // jogadores diferentes por dia, em média na semana, para um bairro poder crescer
 const TIPOS_ALERTA = {
-  funil: 'Funil: uma conta recebe kumbu de várias contas novas',
+  funil: 'Funil: uma conta recebe mola de várias contas novas',
   transferencia_mesma_pessoa: 'Envio entre contas do mesmo aparelho ou rede',
   conta_nova_esvaziada: 'Conta nova que deu quase tudo a outra',
   mesmo_aparelho: 'Várias contas no mesmo aparelho',
@@ -1388,8 +1388,8 @@ async function renderFamilia(body) {
     </div>
     ${propinas || amas ? `<div class="row" style="margin-top:8px"><div class="t"><small>${tr('Custos da família esta semana')}</small><b>${[amas ? `${tr('Ama/creche')} ${fmtMt(amas)}` : '', propinas ? `${tr('Colégio')} ${fmtMt(propinas)}` : ''].filter(Boolean).join(' · ')}</b></div></div>` : ''}
     <div class="sub2">📜 Testamento</div>
-    <div class="rel" style="margin-top:0"><p class="m" style="margin:0">Quando morreres, continuas a jogar como <b>${herdeiro ? esc(herdeiro.nome) : meus.length ? 'o/a filho/a mais velho/a' : 'um/a sobrinho/a (sem filhos, o Estado fica com 30%)'}</b>, com a tua casa e a tua mula.</p>
-      ${casal ? `<label>Parte da mula para ${esc(casal.nome)}</label><select class="inp" id="sParte">${[0, 25, 50, 75].map(v => `<option value="${v}" ${(J.parte_conjuge ?? 25) === v ? 'selected' : ''}>${v}%</option>`).join('')}</select>` : ''}
+    <div class="rel" style="margin-top:0"><p class="m" style="margin:0">Quando morreres, continuas a jogar como <b>${herdeiro ? esc(herdeiro.nome) : meus.length ? 'o/a filho/a mais velho/a' : 'um/a sobrinho/a (sem filhos, o Estado fica com 30%)'}</b>, com a tua casa e a tua mola.</p>
+      ${casal ? `<label>Parte da mola para ${esc(casal.nome)}</label><select class="inp" id="sParte">${[0, 25, 50, 75].map(v => `<option value="${v}" ${(J.parte_conjuge ?? 25) === v ? 'selected' : ''}>${v}%</option>`).join('')}</select>` : ''}
     </div>
     ${irmaos.length ? `<div class="sub2">Irmãos</div><div class="list">${irmaos.map(f => `<div class="row"><span class="e">${faseFilho(idadeDe(f))[0]}</span><div class="t"><b>${esc(f.nome)}</b><small>${idadeDe(f)} ano${idadeDe(f) === 1 ? '' : 's'}</small></div></div>`).join('')}</div>` : ''}`;
   if (typeof ui2Familia === 'function') ui2Familia(body);   // 8 nov: redesenho (teste)

@@ -1,5 +1,5 @@
 /* ============================================================
-   Vida na Banda — COMO GANHAR DINHEIRO (FILA 0gj, dono 10 nov 00:46–00:52, «go»)
+   Vida em Moz — COMO GANHAR DINHEIRO (FILA 0gj, dono 10 nov 00:46–00:52, «go»)
    «1 should be on the guide site, 2 should be a popup for people whose net worth is low (say they can buy a business with
    ouro on the number 2 popup), 3 they can get a loan…» — loan: o crédito do banco (0fy) fica como está (25/30/35 %, 1 dia).
    · App 💰 «Ganhar dinheiro» no telemóvel (sempre a um toque): a escada emprego → estudo → 1.º negócio → crescer,
@@ -9,7 +9,7 @@
      quanto paga cada uma, e abrir uma Cantina já: com Rubi (o que falta) ou com o crédito do banco.
    ============================================================ */
 const SEM_DINHEIRO_KZ = 1600;
-const GUIA_DINHEIRO = { pt: 'https://www.vidanabanda.com/guia/dinheiro.html', en: 'https://www.vidanabanda.com/guia/en/dinheiro.html', fr: 'https://www.vidanabanda.com/guia/fr/dinheiro.html' };
+const GUIA_DINHEIRO = { pt: 'https://www.willyxlp.github.io/guia/dinheiro.html', en: 'https://www.willyxlp.github.io/guia/en/dinheiro.html', fr: 'https://www.willyxlp.github.io/guia/fr/dinheiro.html' };
 const guiaDinheiroUrl = () => GUIA_DINHEIRO[typeof lingua !== 'undefined' && GUIA_DINHEIRO[lingua] ? lingua : 'pt'];
 const milhar = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, typeof lingua !== 'undefined' && lingua === 'en' ? ',' : '.');
 const hojeMaputo = () => new Date(Date.now() + 7200e3).toISOString().slice(0, 10);
@@ -27,7 +27,7 @@ function empregosParaMim() {
 }
 const custoModulo = () => 360 * ((J?.estudo || 0) + 1);   // universidade normal (as caras multiplicam)
 const custoCantina = () => (typeof TIPOS_EMP !== 'undefined' && TIPOS_EMP.cantina?.custo || 11000) + 1800;   // + licença
-const ouroParaCantina = () => Math.max(0, Math.ceil((custoCantina() - Math.max(0, J?.kumbu || 0)) / 100));
+const ouroParaCantina = () => Math.max(0, Math.ceil((custoCantina() - Math.max(0, J?.mola || 0)) / 100));
 const podeCredito = () => J && J.criado_em && Date.now() - Date.parse(J.criado_em) >= 864e5;
 
 /* ---------- 1) a app «Ganhar dinheiro» ---------- */
@@ -55,19 +55,19 @@ function renderGuiaDinheiro(body) {
     ${passos.map(([ic, t, a, b, app, bt], i) => `<div class="gd-passo gd-${i + 1}${feitos[i] ? ' feito' : i === atualPasso ? ' agora' : ''}"><span class="gd-ic" aria-hidden="true">${feitos[i] ? icone('ok', 22) : ic}</span><div class="gd-t"><b>${esc(t)}</b><p>${esc(a)}</p><small>${esc(b)}</small>
       <button class="btn sm" data-gd="${app}">${esc(bt)}</button></div></div>`).join('')}
     <div class="gd-fim"><a class="btn ghost full" href="${guiaDinheiroUrl()}" target="_blank" rel="noopener">${esc(tr('Ver o guia completo'))}</a>
-      <a class="btn ghost full" href="https://wa.me/?text=${encodeURIComponent(tr('Como ganhar mula no Vida na Banda:') + ' ' + guiaDinheiroUrl())}" target="_blank" rel="noopener">${esc(tr('Partilhar no WhatsApp'))}</a></div>
+      <a class="btn ghost full" href="https://wa.me/?text=${encodeURIComponent(tr('Como ganhar mola no Vida em Moz:') + ' ' + guiaDinheiroUrl())}" target="_blank" rel="noopener">${esc(tr('Partilhar no WhatsApp'))}</a></div>
   </div>`;
   body.querySelectorAll('[data-gd]').forEach(b => b.onclick = () => abrirTelemovel(b.dataset.gd));
 }
 
 /* ---------- 2) «estou sem dinheiro» ---------- */
-function semDinheiroAgora() { return J && (Math.max(0, J.kumbu || 0) + Math.max(0, J.poupanca || 0)) < SEM_DINHEIRO_KZ && !J.preso; }
+function semDinheiroAgora() { return J && (Math.max(0, J.mola || 0) + Math.max(0, J.poupanca || 0)) < SEM_DINHEIRO_KZ && !J.preso; }
 function melhoresTres() {
   const { melhor, proximo } = empregosParaMim(), r = [];
   if (J.emprego) { const e = emprego(J.emprego); if (e) r.push(['💼', tr('Trabalha um turno como {0}').replace('{0}', tr(e.nome)), '+' + fmtMt(e.salario), 'vagas']); }
   else if (melhor) r.push(['💼', tr('Aceita o emprego de {0}').replace('{0}', tr(melhor.nome)), '+' + fmtMt(melhor.salario) + ' ' + tr('por turno'), 'vagas']);
   if (J.pais_dia !== hojeMaputo()) r.push(['💸', tr('Pede dinheiro aos pais (1 vez por dia)'), tr('grátis'), 'pais']);
-  if (proximo && (J.kumbu || 0) >= custoModulo()) r.push(['🎓', tr('Estuda um módulo: abre {0}').replace('{0}', tr(proximo.nome)), fmtMt(proximo.salario) + ' ' + tr('por turno'), 'universidade']);
+  if (proximo && (J.mola || 0) >= custoModulo()) r.push(['🎓', tr('Estuda um módulo: abre {0}').replace('{0}', tr(proximo.nome)), fmtMt(proximo.salario) + ' ' + tr('por turno'), 'universidade']);
   if (r.length < 3 && melhor && J.emprego && melhor.id !== J.emprego && melhor.salario > (emprego(J.emprego)?.salario || 0))
     r.push(['⬆️', tr('Muda para {0}').replace('{0}', tr(melhor.nome)), '+' + fmtMt(melhor.salario) + ' ' + tr('por turno'), 'vagas']);
   if (r.length < 3) r.push(['🛍️', tr('Faz biscates ou vende na zunga'), tr('dinheiro na hora'), 'mapa']);
@@ -80,7 +80,7 @@ function mostrarSemDinheiro(forcar) {
   const v = document.createElement('div'); v.className = 'novidades sem-din'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true');
   v.innerHTML = `<div class="nov-caixa">
       <button class="nov-x" aria-label="${esc(tr('Fechar'))}">✕</button>
-      <div class="nov-topo"><div class="nov-emo" aria-hidden="true" data-sem-traducao>💸</div><small>${esc(tr('Pouco kumbu?'))}</small>
+      <div class="nov-topo"><div class="nov-emo" aria-hidden="true" data-sem-traducao>💸</div><small>${esc(tr('Pouco mola?'))}</small>
         <h2>${esc(tr('Faz isto agora'))}</h2><p>${esc(tr('As 3 coisas que mais te rendem neste momento:'))}</p></div>
       <div class="sd-lista">${melhoresTres().map(([ic, t, v2, a]) => `<button class="sd-acao" data-sd="${a}"><span aria-hidden="true">${ic}</span><b>${esc(t)}</b><em>${esc(v2)}</em></button>`).join('')}</div>
       <div class="sd-neg"><b>${esc(tr('Ou abre já o teu negócio'))}</b><p>${esc(tr('Uma Cantina vende todos os dias, mesmo quando não jogas.'))}</p>
@@ -108,7 +108,7 @@ let empPagarOuro = false;   // veio do «abrir com Rubi»: o formulário das emp
 function mostrarCartaoGuia() {
   if (document.querySelector('.cartao-guia')) return;
   const c = document.createElement('div'); c.className = 'cartao-guia'; c.setAttribute('role', 'status');
-  c.innerHTML = `<span aria-hidden="true">💰</span><div><b>${esc(tr('Queres ganhar mula?'))}</b><small>${esc(tr('Do primeiro emprego ao teu negócio, passo a passo.'))}</small></div>
+  c.innerHTML = `<span aria-hidden="true">💰</span><div><b>${esc(tr('Queres ganhar mola?'))}</b><small>${esc(tr('Do primeiro emprego ao teu negócio, passo a passo.'))}</small></div>
     <button class="btn sm" data-cg="ir">${esc(tr('Ver'))}</button><button class="cg-x" data-cg="x" aria-label="${esc(tr('Fechar'))}">✕</button>`;
   const fim = () => { try { localStorage.setItem('vel_cartao_guia_' + uid, '1'); } catch { } c.remove(); };
   c.querySelector('[data-cg="x"]').onclick = fim;
@@ -119,9 +119,9 @@ function mostrarCartaoGuia() {
 
 // quando o jogo está aberto, sem outras janelas e sem tutorial: primeiro o cartão (1 vez), depois o «sem dinheiro» (1× por dia)
 // 10 nov 01:05 (dono): «make sure it's rightly timed and not a nuisance for everybody» —
-// · nunca logo ao entrar: o cartão aparece 2–6 min depois de entrar; o «Pouco kumbu?» 5–12 min depois (ao acaso, para não ser tudo ao mesmo tempo)
+// · nunca logo ao entrar: o cartão aparece 2–6 min depois de entrar; o «Pouco mola?» 5–12 min depois (ao acaso, para não ser tudo ao mesmo tempo)
 // · nunca nos primeiros 30 min de uma conta nova (ainda está a aprender o jogo), nem com outra janela aberta, nem dentro de um negócio
-// · o «Pouco kumbu?» no máximo 1 vez por dia, e só se continuar sem dinheiro nesse momento; o cartão só 1 vez por conta
+// · o «Pouco mola?» no máximo 1 vez por dia, e só se continuar sem dinheiro nesse momento; o cartão só 1 vez por conta
 const _dinEntrou = Date.now(), _dinCartaoEm = _dinEntrou + (window.__DIN_JA ? 0 : (2 + Math.random() * 4) * 60000), _dinSemEm = _dinEntrou + (window.__DIN_JA ? 0 : (5 + Math.random() * 7) * 60000);
 (function vigiarDinheiro() {
   let n = 0;

@@ -1,5 +1,5 @@
 /* ============================================================
-   Vida na Banda — a personagem 3D do ecrã de entrada (FILA 0ab, dono 30 out:
+   Vida em Moz — a personagem 3D do ecrã de entrada (FILA 0ab, dono 30 out:
    «the character that's there should be the 3d character emoting, a different emote every time»).
    O mesmo modelo do jogo (pessoaRig de js/modelos3d.js), desenhado ao vivo no #pvGrande; muda quando mudas o visual.
    Cada visita começa num gesto diferente da anterior e depois vai variando. Sem WebGL fica o desenho de sempre.

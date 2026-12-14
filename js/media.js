@@ -1,7 +1,7 @@
 // limiares do servidor (função influencer): receita diária 14 fãs · post patrocinado 71 fãs
 const FAS_RECEITA = 14, FAS_PATROCINIO = 71;
 /* ============================================================
-   Vida na Banda — MEDIA
+   Vida em Moz — MEDIA
    💛 Mbilu (rede social: posts, fotos, gostos, comentários,
    seguidores, fãs, viral, receitas de influencer) e
    📰 Jornal de Maputo (as notícias do que os jogadores fazem).

@@ -1,4 +1,4 @@
-# Vida na Banda — versao local (inspirada)
+# Vida em Moz — versao local (inspirada)
 
 ## Arrancar
 1. Cria um projeto novo no Supabase (so para desenvolvimento).
