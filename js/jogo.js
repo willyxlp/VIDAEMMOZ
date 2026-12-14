@@ -1502,7 +1502,8 @@ function renderChatHist() {
   if (baixo || !h._v) { h.scrollTop = h.scrollHeight; h._v = 1; }
 }
 async function recarregarHoraChat() { if (chatBairro) await carregarHistoricoChat(chatBairro, true); }
-setInterval(() => { if (chatModo === 'mini') renderChatLog(); }, 1000);
+// o log mini do chat desvanece com o tempo: só precisa de redesenhar com o separador visível
+setInterval(() => { if (chatModo === 'mini' && !document.hidden) renderChatLog(); }, 1000);
 let chatBairro = null;
 let evPrivadoRecusado = false, chatPrivadoRecusado = false;   // 0fx
 let chatAoMsg = null, chatPeloRt = false;   // 9 nov: com o tempo real próprio, o chat da rua chega pelo canal da sala (evento «nova»)
@@ -1613,6 +1614,25 @@ $('#fecharChat').onclick = () => { $('#chatBox').classList.add('hide'); $('#barr
    DESENHO
    ============================================================ */
 let ultimo = performance.now(), ordemDesenho = [];
+// Fase 5 (desempenho): estas listas eram recriadas 60 vezes por segundo (lixo constante para o coletor de memória,
+// que se nota em telemóveis fracos). Agora reaproveitam-se: só se refazem quando mudam de verdade.
+const _pessoasQuadro = [];                          // eu + NPCs + outros jogadores, refeita in-place a cada quadro
+let _ordem3dCena = null, _ordem3dObjs = null, _ordem3dN = -1;   // cache de ordemDesenho no modo 3D
+const _alvosToque = [];                             // outros + NPCs para detetar toques/rato (idem, reaproveitada)
+/** Devolve (num array reaproveitado) os outros jogadores e NPCs, para o rato/toque escolher quem foi tocado. */
+function alvosDeToque() {
+  const a = _alvosToque; a.length = 0;
+  for (const o of outros.values()) a.push(o);
+  for (const n of npcs) a.push(n);
+  return a;
+}
+/** Preenche e devolve `_pessoasQuadro` (mesmo array, sem alocar um novo). */
+function pessoasDoQuadro() {
+  const a = _pessoasQuadro; a.length = 0; a.push(eu);
+  for (const n of npcs) a.push(n);
+  for (const o of outros.values()) a.push(o);
+  return a;
+}
 function horaMaputo() { if (typeof window.__horaMaputo === 'number') return window.__horaMaputo; const d = new Date(); return (d.getUTCHours() + 2 + d.getUTCMinutes() / 60) % 24; }   // (os testes podem fixar a hora)
 function escuridao() { const h = horaMaputo(); if (h >= 19.5 || h < 5.5) return 0.48; if (h >= 18) return (h - 18) / 1.5 * 0.48; if (h < 7) return (7 - h) / 1.5 * 0.48; return 0; }
 
@@ -2015,13 +2035,17 @@ function desenhar3D(t) {
   cv.style.background = 'transparent';
   const mvSel = deco?.sel ? movelDe(deco.sel.movel) : null;
   const dc = deco ? { sel: mvSel ? { ...deco.sel, mv: mvSel, ok: posicaoValida(deco.sel) } : null } : null;
-  try { M3D.quadro({ cena, eu, lista: [eu, ...npcs, ...outros.values()], cam, t, noite: cena.tipo === 'bairro' ? escuridao() : 0, tempo: cena.tipo === 'bairro' ? tempoAqui() : null, deco: dc }); }
+  try { M3D.quadro({ cena, eu, lista: pessoasDoQuadro(), cam, t, noite: cena.tipo === 'bairro' ? escuridao() : 0, tempo: cena.tipo === 'bairro' ? tempoAqui() : null, deco: dc }); }
   catch (e) {   // se o 3D falhar neste aparelho, volta ao desenho de sempre (o jogo nunca pode ficar parado)
     console.warn('3D falhou, a voltar ao 2.5D', e); m3dPedido = false; m3dFalhou = 'O mundo 3D falhou neste aparelho; voltou ao normal.';
     try { M3D.esconder(); } catch { } cv.style.background = ''; return;
   }
   if (cena.tipo === 'bairro') { desenhaTempo(t); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }   // 0g-C: a chuva do app Tempo vê-se também no 3D
-  ordemDesenho = cena.objetos.map(o => ({ o }));
+  // só refaz a lista de objetos se a cena ou os seus objetos mudaram (mobília a mexer, andar novo…)
+  if (_ordem3dCena !== cena || _ordem3dObjs !== cena.objetos || _ordem3dN !== cena.objetos.length) {
+    _ordem3dCena = cena; _ordem3dObjs = cena.objetos; _ordem3dN = cena.objetos.length;
+    ordemDesenho = cena.objetos.map(o => ({ o }));
+  }
   if (marcaToque && performance.now() < marcaToque.ate) {   // o quadrado tocado, no chão
     const a = 1 - (marcaToque.ate - performance.now()) / 700, { x, y } = marcaToque;
     const pts = [[x + 0.1, y + 0.1], [x + 0.9, y + 0.1], [x + 0.9, y + 0.9], [x + 0.1, y + 0.9]].map(([a1, b1]) => M3D.ecra(a1, b1, 0));
@@ -2328,7 +2352,7 @@ function tocar(sx, sy) {
   if (!cena || !eu) return;
   if (m3dAtivo()) {   // no 3D quem diz o que foi tocado é o mundo 3D (pessoa, edifício ou quadrado do chão)
     if (deco) return tocarDeco3D(M3D.escolher(sx, sy, []));
-    const h = M3D.escolher(sx, sy, [...outros.values(), ...npcs]);
+    const h = M3D.escolher(sx, sy, alvosDeToque());
     if (h.pessoa) return tocarPessoa(h.pessoa);
     if (h.obj && h.obj === M3D.PORTA && cena.saida) { const [dx, dy] = cena.saida; return andarPara(eu, dx, dy, () => sairDeCasa()) || sairDeCasa(); }
     if (h.obj) return tocarObjeto(h.obj);
@@ -3657,7 +3681,7 @@ setInterval(() => {
 // cursor de mão por cima de coisas clicáveis
 cv.addEventListener('pointermove', e => {
   if (e.pointerType !== 'mouse' || e.buttons || !cena || !eu) return;
-  if (m3dAtivo()) { const h = M3D.escolher(e.clientX, e.clientY, [...outros.values(), ...npcs]); cv.style.cursor = h.pessoa || h.obj ? 'pointer' : 'default'; return; }
+  if (m3dAtivo()) { const h = M3D.escolher(e.clientX, e.clientY, alvosDeToque()); cv.style.cursor = h.pessoa || h.obj ? 'pointer' : 'default'; return; }
   const [wx, wy] = paraMundo(e.clientX, e.clientY);
   let mao = false;
   for (const p of [...outros.values(), ...npcs]) { const [px, py] = iso(p.x, p.y); if (Math.abs(wx - px) < 13 && wy < py + 4 && wy > py - 54) { mao = true; break; } }
