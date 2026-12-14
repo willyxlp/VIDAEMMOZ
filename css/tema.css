@@ -802,7 +802,7 @@ html[data-sem-anim] #telefone, html[data-sem-anim] #telefone *, html[data-sem-an
 .cv-b.el.fim .cv-t { border-bottom-left-radius: 4px; }
 .cv-b.eu.fim .cv-t { border-bottom-right-radius: 4px; }
 .cv-b small { font-size: 11px; color: var(--muted, #aaa); margin: 3px 4px 4px; display: flex; gap: 4px; align-items: center; }
-#telefone[data-fone="5"] .cv-b.eu .cv-t { background: linear-gradient(160deg, #f1d56a, #d4af37 55%, #a8801c); box-shadow: 0 0 0 1px rgba(255, 235, 150, .35) inset; }
+#telefone[data-fone="5"] .cv-b.eu .cv-t { background: linear-gradient(160deg, #eef1f5, #aab3bf 55%, #7d8591); box-shadow: 0 0 0 1px rgba(240, 244, 250, .35) inset; }
 .cv-entrada { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 12px calc(30px + env(safe-area-inset-bottom)); background: var(--card, #1d1a1c); box-shadow: 0 -1px 0 var(--line, rgba(255, 255, 255, .08)); }
 .cv-entrada input { flex: 1; min-width: 0; height: 40px; border-radius: 20px; border: 1px solid var(--line, rgba(255, 255, 255, .12)); background: var(--card2, #2a2427); color: var(--ink, #fff); padding: 0 16px; font-size: 15px; outline: none; }
 .cv-entrada input:focus { border-color: var(--tel-acc, #ffcb00); }
@@ -900,7 +900,7 @@ button.cv-mem { cursor: pointer; }
 #telefone .ag-b span { font-size: 11px; font-weight: 600; opacity: .8; }
 #telefone .ag-b i { display: block; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .2); overflow: hidden; }
 #telefone .ag-b u { display: block; height: 100%; border-radius: 3px; text-decoration: none; }
-html[data-fone2] #telefone[data-fone="5"] .agora { background: rgba(212, 175, 55, .13); box-shadow: inset 0 0 0 .5px rgba(241, 215, 122, .5); }
+html[data-fone2] #telefone[data-fone="5"] .agora { background: rgba(170, 179, 191, .13); box-shadow: inset 0 0 0 .5px rgba(223, 228, 234, .5); }
 html[data-fone2] #telefone[data-fone="1"] .agora { border-radius: 10px; margin: 8px 0 8px; backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(0, 0, 0, .22); box-shadow: none; }
 html[data-fone2] #telefone[data-fone="2"] .agora { order: 3; }
 /* o dock passa a ter nomes pequenos */

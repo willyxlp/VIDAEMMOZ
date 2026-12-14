@@ -11,8 +11,8 @@
   try { if (/[?&]fone2=0\b/.test(location.search)) sessionStorage.setItem('fone2off', '1'); if (/[?&]fone2=1\b/.test(location.search)) sessionStorage.removeItem('fone2off'); localStorage.removeItem('vel_visual'); ativo = sessionStorage.getItem('fone2off') !== '1'; } catch { ativo = true; }
   if (!ativo) return;
   document.documentElement.dataset.fone2 = '1';
-  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'css/telemovel.css?v=9c21e4f'; document.head.appendChild(css);
-  const css2 = document.createElement('link'); css2.rel = 'stylesheet'; css2.href = 'css/apps_fone.css?v=9d5561f'; document.head.appendChild(css2);
+  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'css/telemovel.css?v=dfb5883'; document.head.appendChild(css);
+  const css2 = document.createElement('link'); css2.rel = 'stylesheet'; css2.href = 'css/apps_fone.css?v=8d8b5c7'; document.head.appendChild(css2);
 
   const REDE = { 1: '4G', 2: '4G', 3: '4G+', 4: '5G', 5: '5G+' };
   const CLASSE = { musseque: 1, media: 2, rica: 3 };
@@ -147,15 +147,12 @@
   }
   // Imperial: cerimónia ao ligar (coroa dourada) + som; só quando o telemóvel estava fechado
   function fraseImperial(t) {
-    try { window.somImp?.('imp_ligar'); } catch { }
     if (reduzir()) return;
     const tela = t.querySelector('.tela'); if (!tela || tela.querySelector('.imp-boot')) return;
     const b = document.createElement('div'); b.className = 'imp-boot';
     b.innerHTML = '<div class="imp-coroa"><svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M3 18h18l-1.5-9-4.5 4-3-7-3 7-4.5-4z"/><path d="M4 21h16"/></svg></div><b>IMPERIAL</b>';
     tela.appendChild(b); setTimeout(() => b.remove(), 2100);
   }
-  // Imperial: tique suave ao tocar nos ícones
-  document.addEventListener('pointerdown', e => { const a = e.target.closest?.('#telefone[data-fone="5"] .icapp'); if (a) try { window.somImp?.('imp_toque'); } catch { } }, true);
   window.foneMontar = montar;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ligar); else ligar();
   window.addEventListener('load', ligar);
