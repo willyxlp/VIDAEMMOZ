@@ -1965,3 +1965,5 @@ html[data-tema=b] #telefone:is([data-fone="4"]) .ecra.app :is(.tel-tabs button.o
 html[data-tema=b] #telefone:not([data-fone="5"]) :is(.ui2-vaga .ou-tag.vg-nao, .vg-folha .ou-tag.vg-nao) { color: #b3173b; background: #fde4e9; }
 html[data-tema=b] #telefone:not([data-fone="5"]) .ui2-vaga small { color: var(--muted); }
 html[data-tema=b] #telefone:not([data-fone="5"]) .pf-cat-t { color: #0b8f7c; }
+html[data-tema=b] #telefone:not([data-fone="5"]) .ecra.ui2-perfil .ui2-topo h3 { background: linear-gradient(90deg, #141012, #0b6b5d); -webkit-background-clip: text; background-clip: text; }
+html[data-tema=b] #telefone:not([data-fone="5"]) .ecra.ui2-perfil .ui2-topo { color: var(--ink); }
