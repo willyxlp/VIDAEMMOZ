@@ -18,7 +18,9 @@ const TIA_PASSOS = [
   { fase: 'TARDE', ic: 'falar', cor: '#35c2b4', t: 'Falar com o bairro', s: 'Toca em Falar e escreve uma mensagem.', ir: 'Abrir o chat', fala: 'Cumprimenta o bairro: toca em Falar e escreve uma mensagem. Quem tem amigos nunca fica sozinho.', feito: 'O bairro já te conhece!' },
   { fase: 'NOITE', ic: 'casa', cor: '#7aa7ff', t: 'Dormir', s: 'Perfil › Casa › Dormir em casa da família (é grátis).', ir: 'Abrir o Perfil', fala: 'Ao fim do dia, dorme. Ainda não tens casa? Sem problema: no Perfil › Casa dormes em casa da família, de graça, e ganhas +40 de energia.', feito: 'Dormiste bem!' },
 ];
-const TIA_PREMIOS = [20, 30, 20, 30, 40];   // só para mostrar; quem paga é o servidor
+const TIA_PREMIOS = [20, 30, 20, 30, 40];
+// A conversa nunca acaba numa mensagem do jogador: a última é sempre da Tia, e promete avisar das novidades
+const TIA_ULTIMA = 'Quando houver mais novidades, mando-te mensagem por aqui. Qualquer dúvida, é só chamar!';   // só para mostrar; quem paga é o servidor
 
 // Temas da conversa: cada pergunta tem a resposta e, se fizer sentido, um atalho «Levar-me lá» (app do telemóvel)
 const TIA_TEMAS = [
@@ -125,7 +127,7 @@ async function tiaVerificar() {
           if (data.jogador) setJogador(data.jogador);
           if (data.guia) tiaEst = data.guia;
           toast(data.msg || tr('Capítulo 1 completo!'), 'bom', 5000);
-          tiaMsgs.push({ de: 'tia', txt: tr('Aguentaste o primeiro dia, vizinho! Toma lá o bónus. Qualquer dúvida, estou aqui.') });
+          tiaMsgs.push({ de: 'tia', txt: tr('Aguentaste o primeiro dia, vizinho! Toma lá o bónus.') }, { de: 'tia', txt: TIA_ULTIMA });
         }
       }
     }
@@ -169,7 +171,7 @@ function tiaAviso(txt) {
 function tiaLinha(c) {
   const l = c?.querySelector('#cvLista'); if (!l || l.querySelector('.tia-lin')) return;
   const nova = window.tiaPonto === 1;
-  const sub = nova ? (tiaNovidadesPorVer()[0]?.t || 'Ei, vizinho! Toca aqui.') : tiaCapituloAtivo() ? `Capítulo 1 · ${tiaFeitos()}/5` : 'Pergunta-me o que quiseres';
+  const sub = nova ? (tiaNovidadesPorVer()[0]?.t || 'Ei, vizinho! Toca aqui.') : tiaCapituloAtivo() ? `Capítulo 1 · ${tiaFeitos()}/5` : 'Quando houver novidades, aviso-te por aqui.';
   const b = document.createElement('button'); b.type = 'button'; b.className = 'cv-lin tia-lin' + (nova ? ' nova' : '');
   b.innerHTML = `<span class="tia-av grande">TD</span><div class="t"><b>Tia Dina</b><small></small></div><div class="cv-dir">${nova ? '<span class="cv-n">1</span>' : ''}</div>`;
   b.querySelector('small').textContent = tr(sub);
@@ -213,7 +215,11 @@ function tiaPintar(manter) {
   box.innerHTML = tiaMsgs.slice(-40).map(m => m.cartao ? tiaCartaoHTML() : `<div class="cv-b ${m.de === 'eu' ? 'eu' : 'el'} fim"><span class="cv-t">${esc(tr(m.txt))}</span></div>`).join('')
     + (tiaOcupada ? '<div class="cv-b el fim cv-digita"><span class="cv-t cv-pts"><i></i><i></i><i></i></span></div>' : '');
   ops.innerHTML = tiaOcupada ? '' : tiaOps.map((o, i) => `<button type="button" class="tia-op" data-i="${i}">${esc(tr(o.t))}</button>`).join('');
-  ops.querySelectorAll('.tia-op').forEach(b => b.onclick = () => { const o = tiaOps[+b.dataset.i]; if (o) { tiaMsgs.push({ de: 'eu', txt: o.t }); o.f(); } });
+  ops.querySelectorAll('.tia-op').forEach(b => b.onclick = () => {
+    const o = tiaOps[+b.dataset.i]; if (!o) return;
+    tiaMsgs.push({ de: 'eu', txt: o.t }); o.f();
+    if (o.sai) { tiaMsgs.push({ de: 'tia', txt: o.resp || 'Boa! Eu fico por aqui. ' + TIA_ULTIMA }); tiaPintar(); }   // saiu da conversa (mapa/app): a Tia fala por último
+  });
   if (fim) box.scrollTop = box.scrollHeight;
 }
 // a Tia diz uma ou mais mensagens (com os três pontinhos entre elas) e depois mostra as opções
@@ -253,19 +259,19 @@ function tiaTema(t) {
 }
 function tiaResposta(t, i) {
   const q = t.qs[i], ops = [];
-  if (q[2]) ops.push({ t: q[3] || 'Levar-me lá', f: () => tiaIrApp(q[2]) });
+  if (q[2]) ops.push({ t: q[3] || 'Levar-me lá', f: () => tiaIrApp(q[2]), sai: true, resp: 'Vai lá, vizinho! Quando voltares, eu cá estou. ' + TIA_ULTIMA });
   ops.push({ t: `Mais sobre ${t.n.toLowerCase()}`, f: () => tiaTema(t) }, { t: 'Outro assunto', f: tiaMenu }, { t: 'Era só isto, obrigado', f: tiaAdeus });
   tiaDiz([q[1], 'Tens mais alguma pergunta?'], ops);
 }
-function tiaAdeus() { tiaDiz('Quando precisares, é só chamar. Estou sempre aqui no bairro, vizinho.', [{ t: 'Voltar ao início', f: tiaMenu }]); }
+function tiaAdeus() { tiaDiz(['Quando precisares, é só chamar. Estou sempre aqui no bairro, vizinho.', TIA_ULTIMA], [{ t: 'Voltar ao início', f: tiaMenu }]); }
 function tiaNovidade(lista) {
   const n = lista[0];
-  tiaDiz([n.txt], [{ t: n.ir, f: () => tiaIrApp(n.app) }, { t: 'Voltar ao início', f: tiaMenu }]);
+  tiaDiz([n.txt], [{ t: n.ir, f: () => tiaIrApp(n.app), sai: true, resp: 'Vai lá ver! ' + TIA_ULTIMA }, { t: 'Voltar ao início', f: tiaMenu }]);
 }
 async function tiaSaltar() {
   tiaEst = { ...tiaEst, saltou: true }; window.tiaAtiva = false;
   await sb.rpc('guia_saltar');
-  tiaDiz('Então és da casa! Se precisares de mim, estou aqui nas Mensagens.', [{ t: 'Tenho uma pergunta', f: tiaMenu }]);
+  tiaDiz(['Então és da casa! Se precisares de mim, estou aqui nas Mensagens.', TIA_ULTIMA], [{ t: 'Tenho uma pergunta', f: tiaMenu }]);
 }
 
 /* ---------- Capítulo 1: o cartão com os passos (manhã / tarde / noite) ---------- */
@@ -281,7 +287,7 @@ async function tiaCapitulo() {
 }
 function tiaOpcoesCapitulo() {
   const k = tiaProximo(), o = [];
-  if (k < 5) o.push({ t: TIA_PASSOS[k].ir, f: () => tiaLevar(k), cap: true });
+  if (k < 5) o.push({ t: TIA_PASSOS[k].ir, f: () => tiaLevar(k), cap: true, sai: true, resp: 'Vai lá! Eu aviso-te aqui quando o passo estiver feito.' });
   o.push({ t: 'Tenho uma pergunta', f: tiaMenu });
   return o;
 }
