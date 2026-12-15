@@ -154,7 +154,29 @@ function ui2Banco(body, cr, irt, atraso, prazo) {
       if (await acao('banco', { p_acao: op, p_valor: v })) { fecharSheets(); abrirTelemovel('banco'); }
     });
   });
+  ui2Historico(body);   // Q18: últimos movimentos de mola
   ui2Como(body, 'Como funcionam os impostos e os empréstimos');
+}
+
+/* ---------- 📒 Histórico de dinheiro (Q18) ----------
+   Lê as últimas linhas de mola_historico (preenchida por um trigger no servidor) e mostra
+   quanto entrou/saiu, de quê e quando. O "motivo" é o nome da função do servidor; traduzimos os mais comuns. */
+const MOTIVOS_MOLA = { biscato: 'Biscato', trabalhar: 'Trabalho', banco: 'Banco', comprar_comida: 'Comida', comer: 'Comida', dar_festa: 'Festa', lavra_colher: 'Colheita',
+  recolher: 'Prémio diário', enviar_mola: 'Transferência', viajar: 'Viagem', comprar_bilhete: 'Lotaria' };
+async function ui2Historico(body) {
+  const caixa = document.createElement('div');
+  caixa.innerHTML = defSec('Últimos movimentos') + '<div class="def-list" data-hist><p class="m">…</p></div>';
+  const ancora = body.querySelector('.ui2-como') || null;
+  body.insertBefore(caixa, ancora);
+  const { data } = await sb.from('mola_historico').select('delta,saldo,motivo,criado_em').order('criado_em', { ascending: false }).limit(15);
+  const lista = caixa.querySelector('[data-hist]');
+  if (!data?.length) { lista.innerHTML = `<p class="m">${esc(tr('Ainda sem movimentos. Aparecem aqui assim que ganhares ou gastares.'))}</p>`; return; }
+  lista.innerHTML = data.map(m => {
+    const nome = MOTIVOS_MOLA[m.motivo] || (m.motivo ? m.motivo.replace(/_/g, ' ') : 'Movimento');
+    const hora = new Date(m.criado_em).toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const cor = m.delta >= 0 ? 'var(--green)' : 'var(--red)';
+    return `<div class="def-row"><div class="t"><b>${esc(tr(nome))}</b><small>${hora} · ${esc(tr('saldo'))} ${fmtMt(m.saldo)}</small></div><b style="color:${cor}">${m.delta >= 0 ? '+' : '−'}${fmtMt(Math.abs(m.delta))}</b></div>`;
+  }).join('');
 }
 
 /* ---------- 🏘️ Imóveis (sem casas ainda) ---------- */
