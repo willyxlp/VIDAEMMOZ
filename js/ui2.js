@@ -991,7 +991,7 @@ const AGORA_IC = { '🍲': 'fome', '😴': 'energia', '🏥': 'saude', '💼': '
 const ui2AgoraIc = e => AGORA_IC[e] ? icone(AGORA_IC[e], 24) : e;
 function ui2AjudaAgora() {
   const g = t => indiceProcura().find(e => e.tipo === 'guia' && e.t === t);
-  const lugar = q => procurarNoJogo(q).find(e => e.tipo === 'lugar' && e.bairro === J.bairro);
+  const lugar = q => procurarNoJogo(q).find(e => e.tipo === 'lugar' && e.bairro === J.bairro && !/paragem/i.test(e.t));   // Q5: a paragem de chapas também vende comida, mas o ecrã dela é sobre viagens: leva a uma cantina a sério
   const s = [];
   if ((J.fome ?? 100) < 30) s.push(['🍲', tr('Estás com fome (barriga {0})').replace('{0}', Math.round(J.fome)), tr('Come numa cantina antes que a barriga fique vazia.'), lugar('comer cantina') || g('Comer'), tr('Levar-me')]);
   if ((J.energia ?? 100) < 25) s.push(['😴', tr('Estás sem energia'), tr('Dorme em casa, ou numa pensão se estiveres longe.'), g('Dormir e recuperar energia'), tr('Como')]);

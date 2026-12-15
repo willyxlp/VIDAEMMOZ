@@ -2586,9 +2586,21 @@ function turnosFeitosHTML() {
   const t = J.turnos_total ?? J.turnos ?? 0;
   return `<small style="color:var(--gold)">🔁 ${esc(tr('Turnos feitos: {0} · neste cargo: {1}').replace('{0}', t.toLocaleString('pt-PT')).replace('{1}', J.turnos || 0))}</small>`;
 }
+// Q8 (15 dez): diz já no cartão o que impede (ou permite) o próximo turno — energia, horário ou espera de 10 min nos formais
+function dicaTurno(e) {
+  const precisa = Math.max(5, e.energia || 0), en = J.energia ?? 0, formal = (e.estudo_min || 0) >= 2 || e.publico;
+  const h = +new Date().toLocaleString('en-GB', { timeZone: 'Africa/Maputo', hour: 'numeric', hour12: false }) % 24;
+  if (e.horario_ini != null && e.horario_fim != null) {
+    const dentro = e.horario_ini < e.horario_fim ? h >= e.horario_ini && h < e.horario_fim : h >= e.horario_ini || h < e.horario_fim;
+    if (!dentro) return tr('Fora de horas: só podes trabalhar das {0}h às {1}h.').replace('{0}', e.horario_ini).replace('{1}', e.horario_fim);
+  }
+  if (en < precisa) return tr('Sem energia para o turno: precisas de {0} e tens {1}. Come, dorme ou descansa (+10 por hora).').replace('{0}', precisa).replace('{1}', Math.round(en));
+  if (formal && J.ultimo_trabalho) { const m = Math.ceil((new Date(J.ultimo_trabalho).getTime() + 600000 - Date.now()) / 60000); if (m > 0) return tr('Próximo turno daqui a {0} min.').replace('{0}', m); }
+  return tr('Pronto para trabalhar: a tua energia dá para {0} turno(s).').replace('{0}', Math.floor(en / precisa));
+}
 function blocoEmprego(e) {
   if (J.emprego === e.id && e.bairros && J.emprego_bairro && J.bairro !== J.emprego_bairro) return `<div class="row">${arteListaHTML('emprego', e.id, e.emoji)}<div class="t"><b>${esc(tr('O teu trabalho'))}: ${esc(e.nome)}</b><small>${esc(tr('O teu posto fica em {0}.').replace('{0}', bairro(J.emprego_bairro)?.nome || J.emprego_bairro))}</small></div><button class="btn sm" data-irtrab>🚐 ${esc(tr('Ir para {0}').replace('{0}', bairro(J.emprego_bairro)?.nome || ''))}</button></div>`;
-  if (J.emprego === e.id) return `<div class="row mine">${arteListaHTML('emprego', e.id, e.emoji)}<div class="t"><b>Trabalhas aqui: ${esc(e.nome)}</b><small>+${fmtMt(e.salario)} por turno · −${e.energia} energia</small>${turnosFeitosHTML()}</div><button class="btn sm red" data-a="trabalhar">Trabalhar</button></div>`;
+  if (J.emprego === e.id) return `<div class="row mine">${arteListaHTML('emprego', e.id, e.emoji)}<div class="t"><b>Trabalhas aqui: ${esc(e.nome)}</b><small>+${fmtMt(e.salario)} por turno · −${e.energia} energia</small><small style="color:var(--teal,#2dd4bf)">${esc(dicaTurno(e))}</small>${turnosFeitosHTML()}</div><button class="btn sm red" data-a="trabalhar">Trabalhar</button></div>`;
   const f = requisitos(e), atual = J.emprego ? emprego(J.emprego) : null, mesma = atual && atual.pericia && atual.pericia === e.pericia && (J.cargo_nivel || 1) > 1;
   return `<div class="row ${f.length ? 'lock' : ''}">${arteListaHTML('emprego', e.id, e.emoji)}<div class="t"><b>Vaga: ${esc(e.nome)} · <span style="color:var(--green)">${fmtMt(e.salario)}</span>/turno</b><small>${esc(e.descricao)}</small>${e.bairros ? `<small>📍 ${esc(nomesBairrosEmp(e))}</small>` : ''}${e.horario_ini != null ? `<small>🕒 ${e.horario_ini}h–${e.horario_fim}h</small>` : ''}${e.vagas_max ? `<small>👥 ${e.vagas_max} ${esc(tr('vagas'))}</small>` : ''}${mesma ? `<small style="color:var(--green)">✨ ${tr('Mesma perícia: entras como')} ${tr(CARGOS[(J.cargo_nivel || 1) - 1])}</small>` : ''}${f.length ? `<small style="color:#ff9b9b">Precisas: ${f.join(', ')}</small>` : ''}</div>${e.bairros && !e.bairros.includes(J.bairro) ? `<button class="btn sm" data-irvaga="${e.id}">🚐 ${esc(tr('Ir para {0}').replace('{0}', bairro(e.bairros[0])?.nome || ''))}</button>` : `<button class="btn sm" data-a="escolher_emprego" data-v="${e.id}" ${f.length ? 'disabled' : ''}>Aceitar</button>`}</div>`;
 }
@@ -3264,7 +3276,10 @@ function abrirPintura() {
    ============================================================ */
 // tocarPessoa está em js/vida.js
 
-$('#bTel').onclick = () => (telAberto ? fecharTelemovel() : abrirTelemovel());
+$('#bTel').onclick = ev => {
+  if (ev.target.id === 'telDot' && !telAberto && !$('#telDot').classList.contains('hide')) return pendentesTelemovel();   // Q11: a bolinha mostra o que está pendente
+  telAberto ? fecharTelemovel() : abrirTelemovel();
+};
 /* 4 dez: HUD novo — círculos com atalhos, comida mais perto, procurar no mapa, esconder a interface */
 function irComerPerto() {
   if (cena?.tipo !== 'bairro') return toast(tr('Sai à rua para ir comer.'), 'info');

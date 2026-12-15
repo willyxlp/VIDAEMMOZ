@@ -7,7 +7,7 @@
 
 const DUR_VIAGEM = { boleia: 12, chapa: 9, cobrador: 13, taxi: 9, mota: 13, carro: 9, autocarro: 16, comboio: 16, barco: 11, aviao: 40, privado: 18, fretado: 18 };   // 0cz (9): de mota a viagem é mais longa e mais lenta (mais tempo para os anúncios)
 // só os meios relativamente caros deixam saltar a viagem (dono, 27 out); os baratos vêem-se até ao fim
-const SALTAR_APOS = { aviao: 33, privado: 16, fretado: 16, taxi: 7 };   // 0l (dono, 27 out): mais tempo de anúncios antes de poder saltar (o panfleto do avião fica até aos 31 s)
+const SALTAR_APOS = { chapa: 6, boleia: 6, cobrador: 6, aviao: 33, privado: 16, fretado: 16, taxi: 7 };   // 0l (dono, 27 out): mais tempo de anúncios antes de poder saltar (o panfleto do avião fica até aos 31 s)
 
 // um anúncio real dos outdoors (ou o convite para anunciar)
 function anuncioViagem() {

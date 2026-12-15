@@ -70,6 +70,21 @@ function atualizarPontoTel() {
   d.textContent = n > 9 ? '9+' : n ? String(n) : ''; d.classList.toggle('hide', !n);
 }
 
+// Q11 (15 dez): tocar na bolinha do «Telemóvel» mostra o que está pendente e leva direto a cada app
+function pendentesTelemovel() {
+  const l = [], add = (n, txt, app, e) => { if (n > 0) l.push({ n, txt, app, e }); };
+  add(pedidosPendentes.length, 'pedidos de amizade', 'social', '💞');
+  add((typeof dmNaoLidas === 'number' ? dmNaoLidas : 0) + (smsNovas || 0), 'mensagens novas', 'mensagens', '💬');
+  add(window.tiaPonto | 0, 'novidade da Tia Dina', 'mensagens', '👵');
+  add(typeof canalNaoLidos === 'function' ? canalNaoLidos() : 0, 'no canal do bairro', 'canal', '📢');
+  add(naoLidas(), 'notificações', 'noticias', '🔔');
+  add(typeof premiosPorRecolher === 'function' ? premiosPorRecolher() : 0, 'prémios por recolher', 'objetivos', '⭐');
+  if (J?.detencao) l.push({ n: 1, txt: 'detenção a tratar', app: 'justica', e: '🚔' });
+  const el = sheet(`<h3>${esc(tr('O que está pendente'))}</h3>` + (l.length
+    ? `<div class="list">${l.map(x => `<button class="row" data-pend="${x.app}" style="text-align:left;width:100%"><span class="e">${x.e}</span><div class="t"><b>${x.n} ${esc(tr(x.txt))}</b></div><span class="dest-preco">›</span></button>`).join('')}</div>`
+    : `<p class="m">${esc(tr('Está tudo em dia, vizinho.'))}</p>`));
+  el.querySelectorAll('[data-pend]').forEach(b => b.onclick = () => { fecharSheets(); abrirTelemovel(b.dataset.pend); });
+}
 function garantirTelefone() {
   let v = document.getElementById('telVeil');
   if (!v) {
