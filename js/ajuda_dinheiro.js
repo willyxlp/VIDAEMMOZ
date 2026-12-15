@@ -19,7 +19,7 @@ function empregosParaMim() {
   const lista = (typeof D !== 'undefined' && D.empregos) || [];
   const est = J?.estudo || 0, rep = J?.reputacao || 0;
   // longe de Maputo (Pemba, Nampula…) só se já lá estás: para quem está sem dinheiro, um avião não é solução
-  const aqui = e => !e.bairro || e.bairro === J?.bairro || !/^(cabinda|huambo|namibe|lubango|benguela)$/.test(e.bairro);
+  const aqui = e => !e.bairro || e.bairro === J?.bairro || !/^(pemba|nampula|beira|quelimane|inhambane|tete|lichinga|xai_xai|chimoio)$/.test(e.bairro);
   const posso = lista.filter(e => aqui(e) && (e.estudo_min || 0) <= est && (e.reputacao_min || 0) <= rep).sort((a, b) => b.salario - a.salario);
   const proximo = lista.filter(e => aqui(e) && (e.estudo_min || 0) === est + 1 && (e.reputacao_min || 0) <= rep).sort((a, b) => b.salario - a.salario)[0]
     || lista.filter(e => aqui(e) && (e.estudo_min || 0) > est).sort((a, b) => a.estudo_min - b.estudo_min || b.salario - a.salario)[0];
@@ -38,7 +38,7 @@ function renderGuiaDinheiro(body) {
     [icone('vagas', 22), tr('1. Arranja um emprego'),
       melhor ? tr('O melhor que podes ter agora: {0}, {1} por turno.').replace('{0}', nm(melhor)).replace('{1}', fmtMt(melhor.salario))
              : tr('Sem estudos já há trabalho: até {0} por turno.').replace('{0}', fmtMt(semEstudo?.salario || 680)),
-      tr('Os 2 primeiros turnos do dia pagam tudo; a partir do 3.º pagam menos.'), 'vagas', tr('Ver vagas')],
+      tr('Os 3 primeiros turnos da tua vida pagam 80% (período experimental); depois pagas 100%.'), 'vagas', tr('Ver vagas')],
     [icone('capelo', 22), tr('2. Estuda para ganhar mais'),
       proximo ? tr('Com estudo nível {0}: {1}, {2} por turno.').replace('{0}', proximo.estudo_min).replace('{1}', nm(proximo)).replace('{2}', fmtMt(proximo.salario)) : tr('Já tens o estudo máximo. Doutor!'),
       tr('O próximo módulo custa {0} (até 3 por dia).').replace('{0}', fmtMt(custoModulo())), 'universidade', tr('Universidade')],
@@ -54,8 +54,8 @@ function renderGuiaDinheiro(body) {
     <p class="m">${esc(tr('Do primeiro turno ao teu próprio negócio, passo a passo.'))}</p>
     ${passos.map(([ic, t, a, b, app, bt], i) => `<div class="gd-passo gd-${i + 1}${feitos[i] ? ' feito' : i === atualPasso ? ' agora' : ''}"><span class="gd-ic" aria-hidden="true">${feitos[i] ? icone('ok', 22) : ic}</span><div class="gd-t"><b>${esc(t)}</b><p>${esc(a)}</p><small>${esc(b)}</small>
       <button class="btn sm" data-gd="${app}">${esc(bt)}</button></div></div>`).join('')}
-    <div class="gd-fim"><a class="btn ghost full" href="${guiaDinheiroUrl()}" target="_blank" rel="noopener">${esc(tr('Ver o guia completo'))}</a>
-      <a class="btn ghost full" href="https://wa.me/?text=${encodeURIComponent(tr('Como ganhar mola no Vida em Moz:') + ' ' + guiaDinheiroUrl())}" target="_blank" rel="noopener">${esc(tr('Partilhar no WhatsApp'))}</a></div>
+    <div class="gd-fim">
+      <a class="btn ghost full" href="https://wa.me/?text=${encodeURIComponent(tr('Joga comigo o Vida em Moz, a vida em Maputo:') + ' https://willyxlp.github.io/VIDAEMMOZ/')}" target="_blank" rel="noopener">${esc(tr('Convidar um amigo no WhatsApp'))}</a></div>
   </div>`;
   body.querySelectorAll('[data-gd]').forEach(b => b.onclick = () => abrirTelemovel(b.dataset.gd));
 }

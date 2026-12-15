@@ -6,8 +6,7 @@
    · Não encontraste? Pergunta-nos: a pergunta vai para a lista do dia (perguntar); a resposta sai no guia e no jogo
    ============================================================ */
 let ajTema = null;
-const AJ_COMUNS = ['how-do-i-make-money-mola', 'how-do-i-get-a-job', 'why-do-i-have-to-wait-in-a-queue-to-get-in', 'i-don-t-have-money-to-open-a-business-what-now',
-  'how-do-i-rent-or-buy-a-house', 'how-do-i-make-friends', 'how-do-i-get-my-energy-back', 'i-bought-gold-and-it-hasn-t-shown-up-what-do-i-d'];
+const AJ_COMUNS = ['por-onde-comeco', 'como-ganho-mola', 'arranjar-emprego', 'estou-sem-dinheiro', 'como-comer', 'recuperar-energia', 'arrendar-comprar', 'fazer-amigos'];
 const ajSite = () => 'https://www.willyxlp.github.io/guia/' + (typeof lingua !== 'undefined' && lingua !== 'pt' && ['en', 'fr'].includes(lingua) ? lingua + '/' : '') + 'perguntas.html';
 const ajNorm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
@@ -60,13 +59,12 @@ function renderAjudaNova(body) {
     <div id="ajInicio">
       ${agora.length ? `<div class="aj-rot">${esc(tr('O que fazer agora'))}</div>${agora.map(([e, t, s], i) => `<button class="aj-agora" data-ag="${i}"><span aria-hidden="true">${typeof ui2AgoraIc === 'function' ? ui2AgoraIc(e) : e}</span><div><b>${esc(t)}</b><small>${esc(s)}</small></div></button>`).join('')}` : ''}
       ${Object.keys(T).length ? `<div class="aj-rot">${esc(tr('Temas'))}</div>` : ''}
-      <div class="aj-temas">${Object.entries(T).map(([k, [e, n]]) => `<button class="aj-tema${ajTema === k ? ' on' : ''}" data-tema="${k}" aria-pressed="${ajTema === k}"><span aria-hidden="true">${e}</span>${esc(tr(n))}</button>`).join('')}</div>
+      <div class="aj-temas">${Object.entries(T).map(([k, [e, n]]) => `<button class="aj-tema${ajTema === k ? ' on' : ''}" data-tema="${k}" aria-pressed="${ajTema === k}"><span aria-hidden="true">${/^[a-z]+$/.test(e) ? icone(e, 18) : e}</span>${esc(tr(n))}</button>`).join('')}</div>
       ${Object.keys(T).length ? `<div class="aj-rot" id="ajListaRot">${esc(ajTema ? tr(T[ajTema][1]) : tr('Perguntas mais comuns'))}</div>` : ''}
       <div class="aj-lista" id="ajLista"></div>
     </div>
     ${ajPerguntarHTML('')}
-    <div class="aj-fim"><button class="btn ghost full" id="ajReportar">🐞 ${esc(tr('Reportar um problema'))}</button><a class="btn ghost full" href="${ajSite()}" target="_blank" rel="noopener">${esc(tr('Ver todas as perguntas no site'))}</a>
-      <button class="link" id="ajTudo">${esc(tr('Tudo o que se pode fazer no jogo'))}</button>
+    <div class="aj-fim"><button class="btn ghost full" id="ajReportar">🐞 ${esc(tr('Reportar um problema'))}</button>      <button class="link" id="ajTudo">${esc(tr('Tudo o que se pode fazer no jogo'))}</button>
       <small class="aj-ver">Vida em Moz · ${esc(String(document.querySelector('meta[name="versao"]')?.content || ''))}</small></div>
   </div>`;
   const lista = body.querySelector('#ajLista');
