@@ -58,42 +58,20 @@ function desenhaTempo(t) {
 }
 
 /* ---------- 🌱 Lavras ---------- */
+// Culturas: valores IGUAIS aos do servidor (RPC lavra_plantar / lavra_colher). Se mudares aqui, muda lá (migração).
 const CULTURAS = {
-  milho:    { nome: 'Milho',     e: '🌽', semente: 2000, horas: 24, sacos: 8,  preco: 700  },
-  mandioca: { nome: 'Mandioca',  e: '🥬', semente: 1500, horas: 48, sacos: 12, preco: 550  },
-  amendoim: { nome: 'Amendoim',  e: '🥜', semente: 3500, horas: 36, sacos: 7,  preco: 1600 },
-  caju:     { nome: 'Cajú',      e: '🌰', semente: 4000, horas: 60, sacos: 10, preco: 2000 },
-  mapira:   { nome: 'Mapira',    e: '🌾', semente: 1200, horas: 20, sacos: 9,  preco: 500  },
-  feijao:   { nome: 'Feijão',    e: '🫘', semente: 3000, horas: 36, sacos: 6,  preco: 1400 },
+  milho:    { nome: 'Milho',    e: '🌽', semente: 36,  horas: 2,  ganho: 110  },
+  feijao:   { nome: 'Feijão',   e: '🫘', semente: 57,  horas: 4,  ganho: 180  },
+  mandioca: { nome: 'Mandioca', e: '🥬', semente: 86,  horas: 8,  ganho: 290  },
+  amendoim: { nome: 'Amendoim', e: '🥜', semente: 140, horas: 12, ganho: 500  },
+  caju:     { nome: 'Cajú',     e: '🌰', semente: 360, horas: 24, ganho: 1300 },
 };
+const LAVRAS_MAX = 3;   // o servidor só deixa ter 3 lavras ao mesmo tempo
 async function renderLavras(body) {
   body.innerHTML = '<div class="empty">A carregar…</div>';
-  const { data, error } = await sb.from('lavras').select('*').eq('jogador_id', uid).eq('colhida', false).order('id');
+  const { data, error } = await sb.from('lavras').select('*').eq('jogador_id', uid).eq('colhida', false).order('plantada_em');
   if (error) { body.innerHTML = '<div class="empty">Esta parte ainda está a ser instalada no servidor. Tenta mais tarde!</div>'; return; }
-  const noCampo = ['catembe', 'mussequene'].includes(J.bairro);
-  const mult = regiaoDe(J.bairro) === 'maputo' ? 1.7 : noCampo ? 1.0 : 1.3;
-  const chuvas = climaHoje?.epoca === 'chuvas';
-  const col = J.colheita || {};
-  const agora = Date.now();
-  if (typeof ui2 === 'function' && ui2()) return ui2Lavras(body, data, noCampo, mult, chuvas, col);   // 8 nov: redesenho (teste)
-  body.innerHTML = `<p class="m">Planta na machamba (Catembe ou arredores), colhe quando estiver pronto e vende. ${chuvas ? '🌧️ É a época das chuvas: as colheitas rendem mais.' : '☀️ É a época seca: sem chuva, <b>rega</b> as lavras ou a colheita sai fraca.'} Em Maputo cidade pagam 70% mais pelos sacos.</p>
-    <div class="sub2">As tuas lavras</div>
-    ${data.length ? `<div class="list">${data.map(l => {
-      const c = CULTURAS[l.cultura], pronta = new Date(l.pronta_em) <= agora, h = Math.max(0, Math.ceil((new Date(l.pronta_em) - agora) / 3600e3));
-      const aqui = l.bairro === J.bairro;
-      return `<div class="row"><span class="e">${pronta ? '🧺' : '🌱'}</span><div class="t"><b>${c.e} ${c.nome}</b><small>📍 ${esc(bairro(l.bairro)?.nome || '')} · ${pronta ? 'Pronta para colher!' : `Faltam ${h} h`}${l.regada ? ' · 💧 regada' : ''}</small></div>
-        ${aqui && !pronta && !l.regada ? `<button class="btn sm ghost" data-regar="${l.id}">💧 Regar</button>` : ''}${aqui && pronta ? `<button class="btn sm" data-colher="${l.id}">Colher</button>` : ''}</div>`;
-    }).join('')}</div>` : '<div class="empty">Ainda não tens lavras.</div>'}
-    ${noCampo ? `<div class="sub2">Plantar aqui em ${esc(bairro(J.bairro).nome)}</div>
-      <div class="grelha">${Object.entries(CULTURAS).map(([k, c]) => `<button data-plantar="${k}"><span class="e">${c.e}</span><span>${c.nome}<small style="display:block;font-weight:600;color:var(--dim);font-size:11px">${fmtMt(c.semente)} · ${c.horas} h · ~${c.sacos} sacos</small></span></button>`).join('')}</div>`
-      : `<p class="m" style="margin-top:10px">🚌 Para plantar, vai a Catembe (chapa desde a Baixa) ou Mussequene.</p>`}
-    <div class="sub2">Armazém · vender aqui (${mult === 1.7 ? 'preço Maputo cidade' : mult === 1 ? 'preço do campo' : 'preço da zona'})</div>
-    ${Object.entries(CULTURAS).some(([k]) => col[k] > 0) ? `<div class="list">${Object.entries(CULTURAS).filter(([k]) => col[k] > 0).map(([k, c]) => `<div class="row"><span class="e">${c.e}</span><div class="t"><b>${col[k]} sacos de ${c.nome.toLowerCase()}</b><small>≈ ${fmtMt(c.preco * mult)} por saco aqui</small></div><button class="btn sm" data-vender="${k}" data-n="${col[k]}">Vender tudo</button></div>`).join('')}</div>` : '<div class="empty">O armazém está vazio.</div>'}`;
-  const depois = () => abrirTelemovel('lavras');
-  body.querySelectorAll('[data-plantar]').forEach(b => b.onclick = async () => { if (await acao('plantar', { p_cultura: b.dataset.plantar })) depois(); });
-  body.querySelectorAll('[data-regar]').forEach(b => b.onclick = async () => { if (await acao('regar', { p_id: +b.dataset.regar })) depois(); });
-  body.querySelectorAll('[data-colher]').forEach(b => b.onclick = async () => { if (await acao('colher', { p_id: +b.dataset.colher })) depois(); });
-  body.querySelectorAll('[data-vender]').forEach(b => b.onclick = async () => { if (await acao('vender_colheita', { p_cultura: b.dataset.vender, p_sacos: +b.dataset.n })) depois(); });
+  ui2Lavras(body, data);
 }
 
 /* ---------- 🏥 Saúde ---------- */

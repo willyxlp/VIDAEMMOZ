@@ -143,7 +143,7 @@ function ui2Banco(body, cr, irt, atraso, prazo) {
       ${cr ? `<div class="def-row">${defIc('ranking', '#9b6bff')}<div class="t"><b>${esc(tr('Património'))}</b><small>${fmtMt(cr.patrimonio)}</small></div></div>` : ''}
     </div>
     <p class="m">💡 ${esc(tr('Podes pedir até {0}. O limite sobe com a reputação, o estudo, o salário e os imóveis que tens. Comissão de 5% e 7 dias para pagar.').replace('{0}', podePedir))}</p>
-    <p class="m">🧾 ${esc(tr('IRPS: o salário paga imposto por escalões da semana (segunda a domingo): até 117.000 MT não paga, depois 10%, 17% acima de 350.000, 20% acima de 1.050.000 e 32% acima de 3.150.000. Retido em cada turno.'))}${irt ? ' ' + esc(tr('Salário da semana: {0}.').replace('{0}', fmtMt(irt.bruto))) : ''}</p>`;
+    <p class="m">🧾 ${esc(tr('IRPS: nos empregos formais, o salário da semana (segunda a domingo) paga imposto por escalões: até 3.000 MT não paga, depois 10%, 15% acima de 8.000, 20% acima de 20.000 e 25% acima de 50.000. É retido em cada turno.'))}${irt ? ' ' + esc(tr('Salário da semana: {0}.').replace('{0}', fmtMt(irt.bruto))) : ''}</p>`;
   const NOMES = { depositar: 'Pôr na poupança', levantar: 'Levantar', pagar: 'Pagar dívida', emprestar: 'Pedir empréstimo' };
   body.querySelectorAll('[data-b]').forEach(b => b.onclick = () => {
     const op = b.dataset.b;
@@ -940,26 +940,23 @@ function bjDesenhar(body, s, est, mao, anima) {
 }
 
 /* ---------- 🌱 Lavras: as tuas em cartões, plantar, armazém ---------- */
-function ui2Lavras(body, data, noCampo, mult, chuvas, col) {
-  const agora = Date.now(), sacos = Object.entries(CULTURAS).reduce((s, [k]) => s + (col[k] || 0), 0);
+function ui2Lavras(body, data) {
+  const agora = Date.now(), cheio = data.length >= LAVRAS_MAX;
   const FOTO = b => ['maxaquene', 'magoanine', 'costa_do_sol', 'catembe'].includes(b) ? b : 'maxaquene';
-  body.innerHTML = `<div class="es-tags lv-epoca"><span class="ou-tag">${icone(chuvas ? 'chuva' : 'sol', 12)} ${esc(tr(chuvas ? 'Época das chuvas' : 'Cacimbo'))}</span></div>${data.length ? `<div class="ui2-rot" style="margin-top:0">${esc(tr('As tuas lavras'))}</div><div class="dest-grelha">${data.map(l => {
-      const c = CULTURAS[l.cultura], pronta = new Date(l.pronta_em) <= agora, h = Math.max(0, Math.ceil((new Date(l.pronta_em) - agora) / 3600e3)), aqui = l.bairro === J.bairro;
+  const lista = data.length ? `<div class="ui2-rot" style="margin-top:0">${esc(tr('As tuas lavras'))} · ${data.length}/${LAVRAS_MAX}</div><div class="dest-grelha">${data.map(l => {
+      const c = CULTURAS[l.cultura], pronta = new Date(l.pronta_em) <= agora, h = Math.max(0, Math.ceil((new Date(l.pronta_em) - agora) / 3600e3));
       const pct = Math.max(4, Math.min(100, 100 - h / c.horas * 100));
       return `<div class="row dest-card ui2-lavra${pronta ? ' pronta' : ''}"><div class="dest-foto"><img src="img/bairros/${FOTO(l.bairro)}.webp" alt="" loading="lazy" draggable="false"><i class="ui2-selo${pronta ? ' verde' : ''}">${esc(pronta ? tr('Pronta') : tr('Faltam {0} h').replace('{0}', h))}</i></div>
-        <div class="t"><b>${c.e} ${esc(tr(c.nome))} · ${esc(bairro(l.bairro)?.nome || '')}</b>${pronta ? `<small>${esc(tr('{0} sacos à tua espera').replace('{0}', c.sacos))}</small>` : `<i class="ui2-barra"><u style="width:${pct}%"></u></i>`}${l.regada ? `<small>💧 ${esc(tr('regada'))}</small>` : ''}</div>
-        ${aqui && pronta ? `<button class="btn sm" data-colher="${l.id}">${esc(tr('Colher'))}</button>` : aqui && !l.regada ? `<button class="btn sm ghost" data-regar="${l.id}">💧 ${esc(tr('Regar'))}</button>` : !aqui ? `<small class="m">${esc(tr('Vai lá para {0}').replace('{0}', tr(pronta ? 'colher' : 'regar')))}</small>` : ''}</div>`; }).join('')}</div>` : `<div class="ui2-heroi"><img src="img/bairros/maxaquene.webp" alt="" draggable="false"><div><b>${esc(tr('Planta a tua primeira lavra'))}</b><span>${esc(tr('Em Maxaquene ou em Magoanine. Colhes um ou dois dias depois e vendes em Maputo por mais.'))}</span></div></div>`}
-    ${noCampo ? `<p class="ui2-q">${esc(tr('Plantar aqui em {0}').replace('{0}', bairro(J.bairro).nome))}</p><div class="ui2-grid ui2-plantar">${Object.entries(CULTURAS).map(([k, c]) => `<button class="ui2-peq" data-plantar="${k}"><span>${c.e}</span><b>${esc(tr(c.nome))}<small>${c.horas} h · ${c.sacos} ${esc(tr('sacos'))}</small><small class="ui2-ouro">${fmtMt(c.semente)} ›</small></b></button>`).join('')}</div>`
-      : `<button class="row ui2-fundar" id="ui2IrCampo"><span class="ui2-ic">🚂</span><div class="t"><b>${esc(tr('Ir plantar'))}</b><small>${esc(tr('Maxaquene ou Magoanine · chapa desde Baixa ou Costa do Sol'))}</small></div><span class="dest-preco">›</span></button>`}
-    ${sacos ? `<div class="ui2-rot">${esc(tr('Armazém'))} · ${esc(tr(mult === 1.7 ? 'preço de Maputo' : mult === 1 ? 'preço do campo' : 'preço da cidade'))}</div><div class="ui2-caixa">${Object.entries(CULTURAS).filter(([k]) => col[k] > 0).map(([k, c]) => `<div class="ui2-nota"><span class="ui2-ic">${c.e}</span><span class="t"><b>${col[k]} ${esc(tr('sacos'))} · ${esc(tr(c.nome))}</b><small>${fmtMt(Math.round(c.preco * mult))} ${esc(tr('por saco'))}</small></span><button class="btn sm" data-vender="${k}" data-n="${col[k]}">${fmtMt(Math.round(c.preco * mult * col[k]))}</button></div>`).join('')}</div>` : ''}
-    <p class="m">${esc(tr(chuvas ? 'É a época das chuvas: as colheitas rendem mais.' : 'É o cacimbo: sem chuva, rega as lavras ou a colheita sai fraca.'))} ${esc(tr('Planta no campo (Maxaquene ou Magoanine), colhe quando estiver pronto e vende. Em Maputo pagam mais (×1,7), na cidade ×1,3.'))}</p>`;
+        <div class="t"><b>${c.e} ${esc(tr(c.nome))} · ${esc(bairro(l.bairro)?.nome || '')}</b>${pronta ? `<small>${esc(tr('{0} à tua espera').replace('{0}', fmtMt(c.ganho)))}</small>` : `<i class="ui2-barra"><u style="width:${pct}%"></u></i>`}</div>
+        ${pronta ? `<button class="btn sm" data-colher="${l.id}">${esc(tr('Colher'))}</button>` : ''}</div>`; }).join('')}</div>`
+    : `<div class="ui2-heroi"><img src="img/bairros/maxaquene.webp" alt="" draggable="false"><div><b>${esc(tr('Planta a tua primeira lavra'))}</b><span>${esc(tr('Começa com milho: custa pouco e fica pronto em 2 horas.'))}</span></div></div>`;
+  const plantar = cheio ? `<p class="m">${esc(tr('Já tens {0} lavras. Colhe uma para plantar outra.').replace('{0}', LAVRAS_MAX))}</p>`
+    : `<p class="ui2-q">${esc(tr('Plantar aqui em {0}').replace('{0}', bairro(J.bairro).nome))}</p><div class="ui2-grid ui2-plantar">${Object.entries(CULTURAS).map(([k, c]) => `<button class="ui2-peq" data-plantar="${k}"><span>${c.e}</span><b>${esc(tr(c.nome))}<small>${c.horas} h · ${fmtMt(c.ganho)}</small><small class="ui2-ouro">${fmtMt(c.semente)} ›</small></b></button>`).join('')}</div>`;
+  body.innerHTML = lista + plantar + `<p class="m">${esc(tr('Pagas a semente, esperas o tempo indicado e colhes. Podes ter até {0} lavras ao mesmo tempo, em qualquer bairro.').replace('{0}', LAVRAS_MAX))}</p>`;
   const depois = () => abrirTelemovel('lavras');
-  body.querySelectorAll('[data-plantar]').forEach(b => b.onclick = async () => { if (await acao('plantar', { p_cultura: b.dataset.plantar })) depois(); });
-  body.querySelectorAll('[data-regar]').forEach(b => b.onclick = async () => { if (await acao('regar', { p_id: +b.dataset.regar })) depois(); });
-  body.querySelectorAll('[data-colher]').forEach(b => b.onclick = async () => { if (await acao('colher', { p_id: +b.dataset.colher })) depois(); });
-  body.querySelectorAll('[data-vender]').forEach(b => b.onclick = async () => { if (await acao('vender_colheita', { p_cultura: b.dataset.vender, p_sacos: +b.dataset.n })) depois(); });
-  body.querySelector('#ui2IrCampo')?.addEventListener('click', () => { fecharSheets(); irParaParagem(); });
-  ui2Como(body, 'Onde plantar e quando regar');
+  body.querySelectorAll('[data-plantar]').forEach(b => b.onclick = async () => { if (await acao('lavra_plantar', { p_cultura: b.dataset.plantar })) depois(); });
+  body.querySelectorAll('[data-colher]').forEach(b => b.onclick = async () => { if (await acao('lavra_colher', { p_lavra_id: b.dataset.colher })) depois(); });
+  ui2Como(body, 'Como funcionam as lavras');
 }
 
 /* ---------- 📻 Rádio: o leitor em grande, as estações em botões ---------- */
