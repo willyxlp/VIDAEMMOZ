@@ -9,7 +9,7 @@ BEGIN
   SELECT * INTO j FROM jogadores WHERE id = u FOR UPDATE;
   IF NOT FOUND THEN RAISE EXCEPTION 'Ainda não tens personagem.'; END IF;
   IF j.casa IS NULL AND j.lar IS NULL THEN RAISE EXCEPTION 'Precisas de ter casa para dar uma festa.'; END IF;
-  dono_casa := coalesce(j.lar, u);
+  dono_casa := CASE WHEN j.casa IS NOT NULL THEN u ELSE j.lar::uuid END;   -- jogadores.lar é texto (uuid do dono da casa onde vives)
   IF coalesce(j.mola, 0) < custo THEN RAISE EXCEPTION 'Uma festa custa % MT e não tens mola que chegue.', custo; END IF;
   IF EXISTS (SELECT 1 FROM festas WHERE dono = dono_casa AND acaba > now()) THEN RAISE EXCEPTION 'Já há uma festa a decorrer nesta casa.'; END IF;
   IF EXISTS (SELECT 1 FROM festas WHERE anfitriao = u AND criada_em > now() - interval '1 day') THEN RAISE EXCEPTION 'Só podes dar uma festa por dia. Descansa um bocado, anfitrião!'; END IF;
