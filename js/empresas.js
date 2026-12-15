@@ -313,7 +313,7 @@ async function renderEmpresas(body) {
       : `<div class="empty">${tr('Nenhum negócio encontrado.')}</div>`;
     listaEl.querySelector('[data-mais]')?.addEventListener('click', () => { mostrar += 40; desenharOutras(); });
     listaEl.querySelectorAll('[data-cand]').forEach(b => b.onclick = () => confirmar('Trabalhar para este negócio?', 'Deixas o emprego atual. Ganhas por turno, se a caixa tiver dinheiro.', 'Candidatar',
-      async () => { if (await acao('candidatar_empresa', { p_id: +b.dataset.cand })) { await carregarTrabEmp(); depois(); } }));
+      async () => { if (await acao('candidatar_empresa', { p_id: b.dataset.cand })) { await carregarTrabEmp(); depois(); } }));
   };
   buscaEl?.addEventListener('input', () => { mostrar = 40; desenharOutras(); });
   body.querySelector('[data-fvaga]')?.addEventListener('click', ev => { fVaga = !fVaga; ev.currentTarget.setAttribute('aria-pressed', fVaga); ev.currentTarget.classList.toggle('on', fVaga); mostrar = 40; desenharOutras(); });

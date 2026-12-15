@@ -681,7 +681,7 @@ async function renderSocial(body) {
   if (typeof ui2Social === 'function') ui2Social(body, lista.length);   // 8 nov: redesenho (teste)
   if (typeof salasSocial === 'function') salasSocial(body);   // 8 nov (0ez): salas
   body.querySelectorAll('[data-sim],[data-nao]').forEach(b => b.onclick = async () => {
-    const r = await responderPedido(parseInt(b.dataset.sim || b.dataset.nao, 10), !!b.dataset.sim);
+    const r = await responderPedido(b.dataset.sim || b.dataset.nao, !!b.dataset.sim)   /* os ids dos pedidos são uuid: nada de parseInt */;
     if (r && !r.visita && !r.encontro) abrirTelemovel('social');
   });
   body.querySelectorAll('[data-fim]').forEach(b => b.onclick = () => confirmar(b.dataset.cas ? `Divorciar de ${b.dataset.nome}?` : `Acabar com ${b.dataset.nome}?`,
