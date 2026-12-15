@@ -232,7 +232,7 @@ async function oferecerOuro(fn, args, motivo, podeKz = false) {
    Em vez do erro técnico, o jogador vê «Em breve». Quando uma função for criada no servidor, tira o nome daqui.
    (penaltis e moda_desafio já foram criadas: supabase/migrations/20261215_minijogos_penaltis_moda.sql) */
 const EM_BREVE = new Set(['acabar_sugar', 'aceitar_entrega', 'arranjar_sugar', 'boleia_responder', 'cemiterio_fantasmas', 'cemiterio_flores',
-  'cfb_recorrer', 'confirmar_maioridade', 'corrida', 'cozinhar2', 'decidir', 'encontro_transporte', 'jetski_acabar', 'jetski_comecar',
+  'cfb_recorrer', 'corrida', 'cozinhar2', 'decidir', 'encontro_transporte', 'jetski_acabar', 'jetski_comecar',
   'jetski_continuar', 'kart_acabar', 'kart_comecar', 'prov_candidatar', 'prov_desviar', 'prov_medida', 'prov_nomear', 'prov_votar', 'roubar_movel']);
 /**
  * ÚNICA porta para o servidor nas ações do jogo: chama a função (RPC) `fn`, atualiza `J`,
