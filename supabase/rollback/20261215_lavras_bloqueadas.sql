@@ -1,0 +1,1 @@
+-- Reverte 20261215_lavras_bloqueadas.sql: repõe lavra_plantar com as culturas e mensagens → aplica de novo a função lavra_plantar de supabase/migrations/20261215_lavras_mensagens.sql.

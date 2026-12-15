@@ -941,6 +941,10 @@ function bjDesenhar(body, s, est, mao, anima) {
 
 /* ---------- 🌱 Lavras: as tuas em cartões, plantar, armazém ---------- */
 function ui2Lavras(body, data) {
+  if (!LAVRAS_ABERTAS) {   // bloqueado até haver terra de cultivo (ver clima.js)
+    body.innerHTML = `<div class="ui2-heroi"><img src="img/bairros/maxaquene.webp" alt="" draggable="false"><div><b>${esc(tr('Machambas · em breve'))}</b><span>${esc(tr('Ainda não há terra de cultivo no jogo. Quando chegarmos a zonas rurais, poderás plantar e colher aqui.'))}</span></div></div>`;
+    return;
+  }
   const agora = Date.now(), cheio = data.length >= LAVRAS_MAX;
   const FOTO = b => ['maxaquene', 'magoanine', 'costa_do_sol', 'catembe'].includes(b) ? b : 'maxaquene';
   const lista = data.length ? `<div class="ui2-rot" style="margin-top:0">${esc(tr('As tuas lavras'))} · ${data.length}/${LAVRAS_MAX}</div><div class="dest-grelha">${data.map(l => {

@@ -66,6 +66,9 @@ const CULTURAS = {
   amendoim: { nome: 'Amendoim', e: '🥜', semente: 140, horas: 12, ganho: 500  },
   caju:     { nome: 'Cajú',     e: '🌰', semente: 360, horas: 24, ganho: 1300 },
 };
+// 15 dez (CEO): ainda não há terra para cultivar (só Maputo cidade, sem zonas rurais). A app fica BLOQUEADA com «Em breve»;
+// o código de plantar/colher fica pronto para quando houver campos noutras províncias. Para abrir: LAVRAS_ABERTAS = true (e tirar o bloqueio em lavra_plantar no servidor).
+const LAVRAS_ABERTAS = false;
 const LAVRAS_MAX = 3;   // o servidor só deixa ter 3 lavras ao mesmo tempo
 async function renderLavras(body) {
   body.innerHTML = '<div class="empty">A carregar…</div>';

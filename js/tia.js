@@ -73,7 +73,7 @@ const TIA_TEMAS = [
 
 // Novidades (uma por atualização). Para anunciar algo novo, acrescenta uma linha AQUI e faz deploy: a Tia Dina avisa todos.
 const TIA_NOVIDADES = [
-  { id: '2026-12-15-penaltis', t: 'Penáltis e Desafio de Moda', txt: 'Vizinho, o bairro tem novidades! No campo de futebol já há Penáltis (5 por dia, até 64 MT) e há o Desafio de Moda (até 86 MT).', ir: 'Procurar o campo', app: 'procurar' },
+  { id: '2026-12-15-penaltis', t: 'Penáltis e Desafio de Moda', txt: 'Vizinho, o bairro tem novidades! No campo de futebol já há Penáltis (5 por dia, até 64 MT) e há o Desafio de Moda (até 86 MT).', ir: 'Mostrar-me o campo', app: 'campo' },
 ];
 
 /* ---------- estado ---------- */
@@ -81,6 +81,7 @@ let tiaEst = null;            // guia_estado() do servidor: feitos[], recebidos{
 let tiaMsgs = [];             // conversa desta sessão: { de:'tia'|'eu', txt } ou { de:'tia', cartao:true }
 let tiaOps = [];              // opções do momento: [{ t, f }]
 let tiaOcupada = false;       // a Tia está «a escrever»
+const tiaUsadas = new Set();   // opções `rep` já usadas nesta conversa
 let tiaAlvo = -1;             // passo para onde o jogador pediu «Levar-me lá» (pino no mapa)
 let tiaTimer = 0, tiaVer = false;
 window.tiaPonto = 0;          // 1 = ponto vermelho nas Mensagens (algo novo da Tia)
@@ -214,11 +215,14 @@ function tiaPintar(manter) {
   const fim = !manter || box.scrollHeight - box.scrollTop - box.clientHeight < 90;
   box.innerHTML = tiaMsgs.slice(-40).map(m => m.cartao ? tiaCartaoHTML() : `<div class="cv-b ${m.de === 'eu' ? 'eu' : 'el'} fim"><span class="cv-t">${esc(tr(m.txt))}</span></div>`).join('')
     + (tiaOcupada ? '<div class="cv-b el fim cv-digita"><span class="cv-t cv-pts"><i></i><i></i><i></i></span></div>' : '');
-  ops.innerHTML = tiaOcupada ? '' : tiaOps.map((o, i) => `<button type="button" class="tia-op" data-i="${i}">${esc(tr(o.t))}</button>`).join('');
+  // opções com `rep`: à segunda vez ficam com «repetir» e só repetem a ação, sem encher a conversa com as mesmas mensagens
+  ops.innerHTML = tiaOcupada ? '' : tiaOps.map((o, i) => `<button type="button" class="tia-op" data-i="${i}">${esc(tr(o.t))}${o.rep && tiaUsadas.has(o.t) ? ' · ' + esc(tr('repetir')) : ''}</button>`).join('');
   ops.querySelectorAll('.tia-op').forEach(b => b.onclick = () => {
     const o = tiaOps[+b.dataset.i]; if (!o) return;
+    if (o.rep && tiaUsadas.has(o.t)) { o.f(); return; }
+    if (o.rep) tiaUsadas.add(o.t);
     tiaMsgs.push({ de: 'eu', txt: o.t }); o.f();
-    if (o.sai) { tiaMsgs.push({ de: 'tia', txt: o.resp || 'Boa! Eu fico por aqui. ' + TIA_ULTIMA }); tiaPintar(); }   // saiu da conversa (mapa/app): a Tia fala por último
+    if (o.sai) { tiaMsgs.push({ de: 'tia', txt: (typeof o.resp === 'function' ? o.resp() : o.resp) || 'Boa! Eu fico por aqui. ' + TIA_ULTIMA }); tiaPintar(); }   // saiu da conversa (mapa/app): a Tia fala por último
   });
   if (fim) box.scrollTop = box.scrollHeight;
 }
@@ -266,7 +270,7 @@ function tiaResposta(t, i) {
 function tiaAdeus() { tiaDiz(['Quando precisares, é só chamar. Estou sempre aqui no bairro, vizinho.', TIA_ULTIMA], [{ t: 'Voltar ao início', f: tiaMenu }]); }
 function tiaNovidade(lista) {
   const n = lista[0];
-  tiaDiz([n.txt], [{ t: n.ir, f: () => tiaIrApp(n.app), sai: true, resp: 'Vai lá ver! ' + TIA_ULTIMA }, { t: 'Voltar ao início', f: tiaMenu }]);
+  tiaDiz([n.txt], [{ t: n.ir, f: () => tiaIrApp(n.app), sai: true, rep: true, resp: () => n.app === 'campo' ? tiaCampoResp() : 'Vai lá ver! ' + TIA_ULTIMA }, { t: 'Voltar ao início', f: tiaMenu }]);
 }
 async function tiaSaltar() {
   tiaEst = { ...tiaEst, saltou: true }; window.tiaAtiva = false;
@@ -304,6 +308,22 @@ function tiaCartaoHTML() {
   return h + '</div>';
 }
 
+/* ---------- O campo de futebol (Penáltis, Desafio de Moda) ---------- */
+// campos que existem no jogo: Polana Caniço, Alto Maé e Mussequene. Se não estás num deles, a Tia manda-te à Paragem de Chapas.
+const TIA_CAMPOS = ['polana_canico', 'alto_mae', 'mussequene'];
+const tiaCampoObj = () => (typeof cena !== 'undefined' && cena?.tipo === 'bairro' && cena.objetos) ? cena.objetos.find(o => /^Campo /.test(o.spec?.nome || '')) || null : null;
+const tiaCampoBairro = () => bairro(TIA_CAMPOS.includes(J?.bairro) ? J.bairro : TIA_CAMPOS[0])?.nome || '';
+function tiaCampoResp() {
+  return (tiaCampoObj() ? 'O campo está aqui mesmo no bairro, vizinho. Segue o pino e toca nele para jogar. '
+    : `O campo mais perto fica em ${tiaCampoBairro()}. Vai à Paragem de Chapas, apanha o chapa para lá e encontras o campo. `) + TIA_ULTIMA;
+}
+function tiaCampoIr() {
+  fecharTelemovel?.();
+  const o = tiaCampoObj();
+  if (o) { tiaAlvo = 'campo'; setTimeout(() => typeof andarAte === 'function' && andarAte(o), 350); }
+  else { tiaAlvo = 'paragem'; setTimeout(() => typeof irParaParagem === 'function' && irParaParagem(), 350); }
+}
+
 /* ---------- «Levar-me lá» ---------- */
 // fecha o telemóvel para se ver o mundo e o pino a saltitar
 function tiaLevar(k) {
@@ -321,6 +341,7 @@ function tiaLevar(k) {
 }
 // abre uma app do telemóvel (ou o atalho «procurar»)
 function tiaIrApp(app) {
+  if (app === 'campo') return tiaCampoIr();
   if (app === 'procurar') { if (typeof abrirTelemovel === 'function') abrirTelemovel('procurar'); return; }
   abrirTelemovel(app);
 }
@@ -339,12 +360,13 @@ function tiaCantina() {
 }
 // 2.5D: um marcador a saltitar por cima do sítio do passo (chamado pelo jogo ao desenhar as etiquetas)
 function tiaPino(ecraDe, t) {
-  if (tiaAlvo !== 1 && tiaAlvo !== 2) return;
+  if (tiaAlvo === 'paragem' && tiaCampoObj()) tiaAlvo = 'campo';   // já chegaste a um bairro com campo
+  if (tiaAlvo !== 1 && tiaAlvo !== 2 && tiaAlvo !== 'campo' && tiaAlvo !== 'paragem') return;
   if (typeof ctx === 'undefined') return;
-  const o = tiaAlvo === 2 ? tiaCantina() : tiaTrabalho(); if (!o) return;
+  const o = tiaAlvo === 2 ? tiaCantina() : tiaAlvo === 'campo' ? tiaCampoObj() : tiaAlvo === 'paragem' ? (tiaCampoObj() ? null : cena?.objetos?.find(x => x.kind === 'paragem')) : tiaTrabalho(); if (!o) return;
   const [sx, sy] = ecraDe(o.x + o.w / 2, o.y + o.d / 2, (o.h || 30) + 46 + Math.sin(t / 260) * 5);
   if (!isFinite(sx) || !isFinite(sy)) return;
-  const txt = tr(tiaAlvo === 2 ? 'Come aqui' : 'Trabalha aqui');
+  const txt = tr(tiaAlvo === 2 ? 'Come aqui' : tiaAlvo === 'campo' ? 'Joga aqui' : tiaAlvo === 'paragem' ? 'Chapa para o campo' : 'Trabalha aqui');
   ctx.save();
   ctx.font = '800 13px Figtree, Inter, sans-serif'; const w = ctx.measureText(txt).width + 20;
   ctx.fillStyle = '#2dd4bf'; ctx.strokeStyle = '#06201d'; ctx.lineWidth = 2;
