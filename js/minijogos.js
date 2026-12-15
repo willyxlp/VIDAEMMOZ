@@ -473,7 +473,8 @@ function jogoPenaltis() {
       const bx = anim ? anim.bx : W / 2, by = anim ? anim.by : H - 22, br = anim ? anim.br : 9;
       g.fillStyle = '#fff'; g.beginPath(); g.arc(bx, by, br, 0, 7); g.fill(); g.fillStyle = '#111'; g.beginPath(); g.arc(bx, by, br * 0.35, 0, 7); g.fill();
       if (resultado) { g.fillStyle = resultado === 'GOLO!' ? '#FFCB00' : '#ff6b5b'; g.font = '900 34px "Bricolage Grotesque", Inter, sans-serif'; g.textAlign = 'center'; g.fillText(tr(resultado), W / 2, 30); }
-      placar.textContent = '⚽ '.repeat(golos) + '❌ '.repeat(remate - golos) + '◯ '.repeat(5 - remate);
+      // golo = ● verde, falhou = ✕ vermelho, por bater = ○ cinzento (antes eram emojis iguais e não se percebia o resultado de cada remate)
+      placar.innerHTML = '<b style="color:#4ade80">●</b> '.repeat(golos) + '<b style="color:#ff6b5b">✕</b> '.repeat(remate - golos) + '<span style="opacity:.45">○</span> '.repeat(5 - remate);
     };
     const acabar = v => { if (fim) return; fim = true; cancelAnimationFrame(raf); setTimeout(() => mjFechar(m), v == null ? 0 : 1300); res(v); };
     const rematar = p => {

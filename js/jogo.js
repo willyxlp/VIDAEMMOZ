@@ -228,6 +228,12 @@ async function oferecerOuro(fn, args, motivo, podeKz = false) {
   if (r?.ouro_gasto) toast(`💎 −${r.ouro_gasto} ${tr('Rubi')}`, 'info', 3000);
   return r;
 }
+/* Funções que o cliente chama mas que ainda NÃO existem no servidor (apurado a 2026-12-15 comparando js/*.js com a base de dados).
+   Em vez do erro técnico, o jogador vê «Em breve». Quando uma função for criada no servidor, tira o nome daqui.
+   (penaltis e moda_desafio já foram criadas: supabase/migrations/20261215_minijogos_penaltis_moda.sql) */
+const EM_BREVE = new Set(['acabar_sugar', 'aceitar_entrega', 'arranjar_sugar', 'boleia_responder', 'cemiterio_fantasmas', 'cemiterio_flores',
+  'cfb_recorrer', 'confirmar_maioridade', 'corrida', 'cozinhar2', 'dar_festa', 'decidir', 'encontro_transporte', 'jetski_acabar', 'jetski_comecar',
+  'jetski_continuar', 'kart_acabar', 'kart_comecar', 'prov_candidatar', 'prov_desviar', 'prov_medida', 'prov_nomear', 'prov_votar', 'roubar_movel']);
 /**
  * ÚNICA porta para o servidor nas ações do jogo: chama a função (RPC) `fn`, atualiza `J`,
  * mostra a recompensa/aviso e devolve os dados.
@@ -239,6 +245,7 @@ async function oferecerOuro(fn, args, motivo, podeKz = false) {
  */
 async function acao(fn, args = {}, { silencio = false } = {}) {
   if (ocupado) return null;
+  if (EM_BREVE.has(fn)) { if (!silencio) toast(tr('Em breve! Esta parte do jogo ainda está a ser preparada.'), 'info'); return null; }
   if (PAGA_OURO.has(fn) && pagarComOuro() && (J?.ouro || 0) > 0) { const r = await oferecerOuro(fn, args, '', true); if (r !== 'kz') return r; }
   ocupado = true;
   try {
@@ -2782,6 +2789,8 @@ function ligarBotoes(el, depois) {
     const args = { comer: { p_comida: v }, divertir: { p_lazer: v }, arrendar: { p_casa: v }, escolher_emprego: { p_emprego: v }, comprar: { p_item: v }, comprar_movel: { p_movel: v }, comprar_online: { p_movel: v, p_online: true }, treinar: { p_onde: v } }[a] || {};
     if (a === 'arrendar' && J.casa && !await perguntar('Vais deixar a tua casa atual (os móveis vão para o armazém). Continuar?')) return;
     if (a === 'comprar') { const it = D.itens.find(x => x.id === v); if (!await perguntar(`Comprar ${it.nome} por ${fmtMt(it.preco)}?`)) return; }
+    // 2026-12-15: barriga quase cheia (≥ 90) → avisa antes de gastar dinheiro (a barriga não passa de 100; o resto é desperdício)
+    if (a === 'comer' && (J.fome ?? 0) >= 90 && !await perguntar(tr('Já estás com a barriga cheia ({0}/100). Comer agora desperdiça comida e dinheiro (só ganhas humor e energia). Comer mesmo assim?').replace('{0}', Math.round(J.fome)), tr('Comer'))) return;
     // 0g-B: um turno de rua (zungar) faz-se na rua, não no quarto; e cada turno leva uns segundos a fazer
     if (a === 'trabalhar') {
       const e = emprego(J.emprego);
