@@ -71,7 +71,7 @@ function atualizarPontoTel() {
 }
 
 // Q11 (15 dez): tocar na bolinha do «Telemóvel» mostra o que está pendente e leva direto a cada app
-function pendentesTelemovel() {
+function listaPendentes() {
   const l = [], add = (n, txt, app, e) => { if (n > 0) l.push({ n, txt, app, e }); };
   add(pedidosPendentes.length, 'pedidos de amizade', 'social', '💞');
   add((typeof dmNaoLidas === 'number' ? dmNaoLidas : 0) + (smsNovas || 0), 'mensagens novas', 'mensagens', '💬');
@@ -80,6 +80,10 @@ function pendentesTelemovel() {
   add(naoLidas(), 'notificações', 'noticias', '🔔');
   add(typeof premiosPorRecolher === 'function' ? premiosPorRecolher() : 0, 'prémios por recolher', 'objetivos', '⭐');
   if (J?.detencao) l.push({ n: 1, txt: 'detenção a tratar', app: 'justica', e: '🚔' });
+  return l;
+}
+function pendentesTelemovel() {
+  const l = listaPendentes();
   const el = sheet(`<h3>${esc(tr('O que está pendente'))}</h3>` + (l.length
     ? `<div class="list">${l.map(x => `<button class="row" data-pend="${x.app}" style="text-align:left;width:100%"><span class="e">${x.e}</span><div class="t"><b>${x.n} ${esc(tr(x.txt))}</b></div><span class="dest-preco">›</span></button>`).join('')}</div>`
     : `<p class="m">${esc(tr('Está tudo em dia, vizinho.'))}</p>`));
@@ -175,12 +179,14 @@ function telHome() {
   ecra.innerHTML = `${relogio}
     <label class="busca"><span aria-hidden="true">${icone('procurar', 18)}</span><input id="telBusca" type="search" autocomplete="off" enterkeyhint="search" placeholder="Procurar (ex.: convidar para casa)"></label>
     <div id="telRes"></div>
+    ${(() => { const n = listaPendentes().reduce((a, x) => a + x.n, 0); return n ? `<button class="row" id="telPend" style="width:100%;text-align:left;margin:6px 0"><span class="e">🔔</span><div class="t"><b>${n} ${esc(tr(n === 1 ? 'coisa pendente' : 'coisas pendentes'))}</b><small>${esc(tr('Toca para ver o que é'))}</small></div><span class="dest-preco">›</span></button>` : ''; })()}
     ${novo ? '' : widgetHoje()}
     <div class="grade">${lista.map(iconeApp).join('')}</div>
     ${''}
     <div class="dock">${DOCK.map(id => iconeApp(appHome(id))).join('')}</div>`;
   ecra.querySelectorAll('[data-app]').forEach(b => b.onclick = () => abrirTelemovel(b.dataset.app));
   { const ag = ecra.querySelector('#telAgora'); if (ag) ag.onclick = () => agoraInfo()?.ir?.(); }
+  ecra.querySelector('#telPend')?.addEventListener('click', pendentesTelemovel);   // Q11: «N coisas pendentes» no ecrã inicial
   if (typeof ligarProcuraTel === 'function') ligarProcuraTel(ecra);
   if (typeof ligarRelogioTel === 'function') ligarRelogioTel(ecra);
 }

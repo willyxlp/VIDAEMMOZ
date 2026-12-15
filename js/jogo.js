@@ -3284,11 +3284,15 @@ $('#bTel').onclick = ev => {
 function irComerPerto() {
   if (cena?.tipo !== 'bairro') return toast(tr('Sai à rua para ir comer.'), 'info');
   let melhor = null, md = 1e9;
+  // 15 dez (CEO): a paragem de chapas também vende comida, mas só conta se não houver mais nenhum sítio de comida aberto
+  let paragem = null, mdP = 1e9;
   for (const o of cena.objetos) {
     if (!o.spec?.acao?.some(a => a.t === 'comida') || !o.porta) continue;
     if (horarioLugar(o.spec)?.aberto === false) continue;
-    const d = Math.hypot(o.x + o.w / 2 - eu.x, o.y + o.d / 2 - eu.y); if (d < md) { md = d; melhor = o; }
+    const d = Math.hypot(o.x + o.w / 2 - eu.x, o.y + o.d / 2 - eu.y), ePar = o.kind === 'paragem' || o.spec.acao.some(a => a.t === 'paragem');
+    if (ePar) { if (d < mdP) { mdP = d; paragem = o; } } else if (d < md) { md = d; melhor = o; }
   }
+  melhor = melhor || paragem;
   if (!melhor) return toast(tr('Não há sítios de comida abertos aqui perto.'), 'info');
   toast(tr('A caminho: {0}').replace('{0}', tr(melhor.spec.nome)), 'info', 3000);
   tocarObjeto(melhor);
