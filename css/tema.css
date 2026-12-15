@@ -1983,3 +1983,6 @@ html[data-tema=b] #toast .tst { background: rgba(255,255,255,.97) !important; co
 html[data-tema=b] #toast .tst .tx { color: var(--ink) !important; }
 html[data-tema=b] #toast .tst .tn { filter: brightness(.6); }
 html[data-tema=b] .sheet .dest-preco, html[data-tema=b] .sheet .dest-card small[style*="gold"] { color: #0b6b5d !important; }
+
+/* 2026-12-15: barra de rolagem discreta e escura nas folhas e listas (antes aparecia a barra branca do sistema) */
+.sheet, .sheet *, #telefone *, .modal, .modal * { scrollbar-width: thin; scrollbar-color: var(--line, #3a3035) transparent; }

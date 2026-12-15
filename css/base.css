@@ -1739,6 +1739,7 @@
 
   .ui2-chips {
     display: flex;
+    flex-wrap: wrap;   /* 2026-12-15: os filtros quebram de linha em vez de ficarem cortados («Pagam m…») */
     gap: 8px;
     overflow-x: auto;
     margin: 0 -2px 12px;

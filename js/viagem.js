@@ -27,7 +27,7 @@ function adViagemDe(ad) {
   if (ad?.id && typeof vistoAnuncio === 'function') vistoAnuncio(ad.id);   // #41a: conta como vista
   if (ad) return { id: ad.id, marca: ad.marca, texto: ad.texto || '', img, url: ad.imagem || null };
   // sem anúncio vendido: o convite (frase traduzida + o email numa linha só dele, nunca cortado)
-  return { marca: 'O teu anúncio aqui', texto: 'Anuncia no Vida em Moz', contacto: 'vidaemmoz.com/anunciar', img: null };   // 0u: a loja online
+  return { marca: 'O teu anúncio aqui', texto: 'Anuncia no Vida em Moz', contacto: 'willyxlp.github.io/VIDAEMMOZ', img: null };   // 0u: a loja online
 }
 
 /* ---------- viagens em 3D a sério (js/viagem3d.js, three.js): para todos os aparelhos com WebGL ----------
