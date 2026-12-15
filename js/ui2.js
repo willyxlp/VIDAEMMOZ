@@ -113,7 +113,7 @@ function abrirVaga(id) {
     ${reqs.length ? `<div class="vg-reqs">${reqs.map(([ok, t]) => `<span class="ou-tag ${ok ? 'vg-sim' : 'vg-nao'}">${icone(ok ? 'ok' : 'cadeado', 11)} ${esc(t)}</span>`).join('')}</div>` : `<p class="m">${esc(tr('Sem requisitos: podes começar já.'))}</p>`}
     <div class="ui2-rot">${esc(tr('Carreira neste emprego'))}</div>
     <div class="vg-degraus">${degraus}</div>
-    <small class="m">${esc(tr('Cada promoção dá +25% de salário. Fazes turnos, manténs o desempenho e pedes a promoção no Perfil.'))}</small>
+    <small class="m">${esc(tr('Cada promoção aumenta o salário: ×1,25, ×1,6, ×2 e, no topo, ×2,6. Precisas de 4 turnos por nível e de bom desempenho. Depois pedes a promoção no Perfil.'))}</small>
     ${par.length ? `<div class="ui2-rot">${esc(tr('Carreiras ligadas'))}</div><div class="vg-par">${par.map(x => `<div class="vg-par-l"><span class="t"><b>${esc(tr(x.nome))}</b></span><span class="ui2-paga">${fmtMt(x.salario)}</span><span class="ou-tag ${x.salario > e.salario ? 'vg-sim' : ''}">${x.salario > e.salario ? '↑' : '↓'}</span></div>`).join('')}</div>` : ''}
     <div class="vg-acoes">${falta && reqs.some(r => !r[0] && /estudo|licenciatura|mestrado|curso|média/i.test(r[1])) ? `<button class="btn ghost full" id="vgEstudos">${icone('capelo', 16)} ${esc(tr('Ir para Estudos'))}</button>` : ''}
     ${J.emprego === e.id ? '' : `<button class="btn full" id="vgAceitar" ${falta ? 'disabled' : ''}>${esc(tr(falta ? 'Ainda não cumpres os requisitos' : 'Aceitar este emprego'))}</button>`}</div></div>`);
@@ -853,7 +853,7 @@ function ui2Sorte(body, s) {
         ${ui2Card('id="bRaspa"', '', icone('bilhete', 34), '#ffcb00', tr('Raspadinha'), tr('Vês na hora · até 7.100'), fmtMt(36) + ' ›')}
         ${ui2Card('data-ss="blackjack"', '', icone('cartas', 34), '#1f9d63', tr('Blackjack'), tr('Chega a 21 contra a banca'), fmtMt(36) + ' ›')}
       </div>
-      <p class="m">${esc(tr('Lotaria: bilhete de 71 MT, sorteio todos os dias às 20h. Acerta os 3 números para levar o pote; os 2 últimos dão 710 MT. Cada bilhete soma ao pote e, se ninguém acertar, o pote acumula. Raspadinha: 36 MT, prémios até 7.100 MT. Blackjack: chega a 21 sem passar; o blackjack paga 3 para 2 e a banca pára em 17. Joga só o que podes perder.'))}</p>`;
+      <p class="m">${esc(tr('Lotaria: bilhete de 71 MT, sorteio todos os dias às 20h. Acerta os 3 números para levar o pote; os 2 últimos dão até 710 MT. Cada bilhete soma ao pote e, se ninguém acertar, o pote acumula. Raspadinha: 36 MT, prémios até 7.100 MT. Blackjack: chega a 21 sem passar; o blackjack paga 3 para 2 e a banca pára em 17. Joga só o que podes perder.'))}</p>`;
     body.querySelector('[data-ss]').onclick = () => { sorteSec = 'blackjack'; ui2Sorte(body, s); body.scrollTop = 0; };
     body.querySelector('#bRaspa').onclick = async () => { const r = await acao('raspadinha', {}, { silencio: true }); if (r) raspar(r.premio, r.msg); };
     body.querySelector('#bBilhete').onclick = async () => { const v = body.querySelector('#iNum').value; if (await acao('comprar_bilhete', { p_numero: v === '' ? null : parseInt(v, 10) })) abrirTelemovel('sorte'); };

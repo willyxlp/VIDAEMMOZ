@@ -17,7 +17,7 @@ function listaPromocao(n, d, precisa, minimo) {
   return `<div class="promo pf-promo">
     ${barra('relogio', 'Turnos neste cargo', t, precisa, okT, okT ? 'Feito.' : `Faltam ${precisa - J.turnos} turno(s).`)}
     ${barra('grafico', 'Desempenho', Math.round(d), minimo, okD, okD ? 'Chega para pedir.' : 'Trabalha bem-disposto/a (humor 60+), em forma (60+) e sem stress (abaixo de 80).')}
-    <div class="pf-prox"><span class="lj-ic">${icone('grafico', 18)}</span><span class="t"><b>Próximo cargo: ${CARGOS[n]}</b><small>+25% de salário. ${okT && okD ? `Hipótese de o chefe dizer sim: ${chance}%.` : 'Quando os dois estiverem feitos, pede a promoção.'}</small></span></div>
+    <div class="pf-prox"><span class="lj-ic">${icone('grafico', 18)}</span><span class="t"><b>Próximo cargo: ${CARGOS[n]}</b><small>+${Math.round(([1, 1.25, 1.6, 2, 2.6][n] / [1, 1.25, 1.6, 2, 2.6][n - 1] - 1) * 100)}% de salário (os mesmos valores do servidor). ${okT && okD ? `Hipótese de o chefe dizer sim: ${chance}%.` : 'Quando os dois estiverem feitos, pede a promoção.'}</small></span></div>
   </div>`;
 }
 // 0g-D (27 out): os negócios rendem menos (pagam-se em ~3 semanas, não numa); req = [estudo, reputação] para trabalhar lá
