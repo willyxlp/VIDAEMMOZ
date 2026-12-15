@@ -1986,3 +1986,33 @@ html[data-tema=b] .sheet .dest-preco, html[data-tema=b] .sheet .dest-card small[
 
 /* 2026-12-15: barra de rolagem discreta e escura nas folhas e listas (antes aparecia a barra branca do sistema) */
 .sheet, .sheet *, #telefone *, .modal, .modal * { scrollbar-width: thin; scrollbar-color: var(--line, #3a3035) transparent; }
+
+/* ===== Tia Dina (js/tia.js): contacto fixo nas Mensagens, conversa por escolhas e cartão do Capítulo 1 ===== */
+.tia-av { flex: none; width: 38px; height: 38px; border-radius: 50%; background: #c46a3a; color: #1d0d03; display: grid; place-items: center; font: 800 15px var(--f-corpo, system-ui), sans-serif; letter-spacing: .02em; }
+.tia-av.grande { width: 52px; height: 52px; font-size: 18px; }
+#tiaAviso { position: fixed; left: 50%; top: 12px; transform: translateX(-50%); z-index: 60; width: min(420px, calc(100% - 20px)); display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 18px; border: 1px solid #2dd4bf; background: #10211f; color: #f6efe6; text-align: left; font: inherit; cursor: pointer; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); animation: tiaEntra .35s ease-out; }
+#tiaAviso .tia-av-t { display: flex; flex-direction: column; min-width: 0; }
+#tiaAviso b { font-size: 15px; }
+#tiaAviso small { font-size: 13px; color: #b3a79a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@keyframes tiaEntra { from { opacity: 0; transform: translate(-50%, -14px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.tia-ops { flex: none; display: flex; flex-direction: column; gap: 8px; max-height: 46%; overflow-y: auto; padding: 10px 12px calc(30px + env(safe-area-inset-bottom)); background: var(--card, #1d1a1c); box-shadow: 0 -1px 0 var(--line, rgba(255, 255, 255, .08)); scrollbar-width: none; }
+.tia-ops:empty { display: none; }
+.tia-op { min-height: 44px; padding: 8px 14px; border-radius: 14px; border: 1px solid #2dd4bf; background: color-mix(in srgb, #2dd4bf 10%, transparent); color: var(--ink, #f6efe6); font: 700 14px var(--f-corpo, system-ui), sans-serif; text-align: left; cursor: pointer; }
+.tia-op:active { background: color-mix(in srgb, #2dd4bf 24%, transparent); }
+.cv-b.tia-card { max-width: 94%; }
+.tia-cap { align-self: flex-start; width: 100%; background: var(--card2, #17141a); border: 1px solid var(--line, #2a2328); border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.tia-cap-t { display: flex; justify-content: space-between; align-items: baseline; }
+.tia-cap-t b { font-size: 15px; } .tia-cap-t span { font-size: 13px; font-weight: 800; color: #2dd4bf; }
+.tia-barra { height: 6px; border-radius: 99px; background: var(--line, #2a2328); overflow: hidden; }
+.tia-barra i { display: block; height: 100%; background: #2dd4bf; border-radius: 99px; }
+.tia-fase { margin-top: 4px; font-size: 11px; font-weight: 800; letter-spacing: .1em; color: var(--muted, #8f8378); }
+.tia-passo { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--line, #2a2328); opacity: .75; }
+.tia-passo.atual { border-color: #2dd4bf; background: color-mix(in srgb, #2dd4bf 10%, transparent); opacity: 1; }
+.tia-passo.feito { opacity: 1; }
+.tia-bol { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--muted, #5b5058); display: grid; place-items: center; }
+.tia-passo.atual .tia-bol { border-color: #2dd4bf; }
+.tia-passo.feito .tia-bol { border-color: #4cbf74; background: #4cbf74; }
+.tia-p-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.tia-p-t b { font-size: 14px; } .tia-p-t small { font-size: 12px; color: var(--muted, #b3a79a); line-height: 1.3; }
+.tia-p-k { flex: none; font-size: 12px; font-weight: 800; color: #2dd4bf; }
+.tia-passo.feito .tia-p-k { color: #4cbf74; }

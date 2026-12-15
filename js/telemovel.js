@@ -66,7 +66,7 @@ function marcarLidas() { ls.set('vel_lido_' + uid, new Date().toISOString()); at
 function atualizarPontoTel() {
   const d = $('#telDot'); if (!d) return;
   const v = x => typeof x === 'number' ? x : x ? 1 : 0;
-  const n = (pedidosPendentes.length || 0) + v(typeof dmNaoLidas !== 'undefined' ? dmNaoLidas : 0) + v(naoLidas()) + v(typeof canalNaoLidos === 'function' ? canalNaoLidos() : 0) + v(typeof smsNovas !== 'undefined' ? smsNovas : 0) + (J?.detencao ? 1 : 0) + v(typeof premiosPorRecolher === 'function' ? premiosPorRecolher() : 0);
+  const n = (pedidosPendentes.length || 0) + v(typeof dmNaoLidas !== 'undefined' ? dmNaoLidas : 0) + v(naoLidas()) + v(typeof canalNaoLidos === 'function' ? canalNaoLidos() : 0) + v(typeof smsNovas !== 'undefined' ? smsNovas : 0) + (window.tiaPonto | 0) + (J?.detencao ? 1 : 0) + v(typeof premiosPorRecolher === 'function' ? premiosPorRecolher() : 0);
   d.textContent = n > 9 ? '9+' : n ? String(n) : ''; d.classList.toggle('hide', !n);
 }
 
@@ -104,7 +104,7 @@ function atualizarBarraTel() {
 setInterval(() => { if (telAberto) { atualizarBarraTel(); const w = document.querySelector('.widget .hora'); if (w) w.textContent = horaTexto(); } }, 15000);
 
 function iconeApp(a) {
-  const n = a.id === 'social' ? pedidosPendentes.length : a.id === 'noticias' ? naoLidas() : a.id === 'canal' ? (typeof canalNaoLidos === 'function' ? canalNaoLidos() : 0) : a.id === 'mensagens' ? (smsNovas || 0) + (typeof dmNaoLidas !== 'undefined' ? dmNaoLidas : 0) : (a.id === 'justica' || a.id === 'governo') ? (J.detencao ? 1 : 0) : a.id === 'objetivos' ? premiosPorRecolher() : 0;
+  const n = a.id === 'social' ? pedidosPendentes.length : a.id === 'noticias' ? naoLidas() : a.id === 'canal' ? (typeof canalNaoLidos === 'function' ? canalNaoLidos() : 0) : a.id === 'mensagens' ? (smsNovas || 0) + (typeof dmNaoLidas !== 'undefined' ? dmNaoLidas : 0) + (window.tiaPonto | 0) : (a.id === 'justica' || a.id === 'governo') ? (J.detencao ? 1 : 0) : a.id === 'objetivos' ? premiosPorRecolher() : 0;
   return `<button class="icapp" data-app="${a.id}"><span class="ic tom-${a.tom || 'k'}"${estiloMosaico(a)}>${emojiMosaico(a)}${icone(a.ic || 'ajuda', 28)}${n ? `<i class="badge">${n > 9 ? '9+' : n}</i>` : ''}</span><span class="nm">${a.n}</span></button>`;
 }
 // telemóvel C11: mosaico colorido com emoji (as cores vêm de a.c; o CSS esconde o emoji se o C11 estiver desligado)

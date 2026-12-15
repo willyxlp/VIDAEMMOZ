@@ -750,6 +750,7 @@ async function renderMensagensTabs(body) {
     : '<div class="empty">Ainda não tens conversas. Procura alguém pelo nome acima e manda uma mensagem.</div>';
   l.querySelectorAll('[data-cv]').forEach(r => r.onclick = () => abrirConversa(r.dataset.cv, r.dataset.nome));
   if (typeof ui2Conversas === 'function') ui2Conversas(c, l);   // 8 nov: redesenho (teste)
+  if (typeof tiaLinha === 'function') tiaLinha(c);   // Tia Dina: contacto fixo no topo (js/tia.js)
 }
 const cvHM = iso => new Date(iso).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
 const cvDiaKey = iso => { const d = new Date(iso); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); };

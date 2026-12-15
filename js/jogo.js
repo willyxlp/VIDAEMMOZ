@@ -268,7 +268,7 @@ async function acao(fn, args = {}, { silencio = false } = {}) {
       janelaRecompensa(ganhouOuro > 0 ? { etiqueta: tr('Rubi'), valor: '+' + ganhouOuro + ' ' + tr('Rubi'), texto: data.msg ? tr(data.msg) : '', ouro: true }
         : { etiqueta: tr('Recebeste'), valor: '+' + fmtMt(ganhou), texto: data.msg ? tr(data.msg) : '' });
     } else if (data?.msg && !silencio) toast(data.msg, data.tipo || 'info');
-    document.dispatchEvent(new CustomEvent('vb:acao', { detail: { fn } }));   // 8 nov (Onboarding): o guia do novato ouve as ações (js/guia.js)
+    document.dispatchEvent(new CustomEvent('vb:acao', { detail: { fn } }));   // a Tia Dina ouve as ações para confirmar os passos do Capítulo 1 (js/tia.js)
     return data || { ok: true };
   } finally { ocupado = false; }
 }
@@ -1005,10 +1005,10 @@ async function entrarNoJogo(session) {
     if (pOuro) { history.replaceState(null, '', location.pathname); toast(pOuro === 'ok' ? 'Pagamento recebido! O teu Rubi chega em segundos.' : 'Pagamento cancelado.', pOuro === 'ok' ? 'bom' : 'info', 6000); if (pOuro === 'ok') setTimeout(async () => { const { data } = await sb.rpc('estado'); if (data) setJogador(data.jogador); }, 5000); }
     const comTutorial = novo && !ls.get('vel_tut_' + uid);
     if (comTutorial) ls.set('vel_tut_' + uid, 1);
-    const primeiro = typeof guiaIniciar === 'function' ? guiaIniciar : tutorial;   // 8 nov (Onboarding): guia do novato em 5 passos (js/guia.js); sem ele, o texto antigo
+    const primeiro = typeof tiaIniciar === 'function' ? tiaIniciar : tutorial;   // Tia Dina (js/tia.js): manda mensagem ao entrar e guia o Capítulo 1; sem ela, o texto antigo
     if (nascimento) { const n = nascimento; nascimento = null; mostrarNascimento(n, () => comTutorial && setTimeout(primeiro, 500)); }
     else if (comTutorial) setTimeout(primeiro, 600);
-    else if (typeof guiaRetomar === 'function') setTimeout(guiaRetomar, 5000);   // guia a meio, ou prémio de entrada dos dias 2, 3, 5 e 7
+    else if (typeof tiaRetomar === 'function') setTimeout(tiaRetomar, 5000);   // Tia Dina: retoma o Capítulo 1 ou anuncia novidades
   } finally { entrando = false; }
 }
 // espera que a primeira rua esteja toda desenhada com a arte nova (índices, imagens 3D e, para quem tem o teste, o mundo 3D) — no máximo 12 s
@@ -2278,7 +2278,7 @@ function sobreposicoes(t, ecraDe) {
     if (v.aviao) { const [sx, sy] = ecraDe(-4.5, 2, 70 + Math.sin(t / 300 + 1) * 3); etiqueta(sx, sy, tr('Voar'), true, icDoEmoji('✈️') || 'ponto'); }
   }
   const nomeP = (p, cor, vip) => { const [sx, sy] = ecraDe(p.x, p.y, 60); if (p.nome) nomeTag(sx, sy, p.nome, cor, vip); if (p.fala && performance.now() < p.fala.ate) balao(sx, sy - (p.nome ? 16 : 2), p.fala.txt); };
-  if (typeof guiaPino === 'function') guiaPino(ecraDe, t);   // 8 nov: guia do novato — marcador por cima do sítio do passo
+  if (typeof tiaPino === 'function') tiaPino(ecraDe, t);   // Tia Dina: marcador por cima do sítio do passo
   npcs.forEach(n => nomeP(n)); outros.forEach(o => nomeP(o, '#fff', ehVip(o.id))); nomeP(eu, '#ffcb00', ehVip(uid));
   floats.forEach(f => { const [sx, sy] = ecraDe(f.x, f.y, 70 + f.t * 30); ctx.globalAlpha = Math.max(0, 1 - f.t / 1.8); ctx.font = '800 16px Figtree, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.6)'; const ft = partirEmojis(tr(f.txt))[0]; ctx.strokeText(ft, sx, sy); ctx.fillStyle = f.cor; ctx.fillText(ft, sx, sy); ctx.globalAlpha = 1; });
 }

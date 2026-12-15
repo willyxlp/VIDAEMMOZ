@@ -8,7 +8,7 @@ const vbPreco = () => (typeof moedaOuro === 'function' && moedaOuro() === 'usd')
 const vbOcupado = () => !J || !cena || document.hidden
   || !document.getElementById('carregar')?.classList.contains('hide')
   || (typeof emJogoAgora === 'function' && emJogoAgora())
-  || (typeof guiaAtivo !== 'undefined' && guiaAtivo)
+  || window.tiaAtiva === true
   || !!document.querySelector('.veil, .pergunta, .tel-modal, .jn-pedido, .vb-oferta, #suspensao, .sheet');
 function vidaBoaPulso(vb) {
   vbEstado = vb && typeof vb === 'object' ? vb : null;

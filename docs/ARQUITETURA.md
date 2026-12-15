@@ -20,7 +20,7 @@ Cada ficheiro pode usar o que os anteriores declararam. Grupos, de cima para bai
 | Telefone | `telemovel.js`, `telemovel2.js`, `telemovel_tier.js`, `ui2.js`, `procurar.js` | apps do telemóvel por nível (tier 1–5) |
 | Núcleo | `jogo.js`, `vida.js`, `janelas.js`, `dinheiro.js`, `empresas.js` | estado do jogador, HUD, chat, vida social, banco |
 | Mundo | `clima.js`, `crime.js`, `governo.js`, `governadores.js`, `eventos_moz.js`, `estudo.js`, `moda.js`, `objetivos.js`, `escolhas.js` | tempo, crime, política, estudos, objetivos |
-| Jogos e social | `minijogos.js`, `mesa.js`, `ludo.js`, `media.js`, `posses.js`, `vida_boa.js`, `radio.js`, `canal.js`, `guia.js` | minijogos, Mbilu/Muxima (rede social), rádio |
+| Jogos e social | `minijogos.js`, `mesa.js`, `ludo.js`, `media.js`, `posses.js`, `vida_boa.js`, `radio.js`, `canal.js`, `tia.js` | minijogos, Mbilu/Muxima (rede social), rádio |
 | Admin | `financas.js`, `admin.js` | painéis de administração |
 
 ## Fluxo de uma ação (exemplo: enviar Mola a alguém)
