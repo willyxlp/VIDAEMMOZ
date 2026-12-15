@@ -163,21 +163,30 @@ function ui2Banco(body, cr, irt, atraso, prazo) {
    quanto entrou/saiu, de quê e quando. O "motivo" é o nome da função do servidor; traduzimos os mais comuns. */
 const MOTIVOS_MOLA = { biscato: 'Biscato', trabalhar: 'Trabalho', banco: 'Banco', comprar_comida: 'Comida', comer: 'Comida', dar_festa: 'Festa', lavra_colher: 'Colheita',
   recolher: 'Prémio diário', enviar_mola: 'Transferência', viajar: 'Viagem', comprar_bilhete: 'Lotaria' };
+/* Uma linha do histórico (usada na Carteira e no ecrã "ver mais"). */
+function ui2LinhaMola(m) {
+  const nome = MOTIVOS_MOLA[m.motivo] || (m.motivo ? m.motivo.replace(/_/g, ' ') : 'Movimento');
+  const hora = new Date(m.criado_em).toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const cor = m.delta >= 0 ? 'var(--green)' : 'var(--red)';
+  return `<div class="def-row"><div class="t"><b>${esc(tr(nome))}</b><small>${hora} · ${esc(tr('saldo'))} ${fmtMt(m.saldo)}</small></div><b style="color:${cor}">${m.delta >= 0 ? '+' : '−'}${fmtMt(Math.abs(m.delta))}</b></div>`;
+}
+/* Na Carteira só aparecem os 3 últimos; "Ver mais" abre um ecrã com os últimos 50 (guardados 14 dias). */
 async function ui2Historico(body) {
   const caixa = document.createElement('div');
   caixa.innerHTML = defSec('Últimos movimentos') + '<div class="def-list" data-hist><p class="m">…</p></div>';
-  const ancora = body.querySelector('.ui2-como') || null;
-  body.insertBefore(caixa, ancora);
-  const { data } = await sb.from('mola_historico').select('delta,saldo,motivo,criado_em').order('criado_em', { ascending: false }).limit(15);
+  body.insertBefore(caixa, body.querySelector('.ui2-como') || null);
+  const { data } = await sb.from('mola_historico').select('delta,saldo,motivo,criado_em').order('criado_em', { ascending: false }).limit(3);
   const lista = caixa.querySelector('[data-hist]');
   if (!data?.length) { lista.innerHTML = `<p class="m">${esc(tr('Ainda sem movimentos. Aparecem aqui assim que ganhares ou gastares.'))}</p>`; return; }
-  lista.innerHTML = data.map(m => {
-    const nome = MOTIVOS_MOLA[m.motivo] || (m.motivo ? m.motivo.replace(/_/g, ' ') : 'Movimento');
-    const hora = new Date(m.criado_em).toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-    const cor = m.delta >= 0 ? 'var(--green)' : 'var(--red)';
-    return `<div class="def-row"><div class="t"><b>${esc(tr(nome))}</b><small>${hora} · ${esc(tr('saldo'))} ${fmtMt(m.saldo)}</small></div><b style="color:${cor}">${m.delta >= 0 ? '+' : '−'}${fmtMt(Math.abs(m.delta))}</b></div>`;
-  }).join('');
+  lista.innerHTML = data.map(ui2LinhaMola).join('') +
+    `<button class="def-row" data-mais><div class="t"><b>${esc(tr('Ver mais'))}</b><small>${esc(tr('Todos os movimentos dos últimos 14 dias'))}</small></div><span class="def-go">›</span></button>`;
+  lista.querySelector('[data-mais]').onclick = async () => {
+    const el = sheet(`<h3>${esc(tr('Movimentos'))}</h3><div class="def-list"><p class="m">…</p></div>`);
+    const r = await sb.from('mola_historico').select('delta,saldo,motivo,criado_em').order('criado_em', { ascending: false }).limit(50);
+    el.querySelector('.def-list').innerHTML = (r.data || []).map(ui2LinhaMola).join('') || `<p class="m">${esc(tr('Sem movimentos.'))}</p>`;
+  };
 }
+
 
 /* ---------- 🏘️ Imóveis (sem casas ainda) ---------- */
 function ui2ImoveisVazio(body) {
