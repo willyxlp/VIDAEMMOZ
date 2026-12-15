@@ -71,7 +71,7 @@ async function salasSocial(body) {
     if (b.dataset.b === J.bairro && cena?.tipo === 'bairro') { fecharTelemovel?.(); return mudarSala({ amigo: b.dataset.juntar }); }
     salaAmigo = b.dataset.juntar;
     toast(b.dataset.b === J.bairro ? tr('Sai à rua: vais ficar na sala de {0}.').replace('{0}', b.dataset.n)
-      : tr('Vai a {0} (paragem de candongueiros). Quando chegares, ficas na sala de {1}.').replace('{0}', bairro(b.dataset.b)?.nome || b.dataset.b).replace('{1}', b.dataset.n), 'info', 6000);
+      : tr('Vai a {0} (Paragem de Chapas). Quando chegares, ficas na sala de {1}.').replace('{0}', bairro(b.dataset.b)?.nome || b.dataset.b).replace('{1}', b.dataset.n), 'info', 6000);
   });
 }
 // de minuto a minuto na rua: mantém o lugar e aprende as horas a que jogas

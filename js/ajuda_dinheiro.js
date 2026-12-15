@@ -46,7 +46,7 @@ function renderGuiaDinheiro(body) {
       tr('Uma Cantina custa {0} com a licença e vende todos os dias às 18:00, mesmo quando não jogas.').replace('{0}', fmtMt(custoCantina())),
       tr('Sem dinheiro? O banco empresta e pagas com uma parte do que o negócio faturar. Ou paga o que falta com Rubi.'), 'empresas', tr('Abrir negócio')],
     [icone('grafico', 22), tr('4. Faz o negócio crescer'),
-      tr('Passa de quiosque a loja e a plaza, abre filiais noutros bairros e depois negócios maiores: candongueiros (500 mil) e discoteca (800 mil).'),
+      tr('Passa de quiosque a loja e a plaza, abre filiais noutros bairros e depois negócios maiores: frota de chapas (500 mil) e discoteca (800 mil).'),
       tr('Guarda o lucro no banco: os ladrões não roubam o que está no banco.'), 'empresas', tr('Os meus negócios')],
   ];
   const feitos = [!!J.emprego, !proximo, false, false], atualPasso = feitos.indexOf(false);

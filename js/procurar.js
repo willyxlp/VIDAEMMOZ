@@ -22,7 +22,7 @@ const GUIAS = [
   { t: 'Namorar', k: 'namorar namoro paquera encontro sair romance date dating girlfriend boyfriend sortir amour', c: 'Toca na pessoa → Namoriscar ou «Convidar para sair»; quando se derem bem, «Pedir em namoro». (Só para quem confirmou ter 18+.)', app: 'social' },
   { t: 'Casar', k: 'casar casamento alambamento noivo marry marriage wedding mariage epouser', c: 'Quando já namoram, toca no teu par → «Pedir em casamento». Quem pede paga o alambamento de 7.100 MT.', app: 'social' },
   { t: 'Ter um bebé ou adotar', k: 'bebe filho filha adotar gravida familia baby child kid adopt pregnant bebe enfant adopter', c: 'Casais: toca no teu par → «Ter um bebé». Qualquer pessoa com casa pode adotar em 📱 Família.', app: 'familia' },
-  { t: 'Viajar para outro bairro', k: 'viajar bairro paragem candongueiro taxi mota transporte ir travel bus taxi go trip voyager quartier', c: 'Vai à paragem de candongueiros do teu bairro e escolhe o destino. Se tens carro, toca nele à porta de casa → Viajar.', f: 'paragem' },
+  { t: 'Viajar para outro bairro', k: 'viajar bairro paragem chapa candongueiro taxi mota transporte ir travel bus taxi go trip voyager quartier', c: 'Vai à Paragem de Chapas do teu bairro e escolhe o destino. Se tens carro, toca nele à porta de casa → Viajar.', f: 'paragem' },
   { t: 'Comer', k: 'comer fome comida barriga cantina restaurante food eat hunger restaurant manger faim', c: 'Toca numa cantina, bar ou restaurante e escolhe a comida. Com a barriga vazia perdes energia e saúde.' },
   { t: 'Dormir e recuperar energia', k: 'dormir energia cansado descansar cama sleep energy tired rest dormir fatigue', c: 'Em casa, toca na cama para dormir. Longe de casa, carrega em 🏠 Casa → «Dormir aqui» (pensão por 180 MT, ou um banco da paragem se não tiveres dinheiro).', f: 'casa' },
   { t: 'Dormir fora (pensão ou hotel)', k: 'hotel pensao hostel dormir fora quarto noite longe guesthouse inn room night sleep away auberge chambre nuit', c: 'Longe de casa, carrega em 🏠 Casa → «Dormir aqui»: uma pensão por 180 MT a noite; sem dinheiro, dormes num banco da paragem.', f: 'casa' },
@@ -73,7 +73,7 @@ function abrirResultado(e) {
   if (e.tipo === 'app') return abrirTelemovel(e.app);
   if (e.tipo === 'lugar') {
     if (e.bairro !== J.bairro || cena?.tipo !== 'bairro') {
-      const el = sheet(`<h3>📍 ${esc(e.t)}</h3><p class="m">Fica em ${esc(bairro(e.bairro)?.nome || e.bairro)}. Apanha um candongueiro na paragem do teu bairro (ou vai de carro).</p><button class="btn full" data-ir-paragem>Ir à paragem</button>`);
+      const el = sheet(`<h3>📍 ${esc(e.t)}</h3><p class="m">Fica em ${esc(bairro(e.bairro)?.nome || e.bairro)}. Apanha um chapa na paragem do teu bairro (ou vai de carro).</p><button class="btn full" data-ir-paragem>Ir à paragem</button>`);
       el.querySelector('[data-ir-paragem]').onclick = () => { fecharSheets(); irParaParagem(); };
       return;
     }
@@ -102,7 +102,7 @@ function andarAte(o) {
 }
 function irParaParagem() {
   fecharTelemovel();
-  if (cena?.tipo !== 'bairro') return toast(tr('Sai de casa e vai à paragem de candongueiros do teu bairro.'), 'info');
+  if (cena?.tipo !== 'bairro') return toast(tr('Sai de casa e vai à Paragem de Chapas do teu bairro.'), 'info');
   const o = cena.objetos.find(x => x.kind === 'paragem'); if (o) andarAte(o);
 }
 // a barra no ecrã inicial do telemóvel

@@ -3276,10 +3276,7 @@ function abrirPintura() {
    ============================================================ */
 // tocarPessoa está em js/vida.js
 
-$('#bTel').onclick = ev => {
-  if (ev.target.id === 'telDot' && !telAberto && !$('#telDot').classList.contains('hide')) return pendentesTelemovel();   // Q11: a bolinha mostra o que está pendente
-  telAberto ? fecharTelemovel() : abrirTelemovel();
-};
+$('#bTel').onclick = () => (telAberto ? fecharTelemovel() : abrirTelemovel());
 /* 4 dez: HUD novo — círculos com atalhos, comida mais perto, procurar no mapa, esconder a interface */
 function irComerPerto() {
   if (cena?.tipo !== 'bairro') return toast(tr('Sai à rua para ir comer.'), 'info');
