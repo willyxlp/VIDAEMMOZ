@@ -16,9 +16,10 @@ function ajProcurar(q) {
   const r = [];
   for (const p of AJUDA_DADOS.perguntas) {
     const g = p.guia && typeof GUIAS !== 'undefined' ? GUIAS.find(x => x.t === p.guia) : null;
-    const tit = ajNorm(p.q + ' ' + tr(p.q)), resto = ajNorm(p.a + ' ' + tr(p.a) + ' ' + (g?.k || ''));
+    const tit = ajNorm(p.q + ' ' + tr(p.q)), resto = ajNorm(p.a + ' ' + tr(p.a) + ' ' + (g?.k || '') + ' ' + (p.k || ''));
     let pts = 0, todos = true;
-    for (const t of termos) { if (tit.includes(t)) pts += 3; else if (resto.includes(t)) pts += 1; else todos = false; }
+    for (const t of termos) { const raiz = t.length > 4 ? t.slice(0, t.length - 1) : t;   // «casar» também acha «casa-se», «casamento» (aproxima plurais e verbos)
+    if (tit.includes(t) || ajNorm(p.k).split(' ').includes(t)) pts += 3; else if (resto.includes(t)) pts += 2; else if (tit.includes(raiz) || resto.includes(raiz)) pts += 1; else todos = false; }
     if (pts > 0) r.push([pts + (todos ? 4 : 0), p]);
   }
   return r.sort((a, b) => b[0] - a[0]).slice(0, 8).map(x => x[1]);
@@ -44,7 +45,7 @@ function ajLigar(body) {
 }
 function ajPerguntarHTML(texto) {
   return `<section class="aj-perg" id="ajPerg"><b>${esc(tr('Não encontraste a resposta?'))}</b>
-    <p>${esc(tr('Pergunta-nos. Lemos todas as perguntas e a resposta aparece aqui na Ajuda e no guia do site.'))}</p>
+    <p>${esc(tr('Pergunta-nos. Lemos todas as perguntas e a resposta aparece aqui na Ajuda.'))}</p>
     <label class="hide" for="ajTxt">${esc(tr('A tua pergunta'))}</label>
     <textarea id="ajTxt" maxlength="300" rows="3" placeholder="${esc(tr('Escreve a tua pergunta sobre o jogo…'))}">${esc(texto || '')}</textarea>
     <button class="btn full" id="ajEnviar">${esc(tr('Enviar pergunta'))}</button><small id="ajMsg" role="status"></small></section>`;
