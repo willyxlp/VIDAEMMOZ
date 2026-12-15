@@ -175,6 +175,7 @@ function tiaLinha(c) {
   b.querySelector('small').textContent = tr(sub);
   b.onclick = () => tiaAbrir();
   l.prepend(b);
+  const vazio = l.querySelector('.empty'); if (vazio) vazio.textContent = tr('Procura alguém pelo nome acima para mandar uma mensagem.');   // a Tia já é uma conversa
 }
 window.tiaLinha = tiaLinha;
 
