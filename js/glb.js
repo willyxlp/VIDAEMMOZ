@@ -21,6 +21,7 @@ function parse(T, buf) {
   const mats = (json.materials || []).map(m => {
     const pb = m.pbrMetallicRoughness || {}, c = pb.baseColorFactor || [1, 1, 1, 1];
     const mm = new T.MeshStandardMaterial({ color: new T.Color(c[0], c[1], c[2]), roughness: pb.roughnessFactor ?? 0.85, metalness: pb.metallicFactor ?? 0 });
+    mm.name = m.name || '';   // o jogo usa o nome «cor» para pintar a mobília com a cor escolhida pelo jogador
     if (c[3] < 1) { mm.transparent = true; mm.opacity = c[3]; }
     return mm;
   });
@@ -53,3 +54,6 @@ export function carregarGLB(T, url) {
   return CACHE.get(url).then(g => g.clone(true));
 }
 export const fachadaEscalao = (T, escalao) => carregarGLB(T, 'modelos/escalao_' + Math.min(5, Math.max(1, escalao || 1)) + '.glb');
+
+/** Móveis feitos em Blender (tools/blender/moveis.py): modelos/moveis/<id>.glb */
+export const movelGLB = (T, id) => carregarGLB(T, 'modelos/moveis/' + id + '.glb');

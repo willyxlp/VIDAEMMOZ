@@ -19,6 +19,7 @@
 
 import * as T from './vendor/three/three.min.js';
 import './fachada3d.js';
+import { movelGLB } from './glb.js?v=0e108b2';
 import { MODELOS, predio, pessoaRig, QUALIDADE, animal3d } from './modelos3d.js';
 import { criarTransito } from './transito3d.js?v=aed73f0';
 import { arredores } from './arredores3d.js?v=88df5ac';
@@ -916,7 +917,29 @@ function _makeEscada(o, corParede) {
 }
 
 /* ── móveis de interior ──────────────────────────────────────── */
+// Móveis do catálogo que têm modelo feito em Blender (modelos/moveis/<id>.glb). Os outros (restaurantes, lojas…) ficam com o desenho em caixas.
+const MOVEIS_GLB = new Set(('cama_simples cama_casal mesa cadeira armario sofa fogao frigorifico estante poltrona tv som tapete_azul tapete_vermelho candeeiro planta quadro mesa_jantar '
+  + 'secretaria balcao_cozinha sanita lavatorio chuveiro banheira passadeira halteres bicicleta_ergo tapete_yoga espreguicadeira churrasqueira mesa_jardim banco_jardim palmeira_vaso').split(' '));
+// Desenha logo o móvel antigo (em caixas) e, quando o .glb chega, troca-o pelo modelo bonito. Se o .glb falhar, fica o antigo.
 function _makeMovel(o) {
+  const g = _makeMovelCaixas(o), id = o.mv?.id;
+  if (g && id && MOVEIS_GLB.has(id)) {
+    movelGLB(T, id).then(modelo => {
+      const cor = o.mb?.cor || o.mv?.cor;
+      modelo.traverse(n => {
+        if (!n.isMesh) return;
+        n.material = n.material.clone();                       // o cache partilha materiais: cada móvel tem o seu, para a cor não passar para os outros
+        if (n.material.name === 'cor' && cor) n.material.color.set(cor);
+        n.castShadow = true; n.receiveShadow = true;
+      });
+      const caixa = new T.Group(); caixa.add(modelo); caixa.rotation.x = Math.PI / 2;   // o .glb é Y para cima; a cena é Z para cima
+      for (const c of [...g.children]) g.remove(c);
+      g.add(caixa);
+    }).catch(() => { /* fica o desenho em caixas */ });
+  }
+  return g;
+}
+function _makeMovelCaixas(o) {
   const mv = o.mv || {};
   const tipo = mv.tipo || 'caixa';
   const cor = o.mb?.cor || mv.cor || '#8a5a32';   // a cor que o jogador escolheu manda
