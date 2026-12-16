@@ -28,6 +28,7 @@ function parse(T, buf) {
   const sem = new T.MeshStandardMaterial({ color: '#cccccc', roughness: 0.9 });
   const no = i => {
     const nd = json.nodes[i], g = new T.Group();
+    g.name = nd.name || '';   // o jogo procura peças articuladas pelo nome (ANIM_porta_y100…)
     if (nd.matrix) g.applyMatrix4(new T.Matrix4().fromArray(nd.matrix));
     else {
       if (nd.translation) g.position.fromArray(nd.translation);

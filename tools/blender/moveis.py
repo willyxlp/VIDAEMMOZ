@@ -53,6 +53,24 @@ def pernas(w, d, h, inset=.08, r=.035, m='madeira_escura'):
     for sx in (-1, 1):
         for sy in (-1, 1): cilindro(sx * (w / 2 - inset), sy * (d / 2 - inset), h / 2, r, h, m, seg=10)
 
+
+# ── peças articuladas ────────────────────────────────────────────────────────────────────────────
+# Uma peça que mexe (porta do frigorífico, tampa da sanita…) é desenhada normalmente e depois «fechada» com peca(): junta-se num só objeto
+# chamado ANIM_<nome>_<eixo><graus>, com a origem na dobradiça. O jogo lê o nome e roda a peça à volta dessa origem.
+# eixo = eixo do Blender em torno do qual roda (z = vertical, x = horizontal); graus com sinal (positivo = sentido anti-horário visto de cima, no eixo z).
+_EIXO_GLB = {'x': ('x', 1), 'z': ('y', 1), 'y': ('z', -1)}   # o .glb é Y para cima: z→y, y→-z
+def inicio(): return set(bpy.context.scene.objects)
+def peca(antes, nome, pivo, eixo, graus):
+    novos = [o for o in bpy.context.scene.objects if o not in antes and o.type == 'MESH']
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in novos: o.select_set(True)
+    bpy.context.view_layer.objects.active = novos[0]
+    if len(novos) > 1: bpy.ops.object.join()
+    o = bpy.context.object; ex, sinal = _EIXO_GLB[eixo]
+    o.name = 'ANIM_%s_%s%d' % (nome, ex, int(round(graus * sinal)))
+    bpy.context.scene.cursor.location = pivo; bpy.ops.object.origin_set(type='ORIGIN_CURSOR')
+    return o
+
 # ───────────────────────────── modelos (w, d = pegada em quadrados) ─────────────────────────────
 def cama(w, d, casal):
     pernas(w, d, .22, .08, .04); caixa(0, 0, .3, w - .06, d - .06, .16, 'madeira_escura', .03)       # estrado
@@ -68,9 +86,19 @@ def mesa(w, d):
 def cadeira(w, d):
     caixa(0, .02, .46, .42, .42, .06, 'cor', .02); caixa(0, -.2, .78, .42, .05, .6, 'cor', .02); pernas(.5, .5, .44, .06, .022, 'madeira_escura')
 def armario(w, d):
-    caixa(0, 0, .95, w - .06, d - .06, 1.9, 'cor', .03); caixa(-.23, d / 2 - .02, .95, .44, .02, 1.7, 'madeira_escura', .005); caixa(.23, d / 2 - .02, .95, .44, .02, 1.7, 'madeira_escura', .005)
-    for s in (-1, 1): cilindro(s * .06, d / 2 + .01, .95, .018, .16, 'dourado', 'z', 10)
-    caixa(0, 0, .04, w - .1, d - .1, .08, 'madeira_escura', .01)
+    W, D, H, e = w - .06, d - .06, 1.9, .035
+    caixa(0, -D / 2 + e / 2, H / 2, W, e, H, 'cor', .01)
+    for s_ in (-1, 1): caixa(s_ * (W / 2 - e / 2), 0, H / 2, e, D, H, 'cor', .01)
+    caixa(0, 0, H - e / 2, W, D, e, 'cor', .01); caixa(0, 0, .08, W - .02, D - .02, e, 'cor', .01); caixa(0, 0, .03, W + .02, D + .02, .06, 'madeira_escura', .01)
+    caixa(0, 0, 1.45, W - .06, D - .08, .03, 'cor', .008)                                             # prateleira
+    cilindro(0, 0, 1.75, .014, W - .06, 'metal', 'x', 10)                                              # barra de cabides
+    cs = ['vermelho', 'azul', 'folha', 'dourado', 'tecido', 'preto']
+    for k in range(7): caixa(-W / 2 + .1 + k * .115, 0, 1.4 - (k % 3) * .05, .045, D * .55, .62 - (k % 3) * .1, cs[(k * 2) % 6], .01)   # roupa pendurada
+    for z in (.2, .3, .4): caixa(.1, 0, z, W * .55, D * .6, .08, cs[int(z * 10) % 6], .015)           # roupa dobrada
+    a = inicio(); caixa(W / 4, D / 2 + .0175, .98, W / 2 - .01, .035, 1.8, 'cor', .01); cilindro(.03, D / 2 + .05, 1.0, .015, .22, 'dourado', 'z', 10)
+    peca(a, 'esq', (-W / 2, D / 2 + .0175, .98), 'z', 105)                                            # porta esquerda: dobradiça à esquerda
+    a = inicio(); caixa(-W / 4, D / 2 + .0175, .98, W / 2 - .01, .035, 1.8, 'cor', .01); cilindro(-.03, D / 2 + .05, 1.0, .015, .22, 'dourado', 'z', 10)
+    peca(a, 'dir', (W / 2, D / 2 + .0175, .98), 'z', -105)                                            # porta direita: dobradiça à direita
 def sofa(w, d):
     caixa(0, .04, .26, w - .06, d - .14, .26, 'madeira_escura', .03)
     caixa(0, .06, .46, w - .36, d - .3, .2, 'cor', .08)                                                 # almofada de assento
@@ -79,14 +107,36 @@ def sofa(w, d):
     for k in range(max(1, int(round(w - .5)) )): pass
     for s in (-1, 1): caixa(s * (w / 2 - .45), -d / 2 + .35, .74, .38, .12, .34, 'tecido', .05)       # almofadas de encosto
 def fogao(w, d):
-    caixa(0, 0, .45, w - .06, d - .06, .9, 'branco', .03); caixa(0, 0, .92, w - .04, d - .04, .04, 'preto', .01)
+    W, D = w - .06, d - .06
+    caixa(0, 0, .45, W, D, .9, 'branco', .03); caixa(0, 0, .92, w - .04, d - .04, .04, 'preto', .01)
     for sx in (-1, 1):
         for sy in (-1, 1): cilindro(sx * .22, sy * .2 + .03, .96, .1, .02, 'metal', 'z', 18)
-    caixa(0, d / 2 - .02, .55, w - .2, .02, .42, 'ecra', .005); caixa(0, d / 2 + .01, .83, w - .2, .03, .03, 'inox', .005)
-    for k in (-1, 0, 1): cilindro(k * .25, d / 2 - .01, .82, .03, .03, 'preto', 'y', 10)
+    caixa(0, D / 2 + .003, .43, W - .16, .012, .5, 'preto', .004)                                     # boca do forno (escura, vê-se quando abre)
+    for z in (.3, .45): caixa(0, D / 2 - .1, z, W - .2, D * .6, .012, 'metal', .003)                  # grelhas
+    for k in (-1, 0, 1): cilindro(k * .25, D / 2 + .005, .83, .03, .03, 'preto', 'y', 10)
+    a = inicio()                                                                                      # porta do forno: cai para a frente
+    caixa(0, D / 2 + .02, .43, W - .1, .04, .52, 'branco', .015); caixa(0, D / 2 + .042, .45, W - .26, .006, .3, 'ecra', .002); caixa(0, D / 2 + .06, .66, W - .24, .035, .03, 'inox', .008)
+    peca(a, 'forno', (0, D / 2 + .02, .17), 'x', -88)
 def frigorifico(w, d):
-    caixa(0, 0, .9, w - .06, d - .06, 1.8, 'branco', .04); caixa(0, d / 2 - .005, 1.32, w - .08, .015, .01, 'cinza', .003)
-    caixa(.28, d / 2 + .01, 1.55, .03, .03, .5, 'inox', .01); caixa(.28, d / 2 + .01, .95, .03, .03, .5, 'inox', .01)
+    W, D, H, e = w - .06, d - .06, 1.8, .04
+    caixa(0, 0, .03, W, D, .06, 'cinza', .01)                                                        # rodapé
+    caixa(0, -D / 2 + e / 2, .93, W, e, 1.74, 'branco', .02)                                         # costas
+    for s_ in (-1, 1): caixa(s_ * (W / 2 - e / 2), 0, .93, e, D, 1.74, 'branco', .02)                # lados
+    caixa(0, 0, H - e / 2 + .0, W, D, e, 'branco', .02); caixa(0, 0, .08, W - .02, D - .02, e, 'branco', .01)   # tecto e fundo
+    caixa(0, 0, 1.3, W - .06, D - .06, .03, 'branco', .01)                                           # separação congelador / frigorífico
+    for z in (.45, .8, 1.15): caixa(0, .02, z, W - .1, D - .12, .015, 'vidro', .004)                 # prateleiras de vidro
+    cs = ['vermelho', 'azul', 'folha', 'dourado', 'tecido']
+    for k, (x, z, c) in enumerate([(-.28, .475, 0), (-.05, .475, 1), (.2, .475, 4), (-.25, .825, 2), (.1, .825, 3), (.3, .825, 0), (-.2, 1.175, 1), (.15, 1.175, 2)]):
+        if k % 3 == 0: cilindro(x, .0, z + .12, .05, .24, cs[c], 'z', 14)                           # garrafa / frasco
+        else: caixa(x, .02, z + .08, .15, .18, .15, cs[c], .01)                                      # caixa / pacote
+    caixa(0, -.1, 1.45, W - .2, .3, .22, 'azul', .02)                                                # gelo no congelador
+    a = inicio(); px = -W / 2                                                                         # porta de baixo (dobradiça à esquerda)
+    caixa(0, D / 2 + .025, .68, W, .05, 1.24, 'branco', .02); caixa(W / 2 - .09, D / 2 + .06, .8, .03, .04, .5, 'inox', .01)
+    caixa(-.0, D / 2 + .052, .25, W - .12, .005, .02, 'cinza', .002)
+    peca(a, 'porta', (px, D / 2 + .025, .68), 'z', 105)
+    a = inicio()                                                                                      # porta de cima
+    caixa(0, D / 2 + .025, 1.56, W, .05, .46, 'branco', .02); caixa(W / 2 - .09, D / 2 + .06, 1.5, .03, .04, .26, 'inox', .01)
+    peca(a, 'gelo', (px, D / 2 + .025, 1.56), 'z', 100)
 def estante(w, d):
     caixa(0, -d / 2 + .03, .95, w - .04, .04, 1.9, 'cor', .01)
     for s in (-1, 1): caixa(s * (w / 2 - .03), 0, .95, .04, d - .04, 1.9, 'cor', .01)
@@ -132,12 +182,18 @@ def secretaria(w, d):
     caixa(w / 2 - .45, 0, .45, .5, d - .1, .6, 'madeira_escura', .02); caixa(-.05, -d / 4, .96, .6, .04, .38, 'preto', .01); caixa(-.05, -d / 4 + .02, .96, .55, .01, .33, 'ecra', .003)
     caixa(-.05, -d / 4, .78, .12, .1, .02, 'preto', .005); caixa(-.1, d / 5, .78, .42, .15, .02, 'cinza', .006)
 def balcao_cozinha(w, d):
-    caixa(0, 0, .43, w - .04, d - .04, .86, 'cor', .03); caixa(0, 0, .88, w, d, .05, 'cinza', .015)
-    for k in range(int(w)): caixa(-w / 2 + .5 + k, d / 2 - .02, .45, .86, .02, .7, 'madeira_escura', .005); cilindro(-w / 2 + .5 + k, d / 2 + .01, .7, .02, .1, 'inox', 'z', 8)
-    caixa(w / 4, 0, .91, .5, .35, .02, 'inox', .01)
+    W, D = w - .04, d - .04
+    caixa(0, 0, .43, W, D - .04, .86, 'madeira_escura', .03); caixa(0, 0, .88, w, d, .05, 'cinza', .015)
+    caixa(0, 0, .05, W, D, .1, 'preto', .01)
+    for s_ in (-1, 1):
+        a = inicio(); caixa(s_ * W / 4, D / 2 - .005, .46, W / 2 - .02, .03, .72, 'cor', .01); cilindro(s_ * .06, D / 2 + .03, .6, .014, .14, 'inox', 'z', 8)
+        peca(a, 'p%s' % ('e' if s_ < 0 else 'd'), (s_ * W / 2, D / 2 - .005, .46), 'z', 100 if s_ < 0 else -100)
 def sanita(w, d):
     caixa(0, -d / 2 + .15, .55, .42, .22, .5, 'ceramica', .05); caixa(0, .02, .38, .4, .45, .16, 'ceramica', .07); caixa(0, .04, .48, .36, .4, .03, 'branco', .02)
     cilindro(0, -d / 2 + .15, .83, .03, .03, 'inox', 'z', 10)
+    caixa(0, .02, .3, .28, .3, .3, 'ceramica', .06)                                                   # pé
+    a = inicio(); caixa(0, .24, .01, .34, .38, .025, 'branco', .01)                                   # tampa: sobe a partir do fundo da sanita
+    peca(a, 'tampa', (0, .04, .5), 'x', 100)
 def lavatorio(w, d):
     caixa(0, -d / 2 + .07, .55, .5, .14, 1.1, 'ceramica', .04) if False else None
     caixa(0, -.05, .8, .58, .42, .12, 'ceramica', .05); caixa(0, -.12, .35, .1, .1, .7, 'ceramica', .02); caixa(0, -d / 2 + .02, 1.35, .5, .03, .6, 'vidro', .004)
@@ -197,14 +253,16 @@ DIM = {'cama_simples': (1, 2), 'cama_casal': (2, 2), 'mesa': (2, 1), 'cadeira': 
 
 def exporta(id_):
     limpa(); w, d = DIM[id_]; MODELOS[id_](w, d)
-    objs = [o for o in bpy.context.scene.objects if o.type == 'MESH']
+    todos = [o for o in bpy.context.scene.objects if o.type == 'MESH']
+    fixos = [o for o in todos if not o.name.startswith('ANIM_')]
     bpy.ops.object.select_all(action='DESELECT')
-    for o in objs: o.select_set(True)
-    bpy.context.view_layer.objects.active = objs[0]; bpy.ops.object.join()          # um só objeto = um só nó no .glb
-    o = bpy.context.object; o.name = id_
+    for o in fixos: o.select_set(True)
+    bpy.context.view_layer.objects.active = fixos[0]; bpy.ops.object.join()           # a parte parada = um só nó; cada peça articulada fica o seu nó
+    bpy.context.object.name = id_
+    for o in bpy.context.scene.objects: o.select_set(o.type == 'MESH')
     os.makedirs(SAIDA, exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=os.path.join(SAIDA, id_ + '.glb'), export_format='GLB', use_selection=True, export_apply=True, export_yup=True, export_materials='EXPORT', export_image_format='NONE')
-    return len(o.data.vertices)
+    return sum(len(o.data.vertices) for o in bpy.context.scene.objects if o.type == 'MESH')
 
 if __name__ == '__main__':
     ids = sys.argv[1].split(',') if len(sys.argv) > 1 else list(MODELOS)

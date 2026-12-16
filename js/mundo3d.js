@@ -19,7 +19,7 @@
 
 import * as T from './vendor/three/three.min.js';
 import './fachada3d.js';
-import { movelGLB } from './glb.js?v=0e108b2';
+import { movelGLB } from './glb.js?v=74508e4';
 import { MODELOS, predio, pessoaRig, QUALIDADE, animal3d } from './modelos3d.js';
 import { criarTransito } from './transito3d.js?v=aed73f0';
 import { arredores } from './arredores3d.js?v=88df5ac';
@@ -45,6 +45,7 @@ const estaticos = [];
 let ladosCasa = { S: [], W: [], N: [], E: [] };   // paredes exteriores por lado: escondem-se do lado da câmara
 const pickaveis = [];
 const lampadas = [], vidros = [];
+const luzesSala = [];   // luzes quentes dentro das casas (acendem à noite)
 const pessoas = new Map();
 const cam3 = { az: Math.PI / 4, azAlvo: Math.PI / 4, alvo: new T.Vector3(), iniciada: false };
 const olhos = new T.PerspectiveCamera(68, 1, 0.04, 320);
@@ -62,6 +63,11 @@ const info = { fps: 0, calls: 0, tris: 0, geo: 0, tex: 0, mb: null, _n: 0, _t: 0
 /* sentinela "porta" */
 const PORTA = Symbol('PORTA');
 
+/* animações de objetos: portas que abrem quando alguém se aproxima e móveis com peças articuladas (frigorífico, armário, forno…) */
+const portasAnim = [];              // { folha, fechada, aberta, x, y, t }  t = 0 fechada … 1 aberta
+const movelAnim = new Map();        // obj do jogo → { g, pecas: [{ no, eixo, rad, t, alvo }], ate }
+const pecasAtivas = new Set();      // peças que ainda estão a mexer
+
 /* ── inicializar renderer ────────────────────────────────────── */
 function iniciar() {
   if (renderer) return;
@@ -78,7 +84,7 @@ function iniciar() {
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = T.PCFShadowMap;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;   // sombras de bordo suave (mais natural dentro de casa)
 
   cena3 = new T.Scene();
 
@@ -392,6 +398,7 @@ function limpar() {
   ladosCasa = { S: [], W: [], N: [], E: [] };
   estaticos.length = 0; pickaveis.length = 0; outdoors3d.length = 0;
   lampadas.length = 0; vidros.length = 0;
+  portasAnim.length = 0; movelAnim.clear(); pecasAtivas.clear(); luzesSala.length = 0;
   for (const [p, e] of pessoas) { raiz.remove(e.g); deitarFora(e.g); pessoas.delete(p); }
 }
 
@@ -520,6 +527,8 @@ function construir(cena) {
     { const m = new T.Mesh(new T.BoxGeometry(espessura, Hb, 0.08), matFriso('#f5f2ee'));
       m.position.set(0, Hb/2, altParede - 0.04); m.castShadow = true; raiz.add(m); estaticos.push(m); }
     const nW1 = estaticos.length;
+    // sombra de contacto no chão ao pé das paredes de fundo
+    { const t1 = _tira(raiz, W / 2, espessura / 2, W, 0, 0.6); estaticos.push(t1); const t2 = _tira(raiz, espessura / 2, Hb / 2, Hb, -Math.PI / 2, 0.6); estaticos.push(t2); }
     if (Hb < H) {   // muro do quintal (lado oeste) com remate
       const cm = cena.parede_ext || '#e9dcc4', lm = H - Hb;
       { const mm = new T.Mesh(new T.BoxGeometry(0.2, lm, 1.7), matSup(cm)); mm.position.set(0, Hb + lm/2, 0.85); mm.castShadow = true; mm.receiveShadow = true; raiz.add(mm); estaticos.push(mm); }
@@ -563,6 +572,12 @@ function construir(cena) {
     if (Hb === H) for (let i = nS0; i < nS1; i++) { const c = estaticos[i].clone(); c.position.y = H; c.userData = { lado: 'N' }; raiz.add(c); estaticos.push(c); ladosCasa.N.push(c); }
     for (let i = nS1; i < nW1; i++) { const c = estaticos[i].clone(); c.position.x = cena.W; c.userData = { lado: 'E' }; raiz.add(c); estaticos.push(c); ladosCasa.E.push(c); }
     // tecto omitido — câmara isométrica vê de cima, tecto taparia toda a vista
+    // luzes quentes por divisão: acendem à noite (sem sombras, para não pesar nos telemóveis); no máximo 4
+    { const centros = (cena.zonas || []).filter(z => !z.ext).map(z => [(z.x0 + z.x1 + 1) / 2, (z.y0 + z.y1 + 1) / 2]);
+      if (!centros.length) centros.push([W / 2, H / 2]);
+      for (const [lx, ly] of centros.slice(0, 4)) {
+        const l = new T.PointLight(0xffd7a0, 0, 11, 2); l.position.set(lx, ly, 2.2); l.userData.max = 22; raiz.add(l); estaticos.push(l); luzesSala.push(l);
+      } }
   }
 
   // objetos (edifícios, móveis, árvores…)
@@ -850,6 +865,36 @@ function _arredoresCasa(cena, W, H) {
 
 /* ── divisórias das casas: meia-altura (corte, como numa planta de Sims), com rodapé e remate ── */
 const ALT_DIV = 1.35;
+
+/* ── sombras de contacto falsas (dão peso aos objetos: parece que o móvel "assenta" no chão e a parede "encosta" ao piso) ── */
+let _tSombra = null, _tTira = null;
+function _texSombra() {   // mancha suave, mais escura no meio
+  if (_tSombra) return _tSombra;
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d');
+  for (let k = 0; k < 18; k++) { g.fillStyle = 'rgba(0,0,0,0.034)'; const i = 2 + k * 1.6; g.beginPath(); g.roundRect ? g.roundRect(i, i, 64 - 2 * i, 64 - 2 * i, 12) : g.rect(i, i, 64 - 2 * i, 64 - 2 * i); g.fill(); }
+  _tSombra = new T.CanvasTexture(c); _tSombra.colorSpace = T.SRGBColorSpace; return _tSombra;
+}
+function _texTira() {     // faixa que escurece junto à parede e desaparece para dentro
+  if (_tTira) return _tTira;
+  const c = document.createElement('canvas'); c.width = 4; c.height = 32;
+  const g = c.getContext('2d'), gr = g.createLinearGradient(0, 32, 0, 0);   // fundo do canvas = junto à parede (flipY)
+  gr.addColorStop(0, 'rgba(0,0,0,0.42)'); gr.addColorStop(0.45, 'rgba(0,0,0,0.12)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 4, 32);
+  _tTira = new T.CanvasTexture(c); _tTira.colorSpace = T.SRGBColorSpace; return _tTira;
+}
+const _geoTira = new Map();
+/** faixa de sombra de comprimento `len` encostada a uma parede: (cx,cy) = ponto da parede, `ang` = para onde a sombra se espalha (0 = +y, -π/2 = +x, π = -y, π/2 = -x) */
+function _tira(pai, cx, cy, len, ang, larg = 0.5) {
+  const k = len + '|' + larg;
+  if (!_geoTira.has(k)) { const geo = new T.PlaneGeometry(len, larg); geo.translate(0, larg / 2, 0); _geoTira.set(k, geo); }
+  const m = new T.Mesh(_geoTira.get(k), new T.MeshBasicMaterial({ map: _texTira(), transparent: true, depthWrite: false }));
+  m.position.set(cx, cy, 0.022); m.rotation.z = ang; m.renderOrder = 1; pai.add(m); return m;
+}
+function _mancha(pai, w, d, alt = 0.02) {
+  const m = new T.Mesh(new T.PlaneGeometry(w, d), new T.MeshBasicMaterial({ map: _texSombra(), transparent: true, depthWrite: false }));
+  m.position.set(0, 0, alt); m.renderOrder = 1; m.userData.mancha = true; pai.add(m); return m;
+}
 function _caixaM(g, cx, cy, cz, bw, bd, bh, c, rug = 0.85) { const m = new T.Mesh(new T.BoxGeometry(bw, bd, bh), new T.MeshStandardMaterial({ color: c, roughness: rug })); m.position.set(cx, cy, cz); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; }
 function _makeParede(o, corParede) {
   const g = new T.Group(), dr = o.dir || 'p', cor = corParede || '#e9dcc4', E = 0.14, AL = ALT_DIV;
@@ -863,6 +908,9 @@ function _makeParede(o, corParede) {
   if (v) seg(E, 1.0);
   if (!h && !v) seg(E, E);
   if (h && v) _caixaM(g, 0, 0, AL / 2, E, E, AL, cor);
+  // sombra de contacto dos dois lados (assenta a parede no chão)
+  if (h && !v) { _tira(g, 0, E / 2, 1.0, 0, 0.42); _tira(g, 0, -E / 2, 1.0, Math.PI, 0.42); }
+  if (v && !h) { _tira(g, E / 2, 0, 1.0, -Math.PI / 2, 0.42); _tira(g, -E / 2, 0, 1.0, Math.PI / 2, 0.42); }
   return g;
 }
 // aro da porta: dois batentes e a padieira mais alta que as divisórias, para se ver onde se passa
@@ -883,6 +931,9 @@ function _makePorta(o, corParede) {
   if (v) { folha.position.set(0, -0.5 + E, 0); folha.rotation.z = 0.25; }
   else { folha.position.set(-0.5 + E, 0, 0); folha.rotation.z = Math.PI / 2 - 0.25; }
   g.add(folha);
+  // abre sozinha quando alguém chega perto e fecha quando se afasta (ver _animarPortas)
+  portasAnim.push({ folha, fechada: v ? Math.PI / 2 : 0, aberta: v ? 0.25 : Math.PI / 2 - 0.25, x: o.x + 0.5, y: o.y + 0.5, t: 0 });
+  folha.rotation.z = v ? Math.PI / 2 : 0;
   return g;
 }
 function _makeCerca(o, cor) {
@@ -923,6 +974,8 @@ const MOVEIS_GLB = new Set(('cama_simples cama_casal mesa cadeira armario sofa f
 // Desenha logo o móvel antigo (em caixas) e, quando o .glb chega, troca-o pelo modelo bonito. Se o .glb falhar, fica o antigo.
 function _makeMovel(o) {
   const g = _makeMovelCaixas(o), id = o.mv?.id;
+  // sombra de contacto debaixo do móvel (os tapetes e quadros não precisam)
+  if (g && !['tapete', 'quadro'].includes(o.mv?.tipo)) { const m = _mancha(g, (o.w || 1) + 0.45, (o.d || 1) + 0.45); m.userData.fixo = true; }
   if (g && id && MOVEIS_GLB.has(id)) {
     movelGLB(T, id).then(modelo => {
       const cor = o.mb?.cor || o.mv?.cor;
@@ -933,11 +986,48 @@ function _makeMovel(o) {
         n.castShadow = true; n.receiveShadow = true;
       });
       const caixa = new T.Group(); caixa.add(modelo); caixa.rotation.x = Math.PI / 2;   // o .glb é Y para cima; a cena é Z para cima
-      for (const c of [...g.children]) g.remove(c);
+      for (const c of [...g.children]) if (!c.userData.fixo) g.remove(c);
       g.add(caixa);
+      // peças articuladas: nós chamados ANIM_<nome>_<eixo><graus> (ex.: ANIM_porta_y110 = roda 110° em torno do eixo y do nó, que fica na dobradiça)
+      const pecas = [];
+      modelo.traverse(n => {
+        const m = /^ANIM_[a-z0-9]+_([xyz])(-?\d+)$/i.exec(n.name || '');
+        if (m) pecas.push({ no: n, eixo: m[1].toLowerCase(), rad: +m[2] * Math.PI / 180, t: 0, alvo: 0 });
+      });
+      if (pecas.length) movelAnim.set(o, { g, pecas, ate: 0 });
     }).catch(() => { /* fica o desenho em caixas */ });
   }
   return g;
+}
+/** Abre as peças articuladas do móvel (frigorífico, armário, forno, tampa da sanita…) durante `ms` e fecha-as depois. Devolve false se o móvel não tem peças que mexam. */
+function animarMovel(o, ms = 3200) {
+  const e = movelAnim.get(o);
+  if (!e) return false;
+  e.ate = performance.now() + ms;
+  for (const p of e.pecas) { p.alvo = 1; pecasAtivas.add(p); p.dono = e; }
+  return true;
+}
+const _suave = t => t * t * (3 - 2 * t);
+function _animarPecas(dt) {
+  const agora = performance.now();
+  for (const p of pecasAtivas) {
+    if (agora > p.dono.ate) p.alvo = 0;
+    const passo = dt / 0.45;
+    p.t += Math.sign(p.alvo - p.t) * Math.min(Math.abs(p.alvo - p.t), passo);
+    p.no.rotation[p.eixo] = p.rad * _suave(p.t);
+    if (p.t === 0 && p.alvo === 0) pecasAtivas.delete(p);
+  }
+}
+function _animarPortas(dt, lista, eu) {
+  if (!portasAnim.length) return;
+  const gente = lista && lista.length ? lista : [eu];
+  for (const d of portasAnim) {
+    let perto = 99;
+    for (const p of gente) if (p) perto = Math.min(perto, Math.hypot(p.x - d.x, p.y - d.y));
+    const alvo = perto < 1.7 ? 1 : 0, ant = d.t;
+    d.t += Math.sign(alvo - d.t) * Math.min(Math.abs(alvo - d.t), dt / 0.4);
+    if (d.t !== ant || d.primeira == null) { d.primeira = 1; d.folha.rotation.z = d.fechada + (d.aberta - d.fechada) * _suave(d.t); }
+  }
 }
 function _makeMovelCaixas(o) {
   const mv = o.mv || {};
@@ -1463,6 +1553,7 @@ function quadro(o) {
   hemi.color.setRGB(0.87 - n * 0.4, 0.91 - n * 0.35, 1);
   renderer.toneMappingExposure = 1.05 - n * 0.12;
   for (const l of lampadas) l.emissiveIntensity = n * 2.2;
+  for (const l of luzesSala) l.intensity = n * l.userData.max;
   for (const v of vidros) { v.emissive.setHex(0xffc864); v.emissiveIntensity = n * 0.55; }
   if (!o.noite && o.tempo) {
     const k = { nublado: 0.5, cacimbo: 0.55, chuva: 0.3, tempestade: 0.15 }[o.tempo] ?? 1;
@@ -1481,7 +1572,7 @@ function quadro(o) {
   atualizarCamara(w, h, o.cam.z, o.eu);
   sincronizarPessoas(o.lista, o.eu);
   _fr++; _atualizarOutdoors(o.noite);
-  { const ag = performance.now(), dt = _tT ? (ag - _tT) / 1000 : 0; _tT = ag; if (transito) transito.atualizar(dt, o.lista); }
+  { const ag = performance.now(), dt = Math.min(0.1, _tT ? (ag - _tT) / 1000 : 0); _tT = ag; if (transito) transito.atualizar(dt, o.lista); _animarPortas(dt, o.lista, o.eu); _animarPecas(dt); }
   renderer.render(cena3, camara);
 
   // métricas
@@ -1618,6 +1709,7 @@ window.M3D = {
   get info() { return info; },
   PORTA,
   construir: c => construir(c),
+  animarMovel,
 };
 
 window.dispatchEvent(new Event('m3d-pronto'));

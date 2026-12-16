@@ -1,7 +1,7 @@
 /* Fachada 3D giratória na ficha da casa: qualquer <canvas data-fachada="N"> (N = escalão 1..5) que apareça no ecrã ganha o modelo
    modelos/escalao_N.glb a rodar devagar (arrastar roda à mão). Para sozinho quando o canvas sai do ecrã. */
 import * as T from './vendor/three/three.min.js';
-import { fachadaEscalao } from './glb.js?v=0e108b2';
+import { fachadaEscalao } from './glb.js?v=74508e4';
 
 function montar(cv) {
   cv.dataset.ok = '1';
