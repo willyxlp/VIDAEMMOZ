@@ -2107,7 +2107,7 @@ function carregar3D() {
   if (m3dPedido && !temWebGL()) { m3dPedido = false; m3dFalhou = 'Este aparelho/navegador não tem os gráficos 3D (WebGL) ligados.'; }
   if (!m3dPedido || window.M3D || carregar3D._a) return;
   carregar3D._a = true;
-  import('./mundo3d.js?v=10e1fe9').catch(e => { console.warn('3D não carregou', e); m3dPedido = false; m3dFalhou = 'O mundo 3D não carregou neste aparelho.'; });
+  import('./mundo3d.js?v=d747673').catch(e => { console.warn('3D não carregou', e); m3dPedido = false; m3dFalhou = 'O mundo 3D não carregou neste aparelho.'; });
 }
 // interiores incluídos — mundo3d.js já sabe desenhar móveis (mesa, cadeira, balcão, etc.)
 const m3dAtivo = () => m3dPedido && !!window.M3D && !!cena && (cena.tipo === 'bairro' || cena.tipo === 'casa' || cena.tipo === 'interior') && !!eu;
@@ -2117,7 +2117,7 @@ function desenhar3D(t) {
   cv.style.background = 'transparent';
   const mvSel = deco?.sel ? movelDe(deco.sel.movel) : null;
   const dc = deco ? { sel: mvSel ? { ...deco.sel, mv: mvSel, ok: posicaoValida(deco.sel) } : null } : null;
-  try { M3D.quadro({ cena, eu, lista: pessoasDoQuadro(), cam, t, noite: cena.tipo === 'bairro' ? escuridao() : 0, tempo: cena.tipo === 'bairro' ? tempoAqui() : null, deco: dc }); }
+  try { M3D.quadro({ cena, eu, lista: pessoasDoQuadro(), cam, t, noite: cena.tipo === 'bairro' ? escuridao() : 0, luzCasa: cena.tipo === 'casa' ? escuridao() : 0, tempo: cena.tipo === 'bairro' ? tempoAqui() : null, deco: dc }); }
   catch (e) {   // se o 3D falhar neste aparelho, volta ao desenho de sempre (o jogo nunca pode ficar parado)
     console.warn('3D falhou, a voltar ao 2.5D', e); m3dPedido = false; m3dFalhou = 'O mundo 3D falhou neste aparelho; voltou ao normal.';
     try { M3D.esconder(); } catch { } cv.style.background = ''; return;

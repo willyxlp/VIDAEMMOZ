@@ -1553,7 +1553,7 @@ function quadro(o) {
   hemi.color.setRGB(0.87 - n * 0.4, 0.91 - n * 0.35, 1);
   renderer.toneMappingExposure = 1.05 - n * 0.12;
   for (const l of lampadas) l.emissiveIntensity = n * 2.2;
-  for (const l of luzesSala) l.intensity = n * l.userData.max;
+  { const nl = Math.min(1, (o.luzCasa || 0) / 0.48); for (const l of luzesSala) l.intensity = nl * l.userData.max; }   // dentro de casa continua claro, mas à noite as luzes acendem-se e aquecem a cor
   for (const v of vidros) { v.emissive.setHex(0xffc864); v.emissiveIntensity = n * 0.55; }
   if (!o.noite && o.tempo) {
     const k = { nublado: 0.5, cacimbo: 0.55, chuva: 0.3, tempestade: 0.15 }[o.tempo] ?? 1;
