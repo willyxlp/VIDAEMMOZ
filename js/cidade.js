@@ -536,34 +536,36 @@ const CORES_PAREDE = ['#e9dcc4', '#f5f1e8', '#f3d36b', '#e9a3b4', '#9ccf9a', '#8
 const ESC_CASA = ['', 'Humilde', 'Simples', 'Confortável', 'Superior', 'Luxo'];
 const B = (h, ...r) => ({ h, r });
 const PLANOS = {
-  // escalão 1 (migração 20261216_casas_pequenas_maiores): antes 3×3, 4×3 e 5×4 sem divisões nem portas
-  quarto_polana_canico:   { bh: 6, apt: true, B: [B(0, 'Quarto', 'Casa de banho')] },
-  barraca_maxaquene:      { bh: 6, apt: true, esp: true, B: [B(0, 'Quarto', 'Casa de banho')] },
-  quarto_alto_mae:        { bh: 6, apt: true, B: [B(0, 'Quarto', 'Sala e cozinha')] },
-  quintal_polana:         { bh: 13, yq: 3, B: [B(6, 'Sala e cozinha'), B(0, 'Quarto', 'Casa de banho')], ext: 'terra', arv: 3 },
-  casa_magoanine:         { bh: 13, yq: 3, B: [B(5, 'Sala e cozinha'), B(1, 'Corredor'), B(0, 'Quarto', 'Casa de banho', 'Quarto')], ext: 'terra', arv: 3 },
-  casa_bloco_maxaquene:   { bh: 13, yq: 3, esp: true, B: [B(6, 'Quarto', 'Sala e cozinha'), B(0, 'Casa de banho', 'Quarto')], ext: 'terra', arv: 2 },
-  casa_mussequene:        { bh: 14, yq: 4, esp: true, B: [B(6, 'Sala', 'Cozinha', 'Lavandaria'), B(1, 'Corredor'), B(0, 'Quarto', 'Casa de banho', 'Quarto')], ext: 'relva', arv: 3 },
-  casa_catembe:           { bh: 13, yq: 3, B: [B(5, 'Cozinha', 'Sala', 'Despensa'), B(1, 'Corredor'), B(0, 'Quarto', 'Casa de banho', 'Suite')], ext: 'areia', arv: 3 },
-  apart_alto_mae:         { bh: 12, apt: true, B: [B(4, 'Sala e cozinha'), B(1, 'Corredor'), B(0, 'Quarto', 'Casa de banho', 'Quarto')] },
-  apartamento_baixa:      { bh: 13, apt: true, esp: true, B: [B(7, 'Sala e cozinha'), B(0, 'Quarto', 'Casa de banho', 'Quarto')] },
-  casa_praia_costa_do_sol:{ bh: 15, yq: 5, esp: true, B: [B(7, 'Sala de estar', 'Sala', 'Cozinha'), B(1, 'Corredor'), B(0, 'Suite', 'Casa de banho', 'Quarto')], ext: 'areia', piscina: true, arv: 4 },
-  vivenda_central:        { bh: 14, yq: 4, gar: 4, andares: 2,
-                            B: [B(7, 'Sala', 'Sala de jantar', 'Hall'), B(0, 'Cozinha', 'Casa de banho', 'Escritório')],
-                            B1: [B(7, 'Suite', 'Casa de banho', 'Patamar'), B(0, 'Quarto', 'Quarto')], ext: 'relva', arv: 4 },
-  vivenda_sommerschield:  { bh: 14, yq: 5, gar: 5, andares: 2,
-                            B: [B(7, 'Sala', 'Sala de jantar', 'Hall'), B(0, 'Cozinha', 'Escritório', 'Casa de banho')],
-                            B1: [B(7, 'Suite', 'Casa de banho', 'Patamar'), B(0, 'Quarto', 'Ginásio', 'Quarto')], ext: 'relva', piscina: true, arv: 5 },
-  vivenda_vip_costa_do_sol:{ bh: 16, yq: 5, gar: 6, andares: 2,
-                            B: [B(8, 'Sala', 'Sala de jantar', 'Hall'), B(0, 'Cozinha', 'Ginásio', 'Casa de banho')],
-                            B1: [B(8, 'Suite', 'Closet', 'Casa de banho', 'Suite', 'Patamar'), B(0, 'Quarto', 'Biblioteca', 'Sala de estar')], ext: 'relva', piscina: true, arv: 6 },
-  penthouse_marginal:     { bh: 13, andares: 2, nobackyard: true,
-                            B: [B(7, 'Cozinha', 'Sala', 'Hall'), B(0, 'Ginásio', 'Casa de banho', 'Escritório')],
-                            B1: [B(7, 'Suite', 'Casa de banho', 'Quarto', 'Patamar'), B(0, 'Quarto', 'Sala de estar', 'Quarto')] },
+  // ESCALA (CEO 2026-12-16): 1 quadrado = 1 m e o jogador ocupa 1 quadrado; as casas eram ~3× maiores do que o jogador pede.
+  // Referência: plantas do The Sims (quarto 4×4, casa de banho 3×3, cozinha 4×4, sala 5×4). Mobília = 1×1, 2×1, 2×2, 3×1… (ver nota Housing Scale & Grid).
+  // escalão 1: quarto/barraca com o essencial
+  quarto_polana_canico:   { bh: 4, apt: true, B: [B(0, 'Quarto', 'Casa de banho')] },
+  barraca_maxaquene:      { bh: 4, apt: true, esp: true, B: [B(0, 'Quarto', 'Casa de banho')] },
+  quarto_alto_mae:        { bh: 4, apt: true, B: [B(0, 'Quarto', 'Sala e cozinha')] },
+  quintal_polana:         { bh: 10, yq: 3, B: [B(4, 'Sala e cozinha'), B(0, 'Quarto', 'Casa de banho')], ext: 'terra', arv: 2 },
+  casa_magoanine:         { bh: 12, yq: 3, B: [B(4, 'Sala e cozinha'), B(1, 'Corredor'), B(0, 'Quarto', 'Casa de banho', 'Quarto')], ext: 'terra', arv: 2 },
+  casa_bloco_maxaquene:   { bh: 10, yq: 3, esp: true, B: [B(4, 'Quarto', 'Sala e cozinha'), B(0, 'Casa de banho', 'Quarto')], ext: 'terra', arv: 2 },
+  casa_mussequene:        { bh: 12, yq: 4, esp: true, B: [B(4, 'Sala', 'Cozinha', 'Lavandaria'), B(1, 'Corredor'), B(0, 'Quarto', 'Casa de banho', 'Quarto')], ext: 'relva', arv: 3 },
+  casa_catembe:           { bh: 12, yq: 3, B: [B(4, 'Cozinha', 'Sala', 'Despensa'), B(1, 'Corredor'), B(0, 'Quarto', 'Casa de banho', 'Suite')], ext: 'areia', arv: 3 },
+  apart_alto_mae:         { bh: 11, apt: true, B: [B(4, 'Sala e cozinha'), B(1, 'Corredor'), B(0, 'Quarto', 'Casa de banho', 'Quarto')] },
+  apartamento_baixa:      { bh: 10, apt: true, esp: true, B: [B(5, 'Sala e cozinha'), B(0, 'Quarto', 'Casa de banho', 'Quarto')] },
+  casa_praia_costa_do_sol:{ bh: 14, yq: 5, esp: true, B: [B(5, 'Sala de estar', 'Sala', 'Cozinha'), B(1, 'Corredor'), B(0, 'Suite', 'Casa de banho', 'Quarto')], ext: 'areia', piscina: true, arv: 3 },
+  vivenda_central:        { bh: 12, yq: 4, gar: 3, andares: 2,
+                            B: [B(5, 'Sala', 'Sala de jantar', 'Hall'), B(0, 'Cozinha', 'Casa de banho', 'Escritório')],
+                            B1: [B(5, 'Suite', 'Casa de banho', 'Patamar'), B(0, 'Quarto', 'Casa de banho', 'Quarto')], ext: 'relva', arv: 3 },
+  vivenda_sommerschield:  { bh: 14, yq: 5, gar: 4, andares: 2,
+                            B: [B(6, 'Sala', 'Sala de jantar', 'Hall'), B(0, 'Cozinha', 'Escritório', 'Casa de banho')],
+                            B1: [B(6, 'Suite', 'Casa de banho', 'Patamar'), B(0, 'Quarto', 'Ginásio', 'Quarto')], ext: 'relva', piscina: true, arv: 4 },
+  vivenda_vip_costa_do_sol:{ bh: 15, yq: 5, gar: 4, andares: 2,
+                            B: [B(6, 'Sala', 'Sala de jantar', 'Hall'), B(0, 'Cozinha', 'Ginásio', 'Casa de banho')],
+                            B1: [B(6, 'Suite', 'Closet', 'Casa de banho', 'Suite', 'Patamar'), B(0, 'Quarto', 'Biblioteca', 'Sala de estar')], ext: 'relva', piscina: true, arv: 4 },
+  penthouse_marginal:     { bh: 12, andares: 2, nobackyard: true,
+                            B: [B(5, 'Cozinha', 'Sala', 'Hall'), B(0, 'Ginásio', 'Casa de banho', 'Escritório')],
+                            B1: [B(5, 'Suite', 'Casa de banho', 'Patamar'), B(0, 'Quarto', 'Sala de estar', 'Quarto')] },
   flat_sommerschield:     { bh: 13, apt: true, esp: true, B: [B(5, 'Cozinha', 'Sala de jantar', 'Sala'), B(1, 'Corredor'), B(0, 'Quarto', 'Casa de banho', 'Suite', 'Escritório')] },
 };
-// medidas mínimas (quadrados): poucas divisões e grandes, como num jogo de casas a sério (cama 2×2 + roupeiro, sofá + TV, cozinha aberta para a sala)
-const SALA_MIN = { 'Casa de banho': 3, Hall: 3, Patamar: 4, Cozinha: 5, Quarto: 5, Suite: 6, Sala: 8, 'Sala e cozinha': 8, 'Sala de estar': 6, 'Ginásio': 6, 'Escritório': 5, Corredor: 1, Despensa: 3, Closet: 3, Lavandaria: 3, 'Sala de jantar': 5, Biblioteca: 5 };
+// medidas mínimas (quadrados), à escala do jogador e da mobília: quarto 4×4 (cama 2×2 + roupeiro + corredor), casa de banho 3×3, sala 5×4 (sofá 3×1 + TV 2×1)
+const SALA_MIN = { 'Casa de banho': 3, Hall: 3, Patamar: 4, Cozinha: 4, Quarto: 4, Suite: 5, Sala: 5, 'Sala e cozinha': 5, 'Sala de estar': 5, 'Ginásio': 5, 'Escritório': 4, Corredor: 1, Despensa: 2, Closet: 2, Lavandaria: 2, 'Sala de jantar': 4, Biblioteca: 4 };
 const SALA_PESO = { 'Casa de banho': 0, Hall: 0, Patamar: 0, Cozinha: 0.7, Quarto: 1, Suite: 1.3, Sala: 2, 'Sala e cozinha': 2, 'Sala de estar': 1.4, 'Ginásio': 1.2, 'Escritório': 0.8, Corredor: 1, Despensa: 0.2, Closet: 0.3, Lavandaria: 0.3, 'Sala de jantar': 1.3, Biblioteca: 1 };
 const SALA_CHAO = { 'Casa de banho': 'mosaico', Cozinha: 'tijoleira', 'Ginásio': 'borracha', Garagem: 'cimento', Hall: 'mosaico', Patamar: 'mosaico', Corredor: 'mosaico', Despensa: 'tijoleira', Lavandaria: 'tijoleira', Closet: 'alcatifa', Biblioteca: 'madeira_escura' };
 const AFIN = new Set(['Sala|Cozinha', 'Sala|Sala de jantar', 'Sala de jantar|Cozinha', 'Cozinha|Despensa', 'Cozinha|Lavandaria', 'Suite|Casa de banho', 'Suite|Closet', 'Closet|Casa de banho', 'Quarto|Casa de banho', 'Sala|Hall', 'Sala de estar|Sala de jantar', 'Sala|Sala de estar', 'Biblioteca|Escritório', 'Sala e cozinha|Casa de banho', 'Ginásio|Casa de banho', 'Escritório|Casa de banho']);
@@ -590,8 +592,8 @@ function filaDeSalas(x0, x1, nomes, wHall, rnd, apertado) {
 function plantaDeCasa(casa) {
   const W = casa.largura, H = casa.fundo, id = casa.id, P = PLANOS[id];
   const vazia = { andares: 1, paredes: [[]], portas: [[]], salas: [[]], zonas: [], escada: null, hSup: H, ext: null };
-  if (!P || W < 6 || H < 5) {
-    if (W >= 6 && H >= 5 && !P) return plantaGenerica(casa);
+  if (!P || W < 6 || H < 4) {
+    if (W >= 6 && H >= 4 && !P) return plantaGenerica(casa);
     return vazia;
   }
   const seg = (a, b, p) => ({ a, b, p: p || [] });
