@@ -576,7 +576,7 @@ function construir(cena) {
     { const centros = (cena.zonas || []).filter(z => !z.ext).map(z => [(z.x0 + z.x1 + 1) / 2, (z.y0 + z.y1 + 1) / 2]);
       if (!centros.length) centros.push([W / 2, H / 2]);
       for (const [lx, ly] of centros.slice(0, 4)) {
-        const l = new T.PointLight(0xffd7a0, 0, 11, 2); l.position.set(lx, ly, 2.2); l.userData.max = 22; raiz.add(l); estaticos.push(l); luzesSala.push(l);
+        const l = new T.PointLight(0xffd7a0, 0, 11, 2); l.position.set(lx, ly, 2.2); l.userData.max = 22; l.visible = false; raiz.add(l); estaticos.push(l); luzesSala.push(l);
       } }
   }
 
@@ -1570,7 +1570,7 @@ function quadro(o) {
   hemi.color.setRGB(0.87 - n * 0.4, 0.91 - n * 0.35, 1);
   renderer.toneMappingExposure = 1.05 - n * 0.12;
   for (const l of lampadas) l.emissiveIntensity = n * 2.2;
-  { const nl = Math.min(1, (o.luzCasa || 0) / 0.48); for (const l of luzesSala) l.intensity = nl * l.userData.max; }   // dentro de casa continua claro, mas à noite as luzes acendem-se e aquecem a cor
+  { const nl = Math.min(1, (o.luzCasa || 0) / 0.48); for (const l of luzesSala) { l.intensity = nl * l.userData.max; l.visible = nl > 0.02; } }   // de dia as luzes saem do cálculo (cada luz acesa pesa em todos os materiais)   // dentro de casa continua claro, mas à noite as luzes acendem-se e aquecem a cor
   for (const v of vidros) { v.emissive.setHex(0xffc864); v.emissiveIntensity = n * 0.55; }
   if (!o.noite && o.tempo) {
     const k = { nublado: 0.5, cacimbo: 0.55, chuva: 0.3, tempestade: 0.15 }[o.tempo] ?? 1;

@@ -31,7 +31,7 @@ def limpa():
 def _final(o, m, bevel):
     o.data.materials.append(mat(m) if isinstance(m, str) else m)
     if bevel:
-        b = o.modifiers.new('b', 'BEVEL'); b.width = bevel; b.segments = 2; b.limit_method = 'ANGLE'
+        b = o.modifiers.new('b', 'BEVEL'); b.width = bevel; b.segments = 1; b.limit_method = 'ANGLE'
         bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier='b')
     bpy.ops.object.shade_smooth() if False else None
     return o
