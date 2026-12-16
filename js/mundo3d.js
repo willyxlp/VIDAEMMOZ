@@ -1727,6 +1727,12 @@ window.M3D = {
   PORTA,
   construir: c => construir(c),
   animarMovel,
+  /** diagnóstico de desempenho: as malhas que mais triângulos gastam (para saber o que otimizar) */
+  diag() {
+    const l = []; let total = 0;
+    cena3.traverse(m => { if (!(m.isMesh || m.isInstancedMesh)) return; const g = m.geometry, n = (g.index ? g.index.count : g.attributes.position.count) / 3 * (m.isInstancedMesh ? m.count : 1); total += n; l.push([Math.round(n), m.isInstancedMesh ? 'inst×' + m.count : 'malha', m.material.name || m.material.color?.getHexString?.() || '', m.castShadow ? 'sombra' : '']); });
+    l.sort((a, b) => b[0] - a[0]); return { total: Math.round(total), malhas: l.length, topo: l.slice(0, 14) };
+  },
 };
 
 window.dispatchEvent(new Event('m3d-pronto'));
