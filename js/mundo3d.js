@@ -871,6 +871,17 @@ function _makePorta(o, corParede) {
   if (v) { poste(0, -0.5 + E / 2); poste(0, 0.5 - E / 2); _caixaM(g, 0, 0, A + 0.04, E, 1, 0.08, cor, 0.6); }
   else { poste(-0.5 + E / 2, 0); poste(0.5 - E / 2, 0); _caixaM(g, 0, 0, A + 0.04, 1, E, 0.08, cor, 0.6); }
   _caixaM(g, 0, 0, 0.015, v ? 0.3 : 0.96, v ? 0.96 : 0.3, 0.03, '#a89270', 0.7);   // soleira
+  // folha da porta, aberta ~75° (não tapa a passagem): dobradiça num dos batentes, maçaneta e almofadas em relevo
+  const folha = new T.Group(), L = 0.78, madeira = '#8a5a32';
+  const fcx = L / 2 + 0.02;
+  _caixaM(folha, fcx, 0, 1.0, L, 0.05, 2.0, madeira, 0.6);
+  _caixaM(folha, fcx, 0.028, 1.45, L - 0.2, 0.012, 0.6, _shade(madeira, -0.15), 0.6);   // almofada de cima
+  _caixaM(folha, fcx, 0.028, 0.65, L - 0.2, 0.012, 0.6, _shade(madeira, -0.15), 0.6);   // almofada de baixo
+  { const mc = new T.Mesh(new T.SphereGeometry(0.035, 10, 8), new T.MeshStandardMaterial({ color: '#d9b45a', roughness: 0.25, metalness: 0.8 })); mc.position.set(L - 0.08, 0.05, 1.0); mc.castShadow = true; folha.add(mc); }
+  // a folha nasce ao longo de +x (perpendicular a uma abertura 'v'); numa abertura 'h' roda-se 90° para ficar ao longo de +y; 0.25 rad = entreaberta
+  if (v) { folha.position.set(0, -0.5 + E, 0); folha.rotation.z = 0.25; }
+  else { folha.position.set(-0.5 + E, 0, 0); folha.rotation.z = Math.PI / 2 - 0.25; }
+  g.add(folha);
   return g;
 }
 function _makeCerca(o, cor) {
@@ -1437,7 +1448,10 @@ function quadro(o) {
   if (cena3.fog) renderer.setClearColor(cena3.fog.color.clone().multiplyScalar(1 - n * 0.6));
 
   // alvo da câmara
-  const alvoEu = g2w(o.eu.x, o.eu.y, 0.55);
+  // dentro de casas e edifícios a câmara fica no CENTRO da planta (o zoom já foi calculado para a planta inteira caber no ecrã);
+  // antes seguia a personagem e as casas grandes apareciam cortadas
+  const dentro = o.cena && (o.cena.tipo === 'casa' || o.cena.tipo === 'interior') && o.cena.W && o.cena.H;
+  const alvoEu = dentro ? g2w(o.cena.W / 2, o.cena.H / 2, 0.55) : g2w(o.eu.x, o.eu.y, 0.55);
   if (!cam3.iniciada) { cam3.alvo.copy(alvoEu); cam3.iniciada = true; }
   if (o.cam.seguir) cam3.alvo.lerp(alvoEu, 0.12);
 

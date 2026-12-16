@@ -536,6 +536,10 @@ const CORES_PAREDE = ['#e9dcc4', '#f5f1e8', '#f3d36b', '#e9a3b4', '#9ccf9a', '#8
 const ESC_CASA = ['', 'Humilde', 'Simples', 'Confortável', 'Superior', 'Luxo'];
 const B = (h, ...r) => ({ h, r });
 const PLANOS = {
+  // escalão 1 (migração 20261216_casas_pequenas_maiores): antes 3×3, 4×3 e 5×4 sem divisões nem portas
+  quarto_polana_canico:   { bh: 6, apt: true, B: [B(0, 'Quarto', 'Casa de banho')] },
+  barraca_maxaquene:      { bh: 6, apt: true, B: [B(0, 'Quarto', 'Casa de banho')] },
+  quarto_alto_mae:        { bh: 6, apt: true, B: [B(0, 'Quarto', 'Sala e cozinha')] },
   quintal_polana:         { bh: 13, yq: 3, B: [B(6, 'Sala e cozinha'), B(0, 'Quarto', 'Casa de banho')], ext: 'terra', arv: 3 },
   casa_magoanine:         { bh: 13, yq: 3, B: [B(6, 'Casa de banho', 'Sala e cozinha'), B(0, 'Quarto', 'Quarto')], ext: 'terra', arv: 3 },
   casa_bloco_maxaquene:   { bh: 13, yq: 3, B: [B(6, 'Quarto', 'Sala e cozinha'), B(0, 'Casa de banho', 'Quarto')], ext: 'terra', arv: 2 },
