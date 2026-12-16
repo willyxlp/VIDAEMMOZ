@@ -11,7 +11,7 @@ BEGIN
   SELECT * INTO jj FROM jogadores WHERE id = uid_me;
   IF NOT FOUND THEN RETURN jsonb_build_object('erro', 'sem_personagem'); END IF;
   e_max := COALESCE(jj.energia_max, 100);
-  IF COALESCE(jj.energia, 0) >= e_max - 10 AND COALESCE(jj.guia, '{}'::jsonb) ? 'dormiu' THEN RAISE EXCEPTION 'Ainda não tens sono. Dorme quando estiveres cansado/a.'; END IF;
+  IF COALESCE(jj.energia, 0) >= e_max - 10 AND COALESCE(jj.guia, '{}'::jsonb) ? 'dormiu' THEN RAISE EXCEPTION 'Ainda não tens sono. Volta quando já tiveres trabalhado ou passado algumas horas acordado/a.'; END IF;
   IF p_pensao AND COALESCE(jj.mola, 0) < 180 THEN RAISE EXCEPTION 'A pensão custa 180 MT e não tens mola que chegue.'; END IF;
   ganho := LEAST(e_max - COALESCE(jj.energia, 0), 40);
   f := ganho / 40.0;
