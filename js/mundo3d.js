@@ -217,7 +217,7 @@ function instanciarRepetidos() {
 const TEX_EXTRA = {
   relva: ['#5b9a45', '#548f3f', 'relva'], pedra: ['#c9c2b4', '#bbb4a6', 'pedra'], areia: ['#e6d3a3', '#dcc896', 'granulado'], terra: ['#a8764a', '#9c6c42', 'granulado'],
   marmore: ['#f1eeea', '#dcd8d2', 'xadrez'], madeira_escura: ['#5a3a22', '#4e311d', 'tabuas'], ardosia: ['#58606a', '#4d555e', 'laje'], azulejo_azul: ['#cfe3f2', '#2c6fb0', 'xadrez'],
-  bambu: ['#d6bf85', '#c9b076', 'tabuas'], borracha: ['#3a3d42', '#34373b', 'granulado'],
+  bambu: ['#d6bf85', '#c9b076', 'tabuas'], borracha: ['#6a7078', '#5f656d', 'granulado'],
 };
 /* ── chão interior com textura canvas (tipo string) ──────────────── */
 function texturaChaoInterior(W, H, tipo) {
