@@ -3387,7 +3387,7 @@ async function folhaLonge(destCasa) {
     <div class="sec"><h4>🛏️ ${tr('Dormir aqui')}</h4></div>
     <button class="btn full ghost" id="bPensao">${pobre ? '🪑 ' + tr('Dormir no banco da paragem') : '🛏️ ' + tr('Dormir na pensão') + ' · 180 MT'}</button>`);
   el.querySelectorAll('[data-viajar]').forEach(bt => bt.onclick = () => viajar(bt.dataset.viajar, bt.dataset.meio));
-  el.querySelector('#bPensao').onclick = async () => { fecharSheets(); await acao('dormir'); };
+  el.querySelector('#bPensao').onclick = async () => { fecharSheets(); await acao('dormir', pobre ? {} : { p_pensao: true }); };   // pensão: cobra 180 MT no servidor
 }
 function folhaSemCasa() {
   const el = sheet(`<h3>🏠 ${tr('Ainda não tens casa')}</h3><p class="m">${tr('Procura um prédio ou quintal para arrendar. Até lá, dormes em casa da tua família.')}</p>
