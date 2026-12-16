@@ -580,6 +580,8 @@ function construir(cena) {
       } }
   }
 
+  // paredes, portas (moldura) e cercas juntam-se aqui e fundem-se no fim em poucas malhas (de centenas de chamadas de desenho para meia dúzia)
+  const fixosG = new T.Group();
   // objetos (edifícios, móveis, árvores…)
   const dentroAgora = cena.tipo === 'casa' || cena.tipo === 'interior';
   for (const o of (cena.objetos || [])) {
@@ -626,14 +628,17 @@ function construir(cena) {
         if (g) { g.userData.obj = o; }
       } else if (o.kind === 'parede') {
         g = _makeParede(o, cena.cor_div || cena.parede);
-        if (g) { por(g, o.x + 0.5, o.y + 0.5, 0, null); g = null; }
+        if (g) { g.position.set(o.x + 0.5, o.y + 0.5, 0); fixosG.add(g); g = null; }
       } else if (o.kind === 'porta') {
         g = _makePorta(o, cena.cor_div || cena.parede);
-        if (g) { por(g, o.x + 0.5, o.y + 0.5, 0, null); g = null; }
+        if (g) {
+          const gf = g.userData.gf; g.position.set(o.x + 0.5, o.y + 0.5, 0); gf.position.set(o.x + 0.5, o.y + 0.5, 0);
+          fixosG.add(g); raiz.add(gf); estaticos.push(gf); g = null;
+        }
       } else if (o.kind === 'piscina') {
         g = _makePiscina(o); if (g) { por(g, o.x + o.w / 2, o.y + o.d / 2, 0, o); g = null; }
       } else if (o.kind === 'cerca') {
-        g = _makeCerca(o, cena.parede_ext || '#f5f1e8'); if (g) { por(g, o.x + 0.5, o.y + 0.5, 0, null); g = null; }
+        g = _makeCerca(o, cena.parede_ext || '#f5f1e8'); if (g) { g.position.set(o.x + 0.5, o.y + 0.5, 0); fixosG.add(g); g = null; }
       } else if (o.kind === 'escada') {
         g = _makeEscada(o, cena.parede); if (g) { g.userData.obj = o; por(g, o.x + o.w / 2, o.y + o.d / 2, 0, o); g = null; }
       } else if (o.kind === 'movel') {
@@ -677,6 +682,7 @@ function construir(cena) {
     } catch (e) { console.warn('[mundo3d] trânsito falhou:', e); transito = null; }
   }
 
+  if (fixosG.children.length) { const fz = fundir(fixosG); fz.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); raiz.add(fz); estaticos.push(fz); }
   instanciarRepetidos();
 
   // nevoeiro adaptado ao contexto
@@ -883,19 +889,25 @@ function _texTira() {     // faixa que escurece junto à parede e desaparece par
   g.fillStyle = gr; g.fillRect(0, 0, 4, 32);
   _tTira = new T.CanvasTexture(c); _tTira.colorSpace = T.SRGBColorSpace; return _tTira;
 }
+let _mTira = null, _mMancha = null;
+const _matTira = () => _mTira || (_mTira = new T.MeshBasicMaterial({ map: _texTira(), transparent: true, depthWrite: false }));
+const _matMancha = () => _mMancha || (_mMancha = new T.MeshBasicMaterial({ map: _texSombra(), transparent: true, depthWrite: false }));
 const _geoTira = new Map();
 /** faixa de sombra de comprimento `len` encostada a uma parede: (cx,cy) = ponto da parede, `ang` = para onde a sombra se espalha (0 = +y, -π/2 = +x, π = -y, π/2 = -x) */
 function _tira(pai, cx, cy, len, ang, larg = 0.5) {
   const k = len + '|' + larg;
   if (!_geoTira.has(k)) { const geo = new T.PlaneGeometry(len, larg); geo.translate(0, larg / 2, 0); _geoTira.set(k, geo); }
-  const m = new T.Mesh(_geoTira.get(k), new T.MeshBasicMaterial({ map: _texTira(), transparent: true, depthWrite: false }));
+  const m = new T.Mesh(_geoTira.get(k), _matTira());
   m.position.set(cx, cy, 0.022); m.rotation.z = ang; m.renderOrder = 1; pai.add(m); return m;
 }
 function _mancha(pai, w, d, alt = 0.02) {
-  const m = new T.Mesh(new T.PlaneGeometry(w, d), new T.MeshBasicMaterial({ map: _texSombra(), transparent: true, depthWrite: false }));
+  const m = new T.Mesh(new T.PlaneGeometry(w, d), _matMancha());
   m.position.set(0, 0, alt); m.renderOrder = 1; m.userData.mancha = true; pai.add(m); return m;
 }
-function _caixaM(g, cx, cy, cz, bw, bd, bh, c, rug = 0.85) { const m = new T.Mesh(new T.BoxGeometry(bw, bd, bh), new T.MeshStandardMaterial({ color: c, roughness: rug })); m.position.set(cx, cy, cz); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; }
+let _matMacaneta = null;
+const _matCaixa = new Map();   // mesma cor + rugosidade = mesmo material (assim as peças fundem-se numa só malha e poupam chamadas de desenho)
+function _matDe(c, rug) { const k = c + '|' + rug; if (!_matCaixa.has(k)) _matCaixa.set(k, new T.MeshStandardMaterial({ color: c, roughness: rug })); return _matCaixa.get(k); }
+function _caixaM(g, cx, cy, cz, bw, bd, bh, c, rug = 0.85) { const m = new T.Mesh(new T.BoxGeometry(bw, bd, bh), _matDe(c, rug)); m.position.set(cx, cy, cz); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; }
 function _makeParede(o, corParede) {
   const g = new T.Group(), dr = o.dir || 'p', cor = corParede || '#e9dcc4', E = 0.14, AL = ALT_DIV;
   const h = dr.includes('h'), v = dr.includes('v');
@@ -920,20 +932,20 @@ function _makePorta(o, corParede) {
   if (v) { poste(0, -0.5 + E / 2); poste(0, 0.5 - E / 2); _caixaM(g, 0, 0, A + 0.04, E, 1, 0.08, cor, 0.6); }
   else { poste(-0.5 + E / 2, 0); poste(0.5 - E / 2, 0); _caixaM(g, 0, 0, A + 0.04, 1, E, 0.08, cor, 0.6); }
   _caixaM(g, 0, 0, 0.015, v ? 0.3 : 0.96, v ? 0.96 : 0.3, 0.03, '#a89270', 0.7);   // soleira
-  // folha da porta, aberta ~75° (não tapa a passagem): dobradiça num dos batentes, maçaneta e almofadas em relevo
+  // folha da porta (peça que mexe): dobradiça num dos batentes, maçaneta e almofadas em relevo. Vive num grupo à parte (g.userData.gf) para a moldura se poder fundir com as paredes.
   const folha = new T.Group(), L = 0.78, madeira = '#8a5a32';
   const fcx = L / 2 + 0.02;
   _caixaM(folha, fcx, 0, 1.0, L, 0.05, 2.0, madeira, 0.6);
   _caixaM(folha, fcx, 0.028, 1.45, L - 0.2, 0.012, 0.6, _shade(madeira, -0.15), 0.6);   // almofada de cima
   _caixaM(folha, fcx, 0.028, 0.65, L - 0.2, 0.012, 0.6, _shade(madeira, -0.15), 0.6);   // almofada de baixo
-  { const mc = new T.Mesh(new T.SphereGeometry(0.035, 10, 8), new T.MeshStandardMaterial({ color: '#d9b45a', roughness: 0.25, metalness: 0.8 })); mc.position.set(L - 0.08, 0.05, 1.0); mc.castShadow = true; folha.add(mc); }
-  // a folha nasce ao longo de +x (perpendicular a uma abertura 'v'); numa abertura 'h' roda-se 90° para ficar ao longo de +y; 0.25 rad = entreaberta
-  if (v) { folha.position.set(0, -0.5 + E, 0); folha.rotation.z = 0.25; }
-  else { folha.position.set(-0.5 + E, 0, 0); folha.rotation.z = Math.PI / 2 - 0.25; }
-  g.add(folha);
+  { if (!_matMacaneta) _matMacaneta = new T.MeshStandardMaterial({ color: '#d9b45a', roughness: 0.25, metalness: 0.8 }); const mc = new T.Mesh(new T.SphereGeometry(0.035, 10, 8), _matMacaneta); mc.position.set(L - 0.08, 0.05, 1.0); mc.castShadow = true; folha.add(mc); }
+  const ff = fundir(folha); folha.clear(); for (const c of [...ff.children]) folha.add(c);   // a folha fica com 3 malhas em vez de 5
+  const gf = new T.Group(); gf.add(folha);
+  if (v) folha.position.set(0, -0.5 + E, 0); else folha.position.set(-0.5 + E, 0, 0);
   // abre sozinha quando alguém chega perto e fecha quando se afasta (ver _animarPortas)
   portasAnim.push({ folha, fechada: v ? Math.PI / 2 : 0, aberta: v ? 0.25 : Math.PI / 2 - 0.25, x: o.x + 0.5, y: o.y + 0.5, t: 0 });
   folha.rotation.z = v ? Math.PI / 2 : 0;
+  g.userData.gf = gf;
   return g;
 }
 function _makeCerca(o, cor) {
@@ -979,12 +991,17 @@ function _makeMovel(o) {
   if (g && id && MOVEIS_GLB.has(id)) {
     movelGLB(T, id).then(modelo => {
       const cor = o.mb?.cor || o.mv?.cor;
+      // um material (clonado) por material original e por móvel: a cor do jogador não passa para os outros móveis e as peças iguais podem fundir-se
+      const clones = new Map();
       modelo.traverse(n => {
         if (!n.isMesh) return;
-        n.material = n.material.clone();                       // o cache partilha materiais: cada móvel tem o seu, para a cor não passar para os outros
-        if (n.material.name === 'cor' && cor) n.material.color.set(cor);
-        n.castShadow = true; n.receiveShadow = true;
+        let c = clones.get(n.material);
+        if (!c) { c = n.material.clone(); if (c.name === 'cor' && cor) c.color.set(cor); clones.set(n.material, c); }
+        n.material = c; n.castShadow = true; n.receiveShadow = true;
       });
+      // a parte parada do móvel funde-se numa malha por material (menos chamadas de desenho); as peças ANIM_* ficam à parte porque mexem
+      const parados = modelo.children.filter(c => !/^ANIM_/i.test(c.name || ''));
+      if (parados.length) { const tmp = new T.Group(); parados.forEach(c => tmp.add(c)); const f = fundir(tmp); f.name = 'fixo'; modelo.add(f); }
       const caixa = new T.Group(); caixa.add(modelo); caixa.rotation.x = Math.PI / 2;   // o .glb é Y para cima; a cena é Z para cima
       for (const c of [...g.children]) if (!c.userData.fixo) g.remove(c);
       g.add(caixa);
