@@ -84,7 +84,7 @@ function iniciar() {
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = T.PCFSoftShadowMap;   // sombras de bordo suave (mais natural dentro de casa)
+  renderer.shadowMap.type = T.PCFShadowMap;   // (no three r186 o PCFSoft foi removido: PCF já dá bordos suaves com shadow.radius)
 
   cena3 = new T.Scene();
 
@@ -1181,7 +1181,7 @@ function _makeMovelCaixas(o) {
         // cama normal
         caixa(0, 0, 0.18, w - 0.08, d - 0.08, 0.36, _shade(cor, -0.2));
         caixa(0, 0, 0.42, w - 0.12, d - 0.12, 0.2, '#f0ede6');
-        caixa(0, -d / 2 + 0.25, 0.56, w * 0.6, 0.35, 0.1, '#ffffffcc');
+        caixa(0, -d / 2 + 0.25, 0.56, w * 0.6, 0.35, 0.1, '#e6e6e6');
         caixa(0, -d / 2 + 0.07, 0.72, w - 0.08, 0.14, 0.72, cor);
       }
       break;
