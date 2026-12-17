@@ -626,7 +626,7 @@ function plantaDeCasa(casa) {
       else bs.push({ y0: y, y1, corr: b.r.length === 1 && b.r[0] === 'Corredor', salas: f.map(r => ({ ...r, y0: y, y1 })) });
       y = y1 + 2;
     });
-    const abrir = (x, yy, dir) => { portas[A].push({ x, y: yy, dir }); };
+    const abrir = (x, yy, dir, ext) => { portas[A].push({ x, y: yy, dir, ext: !!ext }); };   // ext = dá para o exterior (só essas têm porta desenhada)
     // 2) escada no hall/patamar (último da primeira banda)
     const hall = bs[0].salas[bs[0].salas.length - 1];
     if (andares > 1 && hall && (hall.n === 'Hall' || hall.n === 'Patamar')) escada = [hall.x0, bs[0].y1 - 1, 2, 2];
@@ -670,7 +670,7 @@ function plantaDeCasa(casa) {
     if (comTras) {
       const ab = [];
       for (const r of ult.salas) if ((/^Sala|^Cozinha/.test(r.n) && r.n !== 'Sala de estar') || (P.cozExt && r.n === 'Quarto')) { const n = r.n === 'Cozinha' ? 1 : 2, cx = Math.floor((r.x0 + r.x1) / 2); for (let i = 0; i < n; i++) ab.push([cx + i, yb]); }
-      par[A].push(seg([0, yb], [W - 1, yb], ab)); ab.forEach(([x, yy]) => abrir(x, yy, 'h'));
+      par[A].push(seg([0, yb], [W - 1, yb], ab)); ab.forEach(([x, yy]) => abrir(x, yy, 'h', true));
     }
     bs.forEach(b => b.salas.forEach(r => rects[A].push(r)));
   };
@@ -699,7 +699,7 @@ function plantaDeCasa(casa) {
       const ya = y0, yb2 = y0 + 1;
       if (P.cozExt) { zonas.push({ andar: 0, x0: 0, y0: ya, x1: 3, y1: yb2, chao: 'cimento', nome: 'Cozinha exterior', k: '0-CozExt-1', ext: true, fixo: true }); sal[0].push({ x: 1, y: ya, n: 'Cozinha exterior' }); }
       if (P.retrete) {
-        par[0].push(seg([W - 4, ya], [W - 4, yb2], [[W - 4, yb2]])); portas[0].push({ x: W - 4, y: yb2, dir: 'v' });
+        par[0].push(seg([W - 4, ya], [W - 4, yb2], [[W - 4, yb2]])); portas[0].push({ x: W - 4, y: yb2, dir: 'v', ext: true });
         zonas.push({ andar: 0, x0: W - 3, y0: ya, x1: W - 2, y1: yb2, chao: 'cimento', nome: 'Retrete', k: '0-Retrete-1', ext: true, fixo: true }); sal[0].push({ x: W - 3, y: ya, n: 'Retrete' });
       }
     }
@@ -734,7 +734,8 @@ function gerarCasa(casa, mobilia, moveis, dono, andar = 0) {
   const comMovel = new Set(); mobilia.filter(m => m.x != null && (m.andar || 0) === andar).forEach(m => { const mv = moveis.find(v => v.id === m.movel); if (!mv) return; const ww = m.rot % 2 ? mv.d : mv.w, dd = m.rot % 2 ? mv.w : mv.d; for (let i = m.x; i < m.x + ww; i++) for (let j = m.y; j < m.y + dd; j++) comMovel.add(i + ',' + j); });
   for (const [x, y, dr] of tilesParede(planta, andar)) { const k = x + ',' + y; if (comMovel.has(k)) continue; dirs.set(k, (dirs.get(k) || '') + dr); }
   for (const [k, dr] of dirs) { const [x, y] = k.split(',').map(Number); if (x < W && y < H) { bloq[y * W + x] = 1; ocupado.add(k); objetos.push({ kind: 'parede', x, y, w: 1, d: 1, h: 34, dir: dr }); } }
-  for (const pt of planta?.portas?.[andar] || []) objetos.push({ kind: 'porta', x: pt.x, y: pt.y, w: 1, d: 1, dir: pt.dir });
+  // CEO 2026-12-17: dentro de casa não há portas (as divisões comunicam por aberturas); só as que dão para o exterior têm porta
+  for (const pt of (planta?.portas?.[andar] || []).filter(q => q.ext)) objetos.push({ kind: 'porta', x: pt.x, y: pt.y, w: 1, d: 1, dir: pt.dir });
   const ext = andar ? null : planta?.ext;
   if (ext) {
     const tomar = (x0, y0, w, d) => { for (let x = x0; x < x0 + w; x++) for (let y = y0; y < y0 + d; y++) if (x >= 0 && y >= 0 && x < W && y < H) { bloq[y * W + x] = 1; ocupado.add(x + ',' + y); } };

@@ -50,7 +50,7 @@ const pessoas = new Map();
 const cam3 = { az: Math.PI / 4, azAlvo: Math.PI / 4, alvo: new T.Vector3(), iniciada: false, foco: null };
 // ── câmara das casas (especificação "Isometric Camera System", 2026-12-17) ──
 // modo das paredes: 'cima' (todas), 'corte' (só as que tapam a vista saem — o normal) ou 'baixo' (todas baixas)
-let modoParedes = 'corte', divMesh = null, portaMesh = null, divF = 1;
+let modoParedes = 'corte', divGrupos = [], salaAtual = -1;   // divGrupos: divisórias agrupadas pelas divisões que tocam {salas:Set, mesh, f}
 const ALT_CIMA = 2.6 / 1.35;   // divisórias em modo 'cima': da meia-altura (1.35 m) ao pé-direito (2.6 m)
 const olhos = new T.PerspectiveCamera(68, 1, 0.04, 320);
 olhos.up.set(0, 0, 1);
@@ -399,7 +399,7 @@ function por(o, x, y, rot = 0, obj = null) {
 function limpar() {
   if (transito) { raiz.remove(transito.grupo); transito.grupo.children.forEach(im => im.dispose?.()); transito = null; }
   for (const o of estaticos) { raiz.remove(o); if (!o.userData.proto) deitarFora(o); }
-  ladosCasa = { S: [], W: [], N: [], E: [] }; divMesh = null; portaMesh = null; divF = 1; cam3.foco = null;
+  ladosCasa = { S: [], W: [], N: [], E: [] }; divGrupos = []; salaAtual = -1; cam3.foco = null;
   estaticos.length = 0; pickaveis.length = 0; outdoors3d.length = 0;
   lampadas.length = 0; vidros.length = 0;
   portasAnim.length = 0; movelAnim.clear(); pecasAtivas.clear(); luzesSala.length = 0;
@@ -600,7 +600,6 @@ function construir(cena) {
     // paredes exteriores por lado; Norte e Este são cópias (só visíveis quando a câmara está do lado oposto)
     for (let i = nS0; i < nS1; i++) { estaticos[i].userData.lado = 'S'; ladosCasa.S.push(estaticos[i]); }
     for (let i = nS1; i < nW1; i++) { estaticos[i].userData.lado = 'W'; ladosCasa.W.push(estaticos[i]); }
-    for (const m of cena._portaPecas || []) { m.userData.lado = 'S'; ladosCasa.S.push(m); }   // a porta esconde-se com a parede Sul
     if (Hb === H) for (let i = nS0; i < nS1; i++) { const c = estaticos[i].clone(); c.position.y = H; c.userData = { lado: 'N' }; raiz.add(c); estaticos.push(c); ladosCasa.N.push(c); }
     for (let i = nS1; i < nW1; i++) { const c = estaticos[i].clone(); c.position.x = cena.W; c.userData = { lado: 'E' }; raiz.add(c); estaticos.push(c); ladosCasa.E.push(c); }
     // tecto omitido — câmara isométrica vê de cima, tecto taparia toda a vista
@@ -614,8 +613,9 @@ function construir(cena) {
 
   // paredes, portas (moldura) e cercas juntam-se aqui e fundem-se no fim em poucas malhas (de centenas de chamadas de desenho para meia dúzia)
   const fixosG = new T.Group();
-  const portG = new T.Group();   // molduras das portas de dentro (baixam com as divisórias)
-  const divG = new T.Group();   // só as divisórias das casas: ficam numa malha à parte para o modo das paredes as poder subir/baixar
+  // divisórias das casas: agrupadas pelas divisões que tocam (uma malha fundida por grupo) para baixarem só as da divisão onde a personagem está
+  const zonasInt = (cena.zonas || []).map((z, i) => ({ z, i })).filter(a => !a.z.ext), divMapa = new Map();
+  const chaveDiv = o => zonasInt.filter(({ z }) => o.x >= z.x0 - 1 && o.x <= z.x1 + 1 && o.y >= z.y0 - 1 && o.y <= z.y1 + 1).map(a => a.i);
   // objetos (edifícios, móveis, árvores…)
   const dentroAgora = cena.tipo === 'casa' || cena.tipo === 'interior';
   for (const o of (cena.objetos || [])) {
@@ -662,12 +662,12 @@ function construir(cena) {
         if (g) { g.userData.obj = o; }
       } else if (o.kind === 'parede') {
         g = _makeParede(o, cena.cor_div || cena.parede);
-        if (g) { g.position.set(o.x + 0.5, o.y + 0.5, 0); divG.add(g); g = null; }
+        if (g) { g.position.set(o.x + 0.5, o.y + 0.5, 0); { const ch = chaveDiv(o), k = ch.join(','); if (!divMapa.has(k)) divMapa.set(k, { salas: new Set(ch), g: new T.Group() }); divMapa.get(k).g.add(g); } g = null; }
       } else if (o.kind === 'porta') {
         g = _makePorta(o, cena.cor_div || cena.parede);
         if (g) {
           const gf = g.userData.gf; g.position.set(o.x + 0.5, o.y + 0.5, 0); gf.position.set(o.x + 0.5, o.y + 0.5, 0);
-          portG.add(g); raiz.add(gf); estaticos.push(gf); g = null;
+          fixosG.add(g); raiz.add(gf); estaticos.push(gf); g = null;
         }
       } else if (o.kind === 'piscina') {
         g = _makePiscina(o); if (g) { por(g, o.x + o.w / 2, o.y + o.d / 2, 0, o); g = null; }
@@ -717,8 +717,7 @@ function construir(cena) {
   }
 
   if (fixosG.children.length) { const fz = fundir(fixosG); fz.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); raiz.add(fz); estaticos.push(fz); }
-  if (divG.children.length) { const dz = fundir(divG); dz.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); raiz.add(dz); estaticos.push(dz); divMesh = dz; }
-  if (portG.children.length) { const pz = fundir(portG); pz.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); raiz.add(pz); estaticos.push(pz); portaMesh = pz; }
+  for (const [, d] of divMapa) { const dz = fundir(d.g); dz.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); raiz.add(dz); estaticos.push(dz); divGrupos.push({ salas: d.salas, mesh: dz, f: 1 }); }
   instanciarRepetidos();
 
   // nevoeiro adaptado ao contexto
@@ -1568,7 +1567,6 @@ function atualizarCamara(w, h, z, jogador) {
     camara.lookAt(cam3.alvo);
     camara.left = -hw; camara.right = hw; camara.top = hh; camara.bottom = -hh;
   }
-  _aplicarParedes();
   camara.updateProjectionMatrix();
   camara.updateMatrixWorld();
   // sol segue a câmara
@@ -1583,14 +1581,13 @@ function atualizarCamara(w, h, z, jogador) {
 
 /** Decide e anima a altura das paredes (única autoridade: nada mais mexe nelas). Descem/sobem suavemente (~250 ms) em vez de "pular".
  *  corte = esconde as paredes do lado da câmara; cima = todas visíveis; baixo = todas baixas. Janelas e porta da rua seguem a parede-mãe. */
-function _aplicarParedes() {
+function _aplicarParedes(o) {
   if (primeira) return;
   const cx = Math.sin(cam3.az), cy = Math.cos(cam3.az), lim = 0.2, m = modoParedes;
-  // paredes de fora: nunca somem por completo — as do lado da câmara ficam num rebordo baixo (BAIXA_CORTE) para a porta da rua e as janelas
-  // continuarem a ver-se um bocadinho; em 'baixo' mantêm-se mais altas (BAIXA_FORA) porque quem desce a sério são as paredes de DENTRO
-  const BAIXA_CORTE = 0.1, BAIXA_FORA = 0.22;
-  const alvo = { S: m === 'cima' ? 1 : m === 'baixo' ? BAIXA_FORA : (cy < -lim ? BAIXA_CORTE : 1), N: m === 'cima' ? 1 : m === 'baixo' ? BAIXA_FORA : (cy > lim ? BAIXA_CORTE : 1),
-                 W: m === 'cima' ? 1 : m === 'baixo' ? BAIXA_FORA : (cx < -lim ? BAIXA_CORTE : 1), E: m === 'cima' ? 1 : m === 'baixo' ? BAIXA_FORA : (cx > lim ? BAIXA_CORTE : 1) };
+  // PAREDES DE FORA (CEO 2026-12-17): em NENHUM modo descem, a não ser as que ficam do lado da câmara (rebordo baixo, para a vista não ser tapada).
+  // A porta da rua não faz parte delas: fica sempre inteira, por isso vê-se mesmo com a parede em baixo.
+  const BAIXA_FORA = 0.1;
+  const alvo = { S: cy < -lim ? BAIXA_FORA : 1, N: cy > lim ? BAIXA_FORA : 1, W: cx < -lim ? BAIXA_FORA : 1, E: cx > lim ? BAIXA_FORA : 1 };
   for (const lado of ['S', 'N', 'W', 'E']) for (const mesh of ladosCasa[lado]) {
     const ud = mesh.userData, t = alvo[lado];
     if (ud.bz === undefined) { ud.bz = mesh.position.z; ud.f = 1; }
@@ -1598,13 +1595,20 @@ function _aplicarParedes() {
     ud.f += (t - ud.f) * 0.25; if (Math.abs(t - ud.f) < 0.01) ud.f = t;
     mesh.scale.z = Math.max(ud.f, 0.001); mesh.position.z = ud.bz * ud.f; mesh.visible = ud.f > 0.03;
   }
-  if (divMesh) {
-    const t = m === 'cima' ? ALT_CIMA : m === 'baixo' ? 0.1 : 1;   // 'baixo': divisórias de dentro quase rente ao chão (~14 cm), só a marcar a planta
-    if (divF !== t) {
-      divF += (t - divF) * 0.25; if (Math.abs(t - divF) < 0.005) divF = t; divMesh.scale.z = divF;
-      const kp = Math.min(1, divF);   // batentes e folhas das portas de dentro baixam com as divisórias (mas não crescem em 'cima')
-      if (portaMesh) portaMesh.scale.z = kp;
-      for (const d of portasAnim) if (d.folha.parent) d.folha.parent.scale.z = Math.max(kp, 0.001);
+  // DIVISÓRIAS DE DENTRO: altura inteira (2.6 m); 'corte' (automático) baixa só as da divisão onde a personagem está (ou a que está em foco);
+  // 'cima' deixa todas inteiras; 'baixo' baixa todas. Dentro de edifícios sem divisões (lojas) mantêm-se à meia-altura.
+  if (divGrupos.length) {
+    if (o?.cena && o.eu && o.cena.zonas) {   // em que divisão está a personagem (nos vãos fica a última: sem saltos)
+      const z = o.cena.zonas, ex = Math.floor(o.eu.x), ey = Math.floor(o.eu.y);
+      const i = z.findIndex(q => !q.ext && ex >= q.x0 && ex <= q.x1 && ey >= q.y0 && ey <= q.y1);
+      if (i >= 0) salaAtual = i; else if (z.some(q => q.ext && ex >= q.x0 && ex <= q.x1 && ey >= q.y0 && ey <= q.y1)) salaAtual = -1;
+    }
+    const sala = o?.cam?.salaFoco != null ? o.cam.salaFoco : salaAtual, comZonas = !!(o?.cena?.zonas && o.cena.zonas.length);
+    const BAIXA = 0.1;
+    for (const d of divGrupos) {
+      const t = m === 'baixo' ? BAIXA : m === 'cima' ? ALT_CIMA : !comZonas ? 1 : d.salas.has(sala) ? BAIXA : ALT_CIMA;
+      if (d.f === t) continue;
+      d.f += (t - d.f) * 0.25; if (Math.abs(t - d.f) < 0.005) d.f = t; d.mesh.scale.z = d.f;
     }
   }
 }
@@ -1645,7 +1649,7 @@ function quadro(o) {
   if (cam3.foco) { cam3.alvo.lerp(cam3.foco, 0.14); if (cam3.focoTemp && cam3.alvo.distanceTo(cam3.foco) < 0.03) { cam3.foco = null; cam3.focoTemp = false; } }   // foco numa divisão (ou regresso da memória da câmara)
   else if (o.cam.seguir) cam3.alvo.lerp(alvoEu, 0.12);
 
-  atualizarCamara(w, h, o.cam.z, o.eu);
+  atualizarCamara(w, h, o.cam.z, o.eu); _aplicarParedes(o);
   sincronizarPessoas(o.lista, o.eu);
   _fr++; _atualizarOutdoors(o.noite);
   { const ag = performance.now(), dt = Math.min(0.1, _tT ? (ag - _tT) / 1000 : 0); _tT = ag; if (transito) transito.atualizar(dt, o.lista); _animarPortas(dt, o.lista, o.eu); _animarPecas(dt); }

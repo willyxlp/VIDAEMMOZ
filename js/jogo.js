@@ -2107,7 +2107,7 @@ function carregar3D() {
   if (m3dPedido && !temWebGL()) { m3dPedido = false; m3dFalhou = 'Este aparelho/navegador não tem os gráficos 3D (WebGL) ligados.'; }
   if (!m3dPedido || window.M3D || carregar3D._a) return;
   carregar3D._a = true;
-  import('./mundo3d.js?v=67365e1').catch(e => { console.warn('3D não carregou', e); m3dPedido = false; m3dFalhou = 'O mundo 3D não carregou neste aparelho.'; });
+  import('./mundo3d.js?v=67f550b').catch(e => { console.warn('3D não carregou', e); m3dPedido = false; m3dFalhou = 'O mundo 3D não carregou neste aparelho.'; });
 }
 // interiores incluídos — mundo3d.js já sabe desenhar móveis (mesa, cadeira, balcão, etc.)
 const m3dAtivo = () => m3dPedido && !!window.M3D && !!cena && (cena.tipo === 'bairro' || cena.tipo === 'casa' || cena.tipo === 'interior') && !!eu;
@@ -2400,7 +2400,7 @@ const zoomMaxCasa = () => dentroDeCasa() ? 3.4 : 2.4;
 /** enquadra uma divisão: a câmara vai (suavemente) para o centro dela e o zoom calcula-se pelas medidas dela, sem valor fixo */
 function focarDivisao(z) {
   if (!focoCasa) focoCasa = { cena, z0: cam.z, est: M3D.estadoCamara(), seguir: cam.seguir };
-  M3D.focar((z.x0 + z.x1 + 1) / 2, (z.y0 + z.y1 + 1) / 2);
+  M3D.focar((z.x0 + z.x1 + 1) / 2, (z.y0 + z.y1 + 1) / 2); cam.salaFoco = (cena.zonas || []).indexOf(z);   // as paredes dessa divisão baixam
   cam.zAlvo = Math.max(0.6, Math.min(zoomMaxCasa(), M3D.enquadrar(z.x0, z.y0, z.x1 + 1, z.y1 + 1, CW, CH_ - 130)));
   cam.seguir = false;
   montarCamCasa(); toast(tr('Foco: ') + tr(z.nome), 'info', 1800);
@@ -2408,6 +2408,7 @@ function focarDivisao(z) {
 /** sai do foco e volta à câmara de antes (posição, rotação e zoom) */
 function sairFoco() {
   if (!focoCasa) return;
+  cam.salaFoco = null;
   if (focoCasa.cena === cena) { M3D.restaurarCamara(focoCasa.est); cam.zAlvo = focoCasa.z0; cam.seguir = focoCasa.seguir; }
   focoCasa = null; montarCamCasa();
 }
@@ -2423,7 +2424,7 @@ function montarCamCasa() {
       + '#camCasa button.on{border-color:#2dd4bf;color:#2dd4bf}#camCasa .sep{height:1px;background:var(--line);margin:0 6px}#camCasa #camFoco{width:auto;padding:0 10px;gap:6px;grid-auto-flow:column}';
     document.head.appendChild(st);
     camPainel = document.createElement('div'); camPainel.id = 'camCasa'; camPainel.className = 'hide';
-    camPainel.innerHTML = [['cima', 'paredesCima', 'Paredes todas'], ['corte', 'paredesCorte', 'Só as que tapam'], ['baixo', 'paredesBaixo', 'Paredes baixas']]
+    camPainel.innerHTML = [['cima', 'paredesCima', 'Paredes todas'], ['corte', 'paredesCorte', 'Automático (baixa a divisão onde estás)'], ['baixo', 'paredesBaixo', 'Paredes baixas']]
       .map(([m, ic, nome]) => `<button type="button" data-pm="${m}" aria-label="${tr(nome)}" title="${tr(nome)}">${icone(ic, 20)}</button>`).join('')
       + `<button type="button" id="camSeguir" aria-label="${tr('Seguir a personagem')}" title="${tr('Seguir a personagem')}">${icone('seguir', 20)}</button>`
       + '<span class="sep"></span><div id="camAndares" style="display:flex;flex-direction:column;gap:8px"></div>'
@@ -2431,14 +2432,14 @@ function montarCamCasa() {
     $('#hud').appendChild(camPainel);
     camPainel.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.pm) { M3D.modoDasParedes(b.dataset.pm); toast(tr(({ cima: 'Paredes todas', corte: 'Só as paredes que tapam saem', baixo: 'Paredes baixas' })[b.dataset.pm]), 'info', 1500); }
+      if (b.dataset.pm) { M3D.modoDasParedes(b.dataset.pm); toast(tr(({ cima: 'Paredes todas', corte: 'Automático: baixam as paredes da divisão onde estás', baixo: 'Paredes baixas' })[b.dataset.pm]), 'info', 1500); }
       else if (b.id === 'camSeguir') { cam.seguirEu = !cam.seguirEu; M3D.focar(null); cam.seguir = true; if (!cam.seguirEu) cam.zAlvo = zoomCasa(); }
       else if (b.id === 'camFoco') sairFoco();
       else if (b.dataset.andar != null) { const n = +b.dataset.andar; if (n !== (cena.andar || 0)) mudarAndar(n); }
       montarCamCasa();
     });
   }
-  if (focoCasa && focoCasa.cena !== cena) focoCasa = null;   // mudou de casa/piso: a memória já não serve
+  if (focoCasa && focoCasa.cena !== cena) { focoCasa = null; cam.salaFoco = null; }   // mudou de casa/piso: a memória já não serve
   const ver = dentroDeCasa(); camPainel.classList.toggle('hide', !ver); if (!ver) return;
   camPainel.querySelectorAll('[data-pm]').forEach(b => b.classList.toggle('on', b.dataset.pm === M3D.modoParedes));
   $('#camSeguir').classList.toggle('on', !!cam.seguirEu);
