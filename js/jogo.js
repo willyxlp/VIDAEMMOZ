@@ -1217,6 +1217,7 @@ function portaDaCasa(casaId) {
 }
 // carros na garagem (casas com garagem): os teus veículos, do mais caro ao mais barato
 function garagemCarros(c) {
+  carregarExterior(c);   // cores da fachada/telhado escolhidas pelo dono
   // pistas e heliportos a oeste da casa (o mundo 3D desenha-os): um por aeronave que tens
   try { c.pistas = c === cena ? pistasLaFora().map(p => ({ id: p.item.id, x: p.x, y: p.y })) : []; } catch { c.pistas = []; }
   if (c?.tipo !== 'casa' || c.andar || !c.ext?.garagem || !D.itens || !ehMeuLar(c.dono?.id)) return;
@@ -2151,7 +2152,7 @@ function carregar3D() {
   if (m3dPedido && !temWebGL()) { m3dPedido = false; m3dFalhou = 'Este aparelho/navegador não tem os gráficos 3D (WebGL) ligados.'; }
   if (!m3dPedido || window.M3D || carregar3D._a) return;
   carregar3D._a = true;
-  import('./mundo3d.js?v=0bbe8a1').catch(e => { console.warn('3D não carregou', e); m3dPedido = false; m3dFalhou = 'O mundo 3D não carregou neste aparelho.'; });
+  import('./mundo3d.js?v=ad48410').catch(e => { console.warn('3D não carregou', e); m3dPedido = false; m3dFalhou = 'O mundo 3D não carregou neste aparelho.'; });
 }
 // interiores incluídos — mundo3d.js já sabe desenhar móveis (mesa, cadeira, balcão, etc.)
 const m3dAtivo = () => m3dPedido && !!window.M3D && !!cena && (cena.tipo === 'bairro' || cena.tipo === 'casa' || cena.tipo === 'interior') && !!eu;
@@ -2460,46 +2461,84 @@ function recentrarCasa() {
   if (focoCasa) return sairFoco();
   M3D.focar(null); cam.seguir = true; cam.zAlvo = zoomCasa();
 }
+// ── painel da câmara das casas (CEO 2026-12-17, como nas referências): setas de subir/descer (só VER o piso), pin (centrar), olho (modos das paredes / vista de fora) e "…" (zoom e rodar) ──
+const TELHADO_CORES = ['#8b4a32', '#a33b2a', '#5c5f66', '#3f5f45', '#c9a45c', '#2b2b2f', '#7a4e8c', '#d9d2c0'];
+const chaveExt = c => 'vel_ext_' + (c.dono?.id || '');
+/** cores da fachada e do telhado do dono (guardadas neste aparelho; o servidor ainda não as guarda) */
+function carregarExterior(c) {
+  if (!c || c.tipo !== 'casa') return;
+  let e = {}; try { e = JSON.parse(localStorage.getItem(chaveExt(c)) || '{}'); } catch { }
+  for (const k of [c, c.outroAndar]) if (k) { k.fachada = e.f || null; k.telhado = e.t || null; }
+}
+function guardarExterior(f, t) {
+  const e = { f, t }; try { localStorage.setItem(chaveExt(cena), JSON.stringify(e)); } catch { }
+  carregarExterior(cena); M3D.reconstruir();
+}
 function montarCamCasa() {
   if (!camPainel) {
     const st = document.createElement('style');
-    st.textContent = '#camCasa{position:absolute;right:60px;top:calc(130px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:8px;z-index:3}'
-      + '#camCasa button{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:var(--ink);background:var(--glass);border:1px solid var(--line);font:800 12px Inter,system-ui,sans-serif}'
-      + '#camCasa button.on{border-color:#2dd4bf;color:#2dd4bf}#camCasa .sep{height:1px;background:var(--line);margin:0 6px}#camCasa #camFoco{width:auto;padding:0 10px;gap:6px;grid-auto-flow:column}';
+    st.textContent = '#camCasa{position:absolute;right:10px;top:calc(120px + env(safe-area-inset-top));display:flex;flex-direction:column;align-items:flex-end;gap:10px;z-index:3}'
+      + '#camCasa .cc-l{display:flex;gap:10px;align-items:flex-start}#camCasa .cc-c{display:flex;flex-direction:column;gap:10px}'
+      + '#camCasa .cc-b{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;background:#17141a;border:1px solid #2a2630;box-shadow:0 2px 8px #0006}'
+      + '#camCasa .cc-b.on{color:#ffcb00;border-color:#ffcb00}#camCasa .cc-b:disabled{opacity:.38}#camCasa .cc-b.seta:not(:disabled){color:#ffcb00;border-color:#ffcb00}'
+      + '#camCasa .cc-pop{background:#17141a;border:1px solid #2a2630;border-radius:18px;padding:8px;display:flex;flex-direction:column;gap:6px;box-shadow:0 6px 18px #0008;max-width:230px}'
+      + '#camCasa .cc-pop.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}#camCasa .cc-pop.grid .cc-b{width:48px;height:48px;border-radius:16px}'
+      + '#camCasa .cc-o{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;color:#fff;font:700 13px Inter,system-ui,sans-serif;text-align:left}'
+      + '#camCasa .cc-o.on{color:#2dd4bf;background:#2dd4bf22}#camCasa h5{margin:6px 4px 0;font:800 11px Inter,system-ui,sans-serif;color:#9a95a3;text-transform:uppercase;letter-spacing:.04em}'
+      + '#camCasa .cc-cores{display:flex;flex-wrap:wrap;gap:6px;padding:2px 4px}#camCasa .cc-cores i{width:26px;height:26px;border-radius:50%;border:2px solid #0000;box-shadow:0 0 0 1px #fff3;cursor:pointer}#camCasa .cc-cores i.on{border-color:#2dd4bf}'
+      + '.hide-lado .lado{display:none}';
     document.head.appendChild(st);
     camPainel = document.createElement('div'); camPainel.id = 'camCasa'; camPainel.className = 'hide';
-    camPainel.innerHTML = [['cima', 'paredesCima', 'Paredes todas'], ['corte', 'paredesCorte', 'Automático (baixa a divisão onde estás)'], ['baixo', 'paredesBaixo', 'Paredes baixas']]
-      .map(([m, ic, nome]) => `<button type="button" data-pm="${m}" aria-label="${tr(nome)}" title="${tr(nome)}">${icone(ic, 20)}</button>`).join('')
-      + `<button type="button" id="camSeguir" aria-label="${tr('Seguir a personagem')}" title="${tr('Seguir a personagem')}">${icone('seguir', 20)}</button>`
-      + '<span class="sep"></span><div id="camAndares" style="display:flex;flex-direction:column;gap:8px"></div>'
-      + `<button type="button" id="camFoco" class="hide">${icone('fechar', 18)}<span>${tr('Sair do foco')}</span></button>`;
     $('#hud').appendChild(camPainel);
     camPainel.addEventListener('click', e => {
-      const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.pm) { M3D.modoDasParedes(b.dataset.pm); toast(tr(({ cima: 'Paredes todas', corte: 'Automático: baixam as paredes da divisão onde estás', baixo: 'Paredes baixas' })[b.dataset.pm]), 'info', 1500); }
-      else if (b.id === 'camSeguir') { cam.seguirEu = !cam.seguirEu; M3D.focar(null); cam.seguir = true; if (!cam.seguirEu) cam.zAlvo = zoomCasa(); }
-      else if (b.id === 'camFoco') sairFoco();
-      else if (b.dataset.andar != null) {   // só VER o piso (a personagem fica onde está; para lá chegar usa-se a escada)
-        const n = +b.dataset.andar, aqui = cena.andar || 0;
-        M3D.vistaAndar(n === aqui ? null : n);
-        if (n !== aqui) toast(tr('A ver o outro piso. Usa a escada para lá ir.'), 'info', 2200);
+      const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+      const a = b.dataset.a, aqui = cena.andar || 0, n = cena.andares || 1, vista = M3D.vista ?? aqui;
+      if (a === 'sobe' || a === 'desce') {   // só VER o piso: a personagem fica onde está, para lá chegar usa-se a escada
+        const nv = Math.max(0, Math.min(n - 1, vista + (a === 'sobe' ? 1 : -1)));
+        M3D.vistaAndar(nv === aqui ? null : nv);
+        if (nv !== aqui) toast(tr('A ver o outro piso. Usa a escada para lá ir.'), 'info', 2200);
       }
+      else if (a === 'pin') { camMenu = null; recentrarCasa(); }
+      else if (a === 'olho') camMenu = camMenu === 'olho' ? null : 'olho';
+      else if (a === 'mais') camMenu = camMenu === 'mais' ? null : 'mais';
+      else if (a === 'modo') { M3D.modoDasParedes(b.dataset.m); if (b.dataset.m !== 'fora') camMenu = null; }
+      else if (a === 'seguir') { cam.seguirEu = !cam.seguirEu; M3D.focar(null); cam.seguir = true; if (!cam.seguirEu) cam.zAlvo = zoomCasa(); }
+      else if (a === 'z+') $('#zMais').click(); else if (a === 'z-') $('#zMenos').click(); else if (a === 'rodar') $('#rodar').click(); else if (a === 'centrar') recentrarCasa();
+      else if (a === 'fachada' || a === 'telhado') { const ex = (() => { try { return JSON.parse(localStorage.getItem(chaveExt(cena)) || '{}'); } catch { return {}; } })(); guardarExterior(a === 'fachada' ? b.dataset.c : ex.f || null, a === 'telhado' ? b.dataset.c : ex.t || null); }
       montarCamCasa();
     });
   }
   if (focoCasa && focoCasa.cena !== cena) { focoCasa = null; cam.salaFoco = null; }   // mudou de casa/piso: a memória já não serve
-  const ver = dentroDeCasa(); camPainel.classList.toggle('hide', !ver); if (!ver) return;
-  camPainel.querySelectorAll('[data-pm]').forEach(b => b.classList.toggle('on', b.dataset.pm === M3D.modoParedes));
-  $('#camSeguir').classList.toggle('on', !!cam.seguirEu);
-  $('#camFoco').classList.toggle('hide', !focoCasa);
-  const n = cena.tipo === 'casa' ? (cena.andares || 1) : 1, el = $('#camAndares');
-  const vista = M3D.vista ?? (cena.andar || 0);
-  if (el.dataset.n !== n + '|' + vista) {   // seletor de piso: só aparece nas casas com mais de um andar
-    el.dataset.n = n + '|' + vista;
-    el.innerHTML = n > 1 ? Array.from({ length: n }, (_, i) => `<button type="button" data-andar="${i}" class="${i === vista ? 'on' : ''}" aria-label="${i ? tr('Piso') + ' ' + i : tr('Rés-do-chão')}">${i ? i : 'R/C'}</button>`).join('') : '';
-    el.previousElementSibling.classList.toggle('hide', n < 2);
+  const ver = dentroDeCasa(); camPainel.classList.toggle('hide', !ver); document.body.classList.toggle('hide-lado', ver);
+  if (!ver) return;
+  const n = cena.tipo === 'casa' ? (cena.andares || 1) : 1, vista = M3D.vista ?? (cena.andar || 0), modo = M3D.modoParedes;
+  const meu = cena.tipo === 'casa' && ehMeuLar(cena.dono?.id);
+  const ic = (nome, t = 22) => icone(nome, t);
+  let h = '<div class="cc-l">';
+  if (camMenu === 'olho') {
+    h += '<div class="cc-pop">' + [['cima', 'paredesCima', 'Paredes todas'], ['baixo', 'paredesBaixo', 'Paredes baixas'], ['fora', 'foraCasa', 'Vista de fora']]
+      .map(([m, i, nome]) => `<button type="button" class="cc-o ${m === modo ? 'on' : ''}" data-a="modo" data-m="${m}">${ic(i, 20)}<span>${tr(nome)}</span></button>`).join('');
+    if (modo === 'fora' && cena.tipo === 'casa') {
+      if (meu) {
+        let ex = {}; try { ex = JSON.parse(localStorage.getItem(chaveExt(cena)) || '{}'); } catch { }
+        h += `<h5>${tr('Fachada')}</h5><div class="cc-cores">${CORES_PAREDE.map(c => `<i data-a="fachada" data-c="${c}" class="${c === (ex.f || cena.parede) ? 'on' : ''}" style="background:${c}"></i>`).join('')}</div>`
+          + `<h5>${tr('Telhado')}</h5><div class="cc-cores">${TELHADO_CORES.map(c => `<i data-a="telhado" data-c="${c}" class="${c === (ex.t || TELHADO_CORES[0]) ? 'on' : ''}" style="background:${c}"></i>`).join('')}</div>`;
+      } else h += `<h5>${tr('Só o dono personaliza o exterior')}</h5>`;
+    }
+    h += '</div>';
+  } else if (camMenu === 'mais') {
+    h += `<div class="cc-pop grid"><button type="button" class="cc-b" data-a="z+" aria-label="${tr('Aproximar')}">${ic('mais')}</button><button type="button" class="cc-b" data-a="z-" aria-label="${tr('Afastar')}">${ic('menos')}</button>`
+      + `<button type="button" class="cc-b" data-a="centrar" aria-label="${tr('Centrar')}">${ic('centrar')}</button><button type="button" class="cc-b" data-a="rodar" aria-label="${tr('Rodar a vista')}">${ic('rodar')}</button>`
+      + `<button type="button" class="cc-b ${cam.seguirEu ? 'on' : ''}" data-a="seguir" style="grid-column:span 2;width:auto;border-radius:16px;gap:8px;grid-auto-flow:column" aria-label="${tr('Seguir a personagem')}">${ic('seguir', 20)}<span style="font:700 12px Inter,system-ui,sans-serif">${tr('Seguir a personagem')}</span></button></div>`;
   }
+  h += '<div class="cc-c">';
+  if (n > 1) h += `<div class="cc-l"><button type="button" class="cc-b seta" data-a="sobe" ${vista >= n - 1 ? 'disabled' : ''} aria-label="${tr('Ver o piso de cima')}">${ic('setaCima')}</button><button type="button" class="cc-b seta" data-a="desce" ${vista <= 0 ? 'disabled' : ''} aria-label="${tr('Ver o piso de baixo')}">${ic('setaBaixo')}</button></div>`;
+  h += `<button type="button" class="cc-b ${focoCasa ? 'on' : ''}" data-a="pin" aria-label="${tr('Centrar')}">${ic('pin')}</button>`
+    + `<button type="button" class="cc-b ${camMenu === 'olho' ? 'on' : ''}" data-a="olho" aria-label="${tr('Paredes e vista')}">${ic('olho')}</button>`
+    + `<button type="button" class="cc-b ${camMenu === 'mais' ? 'on' : ''}" data-a="mais" aria-label="${tr('Mais')}">${ic('reticencias')}</button></div></div>`;
+  if (camPainel.dataset.h !== h) { camPainel.dataset.h = h; camPainel.innerHTML = h; }
 }
+let camMenu = null;   // menu aberto no painel da câmara: 'olho' | 'mais' | null
 cv.addEventListener('dblclick', e => {
   if (!dentroDeCasa() || deco) return;
   const h = M3D.escolher(e.clientX, e.clientY, []); if (h.pessoa || h.obj || !h.tile) return;
