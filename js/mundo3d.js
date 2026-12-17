@@ -50,6 +50,10 @@ const pessoas = new Map();
 const cam3 = { az: Math.PI / 4, azAlvo: Math.PI / 4, alvo: new T.Vector3(), iniciada: false, foco: null };
 // ── câmara das casas (especificação "Isometric Camera System", 2026-12-17) ──
 // modo das paredes: 'cima' (todas), 'corte' (só as que tapam a vista saem — o normal) ou 'baixo' (todas baixas)
+// Dois andares no mesmo espaço (CEO 2026-12-17): o piso 0 fica em z=0 e o piso 1 num grupo (gSup) à altura ZA; sobe-se e desce-se pela escada sem mudar de ecrã.
+const ZA = 2.7;                              // altura do 1.º andar (a escada tem 8 degraus que somam isto)
+let gSup = null, pisos = [], andarAtivo = 0, forcaSup = false, zRef = 0;
+const zPiso = () => (construida && construida.tipo === 'casa' && construida.andar) ? ZA : 0;   // altura do piso onde a personagem está
 let modoParedes = 'corte', divGrupos = [], salaAtual = -1;   // divGrupos: divisórias agrupadas pelas divisões que tocam {salas:Set, mesh, f}
 // Alturas das divisórias de dentro (CEO 2026-12-17: inteiras eram "altas e esmagadoras" — agora tudo à meia-altura). A malha é construída a 1.35 m;
 // estes números são a escala em z: ALT_NORMAL = 0.8 m (divisões onde não estás), ALT_CIMA = 1.35 m (modo "paredes todas"), ALT_BAIXA = ~14 cm (a divisão onde estás / modo baixas).
@@ -400,7 +404,9 @@ function por(o, x, y, rot = 0, obj = null) {
 
 function limpar() {
   if (transito) { raiz.remove(transito.grupo); transito.grupo.children.forEach(im => im.dispose?.()); transito = null; }
-  for (const o of estaticos) { raiz.remove(o); if (!o.userData.proto) deitarFora(o); }
+  if (gSup) { raiz.remove(gSup); gSup = null; }
+  for (const o of estaticos) { o.parent?.remove(o); if (!o.userData.proto) deitarFora(o); }
+  pisos = []; andarAtivo = 0;
   ladosCasa = { S: [], W: [], N: [], E: [] }; divGrupos = []; salaAtual = -1; cam3.foco = null;
   estaticos.length = 0; pickaveis.length = 0; outdoors3d.length = 0;
   lampadas.length = 0; vidros.length = 0;
@@ -412,16 +418,60 @@ function assinaturaDe(cena) {
   return cena.id + '|' + (cena.tipo || '') + '|' + (cena.andar || 0);
 }
 
+/** Monta a cena. Casa de dois andares: constrói os dois (o de baixo em z=0, o de cima num grupo a ZA) e deixa só o do jogador "ativo"
+ *  (tocável, com luzes e portas animadas). Subir/descer depois é só trocar o ativo (ver ativarPiso) — não se reconstrói nada. */
 function construir(cena) {
+  const mesmaCasa = construida && construida.id === cena.id;
   iniciar();
   limpar();
   construida = cena;
   assinatura = assinaturaDe(cena);
+  const dois = cena.tipo === 'casa' && !!cena.outroAndar;
+  const lista = dois ? (cena.andar ? [cena.outroAndar, cena] : [cena, cena.outroAndar]) : [cena];
+  const raizReal = raiz;
+  lista.forEach((c, i) => {
+    const sup = dois && i === 1;
+    const p0 = pickaveis.length, d0 = portasAnim.length, l0 = luzesSala.length, g0 = divGrupos.length;
+    if (sup) { gSup = new T.Group(); gSup.position.z = ZA; raizReal.add(gSup); raiz = gSup; }
+    try { corpo(c, { sup }); } finally { raiz = raizReal; }
+    pisos[i] = { pick: pickaveis.splice(p0), portas: portasAnim.splice(d0), luzes: luzesSala.splice(l0) };
+    for (let k = g0; k < divGrupos.length; k++) divGrupos[k].piso = i;
+  });
+  ativarPiso(dois ? (cena.andar || 0) : 0, dois);
+  if (!mesmaCasa) cam3.iniciada = false;
+}
+/** passa o piso "ativo" (onde está a personagem): só nele se toca nos móveis, há luzes à noite e as portas abrem sozinhas */
+function ativarPiso(n, dois = pisos.length > 1) {
+  andarAtivo = dois ? n : 0;
+  pickaveis.length = 0; portasAnim.length = 0; luzesSala.length = 0;
+  pisos.forEach((a, i) => {
+    if (!a) return;
+    if (i === andarAtivo || !dois) { pickaveis.push(...a.pick); portasAnim.push(...a.portas); luzesSala.push(...a.luzes); }
+    else for (const l of a.luzes) { l.visible = false; l.intensity = 0; }
+  });
+  salaAtual = -1;
+}
+
+function corpo(cena, opc = {}) {
+  const sup = !!opc.sup;   // true = é o 1.º andar de uma casa de dois andares (vive em gSup, sem arredores nem chão de rua)
   const { W, H } = cena;
 
   // chão
-  const tex = texturaChao(cena);
-  if (tex) {
+  const buraco = sup ? cena.casa?.planta?.escada : null;   // no 1.º andar a escada deixa um buraco no chão (por onde se vê o piso de baixo)
+  const tex = sup ? null : texturaChao(cena);
+  if (sup) {
+    // laje (com espessura, vê-se entre os dois andares) + chão do piso, ambos com o buraco da escada
+    const lajeCor = _shade(cena.parede || '#e9dcc4', -0.55);
+    for (const r of _rectsSemBuraco(0, 0, W, H, buraco)) {
+      const lj = new T.Mesh(new T.BoxGeometry(r[2] - r[0], r[3] - r[1], 0.22), _matDe(lajeCor, 0.8));
+      lj.position.set((r[0] + r[2]) / 2, (r[1] + r[3]) / 2, -0.13); lj.castShadow = true; lj.receiveShadow = true; raiz.add(lj); estaticos.push(lj);
+    }
+    const texS = texturaChao(cena);
+    for (const r of _rectsSemBuraco(0, 0, W, H, buraco)) {
+      const pl = _planoRect(r, 0, 0, W, H, texS ? new T.MeshStandardMaterial({ map: texS, roughness: 1 }) : _matDe('#c8c0b0', 1), 0);
+      pl.receiveShadow = true; raiz.add(pl); estaticos.push(pl);
+    }
+  } else if (tex) {
     const geo = new T.PlaneGeometry(W, H);
     const mat = new T.MeshStandardMaterial({ map: tex, roughness: 1 });
     const chaoMesh = new T.Mesh(geo, mat);
@@ -444,9 +494,8 @@ function construir(cena) {
     for (const z of cena.zonas) {
       const tipo = (cena.chaos_salas && cena.chaos_salas[z.k]) || (z.ext && !z.fixo ? (cena.chao_ext || z.chao) : z.chao);
       if (!tipo) continue;
-      const zw = z.x1 - z.x0 + 1, zh = z.y1 - z.y0 + 1;
-      const mz = new T.Mesh(new T.PlaneGeometry(zw, zh), new T.MeshStandardMaterial({ map: texturaChaoInterior(zw, zh, tipo), roughness: 1 }));
-      mz.position.set(z.x0 + zw / 2, z.y0 + zh / 2, z.fixo ? 0.016 : z.ext ? 0.012 : 0.01); mz.receiveShadow = true; raiz.add(mz); estaticos.push(mz);
+      const zw = z.x1 - z.x0 + 1, zh = z.y1 - z.y0 + 1, zz = z.fixo ? 0.016 : z.ext ? 0.012 : 0.01, matZ = new T.MeshStandardMaterial({ map: texturaChaoInterior(zw, zh, tipo), roughness: 1 });
+      for (const r of _rectsSemBuraco(z.x0, z.y0, z.x1 + 1, z.y1 + 1, buraco)) { const mz = _planoRect(r, z.x0, z.y0, zw, zh, matZ, zz); mz.receiveShadow = true; raiz.add(mz); estaticos.push(mz); }
     }
   }
   // paredes de interior com dado (wainscot) + janelas + identidade moçambicana
@@ -676,7 +725,7 @@ function construir(cena) {
       } else if (o.kind === 'cerca') {
         g = _makeCerca(o, cena.parede_ext || '#f5f1e8'); if (g) { g.position.set(o.x + 0.5, o.y + 0.5, 0); fixosG.add(g); g = null; }
       } else if (o.kind === 'escada') {
-        g = _makeEscada(o, cena.parede); if (g) { g.userData.obj = o; por(g, o.x + o.w / 2, o.y + o.d / 2, 0, o); g = null; }
+        g = sup ? _makeGuarda(o) : _makeEscada(o, cena.parede); if (g) { g.userData.obj = o; por(g, o.x + o.w / 2, o.y + o.d / 2, 0, o); g = null; }
       } else if (o.kind === 'movel') {
         g = _makeMovel(o);
         if (g) {
@@ -695,8 +744,8 @@ function construir(cena) {
   }
 
   // casas com quintal: relva à volta, passeio, rua com palmeiras e as casas dos vizinhos (em vez de preto)
-  cena3.background = null;
-  if (cena.tipo === 'casa' && cena.ext && cena.ext.y0 < H) {
+  if (!sup) cena3.background = null;
+  if (!sup && cena.tipo === 'casa' && cena.ext && cena.ext.y0 < H) {
     try { _arredoresCasa(cena, W, H); cena3.background = new T.Color('#9cc7e0'); } catch (e) { console.warn('[mundo3d] arredores da casa falharam:', e); }
   }
   // arredores: a cidade continua para lá do mapa (sem zona azul vazia)
@@ -730,7 +779,6 @@ function construir(cena) {
     cena3.fog = new T.Fog(corFundo, 90, 210);
   }
 
-  cam3.iniciada = false;
 }
 
 /* ── modelos de fallback para quando MODELOS[tipo] não existe ──── */
@@ -1007,11 +1055,33 @@ function _makePiscina(o) {
   for (const s of [-0.18, 0.18]) _caixaM(g, w / 2 - 0.1, d / 2 - 0.6 + s, 0.4, 0.04, 0.04, 0.7, '#c9d1d6', 0.2);
   return g;
 }
-// escada: degraus que sobem ao longo do eixo y; no 1.º andar vê-se a descida com guarda
+/** parte o retângulo [x0,y0,x1,y1] em até 4 retângulos que não incluem o buraco [bx,by,bw,bh] (null = sem buraco) */
+function _rectsSemBuraco(x0, y0, x1, y1, bur) {
+  if (!bur) return [[x0, y0, x1, y1]];
+  const bx0 = Math.max(x0, bur[0]), by0 = Math.max(y0, bur[1]), bx1 = Math.min(x1, bur[0] + bur[2]), by1 = Math.min(y1, bur[1] + bur[3]);
+  if (bx0 >= bx1 || by0 >= by1) return [[x0, y0, x1, y1]];
+  return [[x0, y0, x1, by0], [x0, by1, x1, y1], [x0, by0, bx0, by1], [bx1, by0, x1, by1]].filter(r => r[2] - r[0] > 1e-6 && r[3] - r[1] > 1e-6);
+}
+/** plano do retângulo r com a textura de uma área maior (ox,oy,ow,oh): o desenho do chão continua igual mesmo cortado aos bocados */
+function _planoRect(r, ox, oy, ow, oh, mat, z) {
+  const geo = new T.PlaneGeometry(r[2] - r[0], r[3] - r[1]), pos = geo.attributes.position, uv = geo.attributes.uv, cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2;
+  for (let i = 0; i < pos.count; i++) uv.setXY(i, (cx + pos.getX(i) - ox) / ow, (cy + pos.getY(i) - oy) / oh);
+  const m = new T.Mesh(geo, mat); m.position.set(cx, cy, z); return m;
+}
+// no 1.º andar só se vê a guarda à volta do buraco da escada (a escada em si sobe do piso de baixo)
+function _makeGuarda(o) {
+  const g = new T.Group(), w = o.w, d = o.d, cor = '#4b3320', H = 0.95;
+  const barra = (cx, cy, lx, ly) => { _caixaM(g, cx, cy, H, lx, ly, 0.06, cor, 0.6); _caixaM(g, cx, cy, H / 2 + 0.1, lx * 0.5 + 0.02, ly * 0.5 + 0.02, 0.05, cor, 0.6); };
+  barra(w / 2 - 0.03, 0, 0.06, d);          // lado direito (x = ex + w)
+  barra(0, -d / 2 + 0.03, w, 0.06);          // lado de baixo (y = ey): o vazio da escada
+  for (const [px, py] of [[w / 2 - 0.03, -d / 2 + 0.03], [w / 2 - 0.03, d / 2 - 0.03], [-w / 2 + 0.03, -d / 2 + 0.03], [0, -d / 2 + 0.03], [w / 2 - 0.03, 0]]) _caixaM(g, px, py, H / 2, 0.08, 0.08, H, cor, 0.6);
+  return g;
+}
+// escada: degraus que sobem ao longo do eixo y até à altura do 1.º andar (ZA)
 function _makeEscada(o, corParede) {
   const g = new T.Group(), n = 8, w = o.w, d = o.d, madeira = '#8a5a32', sobe = (o.andar || 0) === 0;
   for (let k = 0; k < n; k++) {
-    const t = (k + 0.5) / n, alt = 0.32 * (sobe ? (k + 1) : (n - k)), zc = alt / 2;
+    const t = (k + 0.5) / n, alt = (ZA / n) * (sobe ? (k + 1) : (n - k)), zc = alt / 2;
     _caixaM(g, 0, -d / 2 + t * d, zc, w - 0.1, d / n, alt, k % 2 ? madeira : _shade(madeira, 0.08), 0.7);
   }
   for (const s of [-1, 1]) { _caixaM(g, s * (w / 2 - 0.04), 0, 0.45, 0.05, d, 0.05, '#4b3320', 0.6); for (let k = 0; k <= 4; k++) _caixaM(g, s * (w / 2 - 0.04), -d / 2 + k * d / 4, 0.25, 0.05, 0.05, 0.5, '#4b3320', 0.6); }
@@ -1531,7 +1601,7 @@ function sincronizarPessoas(lista, eu) {
     if ((pose === 'sentado' || pose === 'deitado') && p.pose?.rot != null)
       e.rz = [0, -Math.PI / 2, Math.PI, Math.PI / 2][p.pose.rot & 3];
 
-    e.g.position.set(p.x, p.y, alturaPose);
+    e.g.position.set(p.x, p.y, (p.z ?? zPiso()) + alturaPose);
     e.g.rotation.z = e.rz;
     e.g.visible = !(primeira && p.eu && !eu?.seguirAvatar);
 
@@ -1623,8 +1693,14 @@ function quadro(o) {
   if (!renderer) iniciar();
   if (renderer?.getContext().isContextLost()) throw new Error('Contexto WebGL perdido');
 
-  if (construida !== o.cena || assinaturaDe(o.cena) !== assinatura)
-    construir(o.cena);
+  if (construida !== o.cena || assinaturaDe(o.cena) !== assinatura) {
+    // subir/descer escadas: o novo piso já está desenhado (é o outroAndar do que está construído) — só passa a ser o ativo, sem reconstruir nada
+    if (pisos.length > 1 && construida && construida.outroAndar === o.cena) {
+      construida = o.cena; assinatura = assinaturaDe(o.cena); ativarPiso(o.cena.andar || 0, true);
+    } else construir(o.cena);
+  }
+  // piso de cima: só se vê quando estás lá (ou durante a subida/descida da escada)
+  if (gSup) gSup.visible = andarAtivo === 1 || forcaSup;
 
   canvas.style.display = '';
   const [w, h] = tamanho();
@@ -1648,7 +1724,8 @@ function quadro(o) {
   // dentro de casas e edifícios a câmara fica no CENTRO da planta (o zoom já foi calculado para a planta inteira caber no ecrã);
   // antes seguia a personagem e as casas grandes apareciam cortadas
   const dentro = o.cena && (o.cena.tipo === 'casa' || o.cena.tipo === 'interior') && o.cena.W && o.cena.H;
-  const alvoEu = dentro && !o.cam.seguirEu ? g2w(o.cena.W / 2, o.cena.H / 2, 0.55) : g2w(o.eu.x, o.eu.y, 0.55);   // em casa: centro da planta, ou a personagem se o 'seguir' estiver ligado
+  const zEu = (o.eu.z ?? zPiso()) + 0.55;   // altura da personagem (sobe com ela na escada)
+  const alvoEu = dentro && !o.cam.seguirEu ? g2w(o.cena.W / 2, o.cena.H / 2, zPiso() + 0.55) : g2w(o.eu.x, o.eu.y, zEu);   // em casa: centro da planta, ou a personagem se o 'seguir' estiver ligado
   if (!cam3.iniciada) { cam3.alvo.copy(alvoEu); cam3.iniciada = true; }
   if (cam3.foco) { cam3.alvo.lerp(cam3.foco, 0.14); if (cam3.focoTemp && cam3.alvo.distanceTo(cam3.foco) < 0.03) { cam3.foco = null; cam3.focoTemp = false; } }   // foco numa divisão (ou regresso da memória da câmara)
   else if (o.cam.seguir) cam3.alvo.lerp(alvoEu, 0.12);
@@ -1698,6 +1775,7 @@ function escolher(sx, sy, lista) {
 
   // 2) objetos pickaveis
   const hit = ray.intersectObjects(pickaveis, false)[0];
+  chaoPlano.constant = -zPiso();   // no 1.º andar o chão está a ZA
   const pt = ray.ray.intersectPlane(chaoPlano, new T.Vector3());
   const r = {};
   // Para OrthographicCamera, hit.distance não compara diretamente com
@@ -1799,7 +1877,7 @@ window.M3D = {
   escolher,
   arrastar,
   rodar,
-  encaixar, enquadrar, focar, estadoCamara, restaurarCamara, modoDasParedes,
+  mostrarSup: v => { forcaSup = !!v; }, ZA, encaixar, enquadrar, focar, estadoCamara, restaurarCamara, modoDasParedes,
   get modoParedes() { return modoParedes; },
   esconder,
   leve,

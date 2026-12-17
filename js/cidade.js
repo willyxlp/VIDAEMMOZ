@@ -725,7 +725,7 @@ function tilesParede(planta, andar) {
   }
   return out;
 }
-function gerarCasa(casa, mobilia, moveis, dono, andar = 0) {
+function gerarCasa(casa, mobilia, moveis, dono, andar = 0, semOutro = false) {
   const planta = casa.planta || (casa.planta = plantaDeCasa(casa)), andares = planta?.andares || 1;
   andar = Math.min(andar, andares - 1);
   const W = casa.largura, H = andar ? planta.hSup : casa.fundo, bloq = new Uint8Array(W * H);
@@ -763,7 +763,11 @@ function gerarCasa(casa, mobilia, moveis, dono, andar = 0) {
     objetos.push({ kind: 'movel', x: m.x, y: m.y, w, d, h: alturaMovel(mv.tipo), mv, mb: m, pisavel: mv.pisavel });
     if (!mv.pisavel) for (let i = m.x; i < m.x + w; i++) for (let j = m.y; j < m.y + d; j++) if (i < W && j < H) bloq[j * W + i] = 1;
   });
-  return { tipo: 'casa', id: 'casa:' + dono.id, dono, casa, W, H, bloq, objetos, portas: new Map(), spawn: [W - 2, 0], saida: andar ? null : [W - 2, 0], parede: dono.parede || '#e9dcc4', chao: dono.chao || 'cimento', andar, andares, ocupado, salas: planta?.salas?.[andar] || [], zonas: (planta?.zonas || []).filter(z => z.andar === andar), ext, parede_ext: dono.parede_ext || null, chao_ext: dono.chao_ext || null, cor_div: dono.cor_div || null, chaos_salas: dono.chaos_salas || null };
+  const resultado = { tipo: 'casa', id: 'casa:' + dono.id, dono, casa, W, H, bloq, objetos, portas: new Map(), spawn: [W - 2, 0], saida: andar ? null : [W - 2, 0], parede: dono.parede || '#e9dcc4', chao: dono.chao || 'cimento', andar, andares, ocupado, salas: planta?.salas?.[andar] || [], zonas: (planta?.zonas || []).filter(z => z.andar === andar), ext, parede_ext: dono.parede_ext || null, chao_ext: dono.chao_ext || null, cor_div: dono.cor_div || null, chaos_salas: dono.chaos_salas || null };
+  // casas de dois andares: os dois andares existem ao mesmo tempo (CEO 2026-12-17: "as in the Sims"). outroAndar = o outro piso, já gerado com a mesma mobília:
+  // o mundo 3D desenha os dois empilhados e sobe-se/desce-se pela escada sem mudar de ecrã.
+  if (andares > 1 && !semOutro) { const o2 = gerarCasa(casa, mobilia, moveis, dono, andar ? 0 : 1, true); resultado.outroAndar = o2; o2.outroAndar = resultado; }
+  return resultado;
 }
 function alturaMovel(tipo) { return ({ cama: 26, sofa: 26, tv: 40, som: 30, mesa: 20, cadeira: 26, fogao: 24, frigorifico: 52, chuveiro: 60, banheira: 22, jacuzzi: 20, balcao: 24, expositor: 30, passadeira: 22, halteres: 20, multibanco: 44, sanita: 30, lavatorio: 30, microondas: 26, bancada: 22, maquina: 30, estante: 52, ventoinha: 50, ac: 44, planta: 26, palmeira: 40, candeeiro: 46, tapete: 1, quadro: 38 })[tipo] || 20; }
 

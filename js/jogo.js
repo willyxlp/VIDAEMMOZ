@@ -1254,8 +1254,49 @@ function recarregarCasa() {
   construirChao(); eu.x = pos[0]; eu.y = pos[1];
   if (cena.bloq[Math.floor(eu.y) * cena.W + Math.floor(eu.x)]) { const l = livreProximo(cena.bloq, cena.W, cena.H, Math.floor(eu.x), Math.floor(eu.y)); if (l) { eu.x = l[0] + 0.5; eu.y = l[1] + 0.5; } }
 }
-// subir ou descer a escada: outro ecrã, a mesma casa
+// subir ou descer a escada. Casas de dois andares (3D): os dois pisos estão desenhados no mesmo espaço e a personagem SOBE os degraus a andar
+// (como nos Sims), sem ecrã novo; só no fim passa a ser o outro piso o "ativo". Sem 3D, ou se algo falhar, fica a troca de ecrã antiga.
+let escadaAnim = null;   // { de, para, t0, dur, x0,y0,x1,y1 } enquanto a personagem está nos degraus
 function mudarAndar(n) {
+  if (escadaAnim) return;
+  const p = cena.casa?.planta;
+  if (cena.outroAndar && p?.escada && typeof m3dAtivo === 'function' && m3dAtivo() && window.M3D?.ZA && (cena.andar || 0) !== n) {
+    const [ex, ey, ew, ed] = p.escada, cx = ex + ew / 2, sobe = n > (cena.andar || 0);
+    // a escada sobe ao longo de +y: em baixo começa em y=ey, em cima acaba em y=ey+ed
+    const yIni = sobe ? ey - 0.2 : ey + ed + 0.2, yFim = sobe ? ey + ed + 0.2 : ey - 0.2;
+    sairDoCanal(); if (deco) sairDeco();
+    eu.path = []; eu.andando = true; eu.aoChegar = null; eu.pose && acabarPose(eu);
+    eu.x = cx; eu.y = yIni; eu.z = sobe ? 0 : M3D.ZA;
+    escadaAnim = { id: cena.id, n, sobe, t0: performance.now(), dur: 1500, yIni, yFim, cx };
+    M3D.mostrarSup(true);
+    return;
+  }
+  trocarAndar(n);
+}
+// um passo da animação da escada (chamado todos os quadros enquanto escadaAnim existir)
+function subirDegraus() {
+  const a = escadaAnim; if (!a) return;
+  if (cena.id !== a.id || !cena.outroAndar) { escadaAnim = null; M3D.mostrarSup(false); delete eu.z; return; }   // saíste da casa a meio
+  const k = Math.min(1, (performance.now() - a.t0) / a.dur), e = k * k * (3 - 2 * k) * 0.35 + k * 0.65;   // arranque e chegada suaves
+  eu.x = a.cx; eu.y = a.yIni + (a.yFim - a.yIni) * e; eu.z = M3D.ZA * (a.sobe ? e : 1 - e); eu.andando = true;
+  if (k < 1) return;
+  escadaAnim = null; M3D.mostrarSup(false);
+  const dono = cena.dono, voltar = cena.voltar, mob = cena._mob, fonte = cena.fonte, prop = cena.prop, propMinha = cena.propMinha;
+  const outro = cena.outroAndar;
+  cena = outro; Object.assign(cena, { voltar, _mob: mob, fonte, prop, propMinha }); garagemCarros(cena);
+  construirChao();
+  const [ex, ey, ew, ed] = cena.casa.planta.escada;
+  // aterra no sítio livre mais perto do fim da escada (em cima: logo depois do último degrau; em baixo: antes do primeiro)
+  const l = livreProximo(cena.bloq, cena.W, cena.H, Math.floor(ex + ew / 2), a.sobe ? ey + ed : Math.max(0, ey - 1)) || [Math.max(0, ex - 1), ey];
+  eu.x = l[0] + 0.5; eu.y = l[1] + 0.5; delete eu.z; eu.path = []; eu.andando = false;
+  outros.clear();
+  entrarNoCanal((prop ? 'cp-' + prop : 'c-' + dono.id) + (a.n ? '-' + a.n : ''));
+  if (typeof filhosNoAndar === 'function') filhosNoAndar();
+  if (ehMeuLar(dono.id)) empregadosNaCasa(dono.id, Math.random);
+  hud(); toast(a.n ? '⬆️ Subiste ao 1.º andar.' : '⬇️ Desceste ao rés-do-chão.');
+}
+// troca de ecrã (modo 2D / sem 3D)
+function trocarAndar(n) {
   const dono = cena.dono, voltar = cena.voltar, mob = cena._mob, casa = cena.casa, fonte = cena.fonte, prop = cena.prop, propMinha = cena.propMinha;
   sairDoCanal(); if (deco) sairDeco();
   cena = gerarCasa(casa, mob, D.moveis, dono, n); Object.assign(cena, { voltar, _mob: mob, fonte, prop, propMinha }); garagemCarros(cena);
@@ -1357,6 +1398,7 @@ function comecarPose(p, tipo, o, ms) {
 }
 function acabarPose(p) { if (!p.pose) return; if (p.pose.caixa) { p.x = p.pose.volta[0]; p.y = p.pose.volta[1]; } p.pose = null; }
 function andarPara(p, tx, ty, aoChegar) {
+  if (p.eu && escadaAnim) return false;
   if (p.eu && turnoPreso()) return false;
   if (p.eu) almoco.aoAndar(aoChegar);
   if (p.pose) acabarPose(p);
@@ -1724,7 +1766,7 @@ function loop(now) {
 }
 /** Lógica por quadro: movimento da personagem, NPCs, outros jogadores. @param {number} dt segundos desde o quadro anterior (máx. 0,05) */
 function atualizar(dt) {
-  atualizarPersonagem(eu, dt);
+  atualizarPersonagem(eu, dt); subirDegraus();
   outros.forEach(o => atualizarPersonagem(o, dt));
   npcs.forEach(n => { moverNpc(n, dt); atualizarPersonagem(n, dt); });
   if (cam.seguir) { const [tx, ty] = alvoCamera(); cam.x += (tx - cam.x) * Math.min(1, dt * 6); cam.y += (ty - cam.y) * Math.min(1, dt * 6); }
@@ -2107,7 +2149,7 @@ function carregar3D() {
   if (m3dPedido && !temWebGL()) { m3dPedido = false; m3dFalhou = 'Este aparelho/navegador não tem os gráficos 3D (WebGL) ligados.'; }
   if (!m3dPedido || window.M3D || carregar3D._a) return;
   carregar3D._a = true;
-  import('./mundo3d.js?v=787da51').catch(e => { console.warn('3D não carregou', e); m3dPedido = false; m3dFalhou = 'O mundo 3D não carregou neste aparelho.'; });
+  import('./mundo3d.js?v=e8123df').catch(e => { console.warn('3D não carregou', e); m3dPedido = false; m3dFalhou = 'O mundo 3D não carregou neste aparelho.'; });
 }
 // interiores incluídos — mundo3d.js já sabe desenhar móveis (mesa, cadeira, balcão, etc.)
 const m3dAtivo = () => m3dPedido && !!window.M3D && !!cena && (cena.tipo === 'bairro' || cena.tipo === 'casa' || cena.tipo === 'interior') && !!eu;
@@ -3859,7 +3901,7 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => teclas.delete(e.key));
 addEventListener('blur', () => teclas.clear());
 setInterval(() => {
-  if (!teclas.size || !eu || !cena || eu.path.length > 1) return;
+  if (!teclas.size || !eu || !cena || eu.path.length > 1 || escadaAnim) return;
   let dx = 0, dy = 0; teclas.forEach(k => { dx += DIR_TECLA[k][0]; dy += DIR_TECLA[k][1]; });
   dx = Math.sign(dx); dy = Math.sign(dy); if (!dx && !dy) return;
   const bx = eu.path.length ? eu.path[0][0] : Math.floor(eu.x), by = eu.path.length ? eu.path[0][1] : Math.floor(eu.y);
