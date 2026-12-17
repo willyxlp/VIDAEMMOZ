@@ -544,6 +544,30 @@ function construir(cena) {
 
     // Norte (y=H) e Este (x=W) omitidas — são as paredes frontais que bloqueariam a câmara isométrica
 
+    // --- Porta da rua (CEO 2026-12-17: todos os edifícios têm uma porta visível para voltar à cidade) ---
+    // Fica na parede Sul, no quadrado cena.saida (W-2, 0). Tocar nela sai do edifício (M3D.PORTA, ver jogo.js). No 1.º andar (saida=null) não há.
+    const sx0 = cena.saida ? cena.saida[0] : null;
+    if (sx0 != null) {
+      const cx = sx0 + 0.5, py = espessura / 2 + 0.03, mad = '#7a4a28', mad2 = '#5a3418', parteD = [];
+      const peca = (x, z, bw, bh, cor, rug = 0.6, dy = 0, bd = 0.1) => { const m = new T.Mesh(new T.BoxGeometry(bw, bd, bh), _matDe(cor, rug)); m.position.set(x, py + dy, z); m.castShadow = true; m.receiveShadow = true; m.userData.obj = PORTA; raiz.add(m); estaticos.push(m); pickaveis.push(m); parteD.push(m); return m; };
+      peca(cx - 0.47, 1.05, 0.1, 2.1, mad2);                     // batente esquerdo
+      peca(cx + 0.47, 1.05, 0.1, 2.1, mad2);                     // batente direito
+      peca(cx, 2.12, 1.04, 0.1, mad2);                           // padieira
+      peca(cx, 1.0, 0.84, 2.0, mad, 0.55, 0.01, 0.06);           // folha
+      peca(cx, 1.5, 0.6, 0.6, mad2, 0.6, 0.045, 0.02);           // almofada de cima
+      peca(cx, 0.65, 0.6, 0.6, mad2, 0.6, 0.045, 0.02);          // almofada de baixo
+      { const mc = new T.Mesh(new T.SphereGeometry(0.045, 10, 8), new T.MeshStandardMaterial({ color: '#d9b45a', roughness: 0.25, metalness: 0.8 })); mc.position.set(cx + 0.3, py + 0.06, 1.0); mc.userData.obj = PORTA; raiz.add(mc); estaticos.push(mc); pickaveis.push(mc); parteD.push(mc); }
+      peca(cx, 0.015, 1.0, 0.03, '#a89270', 0.7, 0.1, 0.3);      // soleira
+      // placa verde "SAÍDA" por cima da porta (texto pintado num canvas)
+      { const cv = document.createElement('canvas'); cv.width = 128; cv.height = 40; const g2 = cv.getContext('2d');
+        g2.fillStyle = '#0f7a43'; g2.fillRect(0, 0, 128, 40); g2.strokeStyle = '#fff'; g2.lineWidth = 3; g2.strokeRect(2, 2, 124, 36);
+        g2.fillStyle = '#fff'; g2.font = '800 22px sans-serif'; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillText('SAÍDA', 64, 21);
+        const tx = new T.CanvasTexture(cv); tx.colorSpace = T.SRGBColorSpace;
+        const pl = new T.Mesh(new T.PlaneGeometry(0.64, 0.2), new T.MeshBasicMaterial({ map: tx, side: T.DoubleSide }));
+        pl.rotation.x = -Math.PI / 2; pl.position.set(cx, py + 0.06, 2.36); pl.userData.obj = PORTA; raiz.add(pl); estaticos.push(pl); pickaveis.push(pl); parteD.push(pl); }
+      cena._portaPecas = parteD;
+    }
+
     // --- Janelas na parede Sul (y=0, a de fundo visível) ---
     // vidro como BoxGeometry fino — sem rotation, compatível com raiz x↔y
     if (W >= 4) {
@@ -553,6 +577,7 @@ function construir(cena) {
       for (let j = 0; j < nJan; j++) {
         const jx = passo * (j + 1);
         if (cena.ext && cena.ext.garagem && jx < cena.ext.garagem.x1 + 1.2) continue;
+        if (sx0 != null && Math.abs(jx - (sx0 + 0.5)) < 1.3) continue;   // não pôr janela em cima da porta
         { const mv = new T.Mesh(new T.BoxGeometry(janW, espessura, janH), matVidro);
           mv.position.set(jx, 0, janZ + janH/2); raiz.add(mv); estaticos.push(mv); }
         { const mc = new T.Mesh(new T.BoxGeometry(janW + 0.08, espessura, 0.05), matCaixilho);
@@ -569,6 +594,7 @@ function construir(cena) {
     // paredes exteriores por lado; Norte e Este são cópias (só visíveis quando a câmara está do lado oposto)
     for (let i = nS0; i < nS1; i++) { estaticos[i].userData.lado = 'S'; ladosCasa.S.push(estaticos[i]); }
     for (let i = nS1; i < nW1; i++) { estaticos[i].userData.lado = 'W'; ladosCasa.W.push(estaticos[i]); }
+    for (const m of cena._portaPecas || []) { m.userData.lado = 'S'; ladosCasa.S.push(m); }   // a porta esconde-se com a parede Sul
     if (Hb === H) for (let i = nS0; i < nS1; i++) { const c = estaticos[i].clone(); c.position.y = H; c.userData = { lado: 'N' }; raiz.add(c); estaticos.push(c); ladosCasa.N.push(c); }
     for (let i = nS1; i < nW1; i++) { const c = estaticos[i].clone(); c.position.x = cena.W; c.userData = { lado: 'E' }; raiz.add(c); estaticos.push(c); ladosCasa.E.push(c); }
     // tecto omitido — câmara isométrica vê de cima, tecto taparia toda a vista
