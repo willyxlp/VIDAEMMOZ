@@ -51,7 +51,9 @@ const cam3 = { az: Math.PI / 4, azAlvo: Math.PI / 4, alvo: new T.Vector3(), inic
 // ── câmara das casas (especificação "Isometric Camera System", 2026-12-17) ──
 // modo das paredes: 'cima' (todas), 'corte' (só as que tapam a vista saem — o normal) ou 'baixo' (todas baixas)
 let modoParedes = 'corte', divGrupos = [], salaAtual = -1;   // divGrupos: divisórias agrupadas pelas divisões que tocam {salas:Set, mesh, f}
-const ALT_CIMA = 2.6 / 1.35;   // divisórias em modo 'cima': da meia-altura (1.35 m) ao pé-direito (2.6 m)
+// Alturas das divisórias de dentro (CEO 2026-12-17: inteiras eram "altas e esmagadoras" — agora tudo à meia-altura). A malha é construída a 1.35 m;
+// estes números são a escala em z: ALT_NORMAL = 0.8 m (divisões onde não estás), ALT_CIMA = 1.35 m (modo "paredes todas"), ALT_BAIXA = ~14 cm (a divisão onde estás / modo baixas).
+const ALT_NORMAL = 0.8 / 1.35, ALT_CIMA = 1, ALT_BAIXA = 0.1;
 const olhos = new T.PerspectiveCamera(68, 1, 0.04, 320);
 olhos.up.set(0, 0, 1);
 let primeira = false;
@@ -1595,8 +1597,8 @@ function _aplicarParedes(o) {
     ud.f += (t - ud.f) * 0.25; if (Math.abs(t - ud.f) < 0.01) ud.f = t;
     mesh.scale.z = Math.max(ud.f, 0.001); mesh.position.z = ud.bz * ud.f; mesh.visible = ud.f > 0.03;
   }
-  // DIVISÓRIAS DE DENTRO: altura inteira (2.6 m); 'corte' (automático) baixa só as da divisão onde a personagem está (ou a que está em foco);
-  // 'cima' deixa todas inteiras; 'baixo' baixa todas. Dentro de edifícios sem divisões (lojas) mantêm-se à meia-altura.
+  // DIVISÓRIAS DE DENTRO: meia-altura (0.8 m); 'corte' (automático) baixa ainda mais só as da divisão onde a personagem está (ou a que está em foco);
+  // 'cima' sobe todas a 1.35 m; 'baixo' baixa todas. Lojas e bancos (sem divisões marcadas) ficam sempre a 0.8 m.
   if (divGrupos.length) {
     if (o?.cena && o.eu && o.cena.zonas) {   // em que divisão está a personagem (nos vãos fica a última: sem saltos)
       const z = o.cena.zonas, ex = Math.floor(o.eu.x), ey = Math.floor(o.eu.y);
@@ -1604,9 +1606,9 @@ function _aplicarParedes(o) {
       if (i >= 0) salaAtual = i; else if (z.some(q => q.ext && ex >= q.x0 && ex <= q.x1 && ey >= q.y0 && ey <= q.y1)) salaAtual = -1;
     }
     const sala = o?.cam?.salaFoco != null ? o.cam.salaFoco : salaAtual, comZonas = !!(o?.cena?.zonas && o.cena.zonas.length);
-    const BAIXA = 0.1;
+    const BAIXA = ALT_BAIXA;
     for (const d of divGrupos) {
-      const t = m === 'baixo' ? BAIXA : m === 'cima' ? ALT_CIMA : !comZonas ? 1 : d.salas.has(sala) ? BAIXA : ALT_CIMA;
+      const t = m === 'baixo' ? BAIXA : m === 'cima' ? ALT_CIMA : !comZonas ? ALT_NORMAL : d.salas.has(sala) ? BAIXA : ALT_NORMAL;
       if (d.f === t) continue;
       d.f += (t - d.f) * 0.25; if (Math.abs(t - d.f) < 0.005) d.f = t; d.mesh.scale.z = d.f;
     }
