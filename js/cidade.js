@@ -669,7 +669,12 @@ function plantaDeCasa(casa) {
     const ult = bs[bs.length - 1];
     if (comTras) {
       const ab = [];
-      for (const r of ult.salas) if ((/^Sala|^Cozinha/.test(r.n) && r.n !== 'Sala de estar') || (P.cozExt && r.n === 'Quarto')) { const n = r.n === 'Cozinha' ? 1 : 2, cx = Math.floor((r.x0 + r.x1) / 2); for (let i = 0; i < n; i++) ab.push([cx + i, yb]); }
+      // CEO 2026-12-17: todas as divisões do fundo (menos casas de banho e garagem) dão para o quintal; a porta fica a meio da divisão, nunca no canto
+      for (const r of ult.salas) if (!/^Casa de banho|^Garagem|^Corredor/.test(r.n)) {
+        const larg = r.x1 - r.x0 + 1, duplo = /^Sala/.test(r.n) && r.n !== 'Sala de estar' && larg >= 5;   // sala grande: porta dupla
+        let cx = Math.floor((r.x0 + r.x1) / 2); if (larg >= 3) cx = Math.max(r.x0 + 1, Math.min(r.x1 - 1 - (duplo ? 1 : 0), cx));
+        ab.push([cx, yb]); if (duplo) ab.push([cx + 1, yb]);
+      }
       par[A].push(seg([0, yb], [W - 1, yb], ab)); ab.forEach(([x, yy]) => abrir(x, yy, 'h', true));
     }
     bs.forEach(b => b.salas.forEach(r => rects[A].push(r)));
@@ -757,13 +762,21 @@ function gerarCasa(casa, mobilia, moveis, dono, andar = 0, semOutro = false) {
     for (let x = ex; x < ex + ew; x++) for (let y = ey; y < ey + ed; y++) { bloq[y * W + x] = 1; ocupado.add(x + ',' + y); }
     objetos.push({ kind: 'escada', x: ex, y: ey, w: ew, d: ed, h: 44, andar, andares });
   }
+  // PORTA DA RUA (CEO 2026-12-17: nada de portas nos cantos): na parede da frente, afastada dos cantos, das divisórias e do portão da garagem
+  let saidaX = W - 2;
+  if (!andar) {
+    const gx = planta?.ext?.garagem ? planta.ext.garagem.x1 + 2 : 1, livre = x => x >= 0 && x < W && !bloq[x] && !bloq[W + x];   // linhas 0 e 1 livres
+    const alvo = Math.round(W * 0.68); let m0 = null;
+    for (let x = Math.max(2, gx + 1); x < W - 2; x++) if (livre(x - 1) && livre(x) && livre(x + 1)) { const d = Math.abs(x - alvo); if (!m0 || d < m0.d) m0 = { x, d }; }
+    if (m0) saidaX = m0.x;
+  }
   mobilia.filter(m => m.x != null && (m.andar || 0) === andar).forEach(m => {
     const mv = moveis.find(v => v.id === m.movel); if (!mv) return;
     const w = m.rot % 2 ? mv.d : mv.w, d = m.rot % 2 ? mv.w : mv.d;
     objetos.push({ kind: 'movel', x: m.x, y: m.y, w, d, h: alturaMovel(mv.tipo), mv, mb: m, pisavel: mv.pisavel });
     if (!mv.pisavel) for (let i = m.x; i < m.x + w; i++) for (let j = m.y; j < m.y + d; j++) if (i < W && j < H) bloq[j * W + i] = 1;
   });
-  const resultado = { tipo: 'casa', id: 'casa:' + dono.id, dono, casa, W, H, bloq, objetos, portas: new Map(), spawn: [W - 2, 0], saida: andar ? null : [W - 2, 0], parede: dono.parede || '#e9dcc4', chao: dono.chao || 'cimento', andar, andares, ocupado, salas: planta?.salas?.[andar] || [], zonas: (planta?.zonas || []).filter(z => z.andar === andar), ext, parede_ext: dono.parede_ext || null, chao_ext: dono.chao_ext || null, cor_div: dono.cor_div || null, chaos_salas: dono.chaos_salas || null };
+  const resultado = { tipo: 'casa', id: 'casa:' + dono.id, dono, casa, W, H, bloq, objetos, portas: new Map(), spawn: [saidaX, 0], saida: andar ? null : [saidaX, 0], parede: dono.parede || '#e9dcc4', chao: dono.chao || 'cimento', andar, andares, ocupado, salas: planta?.salas?.[andar] || [], zonas: (planta?.zonas || []).filter(z => z.andar === andar), ext, parede_ext: dono.parede_ext || null, chao_ext: dono.chao_ext || null, cor_div: dono.cor_div || null, chaos_salas: dono.chaos_salas || null };
   // casas de dois andares: os dois andares existem ao mesmo tempo (CEO 2026-12-17: "as in the Sims"). outroAndar = o outro piso, já gerado com a mesma mobília:
   // o mundo 3D desenha os dois empilhados e sobe-se/desce-se pela escada sem mudar de ecrã.
   if (andares > 1 && !semOutro) { const o2 = gerarCasa(casa, mobilia, moveis, dono, andar ? 0 : 1, true); resultado.outroAndar = o2; o2.outroAndar = resultado; }
@@ -806,7 +819,7 @@ function desenhaChaoCasa(ctx, cena) {
   }
   if (VR) return;   // a porta da rua só se desenha na vista normal (sai-se com o botão Sair)
   // porta (parede de trás, em x = W-2)
-  const dx = W - 2;
+  const dx = cena?.saida ? cena.saida[0] : W - 2;
   poly(ctx, [iso(dx + 0.1, 0), iso(dx + 0.9, 0), iso(dx + 0.9, 0, 52), iso(dx + 0.1, 0, 52)], '#5a3a22');
   poly(ctx, [iso(dx + 0.15, 0, 2), iso(dx + 0.85, 0, 2), iso(dx + 0.85, 0, 48), iso(dx + 0.15, 0, 48)], '#7a5232');
   const [kx, ky] = iso(dx + 0.75, 0, 26); ctx.fillStyle = '#f5b81c'; ctx.beginPath(); ctx.arc(kx, ky, 2, 0, 7); ctx.fill();

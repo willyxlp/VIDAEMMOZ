@@ -2152,7 +2152,7 @@ function carregar3D() {
   if (m3dPedido && !temWebGL()) { m3dPedido = false; m3dFalhou = 'Este aparelho/navegador não tem os gráficos 3D (WebGL) ligados.'; }
   if (!m3dPedido || window.M3D || carregar3D._a) return;
   carregar3D._a = true;
-  import('./mundo3d.js?v=ad48410').catch(e => { console.warn('3D não carregou', e); m3dPedido = false; m3dFalhou = 'O mundo 3D não carregou neste aparelho.'; });
+  import('./mundo3d.js?v=c58ac07').catch(e => { console.warn('3D não carregou', e); m3dPedido = false; m3dFalhou = 'O mundo 3D não carregou neste aparelho.'; });
 }
 // interiores incluídos — mundo3d.js já sabe desenhar móveis (mesa, cadeira, balcão, etc.)
 const m3dAtivo = () => m3dPedido && !!window.M3D && !!cena && (cena.tipo === 'bairro' || cena.tipo === 'casa' || cena.tipo === 'interior') && !!eu;
@@ -3339,7 +3339,8 @@ function ajustarRodado() { const [w, d] = dimsSel(deco.sel); deco.sel.x = Math.m
 function posicaoValida(s) {
   const [w, d, mv] = dimsSel(s), W = cena.W, H = cena.H;
   if (s.x < 0 || s.y < 0 || s.x + w > W || s.y + d > H) return false;
-  if (!cena.andar && !mv.pisavel && W - 2 >= s.x && W - 2 < s.x + w && 0 >= s.y && 0 < s.y + d) return false;
+  const sx0 = cena.saida ? cena.saida[0] : W - 2;
+  if (!cena.andar && !mv.pisavel && sx0 >= s.x && sx0 < s.x + w && 0 >= s.y && 0 < s.y + d) return false;
   for (let x = s.x; x < s.x + w; x++) for (let y = s.y; y < s.y + d; y++) if (cena.ocupado?.has(x + ',' + y)) return false;
   for (const m of cena._mob || []) {
     if (m.x == null || m.id === s.mbId || (m.andar || 0) !== (cena.andar || 0)) continue;

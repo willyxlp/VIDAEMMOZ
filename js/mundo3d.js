@@ -463,10 +463,10 @@ function corpo(cena, opc = {}) {
   const tex = sup ? null : texturaChao(cena);
   if (sup) {
     // laje (com espessura, vê-se entre os dois andares) + chão do piso, ambos com o buraco da escada
-    const lajeCor = _shade(cena.parede || '#e9dcc4', -0.55);
+    const lajeCor = _shade(cena.fachada || cena.parede || '#e9dcc4', -0.2);   // laje da cor da casa (já não é uma faixa escura a parecer um vão)
     for (const r of _rectsSemBuraco(0, 0, W, H, buraco)) {
-      const lj = new T.Mesh(new T.BoxGeometry(r[2] - r[0], r[3] - r[1], 0.22), _matDe(lajeCor, 0.8));
-      lj.position.set((r[0] + r[2]) / 2, (r[1] + r[3]) / 2, -0.13); lj.castShadow = true; lj.receiveShadow = true; raiz.add(lj); estaticos.push(lj);
+      const lj = new T.Mesh(new T.BoxGeometry(r[2] - r[0], r[3] - r[1], 0.16), _matDe(lajeCor, 0.8));
+      lj.position.set((r[0] + r[2]) / 2, (r[1] + r[3]) / 2, -0.10); lj.castShadow = true; lj.receiveShadow = true; raiz.add(lj); estaticos.push(lj);
     }
     const texS = texturaChao(cena);
     for (const r of _rectsSemBuraco(0, 0, W, H, buraco)) {
@@ -755,8 +755,8 @@ function corpo(cena, opc = {}) {
     if (!sup && dois) {
       const bur = cena.casa?.planta?.escada, D = cena.casa?.planta?.hSup || H;
       for (const r of _rectsSemBuraco(0.2, 0.2, W - 0.2, D - 0.2, bur)) {
-        const m = new T.Mesh(new T.BoxGeometry(r[2] - r[0], r[3] - r[1], ZA - 0.3), _matDe('#5e574c', 1));
-        m.position.set((r[0] + r[2]) / 2, (r[1] + r[3]) / 2, (ZA - 0.3) / 2); m.visible = false; raiz.add(m); estaticos.push(m); fillPiso0.push(m);
+        const m = new T.Mesh(new T.BoxGeometry(r[2] - r[0], r[3] - r[1], ZA - 0.14), _matDe('#5e574c', 1));
+        m.position.set((r[0] + r[2]) / 2, (r[1] + r[3]) / 2, (ZA - 0.14) / 2); m.visible = false; raiz.add(m); estaticos.push(m); fillPiso0.push(m);
       }
     }
   }
@@ -1813,7 +1813,7 @@ function _aplicarParedes(o) {
     for (const d of divGrupos) {
       const meu = d.piso == null || d.piso === andarAtivo;   // só as divisórias do piso onde a personagem está reagem; as do outro ficam inteiras
       // 'cima' (paredes todas): todas a 1,35 m, mas as da divisão onde estás descem; 'baixo': todas baixas; 'fora': inteiras (a casa vê-se fechada)
-      const t = (d.piso === 0 && fechado0) ? (ZA - 0.25) / ALT_DIV   // por baixo do 1.º andar o rés-do-chão fica fechado até à laje (sem vãos)
+      const t = (d.piso === 0 && fechado0) ? (ZA - 0.12) / ALT_DIV   // por baixo do 1.º andar o rés-do-chão fica fechado até à laje (sem vãos)
         : m === 'baixo' ? BAIXA : fora || !comZonas || !meu ? ALT_CIMA : d.salas.has(sala) ? BAIXA : ALT_CIMA;
       if (d.f === t) continue;
       d.f += (t - d.f) * 0.25; if (Math.abs(t - d.f) < 0.005) d.f = t; d.mesh.scale.z = d.f;
