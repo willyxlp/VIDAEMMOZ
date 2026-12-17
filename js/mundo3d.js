@@ -493,11 +493,19 @@ function corpo(cena, opc = {}) {
 
   // chão por divisão (cozinha, casa de banho, garagem, quintal…): cada uma pode ter o seu piso
   if (cena.tipo === 'casa' && cena.zonas) {
-    for (const z of cena.zonas) {
+    // CEO 2026-12-17: o chão de cada divisão tem de ir até à parede (as linhas onde há paredes ficavam sem chão próprio e via-se o chão de base,
+    // como faixas de outro padrão a "invadir" as divisões). Cada divisão interior alarga-se meio-quadrado de parede para a direita e para baixo,
+    // só sobre quadrados que nenhuma outra divisão ocupa — por isso os chãos nunca se sobrepõem.
+    const ocup = new Set(); for (const z of cena.zonas) for (let x = z.x0; x <= z.x1; x++) for (let y = z.y0; y <= z.y1; y++) ocup.add(x + ',' + y);
+    const livreCol = (x, y0, y1) => { if (x < 0 || x >= W) return false; for (let y = y0; y <= y1; y++) if (ocup.has(x + ',' + y)) return false; return true; };
+    const livreLin = (y, x0, x1) => { if (y < 0 || y >= H) return false; for (let x = x0; x <= x1; x++) if (ocup.has(x + ',' + y)) return false; return true; };
+    // meio-quadrado para cada lado (as paredes estão centradas no quadrado): duas divisões vizinhas encontram-se a meio da parede
+    const zonasChao = cena.zonas.map(z => ({ ...z, e: [livreCol(z.x0 - 1, z.y0, z.y1) ? 0.5 : 0, livreLin(z.y0 - 1, z.x0, z.x1) ? 0.5 : 0, livreCol(z.x1 + 1, z.y0, z.y1) ? 0.5 : 0, livreLin(z.y1 + 1, z.x0, z.x1) ? 0.5 : 0] }));
+    for (const z of zonasChao) {
       const tipo = (cena.chaos_salas && cena.chaos_salas[z.k]) || (z.ext && !z.fixo ? (cena.chao_ext || z.chao) : z.chao);
       if (!tipo) continue;
       const zw = z.x1 - z.x0 + 1, zh = z.y1 - z.y0 + 1, zz = z.fixo ? 0.016 : z.ext ? 0.012 : 0.01, matZ = new T.MeshStandardMaterial({ map: texturaChaoInterior(zw, zh, tipo), roughness: 1 });
-      for (const r of _rectsSemBuraco(z.x0, z.y0, z.x1 + 1, z.y1 + 1, buraco)) { const mz = _planoRect(r, z.x0, z.y0, zw, zh, matZ, zz); mz.receiveShadow = true; raiz.add(mz); estaticos.push(mz); }
+      for (const r of _rectsSemBuraco(z.x0 - z.e[0], z.y0 - z.e[1], z.x1 + 1 + z.e[2], z.y1 + 1 + z.e[3], buraco)) { const mz = _planoRect(r, z.x0, z.y0, zw, zh, matZ, zz); mz.receiveShadow = true; raiz.add(mz); estaticos.push(mz); }
     }
   }
   // paredes de interior com dado (wainscot) + janelas + identidade moçambicana
@@ -565,10 +573,8 @@ function corpo(cena, opc = {}) {
     // --- Parede SUL (game y=0, parede de fundo visível) ---
     { const m = new T.Mesh(new T.BoxGeometry(W, espessura, hSup), matSup(pCor));
       m.receiveShadow = true; m.position.set(W/2, 0, altDado + hSup/2); raiz.add(m); estaticos.push(m); }
-    { const m = new T.Mesh(new T.BoxGeometry(W, espessura, altDado), matDado(_texCapulana(W)));
+    { const m = new T.Mesh(new T.BoxGeometry(W, espessura, altDado), matSup(pCor));
       m.receiveShadow = true; m.position.set(W/2, 0, altDado/2); raiz.add(m); estaticos.push(m); }
-    { const m = new T.Mesh(new T.BoxGeometry(W, espessura, 0.06), matFriso(trim));
-      m.position.set(W/2, 0, altDado + 0.03); m.castShadow = true; raiz.add(m); estaticos.push(m); }
     { const m = new T.Mesh(new T.BoxGeometry(W, espessura, 0.08), matFriso('#f5f2ee'));
       m.position.set(W/2, 0, altParede - 0.04); m.castShadow = true; raiz.add(m); estaticos.push(m); }
 
@@ -577,10 +583,8 @@ function corpo(cena, opc = {}) {
     const Hb = cena.ext && cena.ext.y0 < H && cena.ext.y0 > 0 ? cena.ext.y0 : H;   // com quintal, a parede alta só cobre o edifício
     { const m = new T.Mesh(new T.BoxGeometry(espessura, Hb, hSup), matSup(pCor));
       m.receiveShadow = true; m.position.set(0, Hb/2, altDado + hSup/2); raiz.add(m); estaticos.push(m); }
-    { const m = new T.Mesh(new T.BoxGeometry(espessura, Hb, altDado), matDado(_texCapulana(Hb)));
+    { const m = new T.Mesh(new T.BoxGeometry(espessura, Hb, altDado), matSup(pCor));
       m.receiveShadow = true; m.position.set(0, Hb/2, altDado/2); raiz.add(m); estaticos.push(m); }
-    { const m = new T.Mesh(new T.BoxGeometry(espessura, Hb, 0.06), matFriso(trim));
-      m.position.set(0, Hb/2, altDado + 0.03); m.castShadow = true; raiz.add(m); estaticos.push(m); }
     { const m = new T.Mesh(new T.BoxGeometry(espessura, Hb, 0.08), matFriso('#f5f2ee'));
       m.position.set(0, Hb/2, altParede - 0.04); m.castShadow = true; raiz.add(m); estaticos.push(m); }
     const nW1 = estaticos.length;
@@ -754,7 +758,8 @@ function corpo(cena, opc = {}) {
     rt.visible = false; rt.userData.topo = sup || !dois; raiz.add(rt); estaticos.push(rt); telhados.push(rt);
     if (!sup && dois) {
       const bur = cena.casa?.planta?.escada, D = cena.casa?.planta?.hSup || H;
-      for (const r of _rectsSemBuraco(0.2, 0.2, W - 0.2, D - 0.2, bur)) {
+      const dFim = (cena.ext && cena.ext.y0 < H) ? D - 0.75 : D - 0.2;   // com quintal o enchimento pára antes da parede de trás (senão sai à frente dela)
+      for (const r of _rectsSemBuraco(0.2, 0.2, W - 0.2, dFim, bur)) {
         const m = new T.Mesh(new T.BoxGeometry(r[2] - r[0], r[3] - r[1], ZA - 0.14), _matDe('#5e574c', 1));
         m.position.set((r[0] + r[2]) / 2, (r[1] + r[3]) / 2, (ZA - 0.14) / 2); m.visible = false; raiz.add(m); estaticos.push(m); fillPiso0.push(m);
       }

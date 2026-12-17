@@ -682,6 +682,9 @@ function plantaDeCasa(casa) {
   andar(0, P.B, xa, !!g, temQuintal);
   const escada0 = escada;
   if (andares > 1) andar(1, P.B1, 0, false, false);
+  // CEO 2026-12-17: os dois andares têm de ter a MESMA pegada (senão sobram paredes junto à piscina e abrem-se vãos): com quintal, o 1.º andar
+  // ganha também a linha da parede de trás (yb), tal como o rés-do-chão, e fica com a mesma profundidade
+  if (andares > 1 && temQuintal) par[1].push(seg([0, yb], [W - 1, yb], []));
   escada = escada0 || escada;
   const naEscada = (x, y) => escada && x >= escada[0] && x < escada[0] + 2 && y >= escada[1] && y < escada[1] + 2;
   for (let A = 0; A < andares; A++) {
@@ -711,7 +714,7 @@ function plantaDeCasa(casa) {
     const cant = [[W - 1, y1], [W - 1, y0 + 1], [0, y1], [W - 3, y1], [Math.floor(W / 2), y1], [1, y0], [W - 1, Math.floor((y0 + y1) / 2)]];
     for (const [ax, ay] of cant) { if (ext.arvores.length >= (P.arv || 0)) break; if (ext.piscina && ax >= ext.piscina.x - 1 && ax <= ext.piscina.x + ext.piscina.w && ay >= ext.piscina.y - 1 && ay <= ext.piscina.y + ext.piscina.d) continue; ext.arvores.push([ax, ay]); }
   } else if (g) ext = { y0: H, chao: 'cimento', arvores: [], garagem: { x0: 0, y0: 0, x1: g - 1, y1: yTop, vagas: 2 } };
-  return { andares, paredes: par, portas, salas: sal, zonas, escada, hSup: yTop + 1, ext, bh };
+  return { andares, paredes: par, portas, salas: sal, zonas, escada, hSup: temQuintal ? bh : yTop + 1, ext, bh };
 }
 // casas sem plano próprio (futuras): casa de banho no canto, quarto e sala
 function plantaGenerica(casa) {
