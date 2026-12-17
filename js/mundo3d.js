@@ -463,7 +463,7 @@ function corpo(cena, opc = {}) {
   const tex = sup ? null : texturaChao(cena);
   if (sup) {
     // laje (com espessura, vê-se entre os dois andares) + chão do piso, ambos com o buraco da escada
-    const lajeCor = _shade(cena.fachada || cena.parede || '#e9dcc4', -0.2);   // laje da cor da casa (já não é uma faixa escura a parecer um vão)
+    const lajeCor = cena.fachada || cena.parede || '#e9dcc4';   // laje da cor da casa (já não é uma faixa escura a parecer um vão)
     for (const r of _rectsSemBuraco(0, 0, W, H, buraco)) {
       const lj = new T.Mesh(new T.BoxGeometry(r[2] - r[0], r[3] - r[1], 0.16), _matDe(lajeCor, 0.8));
       lj.position.set((r[0] + r[2]) / 2, (r[1] + r[3]) / 2, -0.10); lj.castShadow = true; lj.receiveShadow = true; raiz.add(lj); estaticos.push(lj);
@@ -575,7 +575,7 @@ function corpo(cena, opc = {}) {
       m.receiveShadow = true; m.position.set(W/2, 0, altDado + hSup/2); raiz.add(m); estaticos.push(m); }
     { const m = new T.Mesh(new T.BoxGeometry(W, espessura, altDado), matSup(pCor));
       m.receiveShadow = true; m.position.set(W/2, 0, altDado/2); raiz.add(m); estaticos.push(m); }
-    { const m = new T.Mesh(new T.BoxGeometry(W, espessura, 0.08), matFriso('#f5f2ee'));
+    { const m = new T.Mesh(new T.BoxGeometry(W, espessura, 0.08), matFriso(_shade(pCor, 0.08)));
       m.position.set(W/2, 0, altParede - 0.04); m.castShadow = true; raiz.add(m); estaticos.push(m); }
 
     const nS1 = estaticos.length;
@@ -585,7 +585,7 @@ function corpo(cena, opc = {}) {
       m.receiveShadow = true; m.position.set(0, Hb/2, altDado + hSup/2); raiz.add(m); estaticos.push(m); }
     { const m = new T.Mesh(new T.BoxGeometry(espessura, Hb, altDado), matSup(pCor));
       m.receiveShadow = true; m.position.set(0, Hb/2, altDado/2); raiz.add(m); estaticos.push(m); }
-    { const m = new T.Mesh(new T.BoxGeometry(espessura, Hb, 0.08), matFriso('#f5f2ee'));
+    { const m = new T.Mesh(new T.BoxGeometry(espessura, Hb, 0.08), matFriso(_shade(pCor, 0.08)));
       m.position.set(0, Hb/2, altParede - 0.04); m.castShadow = true; raiz.add(m); estaticos.push(m); }
     const nW1 = estaticos.length;
     // sombra de contacto no chão ao pé das paredes de fundo
@@ -718,8 +718,8 @@ function corpo(cena, opc = {}) {
         g = _makeOutdoor(o);
         if (g) { g.userData.obj = o; }
       } else if (o.kind === 'parede') {
-        g = _makeParede(o, cena.cor_div || cena.parede);
-        if (g) { g.position.set(o.x + 0.5, o.y + 0.5, 0); { const ch = chaveDiv(o), k = ch.join(','); if (!divMapa.has(k)) divMapa.set(k, { salas: new Set(ch), g: new T.Group() }); divMapa.get(k).g.add(g); } g = null; }
+        g = _makeParede(o, o.fach ? ((cena.tipo === 'casa' && cena.fachada) || cena.parede) : (cena.cor_div || cena.parede));
+        if (g) { g.position.set(o.x + 0.5, o.y + 0.5, 0); { const ch = chaveDiv(o), k = ch.join(',') + (o.fach ? '|fachada' : ''); if (!divMapa.has(k)) divMapa.set(k, { salas: new Set(ch), g: new T.Group(), fach: !!o.fach }); divMapa.get(k).g.add(g); } g = null; }
       } else if (o.kind === 'porta') {
         g = _makePorta(o, cena.cor_div || cena.parede);
         if (g) {
@@ -791,7 +791,7 @@ function corpo(cena, opc = {}) {
   }
 
   if (fixosG.children.length) { const fz = fundir(fixosG); fz.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); raiz.add(fz); estaticos.push(fz); }
-  for (const [, d] of divMapa) { const dz = fundir(d.g); dz.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); raiz.add(dz); estaticos.push(dz); divGrupos.push({ salas: d.salas, mesh: dz, f: 1 }); }
+  for (const [, d] of divMapa) { const dz = fundir(d.g); dz.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); raiz.add(dz); estaticos.push(dz); divGrupos.push({ salas: d.salas, mesh: dz, f: 1, fach: d.fach }); }
   instanciarRepetidos();
 
   // nevoeiro adaptado ao contexto
@@ -1818,7 +1818,10 @@ function _aplicarParedes(o) {
     for (const d of divGrupos) {
       const meu = d.piso == null || d.piso === andarAtivo;   // só as divisórias do piso onde a personagem está reagem; as do outro ficam inteiras
       // 'cima' (paredes todas): todas a 1,35 m, mas as da divisão onde estás descem; 'baixo': todas baixas; 'fora': inteiras (a casa vê-se fechada)
-      const t = (d.piso === 0 && fechado0) ? (ZA - 0.12) / ALT_DIV   // por baixo do 1.º andar o rés-do-chão fica fechado até à laje (sem vãos)
+      // escala máxima que ainda cabe por baixo da laje: o remate escuro (0,07) também cresce com a escala e não pode furar o chão de cima
+      const ATE_LAJE = (ZA - 0.2) / (ALT_DIV + 0.075), PAREDE_EXT = (2.6 - 0.08) / (ALT_DIV + 0.075);
+      const t = (d.piso === 0 && fechado0) ? ATE_LAJE   // por baixo do 1.º andar o rés-do-chão fica fechado até à laje (sem vãos)
+        : d.fach && fora ? PAREDE_EXT   // a parede de trás é fachada: na vista de fora sobe como as outras paredes exteriores
         : m === 'baixo' ? BAIXA : fora || !comZonas || !meu ? ALT_CIMA : d.salas.has(sala) ? BAIXA : ALT_CIMA;
       if (d.f === t) continue;
       d.f += (t - d.f) * 0.25; if (Math.abs(t - d.f) < 0.005) d.f = t; d.mesh.scale.z = d.f;

@@ -749,7 +749,7 @@ function gerarCasa(casa, mobilia, moveis, dono, andar = 0, semOutro = false) {
     let arms = '';
     if (!dr.includes('v')) { if (temD(x, y - 1, 'v')) arms += 'n'; if (temD(x, y + 1, 'v')) arms += 's'; }
     if (!dr.includes('h')) { if (temD(x - 1, y, 'h')) arms += 'w'; if (temD(x + 1, y, 'h')) arms += 'e'; }
-    bloq[y * W + x] = 1; ocupado.add(k); objetos.push({ kind: 'parede', x, y, w: 1, d: 1, h: 34, dir: dr, arms });
+    bloq[y * W + x] = 1; ocupado.add(k); objetos.push({ kind: 'parede', x, y, w: 1, d: 1, h: 34, dir: dr, arms, fach: !!(planta?.ext && planta.ext.y0 < casa.fundo && y === planta.ext.y0 - 1) });   // fach: a parede de trás é fachada (cor e altura das paredes exteriores)
   }
   // CEO 2026-12-17: dentro de casa não há portas (as divisões comunicam por aberturas); só as que dão para o exterior têm porta
   for (const pt of (planta?.portas?.[andar] || []).filter(q => q.ext)) objetos.push({ kind: 'porta', x: pt.x, y: pt.y, w: 1, d: 1, dir: pt.dir });
