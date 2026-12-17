@@ -8,10 +8,9 @@ function montar(cv) {
   let renderer;
   try { renderer = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); } catch (e) { cv.style.display = 'none'; return; }
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-  renderer.shadowMap.enabled = true;
-  const cena = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 0.1, 200);
+    const cena = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 0.1, 200);
   cena.add(new T.HemisphereLight(0xffffff, 0xb9a98a, 1.5));
-  const sol = new T.DirectionalLight(0xfff2dd, 2.2); sol.position.set(8, 14, 10); sol.castShadow = true; cena.add(sol);
+  const sol = new T.DirectionalLight(0xfff2dd, 2.2); sol.position.set(8, 14, 10); cena.add(sol); cena.add(new T.AmbientLight(0xffffff, 0.9));   // sem sombras (o mapa de sombras por defeito pintava fachadas inteiras de preto)
   const pivo = new T.Group(); cena.add(pivo);
   let ang = -0.6, arrasta = false, ultX = 0, parar = false, ok = false;
   cv.addEventListener('pointerdown', e => { arrasta = true; ultX = e.clientX; try { cv.setPointerCapture(e.pointerId); } catch (_) { } });
@@ -20,6 +19,9 @@ function montar(cv) {
   fachadaEscalao(T, +cv.dataset.fachada || 1).then(g => {
     const caixa = new T.Box3().setFromObject(g), c = caixa.getCenter(new T.Vector3()), tam = caixa.getSize(new T.Vector3());
     g.position.set(-c.x, -caixa.min.y, -c.z);
+    // sem mapa de ambiente os materiais metálicos ficam PRETOS (era a silhueta preta da ficha da casa): tira-se o metal
+    g.traverse(m => { if (m.isMesh) { m.geometry = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry; m.geometry.computeVertexNormals(); } });   // as normais do ficheiro vinham más (fachada preta): recalculam-se, arestas vivas
+    g.traverse(m => { if (m.isMesh) for (const mt of [].concat(m.material)) if (mt && mt.metalness > 0.1) { mt.metalness = 0.1; mt.needsUpdate = true; } });
     pivo.add(g);
     const r = Math.max(tam.x, tam.z) * 0.5 + tam.y * 0.3;
     cam.position.set(0, tam.y * 0.9 + r * 0.55, r * 2.9 + 3); cam.lookAt(0, tam.y * 0.38, 0);
