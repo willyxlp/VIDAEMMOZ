@@ -52,7 +52,8 @@ const cam3 = { az: Math.PI / 4, azAlvo: Math.PI / 4, alvo: new T.Vector3(), inic
 // modo das paredes: 'cima' (todas), 'corte' (só as que tapam a vista saem — o normal) ou 'baixo' (todas baixas)
 // Dois andares no mesmo espaço (CEO 2026-12-17): o piso 0 fica em z=0 e o piso 1 num grupo (gSup) à altura ZA; sobe-se e desce-se pela escada sem mudar de ecrã.
 const ZA = 2.7;                              // altura do 1.º andar (a escada tem 8 degraus que somam isto)
-let gSup = null, pisos = [], andarAtivo = 0, forcaSup = false, zRef = 0;
+let gSup = null, pisos = [], andarAtivo = 0, forcaSup = false, vista = null;   // vista: piso que se está a VER sem lá estar (null = o da personagem)
+const zVista = () => (vista != null ? vista : (construida && construida.andar) || 0) * ZA;
 const zPiso = () => (construida && construida.tipo === 'casa' && construida.andar) ? ZA : 0;   // altura do piso onde a personagem está
 let modoParedes = 'corte', divGrupos = [], salaAtual = -1;   // divGrupos: divisórias agrupadas pelas divisões que tocam {salas:Set, mesh, f}
 // Alturas das divisórias de dentro (CEO 2026-12-17: inteiras eram "altas e esmagadoras" — agora tudo à meia-altura). A malha é construída a 1.35 m;
@@ -406,7 +407,7 @@ function limpar() {
   if (transito) { raiz.remove(transito.grupo); transito.grupo.children.forEach(im => im.dispose?.()); transito = null; }
   if (gSup) { raiz.remove(gSup); gSup = null; }
   for (const o of estaticos) { o.parent?.remove(o); if (!o.userData.proto) deitarFora(o); }
-  pisos = []; andarAtivo = 0;
+  pisos = []; andarAtivo = 0; vista = null;
   ladosCasa = { S: [], W: [], N: [], E: [] }; divGrupos = []; salaAtual = -1; cam3.foco = null;
   estaticos.length = 0; pickaveis.length = 0; outdoors3d.length = 0;
   lampadas.length = 0; vidros.length = 0;
@@ -930,28 +931,138 @@ function _atualizarOutdoors(noite) {
 }
 let _fr = 0;
 
+// ── texturas do exterior (desenhadas uma vez): relva com manchas, calçada de blocos, asfalto, pista de aviões, heliporto ──
+const _texExt = {};
+function _texCanvas(nome, tam, desenhar, rep) {
+  if (_texExt[nome]) return _texExt[nome];
+  const c = document.createElement('canvas'); c.width = c.height = tam; desenhar(c.getContext('2d'), tam);
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4;
+  if (rep) t.repeat.set(rep, rep);
+  return (_texExt[nome] = t);
+}
+function _ruido(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const _texRelva = () => _texCanvas('relva', 256, (g, n) => {
+  g.fillStyle = '#7ba653'; g.fillRect(0, 0, n, n); const r = _ruido(11);
+  for (let i = 0; i < 900; i++) { const v = r(); g.fillStyle = v < 0.5 ? 'rgba(96,140,64,.5)' : v < 0.8 ? 'rgba(150,186,96,.45)' : 'rgba(70,112,52,.4)'; g.fillRect(r() * n, r() * n, 2 + r() * 5, 2 + r() * 3); }
+  for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(210,190,90,.35)'; g.fillRect(r() * n, r() * n, 3, 2); }   // tufos secos
+}, 14);
+const _texCalcada = () => _texCanvas('calcada', 128, (g, n) => {
+  g.fillStyle = '#c9c2b4'; g.fillRect(0, 0, n, n); const r = _ruido(5);
+  for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { g.fillStyle = `hsl(36 8% ${72 + r() * 8}%)`; g.fillRect(x * 32 + 1.5, y * 32 + 1.5, 29, 29); }
+}, 1);
+const _texAsfalto = () => _texCanvas('asfalto', 128, (g, n) => { g.fillStyle = '#4a4d52'; g.fillRect(0, 0, n, n); const r = _ruido(3); for (let i = 0; i < 500; i++) { g.fillStyle = `rgba(${r() < .5 ? '255,255,255' : '0,0,0'},.06)`; g.fillRect(r() * n, r() * n, 2, 2); } }, 1);
+const _texHelipad = () => _texCanvas('helipad', 256, (g, n) => {
+  g.fillStyle = '#8f9190'; g.fillRect(0, 0, n, n);
+  g.strokeStyle = '#f2f0e6'; g.lineWidth = 9; g.strokeRect(10, 10, n - 20, n - 20);
+  g.strokeStyle = '#f2c230'; g.lineWidth = 12; g.beginPath(); g.arc(n / 2, n / 2, n * 0.36, 0, Math.PI * 2); g.stroke();
+  g.fillStyle = '#f2f0e6'; g.font = 'bold 130px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('H', n / 2, n / 2 + 8);
+}, 1);
+const _texPista = () => _texCanvas('pista', 256, (g, n) => {
+  g.fillStyle = '#7d7f82'; g.fillRect(0, 0, n, n);
+  g.fillStyle = '#f2f0e6'; g.fillRect(8, 0, 6, n); g.fillRect(n - 14, 0, 6, n);
+  g.fillStyle = '#f2c230'; for (let y = 10; y < n; y += 44) g.fillRect(n / 2 - 4, y, 8, 24);
+}, 1);
+
+/** aeronaves (feitas em caixas e cilindros, a apontar para +y): avioneta, helicóptero, jatos. cor = a da loja */
+function _makeAeronave(id) {
+  const g = new T.Group(), cor = { avioneta: '#e0313f', helicoptero: '#1d3c5e', jato_privado: '#f5f5f5', jato_luxo: '#d4af37' }[id] || '#e8e8e8';
+  const mat = (c, r = 0.35, m = 0.3) => new T.MeshStandardMaterial({ color: c, roughness: r, metalness: m }), vidro = new T.MeshStandardMaterial({ color: '#7fb4d8', roughness: 0.1, metalness: 0.2 });
+  const add = (geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => { const k = new T.Mesh(geo, m); k.position.set(x, y, z); k.rotation.set(rx, ry, rz); k.castShadow = true; g.add(k); return k; };
+  const cil = (r1, r2, h) => new T.CylinderGeometry(r1, r2, h, 14);   // eixo Y do cilindro = para onde aponta o avião (+y)
+  if (id === 'helicoptero') {
+    const corpo = add(new T.SphereGeometry(1, 16, 12), mat(cor), 0, 0.4, 1.5); corpo.scale.set(1.1, 1.9, 1.05);
+    const cab = add(new T.SphereGeometry(1, 14, 10), vidro, 0, 1.2, 1.65); cab.scale.set(0.9, 1.1, 0.8);
+    add(cil(0.28, 0.14, 5.2), mat(cor), 0, -3.4, 1.75);                               // cauda
+    add(new T.BoxGeometry(0.1, 0.9, 1.1), mat(cor), 0, -5.7, 2.2);                    // deriva
+    add(new T.CylinderGeometry(0.12, 0.12, 0.5, 8), mat('#333'), 0, 0.2, 2.6);       // mastro
+    for (let k = 0; k < 2; k++) { const lam = add(new T.BoxGeometry(8.6, 0.22, 0.05), mat('#222', 0.6, 0), 0, 0.2, 2.85); lam.rotation.z = k * Math.PI / 2 + 0.4; lam.userData.rotor = true; }   // pás (paradas)
+    add(new T.BoxGeometry(0.05, 1.6, 0.9), mat('#222'), -0.55, -5.7, 2.2, 0, 0, 0);   // rotor de cauda (disco fino)
+    for (const sx of [-1, 1]) { add(new T.BoxGeometry(0.1, 4.2, 0.1), mat('#222', 0.6, 0.4), sx * 1.2, 0.3, 0.12); for (const yy of [-0.9, 1.4]) add(new T.BoxGeometry(0.1, 0.1, 1.0), mat('#222', 0.6, 0.4), sx * 1.2, yy, 0.6); }   // patins
+    return g;
+  }
+  const jato = id !== 'avioneta', L = jato ? 12 : 7.2, R = jato ? 0.95 : 0.62, env = jato ? 11 : 9.4, zc = jato ? 1.9 : 1.5;
+  const fus = add(cil(R, R * 0.9, L), mat(cor), 0, 0, zc); fus.scale.set(1, 1, 1);
+  add(new T.SphereGeometry(R, 14, 10), mat(cor), 0, L / 2, zc);                                   // nariz
+  add(new T.SphereGeometry(R * 0.9, 12, 8), mat(cor), 0, -L / 2, zc).scale.set(1, 1.6, 1);          // cauda arredondada
+  add(new T.BoxGeometry(R * 1.5, 1.6, 0.35), vidro, 0, L * 0.3, zc + R * 0.55);                    // cabine
+  add(new T.BoxGeometry(env, jato ? 2.4 : 1.6, 0.18), mat(jato ? '#d8d8d8' : cor, 0.4), 0, jato ? -0.3 : 0.9, zc - 0.1, 0, 0, 0);   // asas
+  add(new T.BoxGeometry(jato ? 4.6 : 3.4, 1.1, 0.14), mat(cor), 0, -L / 2 + 0.3, zc + 0.1);        // estabilizador
+  add(new T.BoxGeometry(0.14, 1.5, jato ? 1.9 : 1.4), mat(cor), 0, -L / 2 + 0.4, zc + (jato ? 1.0 : 0.8));   // deriva
+  if (jato) for (const sx of [-1, 1]) add(cil(0.4, 0.34, 2.2), mat('#555', 0.4, 0.6), sx * 1.4, -L / 2 + 1.2, zc + 0.5);   // motores à ré
+  else { add(new T.BoxGeometry(0.12, 0.12, 2.2), mat('#222', 0.6, 0), 0, L / 2 + R, zc); add(new T.CylinderGeometry(0.16, 0.16, 0.3, 8), mat('#888'), 0, L / 2 + R * 0.9, zc); }   // hélice
+  const rodas = (x, y, r) => add(new T.CylinderGeometry(r, r, 0.22, 10), mat('#1a1a1a', 0.9, 0), x, y, r, 0, 0, Math.PI / 2);
+  rodas(0, L / 2 - 1.2, 0.32); rodas(-1.1, 0.2, 0.34); rodas(1.1, 0.2, 0.34);
+  return g;
+}
+
+/** Arredores das casas com quintal (CEO 2026-12-17: mais natural, a casa de frente para a rua).
+ *  A frente (y = 0: porta e portão da garagem) dá para a rua; do lado oeste ficam as pistas e o heliporto de quem tem aeronaves; o resto é jardim e árvores. */
 function _arredoresCasa(cena, W, H) {
-  const R = 26, add = (o) => { raiz.add(o); estaticos.push(o); return o; };
-  const plano = (x0, y0, x1, y1, cor, z = -0.03, rug = 1) => { const mm = new T.Mesh(new T.PlaneGeometry(x1 - x0, y1 - y0), new T.MeshStandardMaterial({ color: cor, roughness: rug })); mm.position.set((x0 + x1) / 2, (y0 + y1) / 2, z); mm.receiveShadow = true; return add(mm); };
-  plano(-R, -R, W + R, H + R, '#7da45a');                                             // relva à volta
-  // passeio + rua ao longo do lado norte (y = H) e do lado este (x = W)
-  plano(-R, H, W + R, H + 2, '#cfc9bd', -0.02); plano(-R, H + 2, W + R, H + 8, '#4a4d52', -0.02, 0.9);
-  plano(W, -R, W + 2, H, '#cfc9bd', -0.02); plano(W + 2, -R, W + 8, H, '#4a4d52', -0.02, 0.9);
-  for (let x = -R; x < W + R; x += 2) plano(x, H + 4.9, x + 1, H + 5.1, '#e8e2c8', -0.015);
-  for (let y = -R; y < H; y += 2) plano(W + 4.9, y, W + 5.1, y + 1, '#e8e2c8', -0.015);
-  // palmeiras no passeio
-  const palmas = []; for (let x = -R + 3; x < W + R - 2; x += 6) palmas.push([x, H + 1.1]); for (let y = -R + 3; y < H; y += 6) palmas.push([W + 1.1, y]);
-  for (const [px, py] of palmas) repetir('palmeira', () => MODELOS.palmeira?.criar(T) || _makeArvore('palmeira'), px, py, 0, true);
-  // casas dos vizinhos do outro lado da rua
+  const R = 90, add = (o) => { raiz.add(o); estaticos.push(o); return o; };
+  const plano = (x0, y0, x1, y1, mat, z = -0.03) => { const mm = new T.Mesh(new T.PlaneGeometry(x1 - x0, y1 - y0), mat); mm.position.set((x0 + x1) / 2, (y0 + y1) / 2, z); mm.receiveShadow = true; return add(mm); };
+  const cor = (c, rug = 1) => new T.MeshStandardMaterial({ color: c, roughness: rug });
+  const tex = (t, w, h, rug = 1, tam = 2) => { const c = t.clone(); c.needsUpdate = true; c.repeat.set(w / tam, h / tam); return new T.MeshStandardMaterial({ map: c, roughness: rug }); };
+  const seed = [...cena.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 17), rnd = _ruido(seed);
+  const gar = cena.ext?.garagem, pistas = cena.pistas || [];
+  const _xFimPistas = -3 - pistas.reduce((a, p) => a + (p.id === 'helicoptero' ? 10 : p.id === 'avioneta' ? 12 : 13.5), 0);
+  // relva a perder de vista (sem faixa azul à volta)
+  plano(-R, -R, W + R, H + R, tex(_texRelva(), 2 * R + W, 2 * R + H, 1, 14));
+  // rua da frente (sul, y < 0): relvado de entrada, passeio, estrada com traço, passeio do outro lado
+  const yP0 = -5, yP1 = -7, yR0 = -7, yR1 = -14;
+  plano(-R, yP0, W + R, 0.0, tex(_texRelva(), 2 * R + W, 5, 1, 14), -0.028);                 // jardim da frente
+  plano(-R, yP1, W + R, yP0, tex(_texCalcada(), 2 * R + W, 2, 0.95, 1), -0.02);              // passeio
+  plano(-R, yR1, W + R, yR0, tex(_texAsfalto(), 2 * R + W, 7, 0.9, 7), -0.02);               // estrada
+  plano(-R, yR1 - 2, W + R, yR1, tex(_texCalcada(), 2 * R + W, 2, 0.95, 1), -0.02);          // passeio da frente
+  for (let x = -R; x < W + R; x += 4) plano(x, -10.6, x + 2, -10.4, cor('#e8e2c8'), -0.015);  // traço central
+  // entrada de carros (da garagem à estrada) e caminho da porta da rua (W-2, 0) ao passeio
+  const calc = (x0, x1) => plano(x0, yP1 + 0.01, x1, 0.0, tex(_texCalcada(), x1 - x0, -yP1, 0.95, 1), -0.017);
+  if (gar) calc(0.2, gar.x1 + 1);
+  calc(W - 3, W - 1);
+  // pistas de aterragem / heliportos a oeste da casa (só de quem tem aeronaves) — cada aeronave na sua pista, como no 2.5D
+  let xLivre = -3;   // as pistas encostam-se umas às outras para oeste, cada uma com a largura da sua aeronave (as asas não se tocam)
+  pistas.forEach(p => {
+    const heli = p.id === 'helicoptero', larg = heli ? 9 : p.id === 'avioneta' ? 11 : 12.5, comp = heli ? 9 : (p.id === 'avioneta' ? 11 : 16);
+    const cx = xLivre - larg / 2, y0 = p.y - 0.5; xLivre -= larg + 1;
+    const pad = new T.Mesh(new T.PlaneGeometry(larg, comp), new T.MeshStandardMaterial({ map: heli ? _texHelipad() : _texPista(), roughness: 0.85 }));
+    pad.position.set(cx, y0 + comp / 2, -0.012); pad.receiveShadow = true; add(pad);
+    const av = _makeAeronave(p.id); const objAv = { kind: 'aeronave', id: p.id };
+    por(av, cx, heli ? y0 + comp / 2 : y0 + comp / 2 - 0.2, 0, objAv);
+  });
+  // árvores e arbustos: espalhados com sentido (não em cima da casa, da estrada, dos caminhos nem das pistas)
+  const livre = (x, y) => {
+    if (x > -1.5 && x < W + 1.5 && y > -1.5 && y < H + 1.5) return false;                 // casa
+    if (y < -3.5 && y > yR1 - 2.5) return false;                                         // passeio/estrada
+    if (gar && x > -0.5 && x < gar.x1 + 2 && y < 0.5 && y > -5.5) return false;           // entrada de carros
+    if (x > W - 4 && x < W && y < 0.5 && y > -5.5) return false;                         // caminho da porta
+    if (pistas.length && x < -2 && x > _xFimPistas - 1 && y > -1.5 && y < 18) return false;
+    return true;
+  };
+  const arvs = ['mangueira', 'acacia', 'arvore_verde', 'palmeira'];
+  for (let i = 0, n = 0; n < 46 && i < 400; i++) {
+    const x = -34 + rnd() * (W + 68), y = -4 + rnd() * (H + 40);
+    if (!livre(x, y) || y < -3) continue; n++;
+    const id = arvs[Math.floor(rnd() * arvs.length)];
+    repetir(id, () => MODELOS[id]?.criar(T) || _makeArvore(id === 'palmeira' ? 'palmeira' : id), x, y, rnd() * 6.28, true);
+  }
+  for (let i = 0, n = 0; n < 34 && i < 300; i++) {   // arbustos baixos
+    const x = -22 + rnd() * (W + 44), y = -4.5 + rnd() * (H + 24);
+    if (!livre(x, y)) continue; n++;
+    const b = new T.Mesh(new T.SphereGeometry(0.5 + rnd() * 0.45, 8, 6), cor(['#4e8a3c', '#5a9a46', '#3f7a35'][n % 3])); b.scale.z = 0.7; b.position.set(x, y, 0.3); b.castShadow = true; add(b);
+  }
+  // ao longo do passeio: palmeiras e candeeiros do lado da casa
+  for (let x = -26; x < W + 26; x += 8) { repetir('palmeira', () => MODELOS.palmeira?.criar(T) || _makeArvore('palmeira'), x + 2, yP0 - 0.4, 0, true); if (x % 16 === 0) repetir('candeeiro', () => _makeCandeeiro(), x + 6, yP0 - 0.9, 0); }
+  // caixa do correio à entrada
+  { const cx = W - 0.3, m = new T.Group(); _caixaM(m, 0, 0, 0.5, 0.08, 0.08, 1.0, '#555'); _caixaM(m, 0, 0, 1.1, 0.5, 0.3, 0.3, '#2f5aa8'); m.position.set(cx, -4.6, 0); add(m); }
+  // casas dos vizinhos do outro lado da rua (com a porta virada para a rua) e uma fila atrás
   const cores = ['#e8d7b5', '#d9b8a0', '#c9d8c0', '#e6c9c9', '#d8d2bd'];
-  const casinha = (x, y, w, d, cor, k) => {
-    const g = new T.Group(); _caixaM(g, 0, 0, 1.4, w, d, 2.8, cor);
+  const casinha = (x, y, w, d, c, frente) => {
+    const g = new T.Group(); _caixaM(g, 0, 0, 1.4, w, d, 2.8, c);
     _caixaM(g, 0, 0, 2.95, w + 0.5, d + 0.5, 0.3, '#8b4a32'); _caixaM(g, 0, 0, 3.3, w * 0.7, d * 0.7, 0.5, '#9c5538');
-    _caixaM(g, w / 2 * 0.0, -d / 2 - 0.02, 1.0, 0.7, 0.05, 2.0, '#5a3a22'); _caixaM(g, w * 0.28, -d / 2 - 0.02, 1.6, 0.8, 0.05, 0.7, '#9fd0e8', 0.2);
+    _caixaM(g, 0, frente * (d / 2 + 0.02), 1.0, 0.7, 0.05, 2.0, '#5a3a22'); _caixaM(g, w * 0.28, frente * (d / 2 + 0.02), 1.6, 0.8, 0.05, 0.7, '#9fd0e8', 0.2);
     g.position.set(x, y, 0); add(g);
   };
-  let k = 0; for (let x = -R + 4; x < W + R - 6; x += 9, k++) casinha(x + 3, H + 15, 6, 5, cores[k % cores.length], k);
-  k = 2; for (let y = -R + 4; y < H - 4; y += 9, k++) casinha(W + 15, y + 3, 5, 6, cores[k % cores.length], k);
+  let k = 0; for (let x = -R + 6; x < W + R - 8; x += 12, k++) { if (rnd() < 0.2) continue; casinha(x + rnd() * 3, yR1 - 12, 6, 5, cores[k % cores.length], 1); }
+  k = 3; for (let x = -R + 8; x < W + R - 8; x += 13, k++) { if (rnd() < 0.3) continue; casinha(x, H + 22 + rnd() * 3, 6, 5, cores[k % cores.length], -1); }
 }
 
 /* ── divisórias das casas: meia-altura (corte, como numa planta de Sims), com rodapé e remate ── */
@@ -1603,7 +1714,7 @@ function sincronizarPessoas(lista, eu) {
 
     e.g.position.set(p.x, p.y, (p.z ?? zPiso()) + alturaPose);
     e.g.rotation.z = e.rz;
-    e.g.visible = !(primeira && p.eu && !eu?.seguirAvatar);
+    e.g.visible = !(primeira && p.eu && !eu?.seguirAvatar) && (vista == null || vista === andarAtivo);   // a ver outro piso: as pessoas do teu piso somem
 
     const f = p.andando ? e.passo : ((p.t || 0) * 0.24) % 1;
     if (e.g.visible && typeof e.g.userData.pose === 'function')
@@ -1700,7 +1811,7 @@ function quadro(o) {
     } else construir(o.cena);
   }
   // piso de cima: só se vê quando estás lá (ou durante a subida/descida da escada)
-  if (gSup) gSup.visible = andarAtivo === 1 || forcaSup;
+  if (gSup) gSup.visible = vista != null ? vista === 1 : (andarAtivo === 1 || forcaSup);
 
   canvas.style.display = '';
   const [w, h] = tamanho();
@@ -1725,7 +1836,7 @@ function quadro(o) {
   // antes seguia a personagem e as casas grandes apareciam cortadas
   const dentro = o.cena && (o.cena.tipo === 'casa' || o.cena.tipo === 'interior') && o.cena.W && o.cena.H;
   const zEu = (o.eu.z ?? zPiso()) + 0.55;   // altura da personagem (sobe com ela na escada)
-  const alvoEu = dentro && !o.cam.seguirEu ? g2w(o.cena.W / 2, o.cena.H / 2, zPiso() + 0.55) : g2w(o.eu.x, o.eu.y, zEu);   // em casa: centro da planta, ou a personagem se o 'seguir' estiver ligado
+  const alvoEu = dentro && !o.cam.seguirEu ? g2w(o.cena.W / 2, o.cena.H / 2, zVista() + 0.55) : g2w(o.eu.x, o.eu.y, vista != null ? zVista() + 0.55 : zEu);   // em casa: centro da planta, ou a personagem se o 'seguir' estiver ligado
   if (!cam3.iniciada) { cam3.alvo.copy(alvoEu); cam3.iniciada = true; }
   if (cam3.foco) { cam3.alvo.lerp(cam3.foco, 0.14); if (cam3.focoTemp && cam3.alvo.distanceTo(cam3.foco) < 0.03) { cam3.foco = null; cam3.focoTemp = false; } }   // foco numa divisão (ou regresso da memória da câmara)
   else if (o.cam.seguir) cam3.alvo.lerp(alvoEu, 0.12);
@@ -1877,7 +1988,7 @@ window.M3D = {
   escolher,
   arrastar,
   rodar,
-  mostrarSup: v => { forcaSup = !!v; }, ZA, encaixar, enquadrar, focar, estadoCamara, restaurarCamara, modoDasParedes,
+  vistaAndar: n => { vista = n; }, get vista() { return vista; }, mostrarSup: v => { forcaSup = !!v; }, ZA, encaixar, enquadrar, focar, estadoCamara, restaurarCamara, modoDasParedes,
   get modoParedes() { return modoParedes; },
   esconder,
   leve,

@@ -1217,6 +1217,8 @@ function portaDaCasa(casaId) {
 }
 // carros na garagem (casas com garagem): os teus veículos, do mais caro ao mais barato
 function garagemCarros(c) {
+  // pistas e heliportos a oeste da casa (o mundo 3D desenha-os): um por aeronave que tens
+  try { c.pistas = c === cena ? pistasLaFora().map(p => ({ id: p.item.id, x: p.x, y: p.y })) : []; } catch { c.pistas = []; }
   if (c?.tipo !== 'casa' || c.andar || !c.ext?.garagem || !D.itens || !ehMeuLar(c.dono?.id)) return;
   const g = c.ext.garagem, larg = g.x1 - g.x0 + 1, alt = g.y1 - g.y0 + 1, cols = larg >= 6 ? 2 : 1, filas = Math.max(1, Math.floor((alt - 1) / 4));
   veiculosLaFora().carros.filter(it => it.id !== 'bicicleta').slice(0, cols * filas).forEach((it, k) => {
@@ -1268,7 +1270,7 @@ function mudarAndar(n) {
     eu.path = []; eu.andando = true; eu.aoChegar = null; eu.pose && acabarPose(eu);
     eu.x = cx; eu.y = yIni; eu.z = sobe ? 0 : M3D.ZA;
     escadaAnim = { id: cena.id, n, sobe, t0: performance.now(), dur: 1500, yIni, yFim, cx };
-    M3D.mostrarSup(true);
+    M3D.vistaAndar(null); M3D.mostrarSup(true);
     return;
   }
   trocarAndar(n);
@@ -1280,7 +1282,7 @@ function subirDegraus() {
   const k = Math.min(1, (performance.now() - a.t0) / a.dur), e = k * k * (3 - 2 * k) * 0.35 + k * 0.65;   // arranque e chegada suaves
   eu.x = a.cx; eu.y = a.yIni + (a.yFim - a.yIni) * e; eu.z = M3D.ZA * (a.sobe ? e : 1 - e); eu.andando = true;
   if (k < 1) return;
-  escadaAnim = null; M3D.mostrarSup(false);
+  escadaAnim = null; M3D.mostrarSup(false); M3D.vistaAndar(null);
   const dono = cena.dono, voltar = cena.voltar, mob = cena._mob, fonte = cena.fonte, prop = cena.prop, propMinha = cena.propMinha;
   const outro = cena.outroAndar;
   cena = outro; Object.assign(cena, { voltar, _mob: mob, fonte, prop, propMinha }); garagemCarros(cena);
@@ -2149,7 +2151,7 @@ function carregar3D() {
   if (m3dPedido && !temWebGL()) { m3dPedido = false; m3dFalhou = 'Este aparelho/navegador não tem os gráficos 3D (WebGL) ligados.'; }
   if (!m3dPedido || window.M3D || carregar3D._a) return;
   carregar3D._a = true;
-  import('./mundo3d.js?v=e8123df').catch(e => { console.warn('3D não carregou', e); m3dPedido = false; m3dFalhou = 'O mundo 3D não carregou neste aparelho.'; });
+  import('./mundo3d.js?v=936ad0c').catch(e => { console.warn('3D não carregou', e); m3dPedido = false; m3dFalhou = 'O mundo 3D não carregou neste aparelho.'; });
 }
 // interiores incluídos — mundo3d.js já sabe desenhar móveis (mesa, cadeira, balcão, etc.)
 const m3dAtivo = () => m3dPedido && !!window.M3D && !!cena && (cena.tipo === 'bairro' || cena.tipo === 'casa' || cena.tipo === 'interior') && !!eu;
@@ -2477,7 +2479,11 @@ function montarCamCasa() {
       if (b.dataset.pm) { M3D.modoDasParedes(b.dataset.pm); toast(tr(({ cima: 'Paredes todas', corte: 'Automático: baixam as paredes da divisão onde estás', baixo: 'Paredes baixas' })[b.dataset.pm]), 'info', 1500); }
       else if (b.id === 'camSeguir') { cam.seguirEu = !cam.seguirEu; M3D.focar(null); cam.seguir = true; if (!cam.seguirEu) cam.zAlvo = zoomCasa(); }
       else if (b.id === 'camFoco') sairFoco();
-      else if (b.dataset.andar != null) { const n = +b.dataset.andar; if (n !== (cena.andar || 0)) mudarAndar(n); }
+      else if (b.dataset.andar != null) {   // só VER o piso (a personagem fica onde está; para lá chegar usa-se a escada)
+        const n = +b.dataset.andar, aqui = cena.andar || 0;
+        M3D.vistaAndar(n === aqui ? null : n);
+        if (n !== aqui) toast(tr('A ver o outro piso. Usa a escada para lá ir.'), 'info', 2200);
+      }
       montarCamCasa();
     });
   }
@@ -2487,9 +2493,10 @@ function montarCamCasa() {
   $('#camSeguir').classList.toggle('on', !!cam.seguirEu);
   $('#camFoco').classList.toggle('hide', !focoCasa);
   const n = cena.tipo === 'casa' ? (cena.andares || 1) : 1, el = $('#camAndares');
-  if (el.dataset.n !== n + '|' + (cena.andar || 0)) {   // seletor de piso: só aparece nas casas com mais de um andar
-    el.dataset.n = n + '|' + (cena.andar || 0);
-    el.innerHTML = n > 1 ? Array.from({ length: n }, (_, i) => `<button type="button" data-andar="${i}" class="${i === (cena.andar || 0) ? 'on' : ''}" aria-label="${i ? tr('Piso') + ' ' + i : tr('Rés-do-chão')}">${i ? i : 'R/C'}</button>`).join('') : '';
+  const vista = M3D.vista ?? (cena.andar || 0);
+  if (el.dataset.n !== n + '|' + vista) {   // seletor de piso: só aparece nas casas com mais de um andar
+    el.dataset.n = n + '|' + vista;
+    el.innerHTML = n > 1 ? Array.from({ length: n }, (_, i) => `<button type="button" data-andar="${i}" class="${i === vista ? 'on' : ''}" aria-label="${i ? tr('Piso') + ' ' + i : tr('Rés-do-chão')}">${i ? i : 'R/C'}</button>`).join('') : '';
     el.previousElementSibling.classList.toggle('hide', n < 2);
   }
 }
@@ -2600,6 +2607,7 @@ function tocar(sx, sy) {
   andarAoQuadrado(tx, ty);
 }
 function andarAoQuadrado(tx, ty) {
+  if (window.M3D?.vista != null && M3D.vista !== (cena.andar || 0)) return toast(tr('Estás a ver outro piso: usa a escada para lá ir, ou volta a ver o teu.'), 'info', 2200);
   if (tx < 0 || ty < 0 || tx >= cena.W || ty >= cena.H) return;
   let alvo = [tx, ty];
   if (cena.bloq[ty * cena.W + tx]) alvo = livreProximo(cena.bloq, cena.W, cena.H, tx, ty);
@@ -2607,6 +2615,7 @@ function andarAoQuadrado(tx, ty) {
   if (andarPara(eu, alvo[0], alvo[1])) marcaToque = { x: alvo[0], y: alvo[1], ate: performance.now() + 700 };
 }
 function tocarObjeto(o) {
+  if (o.kind === 'aeronave') return garagem('privado');   // o teu avião / helicóptero lá fora: escolher o destino do voo
   if (o.kind === 'escada') {
     const alvo = adjacenteLivre(o); const ir = () => mudarAndar(o.andar === 0 ? 1 : 0);
     if (!alvo) return ir();
