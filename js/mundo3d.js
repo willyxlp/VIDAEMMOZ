@@ -432,11 +432,12 @@ function construir(cena) {
   const raizReal = raiz;
   lista.forEach((c, i) => {
     const sup = dois && i === 1;
-    const p0 = pickaveis.length, d0 = portasAnim.length, l0 = luzesSala.length, g0 = divGrupos.length;
+    const n0 = { S: ladosCasa.S.length, W: ladosCasa.W.length, N: ladosCasa.N.length, E: ladosCasa.E.length }, p0 = pickaveis.length, d0 = portasAnim.length, l0 = luzesSala.length, g0 = divGrupos.length;
     if (sup) { gSup = new T.Group(); gSup.position.z = ZA; raizReal.add(gSup); raiz = gSup; }
     try { corpo(c, { sup }); } finally { raiz = raizReal; }
     pisos[i] = { pick: pickaveis.splice(p0), portas: portasAnim.splice(d0), luzes: luzesSala.splice(l0) };
     for (let k = g0; k < divGrupos.length; k++) divGrupos[k].piso = i;
+    for (const l of ['S', 'W', 'N', 'E']) for (let k = n0[l]; k < ladosCasa[l].length; k++) ladosCasa[l][k].userData.piso = i;   // de que piso é cada parede de fora
   });
   ativarPiso(dois ? (cena.andar || 0) : 0, dois);
   if (!mesmaCasa) cam3.iniciada = false;
@@ -1771,10 +1772,10 @@ function _aplicarParedes(o) {
   const cx = Math.sin(cam3.az), cy = Math.cos(cam3.az), lim = 0.2, m = modoParedes;
   // PAREDES DE FORA (CEO 2026-12-17): em NENHUM modo descem, a não ser as que ficam do lado da câmara (rebordo baixo, para a vista não ser tapada).
   // A porta da rua não faz parte delas: fica sempre inteira, por isso vê-se mesmo com a parede em baixo.
-  const BAIXA_FORA = 0.1;
+  const BAIXA_FORA = 0.1, vistoEm = vista != null ? vista : andarAtivo;   // piso que se está a ver
   const alvo = { S: cy < -lim ? BAIXA_FORA : 1, N: cy > lim ? BAIXA_FORA : 1, W: cx < -lim ? BAIXA_FORA : 1, E: cx > lim ? BAIXA_FORA : 1 };
   for (const lado of ['S', 'N', 'W', 'E']) for (const mesh of ladosCasa[lado]) {
-    const ud = mesh.userData, t = alvo[lado];
+    const ud = mesh.userData, t = (ud.piso === 0 && vistoEm === 1) ? 1 : alvo[lado];   // o rés-do-chão fica inteiro tapado por baixo do 1.º andar
     if (ud.bz === undefined) { ud.bz = mesh.position.z; ud.f = 1; }
     if (ud.f === t) continue;
     ud.f += (t - ud.f) * 0.25; if (Math.abs(t - ud.f) < 0.01) ud.f = t;
@@ -1791,7 +1792,9 @@ function _aplicarParedes(o) {
     const sala = o?.cam?.salaFoco != null ? o.cam.salaFoco : salaAtual, comZonas = !!(o?.cena?.zonas && o.cena.zonas.length);
     const BAIXA = ALT_BAIXA;
     for (const d of divGrupos) {
-      const t = m === 'baixo' ? BAIXA : m === 'cima' ? ALT_CIMA : !comZonas ? ALT_NORMAL : d.salas.has(sala) ? BAIXA : ALT_NORMAL;
+      const meu = d.piso == null || d.piso === andarAtivo;   // só as divisórias do piso onde a personagem está baixam; as do outro ficam normais
+      const t = (d.piso === 0 && vistoEm === 1) ? (ZA - 0.25) / ALT_DIV   // por baixo do 1.º andar o rés-do-chão fica fechado até à laje (sem vãos)
+        : !meu ? ALT_NORMAL : m === 'baixo' ? BAIXA : m === 'cima' ? ALT_CIMA : !comZonas ? ALT_NORMAL : d.salas.has(sala) ? BAIXA : ALT_NORMAL;
       if (d.f === t) continue;
       d.f += (t - d.f) * 0.25; if (Math.abs(t - d.f) < 0.005) d.f = t; d.mesh.scale.z = d.f;
     }
@@ -1865,7 +1868,7 @@ function quadro(o) {
 const _v = new T.Vector3();
 function ecra(x, y, zpx = 0) {
   if (!camara) return [-9999, -9999, 9];
-  _v.set(y, x, zpx / PX_Z).project(camara);
+  _v.set(y, x, zpx / PX_Z + (vista != null ? vista : andarAtivo) * ZA).project(camara);   // etiquetas e marcas ficam à altura do piso
   if (primeira && (!Number.isFinite(_v.z) || _v.z < -1 || _v.z > 1)) return [-9999, -9999, 9];
   return [(_v.x + 1) / 2 * innerWidth, (1 - _v.y) / 2 * innerHeight, _v.z];
 }
