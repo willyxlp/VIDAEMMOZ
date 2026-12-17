@@ -2107,12 +2107,13 @@ function carregar3D() {
   if (m3dPedido && !temWebGL()) { m3dPedido = false; m3dFalhou = 'Este aparelho/navegador não tem os gráficos 3D (WebGL) ligados.'; }
   if (!m3dPedido || window.M3D || carregar3D._a) return;
   carregar3D._a = true;
-  import('./mundo3d.js?v=66b4052').catch(e => { console.warn('3D não carregou', e); m3dPedido = false; m3dFalhou = 'O mundo 3D não carregou neste aparelho.'; });
+  import('./mundo3d.js?v=b4ef25b').catch(e => { console.warn('3D não carregou', e); m3dPedido = false; m3dFalhou = 'O mundo 3D não carregou neste aparelho.'; });
 }
 // interiores incluídos — mundo3d.js já sabe desenhar móveis (mesa, cadeira, balcão, etc.)
 const m3dAtivo = () => m3dPedido && !!window.M3D && !!cena && (cena.tipo === 'bairro' || cena.tipo === 'casa' || cena.tipo === 'interior') && !!eu;
 /** Desenho com o motor 3D (mundo3d.js) + sobreposições 2D (nomes, chuva, toques). Volta ao 2.5D se o 3D falhar. */
 function desenhar3D(t) {
+  if (cam.zAlvo) { cam.z += (cam.zAlvo - cam.z) * 0.16; if (Math.abs(cam.zAlvo - cam.z) < 0.004) { cam.z = cam.zAlvo; cam.zAlvo = null; } }   // zoom suave (foco, recentrar)
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, CW, CH_);
   cv.style.background = 'transparent';
   const mvSel = deco?.sel ? movelDe(deco.sel.movel) : null;
@@ -2385,21 +2386,109 @@ function desenhaObjeto(o, t, noite, ctx = cv.getContext('2d')) {
 /* ============================================================
    TOQUES
    ============================================================ */
+/* ============================================================
+   CÂMARA DAS CASAS (especificação "Isometric Camera System", 17 dez 2026)
+   Rato: botão direito arrasta (mover), botão do meio roda (encaixa nas 4 diagonais), roda do rato = zoom, duplo clique numa divisão = foco.
+   Teclado: Q/E rodam 90°, Shift+setas/WASD movem a câmara, Espaço centra (ou sai do foco), Esc sai do foco.
+   Painel (canto direito): modo das paredes (todas / só as que tapam / baixas), seguir a personagem, piso, sair do foco.
+   Tudo o que decide a altura das paredes está em mundo3d.js (_aplicarParedes) — aqui só se pedem coisas.
+   ============================================================ */
+let focoCasa = null;      // memória da câmara antes de focar uma divisão: {cena, z0, est, seguir}
+let camPainel = null;
+const dentroDeCasa = () => m3dAtivo() && (cena.tipo === 'casa' || cena.tipo === 'interior');
+const zoomMaxCasa = () => dentroDeCasa() ? 3.4 : 2.4;
+/** enquadra uma divisão: a câmara vai (suavemente) para o centro dela e o zoom calcula-se pelas medidas dela, sem valor fixo */
+function focarDivisao(z) {
+  if (!focoCasa) focoCasa = { cena, z0: cam.z, est: M3D.estadoCamara(), seguir: cam.seguir };
+  M3D.focar((z.x0 + z.x1 + 1) / 2, (z.y0 + z.y1 + 1) / 2);
+  cam.zAlvo = Math.max(0.6, Math.min(zoomMaxCasa(), M3D.enquadrar(z.x0, z.y0, z.x1 + 1, z.y1 + 1, CW, CH_ - 130)));
+  cam.seguir = false;
+  montarCamCasa(); toast(tr('Foco: ') + tr(z.nome), 'info', 1800);
+}
+/** sai do foco e volta à câmara de antes (posição, rotação e zoom) */
+function sairFoco() {
+  if (!focoCasa) return;
+  if (focoCasa.cena === cena) { M3D.restaurarCamara(focoCasa.est); cam.zAlvo = focoCasa.z0; cam.seguir = focoCasa.seguir; }
+  focoCasa = null; montarCamCasa();
+}
+function recentrarCasa() {
+  if (focoCasa) return sairFoco();
+  M3D.focar(null); cam.seguir = true; cam.zAlvo = zoomCasa();
+}
+function montarCamCasa() {
+  if (!camPainel) {
+    const st = document.createElement('style');
+    st.textContent = '#camCasa{position:absolute;right:60px;top:calc(130px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:8px;z-index:3}'
+      + '#camCasa button{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:var(--ink);background:var(--glass);border:1px solid var(--line);font:800 12px Inter,system-ui,sans-serif}'
+      + '#camCasa button.on{border-color:#2dd4bf;color:#2dd4bf}#camCasa .sep{height:1px;background:var(--line);margin:0 6px}#camCasa #camFoco{width:auto;padding:0 10px;gap:6px;grid-auto-flow:column}';
+    document.head.appendChild(st);
+    camPainel = document.createElement('div'); camPainel.id = 'camCasa'; camPainel.className = 'hide';
+    camPainel.innerHTML = [['cima', 'paredesCima', 'Paredes todas'], ['corte', 'paredesCorte', 'Só as que tapam'], ['baixo', 'paredesBaixo', 'Paredes baixas']]
+      .map(([m, ic, nome]) => `<button type="button" data-pm="${m}" aria-label="${tr(nome)}" title="${tr(nome)}">${icone(ic, 20)}</button>`).join('')
+      + `<button type="button" id="camSeguir" aria-label="${tr('Seguir a personagem')}" title="${tr('Seguir a personagem')}">${icone('seguir', 20)}</button>`
+      + '<span class="sep"></span><div id="camAndares" style="display:flex;flex-direction:column;gap:8px"></div>'
+      + `<button type="button" id="camFoco" class="hide">${icone('fechar', 18)}<span>${tr('Sair do foco')}</span></button>`;
+    $('#hud').appendChild(camPainel);
+    camPainel.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.pm) { M3D.modoDasParedes(b.dataset.pm); toast(tr(({ cima: 'Paredes todas', corte: 'Só as paredes que tapam saem', baixo: 'Paredes baixas' })[b.dataset.pm]), 'info', 1500); }
+      else if (b.id === 'camSeguir') { cam.seguirEu = !cam.seguirEu; M3D.focar(null); cam.seguir = true; if (!cam.seguirEu) cam.zAlvo = zoomCasa(); }
+      else if (b.id === 'camFoco') sairFoco();
+      else if (b.dataset.andar != null) { const n = +b.dataset.andar; if (n !== (cena.andar || 0)) mudarAndar(n); }
+      montarCamCasa();
+    });
+  }
+  if (focoCasa && focoCasa.cena !== cena) focoCasa = null;   // mudou de casa/piso: a memória já não serve
+  const ver = dentroDeCasa(); camPainel.classList.toggle('hide', !ver); if (!ver) return;
+  camPainel.querySelectorAll('[data-pm]').forEach(b => b.classList.toggle('on', b.dataset.pm === M3D.modoParedes));
+  $('#camSeguir').classList.toggle('on', !!cam.seguirEu);
+  $('#camFoco').classList.toggle('hide', !focoCasa);
+  const n = cena.tipo === 'casa' ? (cena.andares || 1) : 1, el = $('#camAndares');
+  if (el.dataset.n !== n + '|' + (cena.andar || 0)) {   // seletor de piso: só aparece nas casas com mais de um andar
+    el.dataset.n = n + '|' + (cena.andar || 0);
+    el.innerHTML = n > 1 ? Array.from({ length: n }, (_, i) => `<button type="button" data-andar="${i}" class="${i === (cena.andar || 0) ? 'on' : ''}" aria-label="${i ? tr('Piso') + ' ' + i : tr('Rés-do-chão')}">${i ? i : 'R/C'}</button>`).join('') : '';
+    el.previousElementSibling.classList.toggle('hide', n < 2);
+  }
+}
+cv.addEventListener('dblclick', e => {
+  if (!dentroDeCasa() || deco) return;
+  const h = M3D.escolher(e.clientX, e.clientY, []); if (h.pessoa || h.obj || !h.tile) return;
+  const [tx, ty] = h.tile;
+  const z = (cena.zonas || []).filter(z => tx >= z.x0 && tx <= z.x1 && ty >= z.y0 && ty <= z.y1).sort((a, b) => (a.x1 - a.x0) * (a.y1 - a.y0) - (b.x1 - b.x0) * (b.y1 - b.y0))[0];
+  if (z) focarDivisao(z);
+});
+cv.addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('keydown', e => {   // capture: Shift+setas/WASD movem a câmara (sem Shift continuam a mexer a personagem)
+  if (!dentroDeCasa() || /input|textarea/i.test(document.activeElement?.tagName || '')) return;
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (e.key === ' ') { e.preventDefault(); return recentrarCasa(); }
+  if (e.key === 'Escape' && focoCasa) return sairFoco();
+  const d = { ArrowLeft: [40, 0], a: [40, 0], ArrowRight: [-40, 0], d: [-40, 0], ArrowUp: [0, 40], w: [0, 40], ArrowDown: [0, -40], s: [0, -40] }[k];
+  if (e.shiftKey && d) { e.preventDefault(); e.stopImmediatePropagation(); cam.seguir = false; M3D.arrastar(d[0], d[1], cam.z); }
+}, true);
+
 let toque = null; const pontos = new Map();
 cv.addEventListener('pointerdown', e => {
   cv.setPointerCapture(e.pointerId); pontos.set(e.pointerId, [e.clientX, e.clientY]);
-  if (pontos.size === 1) toque = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, cx: cam.x, cy: cam.y, arrastou: false };
+  if (e.button === 1) e.preventDefault();
+  if (pontos.size === 1) toque = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, cx: cam.x, cy: cam.y, arrastou: false, btn: e.pointerType === 'mouse' ? e.button : 0 };
   else if (pontos.size === 2) { const [a, b] = [...pontos.values()]; toque = { pinch: Math.hypot(a[0] - b[0], a[1] - b[1]), ang: Math.atan2(b[1] - a[1], b[0] - a[0]), z: cam.z, arrastou: true }; }
 });
 cv.addEventListener('pointermove', e => {
   if (!pontos.has(e.pointerId) || !toque) return;
   pontos.set(e.pointerId, [e.clientX, e.clientY]);
   if (toque.pinch && pontos.size === 2) {
-    const [a, b] = [...pontos.values()]; cam.z = Math.max(0.45, Math.min(2.4, toque.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / toque.pinch));
+    const [a, b] = [...pontos.values()]; cam.zAlvo = null; cam.z = Math.max(0.45, Math.min(zoomMaxCasa(), toque.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / toque.pinch));
     if (m3dAtivo()) { const ang = Math.atan2(b[1] - a[1], b[0] - a[0]); M3D.rodar(ang - toque.ang, false); toque.ang = ang; }   // 3D: rodar com dois dedos
     return;
   }
   const dx = e.clientX - toque.x, dy = e.clientY - toque.y;
+  if (toque.btn > 0 && m3dAtivo()) {   // rato: direito move a câmara, do meio roda-a (e no fim encaixa nas diagonais)
+    toque.arrastou = true;
+    if (toque.btn === 2) { cam.seguir = false; M3D.arrastar(e.clientX - toque.lx, e.clientY - toque.ly, cam.z); }
+    else if (toque.btn === 1) { M3D.rodar((e.clientX - toque.lx) * 0.012, false); toque.rodou = true; }
+    toque.lx = e.clientX; toque.ly = e.clientY; return;
+  }
   if (!toque.arrastou && Math.hypot(dx, dy) > 20) toque.arrastou = true;
   if (toque.arrastou && !toque.pinch && m3dAtivo()) { cam.seguir = false; M3D.arrastar(e.clientX - toque.lx, e.clientY - toque.ly, cam.z); toque.lx = e.clientX; toque.ly = e.clientY; return; }
   toque.lx = e.clientX; toque.ly = e.clientY;
@@ -2410,16 +2499,17 @@ const fimToque = e => {
   if (!toque) return;
   // usa distância ao ponto de pressão em vez de arrastou — evita perder cliques por micromovimento do rato
   const dist = Math.hypot(e.clientX - toque.x, e.clientY - toque.y);
-  if (dist < 20 && pontos.size === 0) tocar(e.clientX, e.clientY);
+  if ((toque.rodou || toque.pinch) && m3dAtivo()) M3D.encaixar();   // a vista acaba sempre numa das 4 diagonais
+  if (dist < 20 && pontos.size === 0 && !(toque.btn > 0)) tocar(e.clientX, e.clientY);
   if (pontos.size === 0) toque = null;
 };
 cv.addEventListener('pointerup', fimToque); cv.addEventListener('pointercancel', e => { pontos.delete(e.pointerId); toque = null; });
-cv.addEventListener('wheel', e => { e.preventDefault(); cam.z = Math.max(0.45, Math.min(2.4, cam.z * (e.deltaY > 0 ? 0.9 : 1.1))); }, { passive: false });
+cv.addEventListener('wheel', e => { e.preventDefault(); cam.zAlvo = null; cam.z = Math.max(0.45, Math.min(zoomMaxCasa(), cam.z * (e.deltaY > 0 ? 0.9 : 1.1))); }, { passive: false });
 $('#zMais').onclick = () => cam.z = Math.min(2.4, cam.z * 1.2);
 $('#zMenos').onclick = () => cam.z = Math.max(0.45, cam.z / 1.2);
-$('#centrar').onclick = () => centrarCamera(false);
+$('#centrar').onclick = () => dentroDeCasa() ? recentrarCasa() : centrarCamera(false);
 $('#rodar').onclick = () => m3dAtivo() ? M3D.rodar(Math.PI / 2) : rodarVista();
-addEventListener('keydown', e => { if (!m3dAtivo() || /input|textarea/i.test(document.activeElement?.tagName || '')) return; if (e.key === 'q' || e.key === 'Q') M3D.rodar(Math.PI / 8); if (e.key === 'e' || e.key === 'E') M3D.rodar(-Math.PI / 8); });
+addEventListener('keydown', e => { if (!m3dAtivo() || /input|textarea/i.test(document.activeElement?.tagName || '')) return; const passo = dentroDeCasa() ? Math.PI / 2 : Math.PI / 8; if (e.key === 'q' || e.key === 'Q') M3D.rodar(passo); if (e.key === 'e' || e.key === 'E') M3D.rodar(-passo); });
 
 function silhueta(o) {
   const { x, y, w, d } = o, h = o.h;
@@ -3698,6 +3788,7 @@ function hud() {
   { const v = cena?.tipo === 'casa' && !cena.andar && ehMeuLar(cena.dono?.id) && D.itens ? veiculosLaFora() : { carros: [] }; $('#bVeic').classList.toggle('hide', !(v.carros.length || v.aviao)); }
   { const ic = cena?.tipo === 'casa' || cena?.tipo === 'interior' ? 'porta' : 'casa', e = $('#bCasa').querySelector('.e'); if (e.dataset.ic !== ic) { e.dataset.ic = ic; e.innerHTML = icone(ic, 22); } }
   $('#bCasa').lastChild.textContent = cena?.tipo === 'casa' || cena?.tipo === 'interior' ? 'Sair' : 'Casa';
+  try { montarCamCasa(); } catch (e) { console.warn('[camera casa]', e); }   // painel da câmara das casas
   const g = $('#avMini').getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 84, 84);
   g.save(); g.beginPath(); g.arc(42, 42, 42, 0, 7); g.clip(); desenhaPessoa(g, 42, 128, apVisivel(minhaAparencia(), idadeDe(J)), 0, false, 1, false, 2.3); g.restore();
 }

@@ -46,6 +46,11 @@ const ICONES = {
   mais: 'M12 5v14M5 12h14',
   menos: 'M5 12h14',
   centrar: 'M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18zM12 15a3 3 0 1 0 0-6a3 3 0 0 0 0 6zM12 1v4M12 19v4M1 12h4M19 12h4',
+  // câmara das casas: modos das paredes (todas / só as que tapam / baixas) e seguir a personagem
+  paredesCima: 'M3 20h18M5 20V5h14v15M5 10h14M5 15h14',
+  paredesCorte: 'M3 20h18M5 20V6h6M5 13h14M19 20v-7M11 6l3 3',
+  paredesBaixo: 'M3 20h18M5 20v-4h14v4M5 16h14',
+  seguir: 'M12 8a2 2 0 1 0 0-4a2 2 0 0 0 0 4zM9 21v-6l-2-2 2-4h6l2 4-2 2v6M4 4h3M4 4v3M20 4h-3M20 4v3M4 20h3M4 20v-3M20 20h-3M20 20v-3',
   voltar: 'M15 5l-7 7 7 7',
   fechar: 'M6 6l12 12M18 6L6 18',
   mapa: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14',

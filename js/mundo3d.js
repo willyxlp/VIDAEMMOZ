@@ -47,7 +47,11 @@ const pickaveis = [];
 const lampadas = [], vidros = [];
 const luzesSala = [];   // luzes quentes dentro das casas (acendem à noite)
 const pessoas = new Map();
-const cam3 = { az: Math.PI / 4, azAlvo: Math.PI / 4, alvo: new T.Vector3(), iniciada: false };
+const cam3 = { az: Math.PI / 4, azAlvo: Math.PI / 4, alvo: new T.Vector3(), iniciada: false, foco: null };
+// ── câmara das casas (especificação "Isometric Camera System", 2026-12-17) ──
+// modo das paredes: 'cima' (todas), 'corte' (só as que tapam a vista saem — o normal) ou 'baixo' (todas baixas)
+let modoParedes = 'corte', divMesh = null, divF = 1;
+const ALT_CIMA = 2.6 / 1.35;   // divisórias em modo 'cima': da meia-altura (1.35 m) ao pé-direito (2.6 m)
 const olhos = new T.PerspectiveCamera(68, 1, 0.04, 320);
 olhos.up.set(0, 0, 1);
 let primeira = false;
@@ -395,7 +399,7 @@ function por(o, x, y, rot = 0, obj = null) {
 function limpar() {
   if (transito) { raiz.remove(transito.grupo); transito.grupo.children.forEach(im => im.dispose?.()); transito = null; }
   for (const o of estaticos) { raiz.remove(o); if (!o.userData.proto) deitarFora(o); }
-  ladosCasa = { S: [], W: [], N: [], E: [] };
+  ladosCasa = { S: [], W: [], N: [], E: [] }; divMesh = null; divF = 1; cam3.foco = null;
   estaticos.length = 0; pickaveis.length = 0; outdoors3d.length = 0;
   lampadas.length = 0; vidros.length = 0;
   portasAnim.length = 0; movelAnim.clear(); pecasAtivas.clear(); luzesSala.length = 0;
@@ -570,6 +574,7 @@ function construir(cena) {
 
     // --- Janelas na parede Sul (y=0, a de fundo visível) ---
     // vidro como BoxGeometry fino — sem rotation, compatível com raiz x↔y
+    const nJ0 = estaticos.length;
     if (W >= 4) {
       const nJan = Math.min(3, Math.floor(W / 3));
       const janW = 0.88, janH = 0.72, janZ = altDado + 0.32;
@@ -591,6 +596,7 @@ function construir(cena) {
       }
     }
 
+    for (let i = nJ0; i < estaticos.length; i++) { estaticos[i].userData.lado = 'S'; ladosCasa.S.push(estaticos[i]); }   // as janelas obedecem à parede-mãe (não ficam a flutuar quando ela baixa)
     // paredes exteriores por lado; Norte e Este são cópias (só visíveis quando a câmara está do lado oposto)
     for (let i = nS0; i < nS1; i++) { estaticos[i].userData.lado = 'S'; ladosCasa.S.push(estaticos[i]); }
     for (let i = nS1; i < nW1; i++) { estaticos[i].userData.lado = 'W'; ladosCasa.W.push(estaticos[i]); }
@@ -608,6 +614,7 @@ function construir(cena) {
 
   // paredes, portas (moldura) e cercas juntam-se aqui e fundem-se no fim em poucas malhas (de centenas de chamadas de desenho para meia dúzia)
   const fixosG = new T.Group();
+  const divG = new T.Group();   // só as divisórias das casas: ficam numa malha à parte para o modo das paredes as poder subir/baixar
   // objetos (edifícios, móveis, árvores…)
   const dentroAgora = cena.tipo === 'casa' || cena.tipo === 'interior';
   for (const o of (cena.objetos || [])) {
@@ -654,7 +661,7 @@ function construir(cena) {
         if (g) { g.userData.obj = o; }
       } else if (o.kind === 'parede') {
         g = _makeParede(o, cena.cor_div || cena.parede);
-        if (g) { g.position.set(o.x + 0.5, o.y + 0.5, 0); fixosG.add(g); g = null; }
+        if (g) { g.position.set(o.x + 0.5, o.y + 0.5, 0); divG.add(g); g = null; }
       } else if (o.kind === 'porta') {
         g = _makePorta(o, cena.cor_div || cena.parede);
         if (g) {
@@ -709,6 +716,7 @@ function construir(cena) {
   }
 
   if (fixosG.children.length) { const fz = fundir(fixosG); fz.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); raiz.add(fz); estaticos.push(fz); }
+  if (divG.children.length) { const dz = fundir(divG); dz.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); raiz.add(dz); estaticos.push(dz); divMesh = dz; }
   instanciarRepetidos();
 
   // nevoeiro adaptado ao contexto
@@ -1558,13 +1566,7 @@ function atualizarCamara(w, h, z, jogador) {
     camara.lookAt(cam3.alvo);
     camara.left = -hw; camara.right = hw; camara.top = hh; camara.bottom = -hh;
   }
-  if (ladosCasa.S.length) {   // esconde as paredes exteriores do lado da câmara (direção em coordenadas de jogo: x = sin az, y = cos az)
-    const cx = primeira ? 0 : Math.sin(cam3.az), cy = primeira ? 0 : Math.cos(cam3.az), lim = 0.2;
-    for (const m of ladosCasa.S) m.visible = !(cy < -lim);
-    for (const m of ladosCasa.N) m.visible = !(cy > lim);
-    for (const m of ladosCasa.W) m.visible = !(cx < -lim);
-    for (const m of ladosCasa.E) m.visible = !(cx > lim);
-  }
+  _aplicarParedes();
   camara.updateProjectionMatrix();
   camara.updateMatrixWorld();
   // sol segue a câmara
@@ -1575,6 +1577,26 @@ function atualizarCamara(w, h, z, jogador) {
   const sc = sol.shadow.camera;
   sc.left = -R; sc.right = R; sc.top = R; sc.bottom = -R;
   sc.near = 1; sc.far = 80; sc.updateProjectionMatrix();
+}
+
+/** Decide e anima a altura das paredes (única autoridade: nada mais mexe nelas). Descem/sobem suavemente (~250 ms) em vez de "pular".
+ *  corte = esconde as paredes do lado da câmara; cima = todas visíveis; baixo = todas baixas. Janelas e porta da rua seguem a parede-mãe. */
+function _aplicarParedes() {
+  if (primeira) return;
+  const cx = Math.sin(cam3.az), cy = Math.cos(cam3.az), lim = 0.2, m = modoParedes;
+  const alvo = { S: m === 'cima' ? 1 : m === 'baixo' ? 0 : (cy < -lim ? 0 : 1), N: m === 'cima' ? 1 : m === 'baixo' ? 0 : (cy > lim ? 0 : 1),
+                 W: m === 'cima' ? 1 : m === 'baixo' ? 0 : (cx < -lim ? 0 : 1), E: m === 'cima' ? 1 : m === 'baixo' ? 0 : (cx > lim ? 0 : 1) };
+  for (const lado of ['S', 'N', 'W', 'E']) for (const mesh of ladosCasa[lado]) {
+    const ud = mesh.userData, t = alvo[lado];
+    if (ud.bz === undefined) { ud.bz = mesh.position.z; ud.f = 1; }
+    if (ud.f === t) continue;
+    ud.f += (t - ud.f) * 0.25; if (Math.abs(t - ud.f) < 0.01) ud.f = t;
+    mesh.scale.z = Math.max(ud.f, 0.001); mesh.position.z = ud.bz * ud.f; mesh.visible = ud.f > 0.03;
+  }
+  if (divMesh) {
+    const t = m === 'cima' ? ALT_CIMA : m === 'baixo' ? 0.3 : 1;
+    if (divF !== t) { divF += (t - divF) * 0.25; if (Math.abs(t - divF) < 0.01) divF = t; divMesh.scale.z = divF; }
+  }
 }
 
 /* ── quadro principal ────────────────────────────────────────── */
@@ -1608,9 +1630,10 @@ function quadro(o) {
   // dentro de casas e edifícios a câmara fica no CENTRO da planta (o zoom já foi calculado para a planta inteira caber no ecrã);
   // antes seguia a personagem e as casas grandes apareciam cortadas
   const dentro = o.cena && (o.cena.tipo === 'casa' || o.cena.tipo === 'interior') && o.cena.W && o.cena.H;
-  const alvoEu = dentro ? g2w(o.cena.W / 2, o.cena.H / 2, 0.55) : g2w(o.eu.x, o.eu.y, 0.55);
+  const alvoEu = dentro && !o.cam.seguirEu ? g2w(o.cena.W / 2, o.cena.H / 2, 0.55) : g2w(o.eu.x, o.eu.y, 0.55);   // em casa: centro da planta, ou a personagem se o 'seguir' estiver ligado
   if (!cam3.iniciada) { cam3.alvo.copy(alvoEu); cam3.iniciada = true; }
-  if (o.cam.seguir) cam3.alvo.lerp(alvoEu, 0.12);
+  if (cam3.foco) { cam3.alvo.lerp(cam3.foco, 0.14); if (cam3.focoTemp && cam3.alvo.distanceTo(cam3.foco) < 0.03) { cam3.foco = null; cam3.focoTemp = false; } }   // foco numa divisão (ou regresso da memória da câmara)
+  else if (o.cam.seguir) cam3.alvo.lerp(alvoEu, 0.12);
 
   atualizarCamara(w, h, o.cam.z, o.eu);
   sincronizarPessoas(o.lista, o.eu);
@@ -1674,6 +1697,7 @@ function escolher(sx, sy, lista) {
 
 /* ── arrastar câmara ──────────────────────────────────────────── */
 function arrastar(dx, dy, z) {
+  cam3.foco = null;   // arrastar à mão cancela o foco
   const k = 1 / (K * z), a = cam3.az;
   const direita = new T.Vector3(-Math.sin(a), Math.cos(a), 0);
   const frente = new T.Vector3(-Math.cos(a), -Math.sin(a), 0);
@@ -1686,6 +1710,23 @@ function rodar(rad, suave = true) {
   cam3.azAlvo += rad;
   if (!suave) { cam3.az = cam3.azAlvo; if (camara) atualizarCamara(..._ult); }
 }
+
+/** põe o azimute no encaixe mais próximo (diagonais: 45° + k·90°), para a vista ficar sempre isométrica certinha */
+function encaixar() { cam3.azAlvo = Math.round((cam3.azAlvo - Math.PI / 4) / (Math.PI / 2)) * (Math.PI / 2) + Math.PI / 4; }
+/** zoom que faz a divisão (quadrados x0..x1 × y0..y1, pé-direito 2.6 m) caber no ecrã w×h com margem; vê a vista atual (rotação incluída) */
+function enquadrar(x0, y0, x1, y1, w, h, margem = 0.18) {
+  const a = cam3.azAlvo, dx = -Math.sin(a), dy = Math.cos(a), fx = -Math.cos(a), fy = -Math.sin(a);
+  let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;
+  for (const [gx, gy] of [[x0, y0], [x1, y0], [x0, y1], [x1, y1]]) for (const zz of [0, 2.6]) {
+    const tx = gy, ty = gx, sx = tx * dx + ty * dy, sy = (tx * fx + ty * fy) * Math.sin(E) + zz * Math.cos(E);
+    a0 = Math.min(a0, sx); a1 = Math.max(a1, sx); b0 = Math.min(b0, sy); b1 = Math.max(b1, sy);
+  }
+  return Math.min(w / (K * (a1 - a0) * (1 + margem)), h / (K * (b1 - b0) * (1 + margem)));
+}
+const modoDasParedes = m => { if (['cima', 'corte', 'baixo'].includes(m)) modoParedes = m; return modoParedes; };
+const focar = (x, y) => { cam3.foco = x == null ? null : g2w(x, y, 0.55); cam3.focoTemp = false; };
+const estadoCamara = () => ({ az: cam3.azAlvo, alvo: cam3.alvo.clone() });
+const restaurarCamara = st => { cam3.azAlvo = st.az; cam3.foco = st.alvo.clone(); cam3.focoTemp = true; };   // chega e larga o foco
 
 /* ── esconder (voltar ao 2D) ─────────────────────────────────── */
 function esconder() { if (canvas) canvas.style.display = 'none'; }
@@ -1740,6 +1781,8 @@ window.M3D = {
   escolher,
   arrastar,
   rodar,
+  encaixar, enquadrar, focar, estadoCamara, restaurarCamara, modoDasParedes,
+  get modoParedes() { return modoParedes; },
   esconder,
   leve,
   normal,
