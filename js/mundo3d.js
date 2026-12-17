@@ -440,7 +440,7 @@ function construir(cena) {
       if (!tipo) continue;
       const zw = z.x1 - z.x0 + 1, zh = z.y1 - z.y0 + 1;
       const mz = new T.Mesh(new T.PlaneGeometry(zw, zh), new T.MeshStandardMaterial({ map: texturaChaoInterior(zw, zh, tipo), roughness: 1 }));
-      mz.position.set(z.x0 + zw / 2, z.y0 + zh / 2, z.ext ? 0.012 : 0.01); mz.receiveShadow = true; raiz.add(mz); estaticos.push(mz);
+      mz.position.set(z.x0 + zw / 2, z.y0 + zh / 2, z.fixo ? 0.016 : z.ext ? 0.012 : 0.01); mz.receiveShadow = true; raiz.add(mz); estaticos.push(mz);
     }
   }
   // paredes de interior com dado (wainscot) + janelas + identidade moçambicana
