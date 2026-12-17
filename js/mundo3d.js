@@ -948,15 +948,17 @@ function _caixaM(g, cx, cy, cz, bw, bd, bh, c, rug = 0.85) { const m = new T.Mes
 function _makeParede(o, corParede) {
   const g = new T.Group(), dr = o.dir || 'p', cor = corParede || '#e9dcc4', E = 0.14, AL = ALT_DIV;
   const h = dr.includes('h'), v = dr.includes('v');
-  const seg = (lx, ly) => {   // lx × ly: dimensões em planta (a menor é a espessura)
-    _caixaM(g, 0, 0, AL / 2, lx, ly, AL, cor);
-    _caixaM(g, 0, 0, 0.07, lx + 0.02, ly + 0.02, 0.14, _shade(cor, -0.35));       // rodapé
-    _caixaM(g, 0, 0, AL + 0.035, lx + 0.03, ly + 0.03, 0.07, _shade(cor, -0.5), 0.5);   // remate escuro
+  const seg = (lx, ly, ox = 0, oy = 0) => {   // lx × ly: dimensões em planta (a menor é a espessura); ox/oy: deslocação (braços dos cruzamentos)
+    _caixaM(g, ox, oy, AL / 2, lx, ly, AL, cor);
+    _caixaM(g, ox, oy, 0.07, lx + 0.02, ly + 0.02, 0.14, _shade(cor, -0.35));       // rodapé
+    _caixaM(g, ox, oy, AL + 0.035, lx + 0.03, ly + 0.03, 0.07, _shade(cor, -0.5), 0.5);   // remate escuro
   };
   if (h) seg(1.0, E);
   if (v) seg(E, 1.0);
   if (!h && !v) seg(E, E);
   if (h && v) _caixaM(g, 0, 0, AL / 2, E, E, AL, cor);
+  // braços: fecham o vão entre esta peça e a parede que lhe fica ao lado (meio quadrado, com um pouco de sobreposição)
+  for (const a of o.arms || '') { const L = 0.5 + E / 2; if (a === 'n') seg(E, L, 0, -(0.5 - L / 2)); else if (a === 's') seg(E, L, 0, 0.5 - L / 2); else if (a === 'w') seg(L, E, -(0.5 - L / 2), 0); else if (a === 'e') seg(L, E, 0.5 - L / 2, 0); }
   // sombra de contacto dos dois lados (assenta a parede no chão)
   if (h && !v) { _tira(g, 0, E / 2, 1.0, 0, 0.42); _tira(g, 0, -E / 2, 1.0, Math.PI, 0.42); }
   if (v && !h) { _tira(g, E / 2, 0, 1.0, -Math.PI / 2, 0.42); _tira(g, -E / 2, 0, 1.0, Math.PI / 2, 0.42); }

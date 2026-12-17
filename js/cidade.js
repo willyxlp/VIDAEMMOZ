@@ -733,7 +733,16 @@ function gerarCasa(casa, mobilia, moveis, dono, andar = 0) {
   const dirs = new Map();
   const comMovel = new Set(); mobilia.filter(m => m.x != null && (m.andar || 0) === andar).forEach(m => { const mv = moveis.find(v => v.id === m.movel); if (!mv) return; const ww = m.rot % 2 ? mv.d : mv.w, dd = m.rot % 2 ? mv.w : mv.d; for (let i = m.x; i < m.x + ww; i++) for (let j = m.y; j < m.y + dd; j++) comMovel.add(i + ',' + j); });
   for (const [x, y, dr] of tilesParede(planta, andar)) { const k = x + ',' + y; if (comMovel.has(k)) continue; dirs.set(k, (dirs.get(k) || '') + dr); }
-  for (const [k, dr] of dirs) { const [x, y] = k.split(',').map(Number); if (x < W && y < H) { bloq[y * W + x] = 1; ocupado.add(k); objetos.push({ kind: 'parede', x, y, w: 1, d: 1, h: 34, dir: dr }); } }
+  // cruzamentos em T: uma parede que acaba contra outra deixava um vão de meio quadrado (cada peça fica no meio do quadrado). 'arms' diz de que lados
+  // (n = -y, s = +y, w = -x, e = +x) a peça tem de crescer meio quadrado para tocar na parede vizinha
+  const temD = (x, y, c) => (dirs.get(x + ',' + y) || '').includes(c);
+  for (const [k, dr] of dirs) {
+    const [x, y] = k.split(',').map(Number); if (x >= W || y >= H) continue;
+    let arms = '';
+    if (!dr.includes('v')) { if (temD(x, y - 1, 'v')) arms += 'n'; if (temD(x, y + 1, 'v')) arms += 's'; }
+    if (!dr.includes('h')) { if (temD(x - 1, y, 'h')) arms += 'w'; if (temD(x + 1, y, 'h')) arms += 'e'; }
+    bloq[y * W + x] = 1; ocupado.add(k); objetos.push({ kind: 'parede', x, y, w: 1, d: 1, h: 34, dir: dr, arms });
+  }
   // CEO 2026-12-17: dentro de casa não há portas (as divisões comunicam por aberturas); só as que dão para o exterior têm porta
   for (const pt of (planta?.portas?.[andar] || []).filter(q => q.ext)) objetos.push({ kind: 'porta', x: pt.x, y: pt.y, w: 1, d: 1, dir: pt.dir });
   const ext = andar ? null : planta?.ext;
