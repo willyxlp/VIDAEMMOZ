@@ -1137,6 +1137,7 @@ function construirChao() {
   chaoImg = c; chaoBox = { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
 }
 async function irParaBairro(id, comViagem, emPorta) {
+  _entrandoCasa++;   // cancela qualquer entrada em casa que ainda esteja a carregar
   sairDoCanal();
   if (deco) sairDeco();
   cena = gerarBairro(id);
@@ -1186,8 +1187,10 @@ async function completarDonoCasa(dono, op = {}) {
   const src = dono.id === uid || op.prop ? J : (await sb.from('jogadores').select(EXTRAS_CASA.join(',')).eq('id', dono.id).maybeSingle()).data;
   for (const k of EXTRAS_CASA) dono[k] = src?.[k] ?? null;
 }
+let _entrandoCasa = 0;   // contador: se outra entrada/viagem começar enquanto esta espera pela rede, esta desiste (evita pôr-te numa casa antiga)
 async function irParaCasa(dono, op = {}) {
-  await completarDonoCasa(dono, op);
+  const tk = ++_entrandoCasa;
+  await completarDonoCasa(dono, op); if (tk !== _entrandoCasa) return;
   // dono: {id, nome, casa, parede, chao} · op.vazia: casa tua onde não moras (sem móveis, não se decora)
   const casa = casaDe(dono.casa); if (!casa) return;
   if (!op.prop && !op.convite && !ehMeuLar(dono.id) && dono.id !== casal?.id) {
@@ -1205,7 +1208,7 @@ async function irParaCasa(dono, op = {}) {
   // dono: {id, nome, casa, parede, chao} · op.prop: casa tua onde não moras (id do imóvel)
   const fonte = op.prop ? { prop: op.prop } : { dono: dono.id };
   if (op.prop || ehMeuLar(dono.id) || dono.id === casal?.id) await carregarMinhaMobilia(dono.id === casal?.id ? casal.id : donoLar() || uid);
-  const mob = await mobiliaDaCena(fonte);
+  const mob = await mobiliaDaCena(fonte); if (tk !== _entrandoCasa) return;
   sairDoCanal();
   cena = gerarCasa(casa, mob, D.moveis, dono); cena._mob = mob; garagemCarros(cena); cena.fonte = fonte; cena.prop = op.prop || null; cena.propMinha = !!op.prop;
   cena.voltar = { bairro: J.bairro, porta: portaDaCasa(dono.casa) };
@@ -3131,7 +3134,7 @@ const provDe = id => bairro(id)?.provincia || 'Maputo';
 function comBoleia(meios, d, dest) {
   const base = meios.filter(m => m === 'candongueiro' || m === 'autocarro');
   if (!base.length || ['mussulo', 'cabinda'].includes(dest) || ['mussulo', 'cabinda'].includes(J.bairro)) return meios;
-  const barato = Math.min(...base.map(m => ajustarViagem(m, MEIOS[m](d), dest).p));
+  const barato = Math.min(...base.map(m => MEIOS[m](d).p));   // o servidor compara com a tarifa base, sem o factor do combustível
   return J.mola < barato ? [...meios, 'boleia'] : meios;
 }
 // dono 3 nov 20:53: destinos em cartões, 2 por linha, com uma fotografia do bairro (tirada no próprio jogo: tools/fotos_bairros.py)

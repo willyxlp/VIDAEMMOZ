@@ -254,6 +254,7 @@ async function esperarDesafio(d) {
     if (feito) return clearInterval(t);
     if (!document.body.contains(el) && Date.now() - ini > 2000) { feito = true; return clearInterval(t); }
     const { data } = await sb.rpc('desafio_meu', { p_id: d.id });
+    if (feito) return;   // outra chamada do relógio já tratou deste desafio
     if (data?.meio) {
       feito = true; clearInterval(t); fecharSheets();
       const { data: par } = await sb.from('jogadores').select('aparencia').eq('id', d.com).maybeSingle();

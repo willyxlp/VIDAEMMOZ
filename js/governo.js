@@ -88,9 +88,9 @@ async function renderGoverno(body) {
       </div>
       <p class="m" style="margin-top:8px">${jaVotei ? '☑️ Já votaste.' : 'Votas no município onde moras.'} Cada voto de um jogador vale muito; a campanha conta o resto.</p>`;
     if (souCand) h += `<div class="sub2">📣 A tua campanha</div><div class="list">
-        <div class="row"><span class="e">🎤</span><div class="t"><b>Comício</b><small>Som, palco, sumo e pão · +100–200 apoio · de 2 em 2 horas</small></div><button class="btn sm" data-camp="comicio">${fmtMt(1800)}</button></div>
-        <div class="row"><span class="e">🚪</span><div class="t"><b>Porta a porta</b><small>Grátis, cansa · +25–45 apoio</small></div><button class="btn sm ghost" data-camp="porta">Ir</button></div>
-        <div class="row"><span class="e">👕</span><div class="t"><b>Camisolas e "gasosa" eleitoral</b><small>+300 apoio… se nenhum jornalista vir</small></div><button class="btn sm red" data-camp="camisolas">${fmtMt(3600)}</button></div>
+        <div class="row"><span class="e">🎤</span><div class="t"><b>Comício</b><small>Som, palco, sumo e pão · +60 apoio</small></div><button class="btn sm" data-camp="comicio">${fmtMt(1800)}</button></div>
+        <div class="row"><span class="e">🚪</span><div class="t"><b>Porta a porta</b><small>Grátis · +15 apoio</small></div><button class="btn sm ghost" data-camp="porta">Ir</button></div>
+        <div class="row"><span class="e">👕</span><div class="t"><b>Camisolas e "gasosa" eleitoral</b><small>+120 apoio… se nenhum jornalista vir</small></div><button class="btn sm red" data-camp="camisolas">${fmtMt(3600)}</button></div>
       </div><p class="m" style="margin-top:6px">A campanha faz-se dentro do município (${m.bairros.map(b => esc(bairro(b)?.nome || b)).join(', ')}).</p>`;
     else h += `<div class="list" style="margin-top:8px"><div class="row"><span class="e">✋</span><div class="t"><b>Candidatar-me a administrador/a</b><small>1.400 MT · reputação 10+ · cadastro limpo · morar no município</small></div><button class="btn sm" id="bCand">Candidatar</button></div></div>`;
   }
