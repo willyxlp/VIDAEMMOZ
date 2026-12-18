@@ -22,6 +22,11 @@ function montar(cv) {
     // sem mapa de ambiente os materiais metálicos ficam PRETOS (era a silhueta preta da ficha da casa): tira-se o metal
     g.traverse(m => { if (m.isMesh) { m.geometry = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry; m.geometry.computeVertexNormals(); } });   // as normais do ficheiro vinham más (fachada preta): recalculam-se, arestas vivas
     g.traverse(m => { if (m.isMesh) for (const mt of [].concat(m.material)) if (mt && mt.metalness > 0.1) { mt.metalness = 0.1; mt.needsUpdate = true; } });
+    // cores escolhidas pelo dono (data-fc = fachada, data-tc = telhado): pintam as malhas das paredes e do telhado (materiais clonados, são partilhados com outras casas)
+    // (os nomes vêm dos materiais do .glb: paredes = Bloco/Reboco…, telhado = Zinco/Telha/Cobertura…)
+    const pinta = (re, hex) => { if (!/^#[0-9a-fA-F]{6}$/.test(hex || '')) return; const nova = mt => { if (!re.test(mt.name)) return mt; const k = mt.clone(); k.color.set(hex); return k; };
+      g.traverse(m => { if (m.isMesh) m.material = Array.isArray(m.material) ? m.material.map(nova) : nova(m.material); }); };
+    pinta(/^(Bloco|Reboco)/, cv.dataset.fc); pinta(/^(Zinco|Telha|Cobertura)/, cv.dataset.tc);
     pivo.add(g);
     const r = Math.max(tam.x, tam.z) * 0.5 + tam.y * 0.3;
     cam.position.set(0, tam.y * 0.9 + r * 0.55, r * 2.9 + 3); cam.lookAt(0, tam.y * 0.38, 0);

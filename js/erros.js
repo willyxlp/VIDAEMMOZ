@@ -3,6 +3,22 @@
    Quando alguma coisa rebenta no telemóvel de um jogador, manda um
    resumo para o Supabase (sem dados pessoais) para corrigirmos depressa.
    ============================================================ */
+// REPETIR SCRIPTS QUE FALHAM (bug 2026-12-16: um 503 passageiro em empresas.js deixou o jogo preso com «carregarTrabEmp is not defined»).
+// Um <script src> do próprio site que falhe volta a ser pedido até 3 vezes (1,5 s, 3 s, 4,5 s). As funções são globais e só são chamadas mais tarde,
+// por isso carregar um pouco depois chega. Fica no início, antes de os outros scripts, para apanhar os erros de todos.
+window.addEventListener('error', e => {
+  const t = e.target;
+  if (!t || t.tagName !== 'SCRIPT' || !t.src || t.dataset.tentativa === 'fim') return;
+  let u; try { u = new URL(t.src); } catch { return; }
+  if (u.origin !== location.origin) return;   // só os scripts do jogo (não os de terceiros)
+  const n = (+t.dataset.tentativa || 0) + 1;
+  if (n > 3) { t.dataset.tentativa = 'fim'; console.warn('Script não carregou:', u.pathname); return; }
+  setTimeout(() => {
+    const novo = document.createElement('script');
+    u.searchParams.set('r', String(n)); novo.src = u.href; novo.dataset.tentativa = String(n);   // ?r=n evita a resposta de erro em cache
+    (t.parentNode || document.head).appendChild(novo);
+  }, 1500 * n);
+}, true);
 // FILA 0ba-A (dono, 1 nov): site de teste — em teste.willyxlp.github.io (e nas pré-visualizações da Vercel) o jogo usa a base de TESTE, nunca a real.
 window.VEL_TESTE = /^teste\./.test(location.hostname) || /\.vercel\.app$/.test(location.hostname);
 window.VEL_LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);

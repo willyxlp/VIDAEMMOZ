@@ -1168,7 +1168,7 @@ async function donoEmCasa(id) {
   return r.every(v => v === null) ? null : false;
 }
 // cores e pisos novos (fachada, divisórias, quintal, piso de cada divisão) vêm da conta do dono da casa
-const EXTRAS_CASA = ['parede_ext', 'chao_ext', 'cor_div', 'chaos_salas'];
+const EXTRAS_CASA = ['parede_ext', 'chao_ext', 'cor_div', 'chaos_salas', 'fachada_cor', 'telhado_cor'];
 async function completarDonoCasa(dono, op = {}) {
   const src = dono.id === uid || op.prop ? J : (await sb.from('jogadores').select(EXTRAS_CASA.join(',')).eq('id', dono.id).maybeSingle()).data;
   for (const k of EXTRAS_CASA) dono[k] = src?.[k] ?? null;
@@ -2464,15 +2464,26 @@ function recentrarCasa() {
 // ── painel da câmara das casas (CEO 2026-12-17, como nas referências): setas de subir/descer (só VER o piso), pin (centrar), olho (modos das paredes / vista de fora) e "…" (zoom e rodar) ──
 const TELHADO_CORES = ['#8b4a32', '#a33b2a', '#5c5f66', '#3f5f45', '#c9a45c', '#2b2b2f', '#7a4e8c', '#d9d2c0'];
 const chaveExt = c => 'vel_ext_' + (c.dono?.id || '');
-/** cores da fachada e do telhado do dono (guardadas neste aparelho; o servidor ainda não as guarda) */
+/** cores da fachada e do telhado: vêm da conta do dono (servidor, `fachada_cor`/`telhado_cor`) para todos as verem.
+ *  Quem tinha escolhido cores antes (guardadas só no aparelho) mantém-nas até pintar de novo. */
 function carregarExterior(c) {
   if (!c || c.tipo !== 'casa') return;
-  let e = {}; try { e = JSON.parse(localStorage.getItem(chaveExt(c)) || '{}'); } catch { }
-  for (const k of [c, c.outroAndar]) if (k) { k.fachada = e.f || null; k.telhado = e.t || null; }
+  const d = c.dono || {};
+  let f = d.fachada_cor || null, t = d.telhado_cor || null;
+  if (!f && !t) { try { const e = JSON.parse(localStorage.getItem(chaveExt(c)) || '{}'); f = e.f || null; t = e.t || null; } catch { } }
+  for (const k of [c, c.outroAndar]) if (k) { k.fachada = f; k.telhado = t; }
 }
-function guardarExterior(f, t) {
-  const e = { f, t }; try { localStorage.setItem(chaveExt(cena), JSON.stringify(e)); } catch { }
+async function guardarExterior(f, t) {
+  const d = cena.dono, antes = { f: d.fachada_cor, t: d.telhado_cor };
+  d.fachada_cor = f || null; d.telhado_cor = t || null;   // vê-se logo; o servidor confirma a seguir
+  try { localStorage.removeItem(chaveExt(cena)); } catch { }
+  if (d.id === uid) Object.assign(J, { fachada_cor: d.fachada_cor, telhado_cor: d.telhado_cor });
   carregarExterior(cena); M3D.reconstruir();
+  const { error } = await sb.rpc('pintar_exterior', { p_fachada: f || '', p_telhado: t || '' });
+  if (error) {   // não gravou: volta às cores de antes
+    d.fachada_cor = antes.f; d.telhado_cor = antes.t; if (d.id === uid) Object.assign(J, { fachada_cor: antes.f, telhado_cor: antes.t });
+    carregarExterior(cena); M3D.reconstruir(); toast(tr('Não foi possível guardar as cores.'), 'mau');
+  }
 }
 function montarCamCasa() {
   if (!camPainel) {
@@ -2504,7 +2515,7 @@ function montarCamCasa() {
       else if (a === 'modo') { M3D.modoDasParedes(b.dataset.m); if (b.dataset.m !== 'fora') camMenu = null; }
       else if (a === 'seguir') { cam.seguirEu = !cam.seguirEu; M3D.focar(null); cam.seguir = true; if (!cam.seguirEu) cam.zAlvo = zoomCasa(); }
       else if (a === 'z+') $('#zMais').click(); else if (a === 'z-') $('#zMenos').click(); else if (a === 'rodar') $('#rodar').click(); else if (a === 'centrar') recentrarCasa();
-      else if (a === 'fachada' || a === 'telhado') { const ex = (() => { try { return JSON.parse(localStorage.getItem(chaveExt(cena)) || '{}'); } catch { return {}; } })(); guardarExterior(a === 'fachada' ? b.dataset.c : ex.f || null, a === 'telhado' ? b.dataset.c : ex.t || null); }
+      else if (a === 'fachada' || a === 'telhado') guardarExterior(a === 'fachada' ? b.dataset.c : cena.fachada || null, a === 'telhado' ? b.dataset.c : cena.telhado || null);
       montarCamCasa();
     });
   }
@@ -2520,7 +2531,7 @@ function montarCamCasa() {
       .map(([m, i, nome]) => `<button type="button" class="cc-o ${m === modo ? 'on' : ''}" data-a="modo" data-m="${m}">${ic(i, 20)}<span>${tr(nome)}</span></button>`).join('');
     if (modo === 'fora' && cena.tipo === 'casa') {
       if (meu) {
-        let ex = {}; try { ex = JSON.parse(localStorage.getItem(chaveExt(cena)) || '{}'); } catch { }
+        const ex = { f: cena.fachada, t: cena.telhado };   // cores atuais (do servidor)
         h += `<h5>${tr('Fachada')}</h5><div class="cc-cores">${CORES_PAREDE.map(c => `<i data-a="fachada" data-c="${c}" class="${c === (ex.f || cena.parede) ? 'on' : ''}" style="background:${c}"></i>`).join('')}</div>`
           + `<h5>${tr('Telhado')}</h5><div class="cc-cores">${TELHADO_CORES.map(c => `<i data-a="telhado" data-c="${c}" class="${c === (ex.t || TELHADO_CORES[0]) ? 'on' : ''}" style="background:${c}"></i>`).join('')}</div>`;
       } else h += `<h5>${tr('Só o dono personaliza o exterior')}</h5>`;
@@ -2821,7 +2832,8 @@ async function abrirLugar(o) {
     }
     if (a.t === 'casa') {
       const c = casaDe(a.id);
-      h += `<canvas class="fachada3d" data-fachada="${c.escalao || 1}"></canvas>`;
+      const minha = J.casa === c.id;   // a ficha mostra as cores da tua casa
+      h += `<canvas class="fachada3d" data-fachada="${c.escalao || 1}"${minha && J.fachada_cor ? ` data-fc="${J.fachada_cor}"` : ''}${minha && J.telhado_cor ? ` data-tc="${J.telhado_cor}"` : ''}></canvas>`;
       // casas tuas aqui: a tua (ou a do casal, se moras com o/a cônjuge) e a casa separada do/a cônjuge no mesmo prédio
       const linhaCasa = (titulo, k) => `<div class="row mine"><img class="mini" alt="" src="${retratoLugar(o, 120, 96)}"><div class="t"><b>${titulo} · ${esc(c.nome)}</b><small>${fmtMt(c.renda)}/dia · ${c.largura}×${c.fundo} · ${esc(ESC_CASA[c.escalao] || '')} ${'★'.repeat(c.conforto)}</small></div><button class="btn sm" data-entrar="${k}">Entrar em casa</button></div>`;
       const minhas = [];
