@@ -52,7 +52,7 @@ const cam3 = { az: Math.PI / 4, azAlvo: Math.PI / 4, alvo: new T.Vector3(), inic
 // modo das paredes: 'cima' (todas), 'corte' (só as que tapam a vista saem — o normal) ou 'baixo' (todas baixas)
 // Dois andares no mesmo espaço (CEO 2026-12-17): o piso 0 fica em z=0 e o piso 1 num grupo (gSup) à altura ZA; sobe-se e desce-se pela escada sem mudar de ecrã.
 const ZA = 2.7;                              // altura do 1.º andar (a escada tem 8 degraus que somam isto)
-let gSup = null, pisos = [], andarAtivo = 0, forcaSup = false, vista = null;   // vista: piso que se está a VER sem lá estar (null = o da personagem)
+let gSup = null, pisos = [], andarAtivo = 0, forcaSup = false, semSup = false, vista = null;   // vista: piso que se está a VER sem lá estar (null = o da personagem)
 const zVista = () => (vista != null ? vista : (construida && construida.andar) || 0) * ZA;
 const zPiso = () => (construida && construida.tipo === 'casa' && construida.andar) ? ZA : 0;   // altura do piso onde a personagem está
 let modoParedes = 'cima', fillPiso0 = [], telhados = [], divGrupos = [], salaAtual = -1;   // divGrupos: divisórias agrupadas pelas divisões que tocam {salas:Set, mesh, f}
@@ -1228,12 +1228,26 @@ function _makeGuarda(o) {
 }
 // escada: degraus que sobem ao longo do eixo y até à altura do 1.º andar (ZA)
 function _makeEscada(o, corParede) {
-  const g = new T.Group(), n = 8, w = o.w, d = o.d, madeira = '#8a5a32', sobe = (o.andar || 0) === 0;
+  // Escada recta de 12 degraus (espelho de ~22 cm): corpo de betão claro, piso de madeira com um pequeno rebordo, duas longarinas laterais,
+  // corrimão em cima das longarinas e prumos. A personagem sobe ao longo de +y (ver subirDegraus em jogo.js), por isso o degrau k tem de ter a altura (k+1)·ZA/n.
+  const g = new T.Group(), n = 12, w = o.w, d = o.d, madeira = '#8a5a32', betao = '#d9d0bf', passo = d / n, sobe = (o.andar || 0) === 0;
   for (let k = 0; k < n; k++) {
-    const t = (k + 0.5) / n, alt = (ZA / n) * (sobe ? (k + 1) : (n - k)), zc = alt / 2;
-    _caixaM(g, 0, -d / 2 + t * d, zc, w - 0.1, d / n, alt, k % 2 ? madeira : _shade(madeira, 0.08), 0.7);
+    const alt = (ZA / n) * (sobe ? (k + 1) : (n - k)), cy = -d / 2 + (k + 0.5) * passo;
+    _caixaM(g, 0, cy, (alt - 0.05) / 2, w - 0.16, passo, alt - 0.05, k % 2 ? _shade(betao, -0.04) : betao, 0.9);        // corpo (espelho + enchimento)
+    _caixaM(g, 0, cy + 0.02, alt - 0.025, w - 0.12, passo + 0.06, 0.05, madeira, 0.6);                                 // piso do degrau, com rebordo
   }
-  for (const s of [-1, 1]) { _caixaM(g, s * (w / 2 - 0.04), 0, 0.45, 0.05, d, 0.05, '#4b3320', 0.6); for (let k = 0; k <= 4; k++) _caixaM(g, s * (w / 2 - 0.04), -d / 2 + k * d / 4, 0.25, 0.05, 0.05, 0.5, '#4b3320', 0.6); }
+  const ang = Math.atan2(ZA, d) * (sobe ? 1 : -1), L = Math.hypot(d, ZA);
+  for (const s of [-1, 1]) {
+    const x = s * (w / 2 - 0.05);
+    const lon = new T.Mesh(new T.BoxGeometry(0.06, L, 0.26), _matDe('#4b3320', 0.6));   // longarina inclinada ao longo da subida
+    lon.position.set(x, 0, ZA / 2 + 0.05); lon.rotation.x = ang; lon.castShadow = true; g.add(lon);
+    const rail = new T.Mesh(new T.BoxGeometry(0.05, L, 0.05), _matDe('#3a2615', 0.5));  // corrimão 0,9 m acima dos degraus
+    rail.position.set(x, 0, ZA / 2 + 0.95); rail.rotation.x = ang; rail.castShadow = true; g.add(rail);
+    for (let k = 0; k <= 4; k++) {                                                      // prumos
+      const t = k / 4, yy = -d / 2 + t * d, zz = (sobe ? t : 1 - t) * ZA;
+      _caixaM(g, x, yy, zz + 0.47, 0.05, 0.05, 0.94, '#4b3320', 0.6);
+    }
+  }
   return g;
 }
 
@@ -1858,7 +1872,7 @@ function quadro(o) {
     } else construir(o.cena);
   }
   // piso de cima: só se vê quando estás lá (ou durante a subida/descida da escada)
-  if (gSup) gSup.visible = modoParedes === 'fora' || (vista != null ? vista === 1 : (andarAtivo === 1 || forcaSup));
+  if (gSup) gSup.visible = !semSup && modoParedes === 'fora' || (vista != null ? vista === 1 : (andarAtivo === 1 || forcaSup));
 
   canvas.style.display = '';
   const [w, h] = tamanho();
@@ -2037,7 +2051,7 @@ window.M3D = {
   escolher,
   arrastar,
   rodar,
-  fantasma, reconstruir, vistaAndar: n => { vista = n; }, get vista() { return vista; }, mostrarSup: v => { forcaSup = !!v; }, ZA, encaixar, enquadrar, focar, estadoCamara, restaurarCamara, modoDasParedes,
+  fantasma, reconstruir, vistaAndar: n => { vista = n; }, get vista() { return vista; }, mostrarSup: v => { forcaSup = !!v; }, esconderSup: v => { semSup = !!v; }, ZA, encaixar, enquadrar, focar, estadoCamara, restaurarCamara, modoDasParedes,
   get modoParedes() { return modoParedes; },
   esconder,
   leve,

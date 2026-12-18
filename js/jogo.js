@@ -1286,11 +1286,12 @@ function mudarAndar(n) {
 // um passo da animação da escada (chamado todos os quadros enquanto escadaAnim existir)
 function subirDegraus() {
   const a = escadaAnim; if (!a) return;
-  if (cena.id !== a.id || !cena.outroAndar) { escadaAnim = null; M3D.mostrarSup(false); delete eu.z; return; }   // saíste da casa a meio
+  if (cena.id !== a.id || !cena.outroAndar) { escadaAnim = null; M3D.mostrarSup(false); M3D.esconderSup(false); delete eu.z; return; }   // saíste da casa a meio
   const k = Math.min(1, (performance.now() - a.t0) / a.dur), e = k * k * (3 - 2 * k) * 0.35 + k * 0.65;   // arranque e chegada suaves
   eu.x = a.cx; eu.y = a.yIni + (a.yFim - a.yIni) * e; eu.z = M3D.ZA * (a.sobe ? e : 1 - e); eu.andando = true;
+  M3D.esconderSup(a.sobe ? k < 0.8 : k > 0.2);   // o piso de cima taparia a personagem a meio da escada
   if (k < 1) return;
-  escadaAnim = null; M3D.mostrarSup(false); M3D.vistaAndar(null);
+  escadaAnim = null; M3D.mostrarSup(false); M3D.esconderSup(false); M3D.vistaAndar(null);
   const dono = cena.dono, voltar = cena.voltar, mob = cena._mob, fonte = cena.fonte, prop = cena.prop, propMinha = cena.propMinha;
   const outro = cena.outroAndar;
   cena = outro; Object.assign(cena, { voltar, _mob: mob, fonte, prop, propMinha }); garagemCarros(cena);
@@ -2160,7 +2161,7 @@ function carregar3D() {
   if (m3dPedido && !temWebGL()) { m3dPedido = false; m3dFalhou = 'Este aparelho/navegador não tem os gráficos 3D (WebGL) ligados.'; }
   if (!m3dPedido || window.M3D || carregar3D._a) return;
   carregar3D._a = true;
-  import('./mundo3d.js?v=939fd5b').catch(e => { console.warn('3D não carregou', e); m3dPedido = false; m3dFalhou = 'O mundo 3D não carregou neste aparelho.'; });
+  import('./mundo3d.js?v=96ed156').catch(e => { console.warn('3D não carregou', e); m3dPedido = false; m3dFalhou = 'O mundo 3D não carregou neste aparelho.'; });
 }
 // interiores incluídos — mundo3d.js já sabe desenhar móveis (mesa, cadeira, balcão, etc.)
 const m3dAtivo = () => m3dPedido && !!window.M3D && !!cena && (cena.tipo === 'bairro' || cena.tipo === 'casa' || cena.tipo === 'interior') && !!eu;
