@@ -2224,8 +2224,9 @@ function desenhaDeco3D() {
   const txt = (ok ? '✔ ' : '✕ ') + (ok ? mv.nome : motivo);
   ctx.font = '800 12px Inter, system-ui, sans-serif'; ctx.textAlign = 'center';
   const tw = ctx.measureText(txt).width + 18;
-  ctx.fillStyle = ok ? 'rgba(20,90,50,.9)' : 'rgba(150,10,35,.92)'; rrect(ctx, lx - tw / 2, ly - 13, tw, 20, 10); ctx.fill();
-  ctx.fillStyle = '#fff'; ctx.fillText(txt, lx, ly + 1);
+  const cx = Math.max(tw / 2 + 6, Math.min(innerWidth - tw / 2 - 6, lx));   // a etiqueta nunca sai do ecrã
+  ctx.fillStyle = ok ? 'rgba(20,90,50,.9)' : 'rgba(150,10,35,.92)'; rrect(ctx, cx - tw / 2, ly - 13, tw, 20, 10); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.fillText(txt, cx, ly + 1);
 }
 
 // vigia: se o 3D andar lento (menos de 18 imagens por segundo durante 5 s), primeiro fica mais leve (sem sombras, menos pixéis);
@@ -3071,7 +3072,18 @@ function ligarBotoes(el, depois) {
     b.disabled = false;
     if (r) {
       if (a === 'trabalhar' || a === 'biscato') eu.fala = { txt: a === 'trabalhar' ? '💪' : '🔨', ate: performance.now() + 2000 };
-      if (a === 'comprar_movel' || a === 'comprar_online') { await carregarMinhaMobilia(); if (deco) renderDeco(); }
+      if (a === 'comprar_movel' || a === 'comprar_online') {
+        await carregarMinhaMobilia();
+        // a decorar: o móvel acabado de comprar fecha o telemóvel e fica logo escolhido para pôr no chão (antes ficava escondido no armazém, no meio da lista)
+        const novo = deco && !deco.sel ? [...minhaMobilia].reverse().find(m => m.movel === v && m.x == null) : null;
+        if (novo && cena?.tipo === 'casa') {
+          fecharTelemovel?.();
+          const livre = livreProximo(cena.bloq, cena.W, cena.H, Math.floor(eu.x), Math.floor(eu.y)) || [1, 1];
+          deco.sel = { mbId: novo.id, movel: novo.movel, x: Math.min(livre[0], cena.W - 1), y: Math.min(livre[1] + 1, cena.H - 1), rot: 0, novo: true, cor: novo.cor || null, cor0: novo.cor || null };
+          toast('Toca no chão para escolher onde fica e carrega em «Pôr aqui».', 'info');
+        }
+        if (deco) renderDeco();
+      }
       depois && depois();
     }
   });
