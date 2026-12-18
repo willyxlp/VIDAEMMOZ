@@ -233,8 +233,7 @@ const TEX_EXTRA = {
 /* ── chão interior com textura canvas (tipo string) ──────────────── */
 // desgaste do piso das casas humildes: manchas de sujidade, fendas e cantos escurecidos (0 = novo, 1 = muito gasto)
 let desgasteAtual = 0;
-function desgastarChao(g, c, W, H, d) {
-  const r = Math.random;
+function desgastarChao(g, c, W, H, d, r = Math.random) {
   for (let i = 0; i < W * H * 7 * d; i++) { g.fillStyle = `rgba(70,50,30,${0.04 + r() * 0.07 * d})`; g.beginPath(); g.ellipse(r() * c.width, r() * c.height, 3 + r() * 14, 2 + r() * 9, r() * 3, 0, 7); g.fill(); }   // sujidade
   for (let i = 0; i < W * H * 1.2 * d; i++) { g.fillStyle = `rgba(255,255,255,${0.03 + r() * 0.05})`; g.beginPath(); g.ellipse(r() * c.width, r() * c.height, 4 + r() * 12, 3 + r() * 7, r() * 3, 0, 7); g.fill(); }   // zonas desbotadas
   if (d > 0.5) for (let i = 0; i < W * H * 0.35 * d; i++) {   // fendas
@@ -242,12 +241,14 @@ function desgastarChao(g, c, W, H, d) {
     for (let k = 0; k < 4; k++) { x += (r() - 0.5) * 14; y += (r() - 0.5) * 14; g.lineTo(x, y); } g.stroke();
   }
 }
-function texturaChaoInterior(W, H, tipo) {
+// gerador pseudo-aleatório com semente (o mesmo piso desenha-se sempre igual: sem «saltos» de fendas e sujidade quando a casa se reconstrói)
+function aleatorioDe(chave) { let h = 2166136261; for (const ch of String(chave)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); let s = (h >>> 0) || 1; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; }
+function texturaChaoInterior(W, H, tipo, chave = null) {
   const S = 32;
   const c = document.createElement('canvas');
   c.width = W * S; c.height = H * S;
   const g = c.getContext('2d');
-  const r = () => Math.random();
+  const r = chave != null ? aleatorioDe(chave) : () => Math.random();
 
   if (tipo === 'tijoleira') {
     // terracotta tile com juntas brancas
@@ -332,7 +333,7 @@ function texturaChaoInterior(W, H, tipo) {
     g.fillRect(0, 0, c.width, c.height);
   }
 
-  if (desgasteAtual > 0.05 && !['relva', 'areia', 'pedra', 'terra'].includes(tipo)) desgastarChao(g, c, W, H, desgasteAtual);
+  if (desgasteAtual > 0.05 && !['relva', 'areia', 'pedra', 'terra'].includes(tipo)) desgastarChao(g, c, W, H, desgasteAtual, r);
   const tex = new T.CanvasTexture(c);
   tex.flipY = false; tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
   return tex;
@@ -533,7 +534,7 @@ function corpo(cena, opc = {}) {
     for (const z of zonasChao) {
       const tipo = (cena.chaos_salas && cena.chaos_salas[z.k]) || (z.ext && !z.fixo ? (cena.chao_ext || z.chao) : z.chao);
       if (!tipo) continue;
-      const zw = z.x1 - z.x0 + 1, zh = z.y1 - z.y0 + 1, zz = z.fixo ? 0.016 : z.ext ? 0.012 : 0.01, matZ = new T.MeshStandardMaterial({ map: texturaChaoInterior(zw, zh, tipo), roughness: 1 });
+      const zw = z.x1 - z.x0 + 1, zh = z.y1 - z.y0 + 1, zz = z.fixo ? 0.016 : z.ext ? 0.012 : 0.01, matZ = new T.MeshStandardMaterial({ map: texturaChaoInterior(zw, zh, tipo, cena.id + '|' + z.k + '|' + tipo), roughness: 1 });
       for (const r of _rectsSemBuraco(z.x0 - z.e[0], z.y0 - z.e[1], z.x1 + 1 + z.e[2], z.y1 + 1 + z.e[3], buraco)) { const mz = _planoRect(r, z.x0, z.y0, zw, zh, matZ, zz); mz.receiveShadow = true; raiz.add(mz); estaticos.push(mz); }
     }
   }
@@ -1479,7 +1480,7 @@ function _makeMovelCaixas(o) {
       // livros coloridos
       const cores = ['#c0392b', '#2c6fb0', '#f5b81c', '#2f8f5b', '#9b59b6'];
       for (let s = 0; s < 4; s++) for (let b = 0; b < Math.floor(w * 2); b++) {
-        const bk = new T.Mesh(new T.BoxGeometry(0.08 + Math.random() * 0.06, 0.26, 0.28), mat(cores[(s * 3 + b) % cores.length]));
+        const bk = new T.Mesh(new T.BoxGeometry(0.08 + ((s * 7 + b * 13) % 6) * 0.01, 0.26, 0.28), mat(cores[(s * 3 + b) % cores.length]));
         bk.position.set(-w / 2 + 0.12 + b * 0.14, 0, 0.3 + s * 0.42 + 0.17); bk.castShadow = true; g.add(bk);
       }
       break;
