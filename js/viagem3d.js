@@ -691,7 +691,9 @@ function carroProprio(c) {
     const xV = -0.36;
     sentar(i, c.o.motorista, xV, yB - 0.03, F);
     fixar(c, i);
-    c.olhar(0.36, yT + 0.1, F + 1.08, 0.0, 7, F + 0.6, 68); c.vmax = 72;
+    if (E.traseiro) c.olhar(0.12, yT + 0.05, Math.min(F + 1.26, TOPO - 0.12), 0.0, 7, F + 0.7, 68);   // atrás, entre os dois bancos, a ver o para-brisas por cima do motorista
+    else c.olhar(0.36, yB - 0.1, Math.min(F + 1.0, TOPO - 0.15), 0.2, 7, F + 0.55, 70);               // sem banco atrás: vais ao lado dele
+    c.vmax = 72;
   } else {
     fixar(c, i);
     c.olhar(-0.36, -0.3, F + (TOPO < 1.4 ? 0.9 : 1.02), -0.2, 7, F + 0.55, 70); c.vmax = 72;
