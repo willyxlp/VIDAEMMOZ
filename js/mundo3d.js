@@ -759,7 +759,7 @@ function corpo(cena, opc = {}) {
       } else if (o.kind === 'piscina') {
         g = _makePiscina(o); if (g) { por(g, o.x + o.w / 2, o.y + o.d / 2, 0, o); g = null; }
       } else if (o.kind === 'cerca') {
-        g = _makeCerca(o, cena.parede_ext || '#f5f1e8'); if (g) { g.position.set(o.x + 0.5, o.y + 0.5, 0); fixosG.add(g); g = null; }
+        g = _makeCerca(o, cena.parede_ext || _estiloExterior(cena).corVedacao || '#f5f1e8', _estiloExterior(cena).vedacao); if (g) { g.position.set(o.x + 0.5, o.y + 0.5, 0); fixosG.add(g); g = null; }
       } else if (o.kind === 'escada') {
         g = sup ? _makeGuarda(o) : _makeEscada(o, cena.parede); if (g) { g.userData.obj = o; por(g, o.x + o.w / 2, o.y + o.d / 2, 0, o); g = null; }
       } else if (o.kind === 'movel') {
@@ -797,7 +797,7 @@ function corpo(cena, opc = {}) {
   // casas com quintal: relva à volta, passeio, rua com palmeiras e as casas dos vizinhos (em vez de preto)
   if (!sup) cena3.background = null;
   if (!sup && cena.tipo === 'casa' && cena.ext && cena.ext.y0 < H) {
-    try { _arredoresCasa(cena, W, H); cena3.background = new T.Color('#9cc7e0'); } catch (e) { console.warn('[mundo3d] arredores da casa falharam:', e); }
+    try { _arredoresCasa(cena, W, H); cena3.background = new T.Color(_estiloExterior(cena).ceu); } catch (e) { console.warn('[mundo3d] arredores da casa falharam:', e); }
   }
   // arredores: a cidade continua para lá do mapa (sem zona azul vazia)
   let corFundo = 0x9db8c4;
@@ -996,6 +996,42 @@ const _texRelva = () => _texCanvas('relva', 256, (g, n) => {
   for (let i = 0; i < 900; i++) { const v = r(); g.fillStyle = v < 0.5 ? 'rgba(96,140,64,.5)' : v < 0.8 ? 'rgba(150,186,96,.45)' : 'rgba(70,112,52,.4)'; g.fillRect(r() * n, r() * n, 2 + r() * 5, 2 + r() * 3); }
   for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(210,190,90,.35)'; g.fillRect(r() * n, r() * n, 3, 2); }   // tufos secos
 }, 14);
+// terra batida (vermelha-acastanhada, com seixos) e relva seca: exteriores dos bairros pobres
+const _texTerraQuintal = () => _texCanvas('terraQ', 256, (g, n) => {
+  g.fillStyle = '#a2704a'; g.fillRect(0, 0, n, n); const r = _ruido(21);
+  for (let i = 0; i < 700; i++) { const v = r(); g.fillStyle = v < 0.4 ? 'rgba(130,86,54,.45)' : v < 0.75 ? 'rgba(190,140,96,.4)' : 'rgba(96,64,40,.35)'; g.fillRect(r() * n, r() * n, 2 + r() * 6, 2 + r() * 4); }
+  for (let i = 0; i < 60; i++) { g.fillStyle = 'rgba(214,196,160,.55)'; g.fillRect(r() * n, r() * n, 2 + r() * 2, 2); }   // seixos
+  for (let i = 0; i < 18; i++) { g.fillStyle = 'rgba(112,140,64,.5)'; g.fillRect(r() * n, r() * n, 2, 4); }            // ervas teimosas
+}, 14);
+const _texRelvaSeca = () => _texCanvas('relvaSeca', 256, (g, n) => {
+  g.fillStyle = '#a3a85c'; g.fillRect(0, 0, n, n); const r = _ruido(31);
+  for (let i = 0; i < 800; i++) { const v = r(); g.fillStyle = v < 0.4 ? 'rgba(150,150,76,.5)' : v < 0.7 ? 'rgba(196,184,104,.45)' : 'rgba(112,130,66,.4)'; g.fillRect(r() * n, r() * n, 2 + r() * 5, 2 + r() * 3); }
+  for (let i = 0; i < 50; i++) { g.fillStyle = 'rgba(170,120,80,.45)'; g.fillRect(r() * n, r() * n, 5, 3); }   // pelados de terra
+}, 14);
+const _texEstradaTerra = () => _texCanvas('estradaTerra', 128, (g, n) => {
+  g.fillStyle = '#b0825a'; g.fillRect(0, 0, n, n); const r = _ruido(41);
+  for (let i = 0; i < 400; i++) { g.fillStyle = r() < 0.5 ? 'rgba(140,96,62,.4)' : 'rgba(206,164,120,.35)'; g.fillRect(r() * n, r() * n, 2 + r() * 5, 1 + r() * 3); }
+  g.fillStyle = 'rgba(96,64,40,.28)'; g.fillRect(0, n * 0.3, n, 5); g.fillRect(0, n * 0.62, n, 5);   // rodados dos carros
+}, 1);
+/** estilo do exterior de cada casa, pelo «nível» do bairro (AMBIENTE em cidade.js): 1 humilde … 5 luxo.
+ *  solo: textura do chão · rua: terra ou asfalto · vedacao: chapa de zinco / muro de blocos / muro com grade · arvores, arbustos, vizinhos, candeeiros */
+function _estiloExterior(cena) {
+  const n = Math.max(1, Math.min(5, cena.ambiente?.nivel || 3));
+  return {
+    n,
+    solo: n <= 2 ? _texTerraQuintal : n === 3 ? _texRelvaSeca : _texRelva,
+    rua: n <= 2 ? 'terra' : 'asfalto',
+    passeio: n <= 2 ? null : 'calcada',
+    vedacao: n <= 1 ? 'zinco' : n <= 3 ? 'bloco' : 'grade',
+    arvores: [8, 14, 30, 50, 60][n - 1], arbustos: [6, 14, 26, 34, 44][n - 1],
+    arbustoCores: n <= 2 ? ['#8a8a48', '#7d7d42', '#95874f'] : n === 3 ? ['#6f8f45', '#7a9a4c', '#628040'] : ['#4e8a3c', '#5a9a46', '#3f7a35'],
+    tipos: n <= 2 ? ['acacia', 'mangueira'] : ['mangueira', 'acacia', 'arvore_verde', 'palmeira'],
+    candeeiros: n >= 3, palmasPasseio: n >= 3,
+    vizinhos: n <= 2 ? 'zinco' : n === 3 ? 'misto' : 'vivenda',
+    corVedacao: n <= 1 ? '#9aa1a6' : n <= 3 ? '#c9c1b0' : '#f5f1e8',
+    ceu: n <= 2 ? '#c9bfa8' : '#9cc7e0'
+  };
+}
 const _texCalcada = () => _texCanvas('calcada', 128, (g, n) => {
   g.fillStyle = '#c9c2b4'; g.fillRect(0, 0, n, n); const r = _ruido(5);
   for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { g.fillStyle = `hsl(36 8% ${72 + r() * 8}%)`; g.fillRect(x * 32 + 1.5, y * 32 + 1.5, 29, 29); }
@@ -1053,19 +1089,22 @@ function _arredoresCasa(cena, W, H) {
   const cor = (c, rug = 1) => new T.MeshStandardMaterial({ color: c, roughness: rug });
   const tex = (t, w, h, rug = 1, tam = 2) => { const c = t.clone(); c.needsUpdate = true; c.repeat.set(w / tam, h / tam); return new T.MeshStandardMaterial({ map: c, roughness: rug }); };
   const seed = [...cena.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 17), rnd = _ruido(seed);
-  const gar = cena.ext?.garagem, pistas = cena.pistas || [];
+  const est = _estiloExterior(cena), gar = cena.ext?.garagem, pistas = cena.pistas || [];
   const _xFimPistas = -3 - pistas.reduce((a, p) => a + (p.id === 'helicoptero' ? 10 : p.id === 'avioneta' ? 12 : 13.5), 0);
   // relva a perder de vista (sem faixa azul à volta)
-  plano(-R, -R, W + R, H + R, tex(_texRelva(), 2 * R + W, 2 * R + H, 1, 14));
+  plano(-R, -R, W + R, H + R, tex(est.solo(), 2 * R + W, 2 * R + H, 1, 14));
   // rua da frente (sul, y < 0): relvado de entrada, passeio, estrada com traço, passeio do outro lado
   const yP0 = -5, yP1 = -7, yR0 = -7, yR1 = -14;
-  plano(-R, yP0, W + R, 0.0, tex(_texRelva(), 2 * R + W, 5, 1, 14), -0.028);                 // jardim da frente
-  plano(-R, yP1, W + R, yP0, tex(_texCalcada(), 2 * R + W, 2, 0.95, 1), -0.02);              // passeio
-  plano(-R, yR1, W + R, yR0, tex(_texAsfalto(), 2 * R + W, 7, 0.9, 7), -0.02);               // estrada
-  plano(-R, yR1 - 2, W + R, yR1, tex(_texCalcada(), 2 * R + W, 2, 0.95, 1), -0.02);          // passeio da frente
-  for (let x = -R; x < W + R; x += 4) plano(x, -10.6, x + 2, -10.4, cor('#e8e2c8'), -0.015);  // traço central
+  plano(-R, yP0, W + R, 0.0, tex(est.solo(), 2 * R + W, 5, 1, 14), -0.028);                  // jardim da frente
+  if (est.passeio) plano(-R, yP1, W + R, yP0, tex(_texCalcada(), 2 * R + W, 2, 0.95, 1), -0.02);   // passeio (só nos bairros com calçada)
+  else plano(-R, yP1, W + R, yP0, tex(_texEstradaTerra(), 2 * R + W, 2, 1, 4), -0.02);              // bairro pobre: terra batida até à rua
+  if (est.rua === 'asfalto') {
+    plano(-R, yR1, W + R, yR0, tex(_texAsfalto(), 2 * R + W, 7, 0.9, 7), -0.02);             // estrada
+    for (let x = -R; x < W + R; x += 4) plano(x, -10.6, x + 2, -10.4, cor('#e8e2c8'), -0.015);   // traço central
+  } else plano(-R, yR1, W + R, yR0, tex(_texEstradaTerra(), 2 * R + W, 7, 1, 7), -0.02);     // estrada de terra, sem traço
+  plano(-R, yR1 - 2, W + R, yR1, est.passeio ? tex(_texCalcada(), 2 * R + W, 2, 0.95, 1) : tex(est.solo(), 2 * R + W, 2, 1, 14), -0.02);   // passeio do outro lado
   // entrada de carros (da garagem à estrada) e caminho da porta da rua (W-2, 0) ao passeio
-  const calc = (x0, x1) => plano(x0, yP1 + 0.01, x1, 0.0, tex(_texCalcada(), x1 - x0, -yP1, 0.95, 1), -0.017);
+  const calc = (x0, x1) => plano(x0, yP1 + 0.01, x1, 0.0, est.passeio ? tex(_texCalcada(), x1 - x0, -yP1, 0.95, 1) : tex(_texEstradaTerra(), x1 - x0, -yP1, 1, 4), -0.017);
   if (gar) calc(0.2, gar.x1 + 1);
   calc(W - 3, W - 1);
   // pistas de aterragem / heliportos a oeste da casa (só de quem tem aeronaves) — cada aeronave na sua pista, como no 2.5D
@@ -1087,32 +1126,47 @@ function _arredoresCasa(cena, W, H) {
     if (pistas.length && x < -2 && x > _xFimPistas - 1 && y > -1.5 && y < 18) return false;
     return true;
   };
-  const arvs = ['mangueira', 'acacia', 'arvore_verde', 'palmeira'];
-  for (let i = 0, n = 0; n < 46 && i < 400; i++) {
+  const arvs = est.tipos;
+  for (let i = 0, n = 0; n < est.arvores && i < 400; i++) {
     const x = -34 + rnd() * (W + 68), y = -4 + rnd() * (H + 40);
     if (!livre(x, y) || y < -3) continue; n++;
     const id = arvs[Math.floor(rnd() * arvs.length)];
     repetir(id, () => MODELOS[id]?.criar(T) || _makeArvore(id === 'palmeira' ? 'palmeira' : id), x, y, rnd() * 6.28, true);
   }
-  for (let i = 0, n = 0; n < 34 && i < 300; i++) {   // arbustos baixos
+  for (let i = 0, n = 0; n < est.arbustos && i < 300; i++) {   // arbustos baixos
     const x = -22 + rnd() * (W + 44), y = -4.5 + rnd() * (H + 24);
     if (!livre(x, y)) continue; n++;
-    const b = new T.Mesh(new T.SphereGeometry(0.5 + rnd() * 0.45, 8, 6), cor(['#4e8a3c', '#5a9a46', '#3f7a35'][n % 3])); b.scale.z = 0.7; b.position.set(x, y, 0.3); b.castShadow = true; add(b);
+    const b = new T.Mesh(new T.SphereGeometry(0.5 + rnd() * 0.45, 8, 6), cor(est.arbustoCores[n % 3])); b.scale.z = 0.7; b.position.set(x, y, 0.3); b.castShadow = true; add(b);
   }
   // ao longo do passeio: palmeiras e candeeiros do lado da casa
-  for (let x = -26; x < W + 26; x += 8) { repetir('palmeira', () => MODELOS.palmeira?.criar(T) || _makeArvore('palmeira'), x + 2, yP0 - 0.4, 0, true); if (x % 16 === 0) repetir('candeeiro', () => _makeCandeeiro(), x + 6, yP0 - 0.9, 0); }
+  if (est.palmasPasseio) for (let x = -26; x < W + 26; x += 8) { repetir('palmeira', () => MODELOS.palmeira?.criar(T) || _makeArvore('palmeira'), x + 2, yP0 - 0.4, 0, true); if (x % 16 === 0) repetir('candeeiro', () => _makeCandeeiro(), x + 6, yP0 - 0.9, 0); }
   // caixa do correio à entrada
   { const cx = W - 0.3, m = new T.Group(); _caixaM(m, 0, 0, 0.5, 0.08, 0.08, 1.0, '#555'); _caixaM(m, 0, 0, 1.1, 0.5, 0.3, 0.3, '#2f5aa8'); m.position.set(cx, -4.6, 0); add(m); }
   // casas dos vizinhos do outro lado da rua (com a porta virada para a rua) e uma fila atrás
-  const cores = ['#e8d7b5', '#d9b8a0', '#c9d8c0', '#e6c9c9', '#d8d2bd'];
+  // os vizinhos seguem o bairro: casinhas de blocos com chapa de zinco (humilde), casas de telha (misto) ou vivendas brancas com muro (luxo)
+  const paletas = { zinco: ['#b9ad9a', '#c8b89c', '#a89c88', '#cdbba0', '#b3a48c'], misto: ['#e8d7b5', '#d9b8a0', '#c9d8c0', '#e6c9c9', '#d8d2bd'], vivenda: ['#f4f1ea', '#ece6d8', '#f1ede4', '#e4ddcc', '#f6f3ec'] };
+  const cores = paletas[est.vizinhos];
   const casinha = (x, y, w, d, c, frente) => {
-    const g = new T.Group(); _caixaM(g, 0, 0, 1.4, w, d, 2.8, c);
-    _caixaM(g, 0, 0, 2.95, w + 0.5, d + 0.5, 0.3, '#8b4a32'); _caixaM(g, 0, 0, 3.3, w * 0.7, d * 0.7, 0.5, '#9c5538');
-    _caixaM(g, 0, frente * (d / 2 + 0.02), 1.0, 0.7, 0.05, 2.0, '#5a3a22'); _caixaM(g, w * 0.28, frente * (d / 2 + 0.02), 1.6, 0.8, 0.05, 0.7, '#9fd0e8', 0.2);
+    const g = new T.Group();
+    if (est.vizinhos === 'zinco') {   // bloco de cimento à vista, telhado de chapa levemente inclinado, porta de ferro
+      _caixaM(g, 0, 0, 1.1, w, d, 2.2, c);
+      const tel = _caixaM(g, 0, 0, 2.3, w + 0.5, d + 0.6, 0.1, '#8d9499', 0.5); tel.rotation.x = 0.1 * frente;
+      for (let q = -w / 2 + 0.4; q < w / 2; q += 0.7) _caixaM(g, q, 0, 2.38, 0.06, d + 0.6, 0.06, '#7a8186', 0.5);   // ondulado da chapa
+      _caixaM(g, -w * 0.15, frente * (d / 2 + 0.02), 0.9, 0.7, 0.05, 1.8, '#3f5f7a'); _caixaM(g, w * 0.25, frente * (d / 2 + 0.02), 1.4, 0.6, 0.05, 0.5, '#6e7f88', 0.3);
+    } else if (est.vizinhos === 'vivenda') {   // vivenda moderna: telhado plano com platibanda, janela larga, portão e muro
+      _caixaM(g, 0, 0, 1.6, w + 1, d + 1, 3.2, c); _caixaM(g, 0, 0, 3.3, w + 1.2, d + 1.2, 0.2, '#d9d2c0');
+      _caixaM(g, 0, frente * ((d + 1) / 2 + 0.02), 1.0, 0.9, 0.05, 2.0, '#3a2b20'); _caixaM(g, w * 0.3, frente * ((d + 1) / 2 + 0.02), 1.9, 1.8, 0.05, 1.1, '#6fa9cc', 0.15);
+      _caixaM(g, 0, frente * (d / 2 + 3), 0.6, w + 4, 0.2, 1.2, '#efe9dc');   // muro da frente
+    } else {
+      _caixaM(g, 0, 0, 1.4, w, d, 2.8, c);
+      _caixaM(g, 0, 0, 2.95, w + 0.5, d + 0.5, 0.3, '#8b4a32'); _caixaM(g, 0, 0, 3.3, w * 0.7, d * 0.7, 0.5, '#9c5538');
+      _caixaM(g, 0, frente * (d / 2 + 0.02), 1.0, 0.7, 0.05, 2.0, '#5a3a22'); _caixaM(g, w * 0.28, frente * (d / 2 + 0.02), 1.6, 0.8, 0.05, 0.7, '#9fd0e8', 0.2);
+    }
     g.position.set(x, y, 0); add(g);
   };
-  let k = 0; for (let x = -R + 6; x < W + R - 8; x += 12, k++) { if (rnd() < 0.2) continue; casinha(x + rnd() * 3, yR1 - 12, 6, 5, cores[k % cores.length], 1); }
-  k = 3; for (let x = -R + 8; x < W + R - 8; x += 13, k++) { if (rnd() < 0.3) continue; casinha(x, H + 22 + rnd() * 3, 6, 5, cores[k % cores.length], -1); }
+  const passo = est.vizinhos === 'zinco' ? 8 : 12, tam = est.vizinhos === 'zinco' ? [4.6, 4] : [6, 5];
+  let k = 0; for (let x = -R + 6; x < W + R - 8; x += passo, k++) { if (rnd() < (est.vizinhos === 'zinco' ? 0.1 : 0.2)) continue; casinha(x + rnd() * 3, yR1 - 12, tam[0], tam[1], cores[k % cores.length], 1); }
+  k = 3; for (let x = -R + 8; x < W + R - 8; x += passo + 1, k++) { if (rnd() < 0.3) continue; casinha(x, H + 22 + rnd() * 3, tam[0], tam[1], cores[k % cores.length], -1); }
 }
 
 /* ── divisórias das casas: meia-altura (corte, como numa planta de Sims), com rodapé e remate ── */
@@ -1196,9 +1250,26 @@ function _makePorta(o, corParede) {
   g.userData.gf = gf;
   return g;
 }
-function _makeCerca(o, cor) {
+function _makeCerca(o, cor, estilo = 'grade') {
   const g = new T.Group(), h = o.dir === 'h', off = 0.46;
   const px = h ? 0 : off, py = h ? off : 0;
+  if (estilo === 'zinco') {   // bairro humilde: chapas de zinco ondulado presas a estacas de madeira
+    _caixaM(g, px, py, 0.65, h ? 1 : 0.05, h ? 0.05 : 1, 1.3, cor, 0.5);
+    for (let k = 0; k < 5; k++) { const t = -0.4 + k * 0.2; _caixaM(g, h ? t : px, h ? py : t, 0.65, h ? 0.05 : 0.09, h ? 0.09 : 0.05, 1.34, '#858c91', 0.45); }
+    _caixaM(g, h ? -0.48 : px, h ? py : -0.48, 0.7, 0.1, 0.1, 1.4, '#6b4a2e', 0.9);
+    return g;
+  }
+  if (estilo === 'bloco') {   // muro de blocos rebocado, com remate mais escuro
+    _caixaM(g, px, py, 0.55, h ? 1 : 0.16, h ? 0.16 : 1, 1.1, cor, 0.9); _caixaM(g, px, py, 1.14, h ? 1 : 0.22, h ? 0.22 : 1, 0.08, '#8f8778', 0.9);
+    return g;
+  }
+  if (estilo === 'grade') {   // luxo: pilares largos com grade de ferro
+    _caixaM(g, px, py, 0.28, h ? 1 : 0.2, h ? 0.2 : 1, 0.56, cor, 0.7);   // soco
+    _caixaM(g, px, py, 0.95, h ? 1 : 0.04, h ? 0.04 : 1, 0.05, '#222', 0.5); _caixaM(g, px, py, 0.62, h ? 1 : 0.04, h ? 0.04 : 1, 0.05, '#222', 0.5);
+    for (let k = 0; k < 6; k++) { const t = -0.42 + k * 0.17; _caixaM(g, h ? t : px, h ? py : t, 0.78, 0.04, 0.04, 0.7, '#222', 0.5); }
+    _caixaM(g, h ? -0.46 : px, h ? py : -0.46, 0.55, 0.2, 0.2, 1.1, cor, 0.7);   // pilar
+    return g;
+  }
   _caixaM(g, px, py, 0.55, h ? 1 : 0.06, h ? 0.06 : 1, 0.06, cor, 0.7);          // travessa de cima
   _caixaM(g, px, py, 0.25, h ? 1 : 0.06, h ? 0.06 : 1, 0.05, cor, 0.7);          // travessa de baixo
   for (let k = 0; k < 4; k++) { const t = -0.4 + k * 0.27; _caixaM(g, h ? t : px, h ? py : t, 0.4, 0.07, 0.07, 0.8, cor, 0.7); }
