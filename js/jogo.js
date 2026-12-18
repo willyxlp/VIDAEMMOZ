@@ -2161,7 +2161,7 @@ function carregar3D() {
   if (m3dPedido && !temWebGL()) { m3dPedido = false; m3dFalhou = 'Este aparelho/navegador não tem os gráficos 3D (WebGL) ligados.'; }
   if (!m3dPedido || window.M3D || carregar3D._a) return;
   carregar3D._a = true;
-  import('./mundo3d.js?v=76098b8').catch(e => { console.warn('3D não carregou', e); m3dPedido = false; m3dFalhou = 'O mundo 3D não carregou neste aparelho.'; });
+  import('./mundo3d.js?v=710fef3').catch(e => { console.warn('3D não carregou', e); m3dPedido = false; m3dFalhou = 'O mundo 3D não carregou neste aparelho.'; });
 }
 // interiores incluídos — mundo3d.js já sabe desenhar móveis (mesa, cadeira, balcão, etc.)
 const m3dAtivo = () => m3dPedido && !!window.M3D && !!cena && (cena.tipo === 'bairro' || cena.tipo === 'casa' || cena.tipo === 'interior') && !!eu;
@@ -3309,8 +3309,12 @@ async function irTrabalhar() {
   if (!await perguntar(tr('Ir para {0} de {1}? Ao chegar, toca em «Trabalhar».').replace('{0}', bairro(e.bairro).nome).replace('{1}', tr(nomeMeio)))) return;
   viajar(e.bairro, m);
 }
+async function temMotoristaCarro() {   // tens um motorista contratado e um carro (então ele é que te leva)
+  try { const { data } = await sb.from('empregados_casa').select('tipo'); return (data || []).some(e => e.tipo === 'motorista') && temCarro(); } catch { return false; }
+}
 async function viajar(dest, meio, opts = {}) {   // opts.com: aparência de quem vai contigo (desafios, encontros)
   fecharSheets();
+  if (meio === 'carro' && opts.motorista == null) opts = { ...opts, motorista: await temMotoristaCarro() };
   // a viagem vê-se por dentro (primeira pessoa), enquanto o servidor trata da viagem
   const fp = viagemPrimeiraPessoa(meio, bairro(dest).nome, opts);
   const r = await acao('viajar', { p_destino: dest, p_meio: meio });

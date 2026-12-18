@@ -95,6 +95,7 @@ function viagemPrimeiraPessoa(meio, destino, opts = {}) {   // opts.com: aparên
         eu: typeof minhaAparencia === 'function' ? minhaAparencia() : {},
         carro: typeof veiculosLaFora === 'function' ? veiculosLaFora().carros.find(i => !['scooter', 'mota', 'superbike'].includes(i.id))?.id : null,
         mota: ['superbike', 'mota', 'scooter'].find(id => meus.includes(id)),
+        motorista: meio === 'carro' && opts.motorista ? (typeof VISUAL_EMPREGADO !== 'undefined' ? VISUAL_EMPREGADO.motorista?.[0] : null) : null,   // com motorista, ele guia e tu vais atrás
         musica: typeof musicaAtual === 'function' && musicaAtual() ? musicaAtual().titulo : null });
       // o 3D aparece (a fundir do preto) quando os gráficos estiverem prontos
       c3.canvas.style.opacity = '0'; c3.canvas.style.transition = 'opacity .45s'; v.insertBefore(c3.canvas, cv);

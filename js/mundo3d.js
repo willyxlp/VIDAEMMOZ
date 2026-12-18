@@ -752,9 +752,7 @@ function corpo(cena, opc = {}) {
         g = _makeMovel(o);
         if (g) {
           g.userData.obj = o;
-          // rot: 0=norte,1=este,2=sul,3=oeste — rotação aplicada antes de por()
-          const rot3d = (o.mb?.rot || 0) * Math.PI / 2;
-          g.rotation.z = rot3d;
+          // rot: 0=norte,1=este,2=sul,3=oeste — a rotação do modelo faz-se dentro de _makeMovel (por() repõe a rotação do grupo a 0)
           por(g, o.x + (o.w || 1) / 2, o.y + (o.d || 1) / 2, 0, o);
           g = null; // já colocado, não repor em por() abaixo
         }
@@ -1276,7 +1274,9 @@ function _makeMovel(o) {
       if (parados.length) { const tmp = new T.Group(); parados.forEach(c => tmp.add(c)); const f = fundir(tmp); f.name = 'fixo'; modelo.add(f); }
       const caixa = new T.Group(); caixa.add(modelo); caixa.rotation.x = Math.PI / 2;   // o .glb é Y para cima; a cena é Z para cima
       for (const c of [...g.children]) if (!c.userData.fixo) g.remove(c);
-      g.add(caixa);
+      // gira o modelo em torno do centro do móvel: o.w/o.d já vêm trocados quando rot é 1 ou 3, mas o .glb tem sempre a pose original
+      const girar = new T.Group(); girar.rotation.z = (o.mb?.rot || 0) * Math.PI / 2; girar.add(caixa);
+      g.add(girar);
       // peças articuladas: nós chamados ANIM_<nome>_<eixo><graus> (ex.: ANIM_porta_y110 = roda 110° em torno do eixo y do nó, que fica na dobradiça)
       const pecas = [];
       modelo.traverse(n => {

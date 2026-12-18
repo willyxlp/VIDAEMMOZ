@@ -605,31 +605,60 @@ function taxi(c) {
   abanarVeic(c, 0.9);
 }
 
+/* Interior de cada veículo: o que muda de um carro para outro (largura, altura do tecto, bancos, materiais, extras). Ids = os de VEICULOS (arte.js). */
+const ESTILOS_CARRO = {
+  carro:           { W: 1.5,  TOPO: 1.55, pele: 0x6b6459, painel: 0x2b2a28, teto: 0xb9b2a4, bancos: 'normal', traseiro: true,  extras: [] },                       // velho: pano gasto
+  citadino:        { W: 1.34, TOPO: 1.5,  pele: 0x4c5a6e, painel: 0x8f98a3, teto: 0xd8d4cb, bancos: 'normal', traseiro: true,  extras: ['semConsola'] },           // pequeno: pano azul, plástico claro
+  carrinha:        { W: 1.62, TOPO: 1.85, pele: 0x5b6670, painel: 0x34383d, teto: 0xcfc8bc, bancos: 'corrido', traseiro: true,  extras: ['semConsola'] },           // carrinha: banco corrido, tecto alto
+  sedan:           { W: 1.5,  TOPO: 1.55, pele: 0x2a2522, painel: 0x141517, teto: 0xcfc8bc, bancos: 'normal', traseiro: true,  extras: [] },                       // pele preta
+  pickup:          { W: 1.58, TOPO: 1.7,  pele: 0x6e5a3e, painel: 0x2b2722, teto: 0xb5ad9c, bancos: 'corrido', traseiro: false, extras: ['semConsola'] },           // cabine: banco corrido castanho
+  jipe:            { W: 1.5,  TOPO: 1.8,  pele: 0x2f3a2a, painel: 0x1c211a, teto: 0x242a21, bancos: 'normal', traseiro: true,  extras: ['gaiola'] },               // todo-o-terreno: lona verde e barra de segurança
+  suv_luxo:        { W: 1.64, TOPO: 1.72, pele: 0xcbb592, painel: 0x2a2622, teto: 0xe9e0cf, bancos: 'normal', traseiro: true,  extras: ['madeira', 'tetoVidro'] },  // luxo: pele bege, madeira, tecto panorâmico
+  desportivo:      { W: 1.4,  TOPO: 1.3,  pele: 0x8e1b1b, painel: 0x101012, teto: 0x1c1c1f, bancos: 'concha', traseiro: false, extras: ['acento:0xcc092f'] },     // bancos concha vermelhos
+  superdesportivo: { W: 1.36, TOPO: 1.22, pele: 0x1a1a1c, painel: 0x0e0e10, teto: 0x151517, bancos: 'concha', traseiro: false, extras: ['carbono', 'acento:0xffcb00'] },
+  hipercarro:      { W: 1.34, TOPO: 1.2,  pele: 0xd9d6cf, painel: 0x0e0e10, teto: 0x151517, bancos: 'concha', traseiro: false, extras: ['carbono', 'acento:0xf07c2a'] },
+  turbilhao:       { W: 1.34, TOPO: 1.2,  pele: 0x14213f, painel: 0x0b0b0f, teto: 0x101214, bancos: 'concha', traseiro: false, extras: ['carbono', 'acento:0x2f6fe0'] },
+};
+
 /* ---- o teu carro: volante, conta-quilómetros, rádio com a música, capô com a cor do carro ---- */
 function carroProprio(c) {
   c.estrada(); c.beiraCidade(); c.outdoors(); c.transito(); c.vel = 13;
   const v = c.veic; v.position.x = 1.4;
-  const F = 0.3, W = 1.5, TOPO = 1.55, id = c.o.carro || 'sedan';
+  const id = c.o.carro || 'sedan', E = ESTILOS_CARRO[id] || ESTILOS_CARRO.sedan, F = 0.3, W = E.W, TOPO = E.TOPO, tem = x => E.extras.includes(x);
+  const acento = (E.extras.find(x => x.startsWith('acento:')) || '').slice(7);
   const corCarro = (typeof VEICULOS !== 'undefined' && VEICULOS[id]?.cor) || '#1f2e44';
   const i = new T.Group(); v.add(i);
-  const preto = mat(0x141517, { roughness: 0.55 }), pele = mat(0x2a2522, { roughness: 0.6 });
+  const preto = mat(E.painel, { roughness: 0.55 }), pele = mat(E.pele, { roughness: 0.6 });
   // 6 nov (Gold Exclusive C): capô dourado / diamante (as mesmas tintas do modelo) e a tua matrícula no tablier
   const ac = typeof acabDe === 'function' ? acabDe(id) : {};
   const tinta = ac.pintura === 'ouro' ? new T.MeshPhysicalMaterial({ color: 0xa87a12, metalness: 1, roughness: 0.3, clearcoat: 0.4 })
     : ac.pintura === 'diamante' ? new T.MeshPhysicalMaterial({ color: 0xd3dcf3, metalness: 0.6, roughness: 0.16, clearcoat: 1, iridescence: 1, iridescenceIOR: 1.8, sheen: 0.8, sheenColor: new T.Color(0xb9d2ff) })
     : new T.MeshPhysicalMaterial({ color: corCarro, roughness: 0.3, metalness: 0.15, clearcoat: 0.9 });
-  caixa(i, W, 2.6, 0.05, mat(0xcfc8bc, { roughness: 0.95 }), 0, 0.3, TOPO);
+  caixa(i, W, 2.6, 0.05, mat(E.teto, { roughness: 0.95 }), 0, 0.3, TOPO);
+  if (tem('tetoVidro')) caixa(i, W * 0.6, 1.1, 0.02, new T.MeshBasicMaterial({ color: 0x9fc4d6 }), 0, 0.3, TOPO - 0.03);   // tecto panorâmico
+  if (tem('gaiola')) { for (const y of [0.45, -0.7]) { caixa(i, W - 0.1, 0.06, 0.06, preto, 0, y, TOPO - 0.08); for (const s of [-1, 1]) caixa(i, 0.06, 0.06, TOPO - F - 0.1, preto, s * (W / 2 - 0.06), y, (F + TOPO) / 2); } }   // barra de segurança do jipe
   caixa(i, W, 2.8, 0.06, mat(0x1c1c1f, { roughness: 1 }), 0, 0.2, F - 0.03);                         // chão (alcatifa)
-  caixa(i, 0.24, 1.3, 0.3, pele, 0, 0.35, F + 0.15);                                                    // consola do meio
+  if (!tem('semConsola')) caixa(i, 0.24, 1.3, 0.3, tem('carbono') ? mat(0x0e0e10, { roughness: 0.4, metalness: 0.3 }) : pele, 0, 0.35, F + 0.15);   // consola do meio
   cil(i, 0.02, 0.02, 0.22, preto, 0.0, 0.2, F + 0.38); esfera(i, 0.04, mat(0x3a3d42, { metalness: 0.5 }), 0, 0.2, F + 0.5);   // alavanca das mudanças
-  bancoComEncosto(i, 0.55, -0.36, -0.15, F, pele, pele, 0.7); bancoComEncosto(i, 0.55, 0.36, -0.15, F, pele, pele, 0.7);
-  bancoComEncosto(i, W - 0.1, 0, -1.05, F, pele, pele, 0.6); traseira(c, i, W, -1.55, F, TOPO, pele, { baixo: 0.95, cima: 0.1, pilar: 0.32, prateleira: mat(0x1c1c1f, { roughness: 1 }) });
+  // bancos da frente: concha (desportivos, com cabeceira e faixa de cor), corrido (carrinha/pickup) ou dois bancos normais
+  const yB = tem('carbono') || E.bancos === 'concha' ? -0.05 : -0.15;
+  if (E.bancos === 'corrido') bancoComEncosto(i, W - 0.1, 0, yB, F, pele, pele, 0.7);
+  else for (const x of [-0.36, 0.36]) {
+    bancoComEncosto(i, E.bancos === 'concha' ? 0.5 : 0.55, x, yB, F, pele, pele, E.bancos === 'concha' ? 0.8 : 0.7);
+    if (E.bancos === 'concha') { caixa(i, 0.22, 0.08, 0.16, pele, x, yB - 0.3, F + 1.22); if (acento) caixa(i, 0.06, 0.02, 0.7, mat(+acento, { roughness: 0.5 }), x, yB - 0.2, F + 0.82); }   // cabeceira e faixa
+  }
+  const yT = E.traseiro ? -1.05 : -0.95;
+  if (E.traseiro) bancoComEncosto(i, W - 0.1, 0, yT, F, pele, pele, 0.6);
+  else caixa(i, W - 0.1, 0.5, 0.2, mat(0x141416, { roughness: 1 }), 0, yT, F + 0.1);   // sem banco atrás: só o fundo da cabine
+  traseira(c, i, W, E.traseiro ? -1.55 : -1.2, F, TOPO, pele, { baixo: 0.95, cima: 0.1, pilar: 0.32, prateleira: mat(0x1c1c1f, { roughness: 1 }) });
   for (const s of [-1, 1]) caixa(i, 0.08, 1.4, 0.55, pele, s * W / 2, -0.9, F + 0.35);
   // capô na cor do teu carro (desce para a frente)
   const capo = caixa(i, W + 0.1, 1.7, 0.08, tinta, 0, 2.2, F + 0.66, -0.06);
   // tablier, painel de instrumentos, rádio
   const yF = 1.05;
   caixa(i, W, 0.6, 0.62, preto, 0, yF, F + 0.31); caixa(i, W, 0.3, 0.06, pele, 0, yF - 0.1, F + 0.62);
+  if (tem('madeira')) caixa(i, W - 0.1, 0.04, 0.1, mat(0x6b4426, { roughness: 0.35 }), 0, yF - 0.3, F + 0.5);          // friso de madeira
+  if (acento) caixa(i, W - 0.1, 0.03, 0.03, mat(+acento, { roughness: 0.4 }), 0, yF - 0.31, F + 0.58);               // friso na cor do carro
   if (ac.matricula) {
     const pc = document.createElement('canvas'); pc.width = 256; pc.height = 64; const pg = pc.getContext('2d');
     pg.fillStyle = '#f4f1e6'; pg.fillRect(0, 0, 256, 64); pg.strokeStyle = '#1a1a1a'; pg.lineWidth = 6; pg.strokeRect(3, 3, 250, 58);
@@ -657,8 +686,16 @@ function carroProprio(c) {
   for (const s of [-1, 1]) { const p = caixa(i, 0.08, 0.08, 0.75, tinta, s * (W / 2 - 0.02), yF + 0.1, F + 1.2, -0.55); caixa(i, 0.08, 1.2, 0.5, pele, s * W / 2, -0.1, F + 0.4); }
   for (const x of [-0.36, 0.36]) caixa(i, 0.5, 0.26, 0.03, mat(0xbdb5a8, { roughness: 0.95 }), x, yF + 0.0, TOPO - 0.06, 0.25);   // palas do sol
   vidroDaFrente(c, W - 0.12, 0.7, 0, yF + 0.22, F + 1.0, -0.6, 2);
-  fixar(c, i);
-  c.olhar(-0.36, -0.3, F + 1.02, -0.2, 7, F + 0.55, 70); c.vmax = 72;
+  // com motorista (empregado): ele guia, tu vais no banco de trás, ao lado direito
+  if (c.o.motorista) {
+    const xV = -0.36;
+    sentar(i, c.o.motorista, xV, yB - 0.03, F);
+    fixar(c, i);
+    c.olhar(0.36, yT + 0.1, F + 1.08, 0.0, 7, F + 0.6, 68); c.vmax = 72;
+  } else {
+    fixar(c, i);
+    c.olhar(-0.36, -0.3, F + (TOPO < 1.4 ? 0.9 : 1.02), -0.2, 7, F + 0.55, 70); c.vmax = 72;
+  }
   abanarVeic(c, 0.6);
 }
 
