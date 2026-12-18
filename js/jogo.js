@@ -3106,7 +3106,7 @@ function ligarBotoes(el, depois) {
 /* ---------- viagens ---------- */
 const MEIOS = {
   candongueiro: d => ({ p: 7 + Math.round(d * 60 / 50) * 3, en: 8 + Math.round(d * 2), n: 'Chapa', e: '🚐' }),
-  kupapata: d => ({ p: 14 + Math.round(d * 180 / 50) * 4, en: 5 + Math.round(d), n: 'Kupapata', e: '🏍️' }),
+  kupapata: d => ({ p: 14 + Math.round(d * 180 / 50) * 4, en: 5 + Math.round(d), n: 'Moto-táxi', e: '🏍️' }),
   taxi: d => ({ p: 71 + Math.round(d * 6) * 7, en: 3, n: 'Táxi', e: '🚕' }),
   mota: d => ({ p: 7 + Math.round(d * 40 / 50) * 3, en: 4 + Math.round(d), n: 'A tua mota', e: '🛵' }),
   carro: d => d > 30 ? { p: Math.round(d * 30 / 100) * 7, en: 35, n: 'O teu carro', e: '🚗' } : { p: Math.max(21 + Math.round(d * 100 / 50) * 4, gasolinaCarro(d)), en: 2, n: 'O teu carro', e: '🚗' },
@@ -3298,14 +3298,14 @@ async function garagem(meio) {
 async function irVaga(id) {
   const e = emprego(id); const dest = e?.bairros?.[0]; if (!dest || dest === J.bairro) return;
   const m = meiosParaDestino(dest)[0] || 'candongueiro';
-  const nomeMeio = { candongueiro: 'chapa', kupapata: 'kupapata', taxi: 'táxi', autocarro: 'autocarro', carro: 'carro', mota: 'mota', privado: 'jato', boleia: 'boleia' }[m] || m;
+  const nomeMeio = { candongueiro: 'chapa', kupapata: 'moto-táxi', taxi: 'táxi', autocarro: 'autocarro', carro: 'carro', mota: 'mota', privado: 'jato', boleia: 'boleia' }[m] || m;
   if (!await perguntar(tr('Ir para {0} de {1}? Ao chegar, aceita a vaga.').replace('{0}', bairro(dest).nome).replace('{1}', tr(nomeMeio)))) return;
   viajar(dest, m);
 }
 async function irTrabalhar() {
   const e = emprego(J.emprego); if (!e?.bairro || e.bairro === J.bairro) return;
   const m = meiosParaDestino(e.bairro)[0] || 'candongueiro';
-  const nomeMeio = { candongueiro: 'chapa', kupapata: 'kupapata', taxi: 'táxi', autocarro: 'autocarro', carro: 'carro', mota: 'mota', privado: 'jato', boleia: 'boleia' }[m] || m;
+  const nomeMeio = { candongueiro: 'chapa', kupapata: 'moto-táxi', taxi: 'táxi', autocarro: 'autocarro', carro: 'carro', mota: 'mota', privado: 'jato', boleia: 'boleia' }[m] || m;
   if (!await perguntar(tr('Ir para {0} de {1}? Ao chegar, toca em «Trabalhar».').replace('{0}', bairro(e.bairro).nome).replace('{1}', tr(nomeMeio)))) return;
   viajar(e.bairro, m);
 }

@@ -140,8 +140,8 @@ function gerarInterior(o) {
     clientes.push([2, 6]);
   } else if (cat === 'banco') {
     for (let k = 0; k < 2; k++) { balcao(1 + k * 4, 2, 3, 0, ['banco'], 'Balcão — poupança e empréstimos'); staffEm(2.5 + k * 4, 1.5, { pele: 1 + k * 2, cabelo: k ? 3 : 1, corCabelo: 0, camisa: '#2a3b55', calca: '#2a3b55' }, 'Bancário/a', ['Bom dia, em que posso ajudar?', 'Tem o BI consigo?']); }
-    pon(mvInt('int_multibanco', 'multibanco', 1, 1, '#cc092f', 'Multicaixa'), W - 1, 4, 0, ['banco'], 'Multicaixa');
-    pon(mvInt('int_multibanco', 'multibanco', 1, 1, '#cc092f', 'Multicaixa'), W - 1, 5, 0, ['banco'], 'Multicaixa');
+    pon(mvInt('int_multibanco', 'multibanco', 1, 1, '#cc092f', 'Multibanco'), W - 1, 4, 0, ['banco'], 'Multibanco');
+    pon(mvInt('int_multibanco', 'multibanco', 1, 1, '#cc092f', 'Multibanco'), W - 1, 5, 0, ['banco'], 'Multibanco');
     for (let k = 0; k < 3; k++) pon(mvInt('poltrona', 'sofa', 1, 1, '#2a3b55', 'Cadeira'), 1 + k, H - 2, 0, null);
     clientes.push([3, 5], [4, 6]);
   } else if (cat === 'loja') {

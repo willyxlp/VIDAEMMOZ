@@ -142,7 +142,7 @@ function ligarPosses(el, depois) {
 }
 function corridaHTML() {
   if (!tem('carrinha')) return '';
-  return `<div class="sec"><h4>🚐 A tua carrinha</h4></div><div class="list"><div class="row"><span class="e">🚐</span><div class="t"><b>Fazer uma corrida de candongueiro</b><small>360–640 MT (mais quando a gasolina sobe) · −20 energia · de 30 em 30 min</small></div><button class="btn sm" data-corrida>Fazer</button></div></div>`;
+  return `<div class="sec"><h4>🚐 A tua carrinha</h4></div><div class="list"><div class="row"><span class="e">🚐</span><div class="t"><b>Fazer uma corrida de chapa</b><small>360–640 MT (mais quando a gasolina sobe) · −20 energia · de 30 em 30 min</small></div><button class="btn sm" data-corrida>Fazer</button></div></div>`;
 }
 
 
@@ -379,7 +379,7 @@ function renderOuro(body) {
     const linha = (t, v) => v ? `<div class="row"><div class="t"><small>${t}</small><b data-sem-traducao style="user-select:all">${esc(v)}</b></div></div>` : '';
     sheet(`<h3>Pagar em MT</h3>
       <p class="m">Transfere <b>${fmtMt(r.valor_kz)}</b> e escreve o código no descritivo. Quando confirmarmos, recebes 💎 ${r.ouro} Rubi (normalmente no mesmo dia).</p>
-      <div class="list">${linha('Código (escreve no descritivo)', r.codigo)}${linha('Multicaixa Express', r.multicaixa)}${linha('IBAN', r.iban)}${linha('Titular', r.titular)}${linha('Banco', r.banco)}</div>
+      <div class="list">${linha('Código (escreve no descritivo)', r.codigo)}${linha('e-Mola / M-Pesa', r.multicaixa)}${linha('NIB', r.iban)}${linha('Titular', r.titular)}${linha('Banco', r.banco)}</div>
       ${r.contacto ? `<p class="m" style="margin-top:8px">Envia o comprovativo com o código para <b data-sem-traducao>${esc(r.contacto)}</b>.</p>` : ''}
       <button class="btn full" data-fechar>Já percebi</button>`);
   });

@@ -190,8 +190,8 @@ async function ui2Historico(body) {
 
 /* ---------- 🏘️ Imóveis (sem casas ainda) ---------- */
 function ui2ImoveisVazio(body) {
-  const sitios = ['talatona', 'kilamba', 'maianga', 'viana', 'cazenga', 'ilha'].filter(id => id !== J.bairro && bairro(id) && provDe(id) === provDe(J.bairro)).slice(0, 4).map(bairro);
-  body.innerHTML = `<div class="ui2-heroi"><img src="img/bairros/talatona.webp" alt="" draggable="false"><div><b>${esc(tr('Compra a tua primeira casa'))}</b>
+  const sitios = ['sommerschield', 'polana_canico', 'costa_do_sol', 'magoanine', 'alto_mae', 'catembe'].filter(id => id !== J.bairro && bairro(id) && provDe(id) === provDe(J.bairro)).slice(0, 4).map(bairro);
+  body.innerHTML = `<div class="ui2-heroi"><img src="img/bairros/sommerschield.webp" alt="" draggable="false"><div><b>${esc(tr('Compra a tua primeira casa'))}</b>
       <span>${esc(tr('Custa 60 dias de renda — e depois nunca mais pagas renda. As casas que não usas podes arrendar ou vender.'))}</span></div></div>
     ${sitios.length ? `<div class="ui2-cab"><b class="ui2-rot">${esc(tr('Onde procurar'))}</b><small>${esc(tr('Toca num sítio para ir lá'))}</small></div>${grelhaDestinos(sitios.map(cartaoCidade))}` : ''}
     <p class="m">${esc(tr('Vai a um prédio ou quintal e carrega em «Comprar».'))}</p>`;

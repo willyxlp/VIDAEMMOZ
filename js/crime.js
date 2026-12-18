@@ -163,7 +163,7 @@ function cadeiaHTML(o) {
   if (!preso()) return `<p class="m">Já não estás preso/a.</p>`;
   const racao = J.racao_em && Date.now() - new Date(J.racao_em) < 3 * 3600e3;
   const linhas = {
-    comer: `<div class="row"><span class="e">🥣</span><div class="t"><b>Refeição da cadeia</b><small>${racao ? 'Próxima às ' + new Date(new Date(J.racao_em).getTime() + 3 * 3600e3).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }) : 'Funge com feijão. Barriga +40'}</small></div><button class="btn sm" data-cadeia="comer" ${racao ? 'disabled' : ''}>Grátis</button></div>`,
+    comer: `<div class="row"><span class="e">🥣</span><div class="t"><b>Refeição da cadeia</b><small>${racao ? 'Próxima às ' + new Date(new Date(J.racao_em).getTime() + 3 * 3600e3).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }) : 'Xima com feijão. Barriga +40'}</small></div><button class="btn sm" data-cadeia="comer" ${racao ? 'disabled' : ''}>Grátis</button></div>`,
     trabalhar: `<div class="row"><span class="e">🔨</span><div class="t"><b>Oficina</b><small>+21 MT e −30 min de pena · −25 energia</small></div><button class="btn sm" data-cadeia="trabalhar">Trabalhar</button></div>`,
     treinar: `<div class="row"><span class="e">💪</span><div class="t"><b>Exercício no pátio</b><small>Forma +6 · −15 energia</small></div><button class="btn sm ghost" data-cadeia="treinar">Treinar</button></div>`,
     cartas: `<div class="row"><span class="e">🃏</span><div class="t"><b>Cartas com os colegas de cela</b><small>Uma sueca: humor +6, menos solidão e stress · 1 vez por hora · sem apostas</small></div><button class="btn sm ghost" data-cadeia="cartas">Jogar</button></div>`,

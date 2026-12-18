@@ -662,7 +662,7 @@ function carroProprio(c) {
   if (ac.matricula) {
     const pc = document.createElement('canvas'); pc.width = 256; pc.height = 64; const pg = pc.getContext('2d');
     pg.fillStyle = '#f4f1e6'; pg.fillRect(0, 0, 256, 64); pg.strokeStyle = '#1a1a1a'; pg.lineWidth = 6; pg.strokeRect(3, 3, 250, 58);
-    pg.fillStyle = '#1d4fa8'; pg.fillRect(6, 6, 30, 52); pg.fillStyle = '#ffcb00'; pg.font = '700 14px sans-serif'; pg.textAlign = 'center'; pg.fillText('ANG', 21, 50);
+    pg.fillStyle = '#1d4fa8'; pg.fillRect(6, 6, 30, 52); pg.fillStyle = '#ffcb00'; pg.font = '700 14px sans-serif'; pg.textAlign = 'center'; pg.fillText('MOC', 21, 50);
     pg.fillStyle = '#111'; pg.font = '800 40px monospace'; pg.textBaseline = 'middle'; pg.fillText(ac.matricula, 146, 34);
     const pt = new T.CanvasTexture(pc); pt.colorSpace = T.SRGBColorSpace;
     placa(i, 0.32, 0.08, new T.MeshBasicMaterial({ map: pt }), -0.36, yF - 0.315, F + 0.46);
