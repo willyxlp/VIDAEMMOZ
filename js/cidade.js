@@ -661,8 +661,9 @@ function plantaDeCasa(casa) {
       for (let k = 0; k < b.salas.length - 1; k++) {
         const a = b.salas[k], c = b.salas[k + 1], cx = a.x1 + 1;
         const porta = !b.corr && ((i === 0 && encadeia && !(NAO_PASSAGEM.test(a.n) && NAO_PASSAGEM.test(c.n))) || afim(a.n, c.n));
-        par[A].push(seg([cx, b.y0], [cx, b.y1], porta ? [[cx, b.y0]] : []));
-        if (porta) abrir(cx, b.y0, 'v');
+        const py = b.y0 + ((b.y1 - b.y0) >> 1);   // porta a meio da parede (nunca no canto: CEO 2026-12-17)
+        par[A].push(seg([cx, b.y0], [cx, b.y1], porta ? [[cx, py]] : []));
+        if (porta) abrir(cx, py, 'v');
       }
     });
     // 4) paredes horizontais entre bandas; cada sala liga-se ao corredor (ou à banda anterior)
@@ -675,7 +676,7 @@ function plantaDeCasa(casa) {
         const cx = (r.x0 + r.x1) / 2, cand = [];
         for (let x = r.x0; x <= r.x1; x++) if (!(w === 0 && sobEscada(x))) {
           const alv = bs[t].salas.find(s => x >= s.x0 && x <= s.x1);
-          if (alv) cand.push({ x, c: Math.abs(x - cx) + (NAO_PASSAGEM.test(alv.n) ? 100 : 0) + (w === 0 && escada && x >= escada[0] - 1 && x <= escada[0] + 2 ? 4 : 0) });
+          if (alv) cand.push({ x, c: Math.abs(x - cx) + (x <= r.x0 || x >= r.x1 ? 50 : 0) + (NAO_PASSAGEM.test(alv.n) ? 100 : 0) + (w === 0 && escada && x >= escada[0] - 1 && x <= escada[0] + 2 ? 4 : 0) });
         }
         if (!cand.length) continue;
         cand.sort((p, q) => p.c - q.c);
@@ -685,7 +686,7 @@ function plantaDeCasa(casa) {
     for (let i = 0; i < bs.length - 1; i++) par[A].push(seg([x0, bs[i].y1 + 1], [W - 1, bs[i].y1 + 1], abertos[i]));
     // 5) garagem
     if (comGaragem) {
-      const gb = bs.find(b => b.corr) || bs[1] || bs[0], gy = gb.y0;
+      const gb = bs.find(b => b.corr) || bs[1] || bs[0], gy = gb.y0 + ((gb.y1 - gb.y0) >> 1);   // a meio da parede, não no canto
       par[A].push(seg([g, 0], [g, yTop], [[g, gy]])); abrir(g, gy, 'v');
       rects[A].push({ n: 'Garagem', x0: 0, x1: g - 1, y0: 0, y1: yTop });
     }

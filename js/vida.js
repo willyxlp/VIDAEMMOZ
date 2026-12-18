@@ -1214,6 +1214,7 @@ function mudarAndarEmpregados(data, r) {
   }
 }
 async function empregadosNaCasa(donoId, r) {
+  clearInterval(_intEmpregados);   // o temporizador da tua casa não pode continuar a correr na casa de outra pessoa
   if (!ehMeuLar(donoId)) return;
   const { data } = await sb.from('empregados_casa').select('tipo');
   if (!data?.length || cena?.tipo !== 'casa' || cena.dono.id !== donoId) return;

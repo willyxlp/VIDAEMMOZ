@@ -243,6 +243,7 @@ const EM_BREVE = new Set(['acabar_sugar', 'aceitar_entrega', 'arranjar_sugar', '
  * @param {{silencio?: boolean}} [opc]  silencio: não mostrar avisos/recompensas
  * @returns {Promise<object|null>} dados devolvidos, ou null se houve erro (já mostrado ao jogador)
  */
+const ERROS_EM_DATA = new Set(['criar_empresa', 'candidatar_empresa']);   // RPCs que respondem {erro} sem levantar excepção
 async function acao(fn, args = {}, { silencio = false } = {}) {
   if (ocupado) return null;
   if (EM_BREVE.has(fn)) { if (!silencio) toast(tr('Em breve! Esta parte do jogo ainda está a ser preparada.'), 'info'); return null; }
@@ -257,6 +258,11 @@ async function acao(fn, args = {}, { silencio = false } = {}) {
       if (/Could not find the function|does not exist/i.test(m)) { m = 'Esta parte ainda está a ser instalada no servidor. Tenta mais tarde!'; servidorAntigo = true; }
       if (!silencio && typeof avisoDoErro === 'function' && avisoDoErro(m)) return null;   // 0am: erro com solução à mão → aviso com botões
       toast(m, 'mau'); return null;
+    }
+    // alguns RPCs devolvem {erro:'codigo'} em vez de levantar excepção: sem isto parecia que tinha corrido bem (ex.: abrir empresa sem dinheiro)
+    if (data?.erro && !data.jogador && ERROS_EM_DATA.has(fn)) {
+      const e = String(data.erro), msg = ({ sem_dinheiro: 'Não tens Mola suficiente.', sem_ouro_extra: 'Precisas de Rubi para o 4.º negócio.', requisitos_nao_cumpridos: 'Ainda não cumpres os requisitos (estudo ou reputação).', tipo_invalido: 'Esse tipo de negócio não existe.', sem_jogador: 'Conta não encontrada.' })[e] || (e.startsWith('precisa_') ? 'Primeiro precisas de abrir o negócio anterior da cadeia.' : e);
+      if (!silencio) toast(tr(msg), 'mau'); return null;
     }
     const kAntes = J?.mola, oAntes = J?.ouro;
     if (data?.jogador) setJogador(data.jogador);

@@ -64,7 +64,7 @@ async function renderGoverno(body) {
     </div>
     <div class="list" style="margin-top:10px">
       <div class="row"><span class="e">${m.sem_luz ? '🕯️' : '💡'}</span><div class="t"><b>${m.sem_luz ? 'Hoje há cortes de luz' : 'Hoje há luz'}</b><small>${m.sem_luz ? (tem('gerador') ? 'O teu gerador aguenta.' : 'Sem gerador dorme-se mal e o humor desce.') : 'Aproveita!'}</small></div></div>
-      <div class="row"><span class="e">${m.sem_agua ? '🚱' : '🚰'}</span><div class="t"><b>${m.sem_agua ? 'Hoje não há água na torneira' : 'Hoje há água'}</b><small>${m.sem_agua ? (J.agua_dia === hoje() ? 'Tens os bidões cheios. 👍' : 'Sem água perdes humor e saúde.') : 'Corre a água.'}</small></div>${m.sem_agua && J.agua_dia !== hoje() ? `<button class="btn sm" id="bAgua">🚚 ${fmtMt(180)}</button>` : ''}</div>
+      <div class="row"><span class="e">${m.sem_agua ? '🚱' : '🚰'}</span><div class="t"><b>${m.sem_agua ? 'Hoje não há água na torneira' : 'Hoje há água'}</b><small>${m.sem_agua ? (J.agua_dia === hoje() ? 'Tens os bidões cheios. 👍' : 'Sem água perdes humor e saúde.') : 'Corre a água.'}</small></div>${m.sem_agua && J.agua_dia !== hoje() ? `<button class="btn sm" id="bAgua">🚚 ${fmtMt(71)}</button>` : ''}</div>
       <div class="row"><span class="e">⛽</span><div class="t"><b>Gasolina: ${fmtMt(combustivel.hoje)}/litro</b><small>${subiu > 0 ? `📈 Subiu ${fmtMt(subiu)} desde ontem` : subiu < 0 ? `📉 Desceu ${fmtMt(-subiu)} desde ontem` : 'Igual a ontem'} · candongueiros, táxis e carros acompanham</small></div></div>
     </div>
     <div class="sub2">Serviços públicos</div>
@@ -106,7 +106,7 @@ async function renderGoverno(body) {
   body.querySelector('#bDenuncia')?.addEventListener('click', async () => { if (await perguntar('Denunciar o administrador por corrupção? Se não houver provas, perdes reputação.') && await acao('denunciar_administrador')) depois(); });
   if (souAdmin && typeof sortearEvento === 'function') setTimeout(() => sortearEvento('governo'), 1500);
   body.querySelectorAll('[data-votar]').forEach(b => b.onclick = async () => {
-    const id = b.dataset.votar || null, nome = id ? cands.find(c => c.jogador_id === id).nome : e.npc_nome;
+    const id = b.dataset.votar || null, nome = id ? cands.find(c => c.jogador_id === id)?.nome : e.npc_nome;
     if (!await perguntar(`Votar em ${nome}? Não dá para mudar.`)) return;
     if (await acao('votar', { p_candidato: id })) depois();
   });

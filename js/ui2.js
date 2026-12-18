@@ -678,7 +678,7 @@ function ui2Governo(body, m, e, hp) {
   casa.innerHTML = `<div class="ui2-rot" style="margin-top:0">${esc(tr('Hoje onde moras'))}</div>
     <div class="ui2-tres3">
       ${tile('luz', m.sem_luz ? 'Sem luz' : 'Há luz', esc(tr(m.sem_luz ? (tem('gerador') ? 'O gerador aguenta' : 'Dorme-se mal') : 'Aproveita')), m.sem_luz)}
-      ${tile('agua', m.sem_agua ? 'Sem água' : 'Há água', semAgua ? '' : esc(tr(m.sem_agua ? 'Bidões cheios' : 'Corre a água')), m.sem_agua, semAgua ? `<button class="ui2-mini-b" id="bAgua2">${esc(tr('Bidões'))} ${fmtMt(180)}</button>` : '')}
+      ${tile('agua', m.sem_agua ? 'Sem água' : 'Há água', semAgua ? '' : esc(tr(m.sem_agua ? 'Bidões cheios' : 'Corre a água')), m.sem_agua, semAgua ? `<button class="ui2-mini-b" id="bAgua2">${esc(tr('Bidões'))} ${fmtMt(71)}</button>` : '')}
       ${tile('carro', fmtMt(combustivel.hoje) + '/l', esc(subiu > 0 ? tr('Subiu {0}').replace('{0}', subiu) : subiu < 0 ? tr('Desceu {0}').replace('{0}', -subiu) : tr('Igual a ontem')))}
     </div>
     ${faixa}

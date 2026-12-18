@@ -6,7 +6,7 @@
 const CATS = { casa: ['🛋️', 'Casa'], telemovel: ['📱', 'Telemóveis'], moda: ['👗', 'Moda'], veiculo: ['🚗', 'Veículos'], aviao: ['✈️', 'Aviões'], animal: ['🐶', 'Animais'], outros: ['🔌', 'Outros'] };
 let lojaCat = 'casa';
 const temCarro = () => ['carro', 'carrinha', 'citadino', 'sedan', 'pickup', 'jipe', 'suv_luxo', 'desportivo', 'superdesportivo', 'hipercarro', 'turbilhao'].some(temLar);   // 0cy: os da casa também (cônjuge com quem moras)
-const tem4x4 = () => ['pickup', 'jipe', 'suv_luxo'].some(tem);
+const tem4x4 = () => ['pickup', 'jipe', 'suv_luxo'].some(temLar);   // inclui o carro do cônjuge (o servidor também conta)
 const temMota = () => ['scooter', 'mota', 'superbike'].some(temLar);
 const estilo = () => (J.itens || []).reduce((s, i) => s + (D.itens.find(x => x.id === i)?.nivel || 0), 0);
 const diamantes = n => n ? '💎'.repeat(Math.min(5, n)) : '';
@@ -124,7 +124,7 @@ function blocoPosses() {
   const e = estilo(), animais = ['cao', 'gato', 'galinhas', 'papagaio', 'cavalo_branco'].filter(tem);
   if (!e && !animais.length) return '';
   const pode = J.mimo_em && Date.now() - new Date(J.mimo_em) < 3 * 3600e3;
-  const ovos = J.ovos_dia === new Date(Date.now() + 3600e3).toISOString().slice(0, 10);
+  const ovos = J.ovos_dia === new Date(Date.now() + 7200e3).toISOString().slice(0, 10);
   return `<div class="rel"><div class="lbl"><span>💎 Estilo</span><span>${e}</span></div><small class="m">Sobe com carros, telemóveis, moda e luxo.</small>
     ${animais.length ? `<div class="list" style="margin-top:8px">
       ${['cao', 'gato', 'papagaio', 'cavalo_branco'].some(tem) ? `<div class="row"><span class="e">${tem('cavalo_branco') ? '🐎' : tem('cao') ? '🐕' : tem('gato') ? '🐈' : '🦜'}</span><div class="t"><b>Dar mimos</b><small>Humor +8, menos solidão · de 3 em 3 horas</small></div><button class="btn sm" data-animal-acao="mimar" ${pode ? 'disabled' : ''}>${pode ? 'Daqui a pouco' : 'Mimar'}</button></div>` : ''}

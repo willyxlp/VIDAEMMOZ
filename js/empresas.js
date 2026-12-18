@@ -47,7 +47,7 @@ function blocoCarreira() {
   if (J.emprego && emprego(J.emprego)) {
     const e = emprego(J.emprego), n = J.cargo_nivel, precisa = 4 * n, minimo = 55 + 5 * n, d = Math.round(J.desempenho);
     const idade = idadeDe(J);
-    return `<div class="rel"><div class="lbl"><span class="gv-n">${icone('vagas', 18)} ${esc(e.nome)} · ${CARGOS[n - 1]}</span><span class="ou-tag" style="color:var(--green)">+${25 * (n - 1)}% salário</span></div>
+    return `<div class="rel"><div class="lbl"><span class="gv-n">${icone('vagas', 18)} ${esc(e.nome)} · ${CARGOS[n - 1]}</span><span class="ou-tag" style="color:var(--green)">+${Math.round(([1, 1.25, 1.6, 2, 2.6][n - 1] - 1) * 100)}% salário</span></div>
       <small class="m" style="display:block;margin-top:2px">${esc(tr('Turnos feitos'))}: ${(J.turnos_total ?? J.turnos ?? 0).toLocaleString('pt-PT')}</small>
       ${n < 5 ? listaPromocao(n, d, precisa, minimo) : ''}
       ${e.pericia && PERICIAS[e.pericia] ? `<small style="display:block;color:var(--muted);font-size:12px;margin-top:8px">${tr('Perícia')}: <b>${tr(PERICIAS[e.pericia])}</b> — ${tr('se mudares para outro emprego desta área, ficas com o teu nível.')}</small>` : ''}
@@ -105,7 +105,7 @@ const custoGerador = e => Math.max(50000, Math.floor((TIPOS_EMP[e.tipo]?.custo |
 const custoCameras = e => Math.max(30000, Math.floor((TIPOS_EMP[e.tipo]?.custo || 0) * 0.10));
 const custoCampanha = (e, k) => Math.max(1000, Math.floor(diaNormalEmp(e) * CAMPANHAS[k][4]));
 function blocoMelhorias(e, todas = []) {
-  const camp = e.marketing_ate && e.marketing_ate >= new Date(Date.now() + 3600e3).toISOString().slice(0, 10) ? CAMPANHAS[e.marketing] : null;
+  const camp = e.marketing_ate && e.marketing_ate >= new Date(Date.now() + 7200e3).toISOString().slice(0, 10) ? CAMPANHAS[e.marketing] : null;
   return `<div class="chips" style="margin-top:8px">${e.gerente ? '<span class="chip">👔 Gerente</span>' : ''}${e.gerador ? '<span class="chip">🔌 Gerador</span>' : ''}${e.seguranca ? '<span class="chip">💂 Segurança</span>' : ''}${e.cao ? '<span class="chip">🐕 Cão</span>' : ''}${e.cameras ? '<span class="chip">📹 Câmaras</span>' : ''}<span class="chip">${PRECO_EMP[e.preco || 'justo'][0]}</span>${camp ? `<span class="chip">📣 ${tr(camp[1])} · ${tr('até')} <span data-sem-traducao>${e.marketing_ate.slice(8, 10)}/${e.marketing_ate.slice(5, 7)}</span></span>` : ''}</div>
     <div class="grelha g-m">
       <button data-m="${e.gerente ? 'sem_gerente' : 'gerente'}"><span class="e">👔</span><span>${e.gerente ? 'Despedir o gerente' : 'Contratar gerente'}<small style="display:block;font-weight:600;color:var(--dim);font-size:11px">${e.gerente ? '' : tr('15% das vendas da semana')}</small></span></button>
@@ -372,7 +372,7 @@ async function renderEmpresas(body) {
     const tipo = body.querySelector('#eTipo').value, nome = body.querySelector('#eNome').value, gas = body.querySelector('#eGasosa').checked, t = TIPOS_EMP[tipo];
     if (extra && (J.ouro || 0) < OURO_EMP_EXTRA && typeof sugerirOuro === 'function') return sugerirOuro(OURO_EMP_EXTRA);
     // 0fy (dono, 9 nov): sem dinheiro para o 1.º negócio → crédito do banco, pago com uma parte do que o negócio faturar
-    const total = t.custo + 25000 + (gas ? 40000 : 0), falta = total - Math.max(0, J.mola || 0);
+    const total = t.custo + 1800 + (gas ? 2900 : 0)   /* igual ao servidor (criar_empresa) */, falta = total - Math.max(0, J.mola || 0);
     // 0gj (dono, 10 nov): também se pode pagar o que falta com Rubi (1 Rubi = 100 MT), em qualquer negócio
     const podeCred = !minhas.length && t.custo <= 1000000;
     if (falta > 0) {
