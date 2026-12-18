@@ -3045,7 +3045,7 @@ const MEIOS = {
   kupapata: d => ({ p: 14 + Math.round(d * 180 / 50) * 4, en: 5 + Math.round(d), n: 'Kupapata', e: '🏍️' }),
   taxi: d => ({ p: 71 + Math.round(d * 6) * 7, en: 3, n: 'Táxi', e: '🚕' }),
   mota: d => ({ p: 7 + Math.round(d * 40 / 50) * 3, en: 4 + Math.round(d), n: 'A tua mota', e: '🛵' }),
-  carro: d => d > 30 ? { p: Math.round(d * 30 / 100) * 7, en: 35, n: 'O teu carro', e: '🚗' } : { p: Math.max(21 + Math.round(d * 100 / 50) * 4, gasolinaCarro()), en: 2, n: 'O teu carro', e: '🚗' },
+  carro: d => d > 30 ? { p: Math.round(d * 30 / 100) * 7, en: 35, n: 'O teu carro', e: '🚗' } : { p: Math.max(21 + Math.round(d * 100 / 50) * 4, gasolinaCarro(d)), en: 2, n: 'O teu carro', e: '🚗' },
   autocarro: d => ({ p: 140 + Math.round(d * 30 / 100) * 7, en: 40, n: 'Autocarro interprovincial', e: '🚌' }),
   aviao: d => ({ p: 1100 + Math.round(d * 150 / 1000) * 70, en: 10, n: 'Avião', e: '✈️' }),
   comboio: () => ({ p: 290, en: 25, n: 'Comboio', e: '🚂' }),
@@ -3100,8 +3100,12 @@ document.addEventListener('click', e => { const c = e.target.closest?.('[data-de
 const grelhaDestinos = lista => `<div class="dest-grelha${lista.length === 1 ? ' um' : ''}">${lista.join('')}</div>`;
 // 0aq: o avião mais barato que tens voa (0,01% do preço por viagem); o carro mais caro gasta mais gasolina (0,005%)
 const meusItensCat = c => itensLar().map(id => D.itens?.find(i => i.id === id)).filter(i => i && i.categoria === c);
-const custoVoo = () => { const a = meusItensCat('aviao').sort((x, y) => x.preco - y.preco)[0]; return a ? Math.max(71, Math.round(a.preco * 0.0014 / 70) * 70) : 0; };
-const gasolinaCarro = () => Math.max(0, ...meusItensCat('veiculo').filter(i => !['mota', 'scooter', 'superbike', 'candongueiro_ouro'].includes(i.id)).map(i => Math.round(i.preco * 0.0007 / 35) * 35));
+// Combustível: paga-se pelo CONSUMO e pela distância, nunca pelo preço que o veículo custou (antes um hipercarro gastava 7.980 MT para ir ao bairro ao lado).
+// Fator de consumo por tipo de carro (1 = citadino); usa-se o carro mais económico que tens.
+const CONSUMO_CARRO = { carro: 1, citadino: 1, carrinha: 1.5, sedan: 1.2, pickup: 2, jipe: 2.2, suv_luxo: 2.5, desportivo: 3, superdesportivo: 3.5, hipercarro: 4, turbilhao: 4 };
+const gasolinaCarro = d => { const f = Math.min(...meusItensCat('veiculo').filter(i => CONSUMO_CARRO[i.id]).map(i => CONSUMO_CARRO[i.id])); return isFinite(f) ? Math.max(1, Math.round(d * 10)) * Math.round(90 * f) : 0; };
+// Avião/helicóptero próprio: só se paga o combustível = 0,01% do preço do aparelho mais barato que tens (arredondado a 70 MT, mínimo 71)
+const custoVoo = () => { const a = meusItensCat('aviao').sort((x, y) => x.preco - y.preco)[0]; return a ? Math.max(71, Math.round(a.preco * 0.0001 / 70) * 70) : 0; };
 const temAviaoProprio = () => itensLar().some(id => D.itens?.find(i => i.id === id)?.categoria === 'aviao');
 // dono 6 nov: na paragem vêem-se só as cidades (cada uma uma vez); só depois de tocar numa aparecem os transportes
 function meiosParaDestino(dest) {
