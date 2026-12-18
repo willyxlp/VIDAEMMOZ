@@ -2179,9 +2179,10 @@ function desenhar3D(t) {
     const pts = [[x + 0.1, y + 0.1], [x + 0.9, y + 0.1], [x + 0.9, y + 0.9], [x + 0.1, y + 0.9]].map(([a1, b1]) => M3D.ecra(a1, b1, 0));
     ctx.globalAlpha = 1 - a; ctx.strokeStyle = '#ffcb00'; ctx.lineWidth = 2.5; ctx.beginPath(); pts.forEach(([px, py], i) => i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)); ctx.closePath(); ctx.stroke(); ctx.globalAlpha = 1;
   }
-  sobreposicoes(t, (x, y, z = 0) => M3D.ecra(x, y, z));
+  const deFora = M3D.modoParedes === 'fora';   // vista de fora: a casa está fechada, nomes e etiquetas ficariam a flutuar por cima do telhado
+  if (!deFora) sobreposicoes(t, (x, y, z = 0) => M3D.ecra(x, y, z));
   // dentro de casa: a etiqueta das escadas (↑ 1.º andar / ↓ rés-do-chão), como no desenho de sempre
-  for (const o of cena.objetos) if (o.kind === 'escada') {
+  for (const o of cena.objetos) if (o.kind === 'escada' && !deFora) {
     const [lx, ly] = M3D.ecra(o.x + o.w / 2, o.y + o.d / 2, 56), sobe = o.andar === 0;
     ctx.font = '800 12px Inter, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(0,0,0,.6)'; rrect(ctx, lx - 46, ly - 12, 92, 18, 9); ctx.fill();
     ctx.fillStyle = '#fff'; ctx.fillText((sobe ? '↑ ' : '↓ ') + tr(sobe ? '1.º andar' : 'Rés-do-chão'), lx, ly + 2);
