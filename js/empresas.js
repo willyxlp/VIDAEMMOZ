@@ -209,8 +209,8 @@ async function lerTudo(fazer) {
   for (let i = 0; i < 30; i++) {
     const { data, error } = await fazer().range(i * 1000, i * 1000 + 999);
     if (error) return { data: out.length ? out : null, error: out.length ? null : error };
-    out.push(...(data || []));
-    if (!data || data.length < 1000) break;
+    out.push(...(Array.isArray(data) ? data : []));   // se o servidor devolver outra coisa que não uma lista, não rebenta
+    if (!Array.isArray(data) || data.length < 1000) break;
   }
   return { data: out, error: null };
 }

@@ -3704,7 +3704,7 @@ async function mostrarSuspensao() {
   const env = v.querySelector('#suspEnviar');
   if (env) env.onclick = async () => {
     env.disabled = true;
-    const { data, error } = await sb.rpc('recorrer_suspensao', { p_texto: v.querySelector('#suspTexto').value });
+    const { data, error } = await sb.rpc('recorrer_suspensao', { p_motivo: v.querySelector('#suspTexto').value });
     if (error) { toast(limparErro(error.message), 'mau'); env.disabled = false; return; }
     toast(data?.msg || tr('Recurso enviado.'), 'bom'); v.remove(); mostrarSuspensao();
   };
