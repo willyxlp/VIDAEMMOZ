@@ -540,13 +540,13 @@ const AMBIENTE = {
   casa_bloco_maxaquene:    { nivel: 2, desgaste: 0.8,  parede: '#c5bca7', chao: 'cimento', salas: { 'Casa de banho': 'cimento' } },
   casa_mussequene:         { nivel: 2, desgaste: 0.65, parede: '#dfd0a6', chao: 'tijoleira', salas: { 'Casa de banho': 'cimento' } },
   apart_alto_mae:          { nivel: 2, desgaste: 0.5,  parede: '#e2dac8', chao: 'mosaico', salas: {} },
-  casa_catembe:            { nivel: 3, desgaste: 0.4,  parede: '#e6dcc0', chao: 'tijoleira', salas: { Quarto: 'bambu', Suite: 'bambu' } },
+  casa_catembe:            { nivel: 3, praia: true, desgaste: 0.4,  parede: '#e6dcc0', chao: 'tijoleira', salas: { Quarto: 'bambu', Suite: 'bambu' } },
   apartamento_baixa:       { nivel: 3, desgaste: 0.25, parede: '#eee8da', chao: 'mosaico', salas: { Quarto: 'madeira' } },
-  casa_praia_costa_do_sol: { nivel: 4, desgaste: 0.12, parede: '#f3ead8', chao: 'bambu', salas: { Quarto: 'madeira', Suite: 'madeira' } },
+  casa_praia_costa_do_sol: { nivel: 4, praia: true, desgaste: 0.12, parede: '#f3ead8', chao: 'bambu', salas: { Quarto: 'madeira', Suite: 'madeira' } },
   vivenda_central:         { nivel: 4, desgaste: 0.08, parede: '#f1ece2', chao: 'marmore', salas: { Quarto: 'madeira', Suite: 'madeira', 'Escritório': 'madeira_escura' } },
   flat_sommerschield:      { nivel: 4, desgaste: 0.05, parede: '#f1ede4', chao: 'madeira', salas: { 'Casa de banho': 'marmore' } },
   vivenda_sommerschield:   { nivel: 5, desgaste: 0,    parede: '#f4f0e8', chao: 'marmore', salas: { Quarto: 'madeira', Suite: 'madeira', 'Sala de jantar': 'madeira', 'Escritório': 'madeira_escura', 'Casa de banho': 'marmore' } },
-  vivenda_vip_costa_do_sol:{ nivel: 5, desgaste: 0,    parede: '#f7f3ea', chao: 'marmore', salas: { Suite: 'madeira_escura', Quarto: 'madeira', 'Casa de banho': 'marmore' } },
+  vivenda_vip_costa_do_sol:{ nivel: 5, praia: true, desgaste: 0,    parede: '#f7f3ea', chao: 'marmore', salas: { Suite: 'madeira_escura', Quarto: 'madeira', 'Casa de banho': 'marmore' } },
   penthouse_marginal:      { nivel: 5, desgaste: 0,    parede: '#eceff1', chao: 'marmore', salas: { Quarto: 'madeira_escura', Suite: 'madeira_escura', 'Casa de banho': 'ardosia' } },
 };
 

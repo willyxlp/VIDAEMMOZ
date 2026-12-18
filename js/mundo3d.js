@@ -1013,10 +1013,21 @@ const _texEstradaTerra = () => _texCanvas('estradaTerra', 128, (g, n) => {
   for (let i = 0; i < 400; i++) { g.fillStyle = r() < 0.5 ? 'rgba(140,96,62,.4)' : 'rgba(206,164,120,.35)'; g.fillRect(r() * n, r() * n, 2 + r() * 5, 1 + r() * 3); }
   g.fillStyle = 'rgba(96,64,40,.28)'; g.fillRect(0, n * 0.3, n, 5); g.fillRect(0, n * 0.62, n, 5);   // rodados dos carros
 }, 1);
+// areia clara da praia (exteriores das casas junto ao mar)
+const _texAreiaExt = () => _texCanvas('areiaExt', 256, (g, n) => {
+  g.fillStyle = '#e8d6a6'; g.fillRect(0, 0, n, n); const r = _ruido(51);
+  for (let i = 0; i < 800; i++) { const v = r(); g.fillStyle = v < 0.4 ? 'rgba(214,190,136,.5)' : v < 0.75 ? 'rgba(246,232,190,.5)' : 'rgba(190,164,112,.35)'; g.fillRect(r() * n, r() * n, 1 + r() * 3, 1 + r() * 2); }
+  for (let i = 0; i < 14; i++) { g.fillStyle = 'rgba(120,150,70,.5)'; g.fillRect(r() * n, r() * n, 2, 5); }   // tufos de erva das dunas
+}, 14);
 /** estilo do exterior de cada casa, pelo «nível» do bairro (AMBIENTE em cidade.js): 1 humilde … 5 luxo.
  *  solo: textura do chão · rua: terra ou asfalto · vedacao: chapa de zinco / muro de blocos / muro com grade · arvores, arbustos, vizinhos, candeeiros */
 function _estiloExterior(cena) {
   const n = Math.max(1, Math.min(5, cena.ambiente?.nivel || 3));
+  if (cena.ambiente?.praia) return {   // casas de praia: areia, palmeiras, vedação de madeira clara, mar atrás da casa
+    n, praia: true, solo: _texAreiaExt, rua: n >= 4 ? 'asfalto' : 'terra', passeio: n >= 4 ? 'calcada' : null, vedacao: 'madeira',
+    arvores: n >= 4 ? 40 : 24, arbustos: 22, arbustoCores: ['#8fa656', '#a3b268', '#7d9a4e'], tipos: ['palmeira', 'palmeira', 'palmeira', 'acacia'],
+    candeeiros: n >= 4, palmasPasseio: true, vizinhos: n >= 4 ? 'praia' : 'zinco', corVedacao: '#d9c7a0', ceu: '#8fd0ea'
+  };
   return {
     n,
     solo: n <= 2 ? _texTerraQuintal : n === 3 ? _texRelvaSeca : _texRelva,
@@ -1142,9 +1153,19 @@ function _arredoresCasa(cena, W, H) {
   if (est.palmasPasseio) for (let x = -26; x < W + 26; x += 8) { repetir('palmeira', () => MODELOS.palmeira?.criar(T) || _makeArvore('palmeira'), x + 2, yP0 - 0.4, 0, true); if (x % 16 === 0) repetir('candeeiro', () => _makeCandeeiro(), x + 6, yP0 - 0.9, 0); }
   // caixa do correio à entrada
   { const cx = W - 0.3, m = new T.Group(); _caixaM(m, 0, 0, 0.5, 0.08, 0.08, 1.0, '#555'); _caixaM(m, 0, 0, 1.1, 0.5, 0.3, 0.3, '#2f5aa8'); m.position.set(cx, -4.6, 0); add(m); }
+  // praia: o mar fica atrás da casa (norte), com uma faixa de espuma; chapéus de sol e espreguiçadeiras na areia
+  if (est.praia) {
+    plano(-R, H + 34, W + R, H + R, cor('#2fa4c7', 0.25), -0.026);
+    plano(-R, H + 31, W + R, H + 34, cor('#bfe6ef', 0.5), -0.025);
+    for (let i = 0; i < 5; i++) {
+      const ux = 2 + rnd() * (W - 4) + (i % 2 ? 6 : -6), uy = H + 8 + rnd() * 14, g = new T.Group();
+      _caixaM(g, 0, 0, 1.2, 0.06, 0.06, 2.4, '#d8d8d8'); const cn = new T.Mesh(new T.ConeGeometry(1.5, 0.6, 10), _matDe(['#e8453c', '#f2c230', '#2f8fc9', '#f5f1e8', '#e8453c'][i], 0.8)); cn.rotation.x = Math.PI / 2; cn.position.z = 2.5; cn.castShadow = true; g.add(cn);
+      _caixaM(g, 1.1, -0.3, 0.2, 0.7, 1.6, 0.2, '#f5f1e8'); g.position.set(ux, uy, 0); add(g);
+    }
+  }
   // casas dos vizinhos do outro lado da rua (com a porta virada para a rua) e uma fila atrás
   // os vizinhos seguem o bairro: casinhas de blocos com chapa de zinco (humilde), casas de telha (misto) ou vivendas brancas com muro (luxo)
-  const paletas = { zinco: ['#b9ad9a', '#c8b89c', '#a89c88', '#cdbba0', '#b3a48c'], misto: ['#e8d7b5', '#d9b8a0', '#c9d8c0', '#e6c9c9', '#d8d2bd'], vivenda: ['#f4f1ea', '#ece6d8', '#f1ede4', '#e4ddcc', '#f6f3ec'] };
+  const paletas = { praia: ['#f4efe2', '#e9e2cf', '#f1e8d2', '#e6dcc2', '#f6f1e4'], zinco: ['#b9ad9a', '#c8b89c', '#a89c88', '#cdbba0', '#b3a48c'], misto: ['#e8d7b5', '#d9b8a0', '#c9d8c0', '#e6c9c9', '#d8d2bd'], vivenda: ['#f4f1ea', '#ece6d8', '#f1ede4', '#e4ddcc', '#f6f3ec'] };
   const cores = paletas[est.vizinhos];
   const casinha = (x, y, w, d, c, frente) => {
     const g = new T.Group();
@@ -1153,6 +1174,10 @@ function _arredoresCasa(cena, W, H) {
       const tel = _caixaM(g, 0, 0, 2.3, w + 0.5, d + 0.6, 0.1, '#8d9499', 0.5); tel.rotation.x = 0.1 * frente;
       for (let q = -w / 2 + 0.4; q < w / 2; q += 0.7) _caixaM(g, q, 0, 2.38, 0.06, d + 0.6, 0.06, '#7a8186', 0.5);   // ondulado da chapa
       _caixaM(g, -w * 0.15, frente * (d / 2 + 0.02), 0.9, 0.7, 0.05, 1.8, '#3f5f7a'); _caixaM(g, w * 0.25, frente * (d / 2 + 0.02), 1.4, 0.6, 0.05, 0.5, '#6e7f88', 0.3);
+    } else if (est.vizinhos === 'praia') {   // casa de praia: paredes claras, varanda e telhado inclinado de colmo/telha
+      _caixaM(g, 0, 0, 1.4, w, d, 2.8, c); _caixaM(g, 0, 0, 3.0, w + 0.9, d + 0.9, 0.25, '#b5895a', 0.9); _caixaM(g, 0, 0, 3.4, w * 0.7, d * 0.7, 0.55, '#c49a64', 0.9);
+      _caixaM(g, 0, frente * (d / 2 + 0.7), 0.15, w, 1.2, 0.3, '#caa878'); for (const q of [-1, 1]) _caixaM(g, q * (w / 2 - 0.1), frente * (d / 2 + 1.2), 1.4, 0.12, 0.12, 2.6, '#8a6a42');
+      _caixaM(g, 0, frente * (d / 2 + 0.02), 1.0, 0.8, 0.05, 2.0, '#2f6f8f'); _caixaM(g, w * 0.3, frente * (d / 2 + 0.02), 1.7, 0.9, 0.05, 0.8, '#9fd8e8', 0.2);
     } else if (est.vizinhos === 'vivenda') {   // vivenda moderna: telhado plano com platibanda, janela larga, portão e muro
       _caixaM(g, 0, 0, 1.6, w + 1, d + 1, 3.2, c); _caixaM(g, 0, 0, 3.3, w + 1.2, d + 1.2, 0.2, '#d9d2c0');
       _caixaM(g, 0, frente * ((d + 1) / 2 + 0.02), 1.0, 0.9, 0.05, 2.0, '#3a2b20'); _caixaM(g, w * 0.3, frente * ((d + 1) / 2 + 0.02), 1.9, 1.8, 0.05, 1.1, '#6fa9cc', 0.15);
@@ -1257,6 +1282,11 @@ function _makeCerca(o, cor, estilo = 'grade') {
     _caixaM(g, px, py, 0.65, h ? 1 : 0.05, h ? 0.05 : 1, 1.3, cor, 0.5);
     for (let k = 0; k < 5; k++) { const t = -0.4 + k * 0.2; _caixaM(g, h ? t : px, h ? py : t, 0.65, h ? 0.05 : 0.09, h ? 0.09 : 0.05, 1.34, '#858c91', 0.45); }
     _caixaM(g, h ? -0.48 : px, h ? py : -0.48, 0.7, 0.1, 0.1, 1.4, '#6b4a2e', 0.9);
+    return g;
+  }
+  if (estilo === 'madeira') {   // vedação de praia: ripas de madeira clara, baixas
+    _caixaM(g, px, py, 0.5, h ? 1 : 0.05, h ? 0.05 : 1, 0.05, cor, 0.8); _caixaM(g, px, py, 0.25, h ? 1 : 0.05, h ? 0.05 : 1, 0.05, cor, 0.8);
+    for (let k = 0; k < 5; k++) { const t = -0.4 + k * 0.2; _caixaM(g, h ? t : px, h ? py : t, 0.4, 0.1, 0.1, 0.8, cor, 0.8); }
     return g;
   }
   if (estilo === 'bloco') {   // muro de blocos rebocado, com remate mais escuro
