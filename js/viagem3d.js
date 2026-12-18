@@ -685,13 +685,14 @@ function carroProprio(c) {
   caixa(i, 0.3, 0.05, 0.09, preto, 0, yF - 0.05, TOPO - 0.12); placa(i, 0.27, 0.07, new T.MeshBasicMaterial({ map: texCanvas(128, 32, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#9fb4c4'); gr.addColorStop(0.55, '#c9d6de'); gr.addColorStop(0.56, '#55585e'); gr.addColorStop(1, '#3a3d42'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }) }), 0, yF - 0.08, TOPO - 0.12);
   for (const s of [-1, 1]) { const p = caixa(i, 0.08, 0.08, 0.75, tinta, s * (W / 2 - 0.02), yF + 0.1, F + 1.2, -0.55); caixa(i, 0.08, 1.2, 0.5, pele, s * W / 2, -0.1, F + 0.4); }
   for (const x of [-0.36, 0.36]) caixa(i, 0.5, 0.26, 0.03, mat(0xbdb5a8, { roughness: 0.95 }), x, yF + 0.0, TOPO - 0.06, 0.25);   // palas do sol
-  vidroDaFrente(c, W - 0.12, 0.7, 0, yF + 0.22, F + 1.0, -0.6, 2);
+  // carros baixos (desportivos): o para-brisas é mais baixo para não ficar acima do tecto
+  if (TOPO < 1.4) vidroDaFrente(c, W - 0.12, 0.5, 0, yF + 0.22, F + 0.8, -0.6, 2); else vidroDaFrente(c, W - 0.12, 0.7, 0, yF + 0.22, F + 1.0, -0.6, 2);
   // com motorista (empregado): ele guia, tu vais no banco de trás, ao lado direito
   if (c.o.motorista) {
     const xV = -0.36;
     sentar(i, c.o.motorista, xV, yB - 0.03, F);
     fixar(c, i);
-    if (E.traseiro) c.olhar(0.12, yT + 0.05, Math.min(F + 1.26, TOPO - 0.12), 0.0, 7, F + 0.7, 68);   // atrás, entre os dois bancos, a ver o para-brisas por cima do motorista
+    if (E.traseiro) c.olhar(0.12, yT + 0.05, Math.min(F + 1.26, TOPO - 0.12), 0.0, 7, F + 0.3, 68);   // atrás, entre os dois bancos, a ver o para-brisas por cima do motorista
     else c.olhar(0.36, yB - 0.1, Math.min(F + 1.0, TOPO - 0.15), 0.2, 7, F + 0.55, 70);               // sem banco atrás: vais ao lado dele
     c.vmax = 72;
   } else {
