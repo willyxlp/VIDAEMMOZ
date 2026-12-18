@@ -2781,7 +2781,7 @@ const custoCozinhar = f => Math.max(100, Math.round(f.preco * 0.55 / 50) * 50);
 function abrirCozinha(o) {
   const pratos = (D.comidas || []).filter(f => f.caseira).sort((a, b) => a.preco - b.preco);
   const el = sheet(`<h3>🍳 ${tr('Cozinhar em casa')}</h3><p class="m">${tr('Com os ingredientes do mercado, fazes tu a comida: sai mais barato do que no restaurante e sabe a casa.')}</p>
-    <div class="list"><div class="row">${arteListaHTML('comida', 'funge_bombo', '🍲')}<div class="t"><b>${tr('Prato rápido (funge com peixe)')}</b><small>Barriga +35</small></div><button class="btn sm" data-cz="">${fmtMt(600)}</button></div>
+    <div class="list"><div class="row">${arteListaHTML('comida', 'funge_bombo', '🍲')}<div class="t"><b>${tr('Prato rápido (xima com peixe)')}</b><small>Barriga +35</small></div><button class="btn sm" data-cz="">${fmtMt(600)}</button></div>
     ${pratos.map(f => `<div class="row">${arteListaHTML('comida', f.id, f.emoji)}<div class="t"><b>${esc(f.nome)}</b><small>Barriga +${f.fome}${' · Humor +' + (f.felicidade + 2)}${f.energia ? ' · ⚡ +' + f.energia : ''}</small></div><button class="btn sm" data-cz="${f.id}">${fmtMt(custoCozinhar(f))}</button></div>`).join('')}</div>`);
   el.querySelectorAll('[data-cz]').forEach(b => b.addEventListener('click', async () => {
     let est = null;
