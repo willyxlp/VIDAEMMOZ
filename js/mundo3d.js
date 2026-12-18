@@ -1367,7 +1367,8 @@ function _makeEscada(o, corParede) {
 /* ── móveis de interior ──────────────────────────────────────── */
 // Móveis do catálogo que têm modelo feito em Blender (modelos/moveis/<id>.glb). Os outros (restaurantes, lojas…) ficam com o desenho em caixas.
 const MOVEIS_GLB = new Set(('cama_simples cama_casal mesa cadeira armario sofa fogao frigorifico estante poltrona tv som tapete_azul tapete_vermelho candeeiro planta quadro mesa_jantar '
-  + 'secretaria balcao_cozinha sanita lavatorio chuveiro banheira passadeira halteres bicicleta_ergo tapete_yoga espreguicadeira churrasqueira mesa_jardim banco_jardim palmeira_vaso').split(' '));
+  + 'secretaria balcao_cozinha sanita lavatorio chuveiro banheira passadeira halteres bicicleta_ergo tapete_yoga espreguicadeira churrasqueira mesa_jardim banco_jardim palmeira_vaso '
+  + 'cama_beliche mesa_cabeceira cadeira_moderna banco_bar mesa_redonda frigorifico_grande fogao_eletrico balcao_pia sofa_canto sofa_design poltrona_relax mesa_centro mesa_vidro mesa_lateral estante_aberta movel_tv tv_antiga radio candeeiro_mesa candeeiro_quadrado planta_pequena tapete_redondo secretaria_canto cadeira_secretaria sanita_quadrada lavatorio_quadrado chuveiro_redondo').split(' '));
 // Desenha logo o móvel antigo (em caixas) e, quando o .glb chega, troca-o pelo modelo bonito. Se o .glb falhar, fica o antigo.
 function _makeMovel(o) {
   const g = _makeMovelCaixas(o), id = o.mv?.id;

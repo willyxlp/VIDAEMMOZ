@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#cfd8dc">
+<canvas id="c" width="1500" height="900"></canvas>
+<script type="module">
+/* Pré-visualização dos móveis .glb na vista do jogo: ?dir=modelos/moveis&ids=sofa,cama_simples  (linha de cima: dir, em baixo: dir2 se existir) */
+import * as T from '/js/vendor/three/three.min.js';
+import { carregarGLB } from '/js/glb.js';
+const q = new URLSearchParams(location.search), ids = (q.get('ids') || '').split(','), dirs = [q.get('dir') || 'modelos/moveis', q.get('dir2')].filter(Boolean);
+const cv = document.getElementById('c'), R = new T.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true });
+R.setSize(1500, 900, false); R.setClearColor('#cfd8dc'); R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.ACESFilmicToneMapping; R.shadowMap.enabled = true;
+const sc = new T.Scene(), n = ids.length, ESC = Math.min(110, 1450 / (n * 3.2));
+const cam = new T.OrthographicCamera(-750 / ESC, 750 / ESC, 450 / ESC, -450 / ESC, -80, 80);
+const e = Math.PI / 6, dd = 20; cam.position.set(dd * Math.cos(e) / Math.SQRT2, dd * Math.cos(e) / Math.SQRT2, dd * Math.sin(e)); cam.up.set(0, 0, 1);
+const raiz = new T.Group(); raiz.matrixAutoUpdate = false; raiz.matrix.set(0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1); sc.add(raiz);   // como no jogo
+const sol = new T.DirectionalLight(0xfff1dc, 2.4); sol.position.set(-9, 6, 24); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); Object.assign(sol.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 80 });
+sc.add(sol, sol.target, new T.HemisphereLight(0xdfe8ff, 0x5a4a36, 1.1));
+const chao = new T.Mesh(new T.PlaneGeometry(200, 200), new T.MeshStandardMaterial({ color: '#d9cdb5' })); chao.receiveShadow = true; sc.add(chao);
+await Promise.all(dirs.flatMap((dir, r) => ids.map(async (id, i) => {
+  const m = await carregarGLB(T, '/' + dir + '/' + id + '.glb'); const caixa = new T.Group(); caixa.add(m); caixa.rotation.x = Math.PI / 2;   // Y→Z como o jogo
+  m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } });
+  caixa.position.set(i * 3.2 - (n - 1) * 1.6, r * 3.4 - (dirs.length - 1) * 1.7, 0); raiz.add(caixa);
+})));
+cam.lookAt(0, 0, 0); R.render(sc, cam); window.pronto = true;
+</script>
