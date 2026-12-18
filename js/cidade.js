@@ -526,6 +526,30 @@ const CHAOS_INT = ['cimento', 'madeira', 'mosaico', 'xadrez', 'tijoleira', 'alca
 const CHAOS_EXT = ['relva', 'pedra', 'areia', 'terra', 'cimento'];
 const CORES_PAREDE = ['#e9dcc4', '#f5f1e8', '#f3d36b', '#e9a3b4', '#9ccf9a', '#8fc4e8', '#f0b27a', '#c5a3e0', '#e0313f', '#2a3b55', '#16a3a3', '#5a3a22'];
 
+
+// ── ambiente de cada casa (CEO 2026-12-18): o interior tem de combinar com a zona da cidade. As casas de Polana Caniço e Maxaquene têm cimento queimado,
+// reboco desbotado e muito desgaste; as de Sommerschield e Costa do Sol, mármore, madeira e paredes limpas. O jogador manda: só se usa isto enquanto
+// ele não escolheu a cor da parede / o piso (os valores por defeito da conta são #efe6d2 e #cdb89a).
+//   nivel 1 (barraca) … 5 (luxo) · desgaste 0..1 (sujidade, fendas, manchas) · parede = cor por defeito · chao = piso de base · salas = piso por divisão
+const AMBIENTE = {
+  quarto_polana_canico:    { nivel: 1, desgaste: 0.95, parede: '#cdc2a8', chao: 'cimento', salas: { 'Casa de banho': 'cimento' } },
+  barraca_maxaquene:       { nivel: 1, desgaste: 1,    parede: '#c7b898', chao: 'cimento', salas: { 'Casa de banho': 'cimento' } },
+  quarto_alto_mae:         { nivel: 1, desgaste: 0.75, parede: '#d6cdb8', chao: 'cimento', salas: { 'Casa de banho': 'cimento' } },
+  quintal_polana:          { nivel: 1, desgaste: 0.9,  parede: '#d4c6a3', chao: 'cimento', salas: { 'Casa de banho': 'cimento', Cozinha: 'cimento' } },
+  casa_magoanine:          { nivel: 2, desgaste: 0.75, parede: '#d3cdb0', chao: 'cimento', salas: { 'Casa de banho': 'cimento' } },
+  casa_bloco_maxaquene:    { nivel: 2, desgaste: 0.8,  parede: '#c5bca7', chao: 'cimento', salas: { 'Casa de banho': 'cimento' } },
+  casa_mussequene:         { nivel: 2, desgaste: 0.65, parede: '#dfd0a6', chao: 'tijoleira', salas: { 'Casa de banho': 'cimento' } },
+  apart_alto_mae:          { nivel: 2, desgaste: 0.5,  parede: '#e2dac8', chao: 'mosaico', salas: {} },
+  casa_catembe:            { nivel: 3, desgaste: 0.4,  parede: '#e6dcc0', chao: 'tijoleira', salas: { Quarto: 'bambu', Suite: 'bambu' } },
+  apartamento_baixa:       { nivel: 3, desgaste: 0.25, parede: '#eee8da', chao: 'mosaico', salas: { Quarto: 'madeira' } },
+  casa_praia_costa_do_sol: { nivel: 4, desgaste: 0.12, parede: '#f3ead8', chao: 'bambu', salas: { Quarto: 'madeira', Suite: 'madeira' } },
+  vivenda_central:         { nivel: 4, desgaste: 0.08, parede: '#f1ece2', chao: 'marmore', salas: { Quarto: 'madeira', Suite: 'madeira', 'Escritório': 'madeira_escura' } },
+  flat_sommerschield:      { nivel: 4, desgaste: 0.05, parede: '#f1ede4', chao: 'madeira', salas: { 'Casa de banho': 'marmore' } },
+  vivenda_sommerschield:   { nivel: 5, desgaste: 0,    parede: '#f4f0e8', chao: 'marmore', salas: { Quarto: 'madeira', Suite: 'madeira', 'Sala de jantar': 'madeira', 'Escritório': 'madeira_escura', 'Casa de banho': 'marmore' } },
+  vivenda_vip_costa_do_sol:{ nivel: 5, desgaste: 0,    parede: '#f7f3ea', chao: 'marmore', salas: { Suite: 'madeira_escura', Quarto: 'madeira', 'Casa de banho': 'marmore' } },
+  penthouse_marginal:      { nivel: 5, desgaste: 0,    parede: '#eceff1', chao: 'marmore', salas: { Quarto: 'madeira_escura', Suite: 'madeira_escura', 'Casa de banho': 'ardosia' } },
+};
+
 // ── plantas das casas ─────────────────────────────────────────────────────────
 // Cada casa tem o seu plano (preço/zona mandam): pequenas = quarto + casa de banho + sala; vivendas = hall, quartos, cozinha, sala,
 // garagem, 1.º andar, ginásio; luxo = quintal com piscina. O lote (largura × fundo) vem da base de dados; bh = profundidade do edifício
@@ -779,7 +803,8 @@ function gerarCasa(casa, mobilia, moveis, dono, andar = 0, semOutro = false) {
     objetos.push({ kind: 'movel', x: m.x, y: m.y, w, d, h: alturaMovel(mv.tipo), mv, mb: m, pisavel: mv.pisavel });
     if (!mv.pisavel) for (let i = m.x; i < m.x + w; i++) for (let j = m.y; j < m.y + d; j++) if (i < W && j < H) bloq[j * W + i] = 1;
   });
-  const resultado = { tipo: 'casa', id: 'casa:' + dono.id, dono, casa, W, H, bloq, objetos, portas: new Map(), spawn: [saidaX, 0], saida: andar ? null : [saidaX, 0], parede: dono.parede || '#e9dcc4', chao: dono.chao || 'cimento', andar, andares, ocupado, salas: planta?.salas?.[andar] || [], zonas: (planta?.zonas || []).filter(z => z.andar === andar), ext, parede_ext: dono.parede_ext || null, chao_ext: dono.chao_ext || null, cor_div: dono.cor_div || null, chaos_salas: dono.chaos_salas || null };
+  const amb = AMBIENTE[casa.id], semParede = !dono.parede || dono.parede === '#efe6d2', semChao = !dono.chao || dono.chao === '#cdb89a';   // por defeito (a conta ainda não escolheu) vale o ambiente da casa
+  const resultado = { tipo: 'casa', id: 'casa:' + dono.id, dono, casa, W, H, bloq, objetos, portas: new Map(), spawn: [saidaX, 0], saida: andar ? null : [saidaX, 0], parede: semParede ? (amb?.parede || '#e9dcc4') : dono.parede, chao: semChao ? (amb?.chao || 'cimento') : dono.chao, ambiente: amb || null, andar, andares, ocupado, salas: planta?.salas?.[andar] || [], zonas: (planta?.zonas || []).filter(z => z.andar === andar).map(z => z.ext || !amb?.salas?.[z.nome] ? z : { ...z, chao: amb.salas[z.nome] }), ext, parede_ext: dono.parede_ext || null, chao_ext: dono.chao_ext || null, cor_div: dono.cor_div || null, chaos_salas: dono.chaos_salas || null };
   // casas de dois andares: os dois andares existem ao mesmo tempo (CEO 2026-12-17: "as in the Sims"). outroAndar = o outro piso, já gerado com a mesma mobília:
   // o mundo 3D desenha os dois empilhados e sobe-se/desce-se pela escada sem mudar de ecrã.
   if (andares > 1 && !semOutro) { const o2 = gerarCasa(casa, mobilia, moveis, dono, andar ? 0 : 1, true); resultado.outroAndar = o2; o2.outroAndar = resultado; }

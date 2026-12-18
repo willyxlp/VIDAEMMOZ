@@ -231,6 +231,17 @@ const TEX_EXTRA = {
   bambu: ['#d6bf85', '#c9b076', 'tabuas'], borracha: ['#6a7078', '#5f656d', 'granulado'],
 };
 /* ── chão interior com textura canvas (tipo string) ──────────────── */
+// desgaste do piso das casas humildes: manchas de sujidade, fendas e cantos escurecidos (0 = novo, 1 = muito gasto)
+let desgasteAtual = 0;
+function desgastarChao(g, c, W, H, d) {
+  const r = Math.random;
+  for (let i = 0; i < W * H * 7 * d; i++) { g.fillStyle = `rgba(70,50,30,${0.04 + r() * 0.07 * d})`; g.beginPath(); g.ellipse(r() * c.width, r() * c.height, 3 + r() * 14, 2 + r() * 9, r() * 3, 0, 7); g.fill(); }   // sujidade
+  for (let i = 0; i < W * H * 1.2 * d; i++) { g.fillStyle = `rgba(255,255,255,${0.03 + r() * 0.05})`; g.beginPath(); g.ellipse(r() * c.width, r() * c.height, 4 + r() * 12, 3 + r() * 7, r() * 3, 0, 7); g.fill(); }   // zonas desbotadas
+  if (d > 0.5) for (let i = 0; i < W * H * 0.35 * d; i++) {   // fendas
+    let x = r() * c.width, y = r() * c.height; g.strokeStyle = `rgba(30,22,14,${0.35 + r() * 0.3})`; g.lineWidth = 0.8 + r() * 0.8; g.beginPath(); g.moveTo(x, y);
+    for (let k = 0; k < 4; k++) { x += (r() - 0.5) * 14; y += (r() - 0.5) * 14; g.lineTo(x, y); } g.stroke();
+  }
+}
 function texturaChaoInterior(W, H, tipo) {
   const S = 32;
   const c = document.createElement('canvas');
@@ -321,6 +332,7 @@ function texturaChaoInterior(W, H, tipo) {
     g.fillRect(0, 0, c.width, c.height);
   }
 
+  if (desgasteAtual > 0.05 && !['relva', 'areia', 'pedra', 'terra'].includes(tipo)) desgastarChao(g, c, W, H, desgasteAtual);
   const tex = new T.CanvasTexture(c);
   tex.flipY = false; tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
   return tex;
@@ -438,6 +450,7 @@ function assinaturaDe(cena) {
 /** Monta a cena. Casa de dois andares: constrói os dois (o de baixo em z=0, o de cima num grupo a ZA) e deixa só o do jogador "ativo"
  *  (tocável, com luzes e portas animadas). Subir/descer depois é só trocar o ativo (ver ativarPiso) — não se reconstrói nada. */
 function construir(cena) {
+  desgasteAtual = cena.tipo === 'casa' ? (cena.ambiente?.desgaste || 0) : 0;   // casas humildes: piso sujo e com fendas (ver AMBIENTE em cidade.js)
   const mesmaCasa = construida && construida.id === cena.id;
   iniciar();
   limpar();
@@ -527,7 +540,7 @@ function corpo(cena, opc = {}) {
   // paredes de interior com dado (wainscot) + janelas + identidade moçambicana
   if (cena.tipo === 'interior' || cena.tipo === 'casa') {
     const pCor = (cena.tipo === 'casa' && cena.fachada) || cena.parede || '#f3d36b';   // fachada personalizada (vista de fora) ou a cor da casa
-    const dadoCor = _shade(pCor, -0.18);   // zona inferior mais escura
+    const dadoCor = _shade(pCor, -0.18 - desgasteAtual * 0.16);   // casas humildes: o rodapé tem humidade e fica mais escuro   // zona inferior mais escura
     const trim = _shade(pCor, 0.12);        // friso de topo mais claro
     const altParede = 2.6;
     const altDado = 0.72;   // wainscot vai até 0.72 m
