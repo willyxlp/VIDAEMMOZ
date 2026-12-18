@@ -1824,7 +1824,7 @@ function _aplicarParedes(o) {
   // PAREDES DE FORA (CEO 2026-12-17): em NENHUM modo descem, a não ser as que ficam do lado da câmara (rebordo baixo, para a vista não ser tapada).
   // A porta da rua não faz parte delas: fica sempre inteira, por isso vê-se mesmo com a parede em baixo.
   const fora = m === 'fora', BAIXA_FORA = 0.1, vistoEm = vista != null ? vista : andarAtivo;   // piso que se está a ver
-  const fechado0 = vistoEm === 1 || fora;   // com o 1.º andar à vista (ou vista de fora) o rés-do-chão fica fechado por baixo da laje
+  const fechado0 = (vistoEm === 1 && !semSup) || fora;   // com o 1.º andar à vista (ou vista de fora) o rés-do-chão fica fechado por baixo da laje
   for (const f of fillPiso0) f.visible = fechado0;
   for (const t of telhados) t.visible = fora && t.userData.topo;   // telhado: só na vista de fora
   const alvo = fora ? { S: 1, N: 1, W: 1, E: 1 } : { S: cy < -lim ? BAIXA_FORA : 1, N: cy > lim ? BAIXA_FORA : 1, W: cx < -lim ? BAIXA_FORA : 1, E: cx > lim ? BAIXA_FORA : 1 };
