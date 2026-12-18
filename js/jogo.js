@@ -300,8 +300,15 @@ function avisoDoente(d) {
  * avisos de doença, mudança de geração, números flutuantes de ganho/perda de MT e redesenho do HUD.
  * @param {object} j  jogador completo devolvido por estado/arranque_tudo/qualquer ação
  */
+// Admin: a coluna `admin` não é legível pelos jogadores (de propósito: ninguém se promove). Pergunta-se ao servidor uma vez por sessão (sou_admin) e guarda-se aqui.
+let _souAdmin = false, _admVerificado = false;
+function verificarAdmin() {
+  if (_admVerificado || !sb) return; _admVerificado = true;
+  sb.rpc('sou_admin').then(r => { _souAdmin = r.data === true; if (J) { J.admin = _souAdmin; hud(); } }, () => {});
+}
 function setJogador(j) {
   _jogadorEm = Date.now();
+  if (j) { j.admin = _souAdmin; verificarAdmin(); }
   const antes = J?.mola, gerAntes = J?.geracao, doenteAntes = J ? J.doenca : undefined; J = j;
   if (doenteAntes === null && j?.doenca) setTimeout(() => avisoDoente(j.doenca), 400);   // FILA 0dn-12: ficaste doente → janela que explica
   if (j?.nome_forcado_motivo) setTimeout(pedirNomeNovo, 0);
@@ -1400,6 +1407,7 @@ function comecarPose(p, tipo, o, ms) {
   if (tipo !== 'trabalhar') { p.x = o.x + o.w / 2; p.y = o.y + o.d / 2; }
 }
 function acabarPose(p) { if (!p.pose) return; if (p.pose.caixa) { p.x = p.pose.volta[0]; p.y = p.pose.volta[1]; } p.pose = null; }
+const camLivreEmCasa = () => dentroDeCasa() && !cam.seguirEu;
 function andarPara(p, tx, ty, aoChegar) {
   if (p.eu && escadaAnim) return false;
   if (p.eu && turnoPreso()) return false;
@@ -1410,7 +1418,7 @@ function andarPara(p, tx, ty, aoChegar) {
   const c = caminho(cena.bloq, cena.W, cena.H, sx, sy, tx, ty, cena.custoPe);
   if (!c) return false;
   p.path = c.slice(1); p.aoChegar = aoChegar;
-  if (p.eu) { cam.seguir = true; anunciarMovimento(); }
+  if (p.eu) { if (!camLivreEmCasa()) cam.seguir = true; anunciarMovimento(); }   // em casa com «seguir a personagem» desligado a câmara fica onde a pusseste (antes voltava ao centro a cada passo)
   return true;
 }
 function atualizarPersonagem(p, dt) {
@@ -2152,7 +2160,7 @@ function carregar3D() {
   if (m3dPedido && !temWebGL()) { m3dPedido = false; m3dFalhou = 'Este aparelho/navegador não tem os gráficos 3D (WebGL) ligados.'; }
   if (!m3dPedido || window.M3D || carregar3D._a) return;
   carregar3D._a = true;
-  import('./mundo3d.js?v=ee9a1ba').catch(e => { console.warn('3D não carregou', e); m3dPedido = false; m3dFalhou = 'O mundo 3D não carregou neste aparelho.'; });
+  import('./mundo3d.js?v=939fd5b').catch(e => { console.warn('3D não carregou', e); m3dPedido = false; m3dFalhou = 'O mundo 3D não carregou neste aparelho.'; });
 }
 // interiores incluídos — mundo3d.js já sabe desenhar móveis (mesa, cadeira, balcão, etc.)
 const m3dAtivo = () => m3dPedido && !!window.M3D && !!cena && (cena.tipo === 'bairro' || cena.tipo === 'casa' || cena.tipo === 'interior') && !!eu;
@@ -2179,7 +2187,7 @@ function desenhar3D(t) {
     const pts = [[x + 0.1, y + 0.1], [x + 0.9, y + 0.1], [x + 0.9, y + 0.9], [x + 0.1, y + 0.9]].map(([a1, b1]) => M3D.ecra(a1, b1, 0));
     ctx.globalAlpha = 1 - a; ctx.strokeStyle = '#ffcb00'; ctx.lineWidth = 2.5; ctx.beginPath(); pts.forEach(([px, py], i) => i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)); ctx.closePath(); ctx.stroke(); ctx.globalAlpha = 1;
   }
-  if (deco) desenhaDeco3D();
+  desenhaDeco3D();
   const deFora = M3D.modoParedes === 'fora';   // vista de fora: a casa está fechada, nomes e etiquetas ficariam a flutuar por cima do telhado
   if (!deFora) sobreposicoes(t, (x, y, z = 0) => M3D.ecra(x, y, z));
   // dentro de casa: a etiqueta das escadas (↑ 1.º andar / ↓ rés-do-chão), como no desenho de sempre
@@ -2194,8 +2202,9 @@ function desenhar3D(t) {
 // Decorar em 3D: mostra a grelha à volta do móvel escolhido e a sua pegada (verde = pode ficar aqui, vermelho = não),
 // como uma caixa com a altura do móvel e uma etiqueta a dizer porquê. (O desenho 2D clássico tinha isto; o 3D não tinha nada.)
 function desenhaDeco3D() {
-  const s = deco.sel; if (!s) return;
+  const s = deco?.sel; if (!s) { M3D.fantasma(null); return; }
   const [w, d, mv] = dimsSel(s), ok = posicaoValida(s);
+  M3D.fantasma({ mv, x: s.x, y: s.y, w, d, rot: s.rot || 0, cor: s.cor || null });   // o modelo real do móvel, antes de o pores
   const P = (x, y, z = 0) => M3D.ecra(x, y, z);
   const poli = (pts, fill, stroke, lw) => { ctx.beginPath(); pts.forEach(([px, py], i) => i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); } };
   // grelha: só 3 quadrados à volta, para não encher a casa de linhas
@@ -2584,6 +2593,7 @@ function montarCamCasa() {
   }
   h += '<div class="cc-c">';
   if (n > 1) h += `<div class="cc-l"><button type="button" class="cc-b seta" data-a="sobe" ${vista >= n - 1 ? 'disabled' : ''} aria-label="${tr('Ver o piso de cima')}">${ic('setaCima')}</button><button type="button" class="cc-b seta" data-a="desce" ${vista <= 0 ? 'disabled' : ''} aria-label="${tr('Ver o piso de baixo')}">${ic('setaBaixo')}</button></div>`;
+  h += `<button type="button" class="cc-b" data-a="rodar" aria-label="${tr('Rodar a vista')}">${ic('rodar')}</button>`;   // rodar sempre à mão (antes só estava escondido em «…»)
   h += `<button type="button" class="cc-b ${focoCasa ? 'on' : ''}" data-a="pin" aria-label="${tr('Centrar')}">${ic('pin')}</button>`
     + `<button type="button" class="cc-b ${camMenu === 'olho' ? 'on' : ''}" data-a="olho" aria-label="${tr('Paredes e vista')}">${ic('olho')}</button>`
     + `<button type="button" class="cc-b ${camMenu === 'mais' ? 'on' : ''}" data-a="mais" aria-label="${tr('Mais')}">${ic('reticencias')}</button></div></div>`;
@@ -2611,7 +2621,7 @@ let toque = null; const pontos = new Map();
 cv.addEventListener('pointerdown', e => {
   cv.setPointerCapture(e.pointerId); pontos.set(e.pointerId, [e.clientX, e.clientY]);
   if (e.button === 1) e.preventDefault();
-  if (pontos.size === 1) toque = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, cx: cam.x, cy: cam.y, arrastou: false, btn: e.pointerType === 'mouse' ? e.button : 0 };
+  if (pontos.size === 1) toque = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, cx: cam.x, cy: cam.y, arrastou: false, btn: e.pointerType === 'mouse' ? e.button : 0, alt: e.altKey };
   else if (pontos.size === 2) { const [a, b] = [...pontos.values()]; toque = { pinch: Math.hypot(a[0] - b[0], a[1] - b[1]), ang: Math.atan2(b[1] - a[1], b[0] - a[0]), z: cam.z, arrastou: true }; }
 });
 cv.addEventListener('pointermove', e => {
@@ -2628,6 +2638,9 @@ cv.addEventListener('pointermove', e => {
     if (toque.btn === 2) { cam.seguir = false; M3D.arrastar(e.clientX - toque.lx, e.clientY - toque.ly, cam.z); }
     else if (toque.btn === 1) { M3D.rodar((e.clientX - toque.lx) * 0.012, false); toque.rodou = true; }
     toque.lx = e.clientX; toque.ly = e.clientY; return;
+  }
+  if (toque.alt && m3dAtivo()) {   // Alt + arrastar: roda a vista livremente (no telemóvel: dois dedos ou o botão ⟳)
+    toque.arrastou = true; toque.rodou = true; M3D.rodar((e.clientX - toque.lx) * 0.012, false); toque.lx = e.clientX; toque.ly = e.clientY; return;
   }
   if (!toque.arrastou && Math.hypot(dx, dy) > 20) toque.arrastou = true;
   if (toque.arrastou && !toque.pinch && m3dAtivo()) { cam.seguir = false; M3D.arrastar(e.clientX - toque.lx, e.clientY - toque.ly, cam.z); toque.lx = e.clientX; toque.ly = e.clientY; return; }
@@ -4027,7 +4040,7 @@ setInterval(() => {
     const nx = bx + ix, ny = by + iy;
     if (nx < 0 || ny < 0 || nx >= cena.W || ny >= cena.H || cena.bloq[ny * cena.W + nx]) continue;
     if (ix && iy && (cena.bloq[by * cena.W + nx] || cena.bloq[ny * cena.W + bx])) continue;
-    eu.path = eu.path.length ? [eu.path[0], [nx, ny]] : [[nx, ny]]; eu.aoChegar = null; cam.seguir = true;
+    eu.path = eu.path.length ? [eu.path[0], [nx, ny]] : [[nx, ny]]; eu.aoChegar = null; if (!camLivreEmCasa()) cam.seguir = true;
     anunciarMovimento(); break;
   }
 }, 90);

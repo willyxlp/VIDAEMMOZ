@@ -403,7 +403,23 @@ function por(o, x, y, rot = 0, obj = null) {
   return o;
 }
 
+// Pré-visualização de um móvel a decorar: o MESMO modelo que ficará na casa, preso ao quadrado escolhido (o jogo.js chama-a a cada quadro).
+// s = null (esconde) ou { mv, x, y, w, d, rot, cor } com w/d já rodados. Só se refaz o modelo quando muda o móvel, a rotação, a cor ou o tamanho.
+let fantasmaG = null, fantasmaK = '';
+function fantasma(s) {
+  if (!s) { if (fantasmaG) { raiz?.remove(fantasmaG); fantasmaG = null; fantasmaK = ''; } return; }
+  if (!raiz) return;
+  const k = [s.mv.id, s.rot, s.cor, s.w, s.d].join('|');
+  if (!fantasmaG || k !== fantasmaK) {
+    if (fantasmaG) raiz.remove(fantasmaG);
+    fantasmaK = k; fantasmaG = _makeMovel({ kind: 'movel', w: s.w, d: s.d, mv: s.mv, mb: { movel: s.mv.id, cor: s.cor || null, rot: s.rot || 0 }, pisavel: s.mv.pisavel });
+    if (fantasmaG) raiz.add(fantasmaG);   // (não entra em `pickaveis`: não se pode tocar na sombra)
+  }
+  if (fantasmaG) fantasmaG.position.set(s.x + s.w / 2, s.y + s.d / 2, zPiso());
+}
+
 function limpar() {
+  fantasmaG = null; fantasmaK = '';   // o grupo antigo vai com a raiz
   if (transito) { raiz.remove(transito.grupo); transito.grupo.children.forEach(im => im.dispose?.()); transito = null; }
   if (gSup) { raiz.remove(gSup); gSup = null; }
   for (const o of estaticos) { o.parent?.remove(o); if (!o.userData.proto) deitarFora(o); }
@@ -2021,7 +2037,7 @@ window.M3D = {
   escolher,
   arrastar,
   rodar,
-  reconstruir, vistaAndar: n => { vista = n; }, get vista() { return vista; }, mostrarSup: v => { forcaSup = !!v; }, ZA, encaixar, enquadrar, focar, estadoCamara, restaurarCamara, modoDasParedes,
+  fantasma, reconstruir, vistaAndar: n => { vista = n; }, get vista() { return vista; }, mostrarSup: v => { forcaSup = !!v; }, ZA, encaixar, enquadrar, focar, estadoCamara, restaurarCamara, modoDasParedes,
   get modoParedes() { return modoParedes; },
   esconder,
   leve,
