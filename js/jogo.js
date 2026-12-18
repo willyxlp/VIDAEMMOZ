@@ -2179,6 +2179,7 @@ function desenhar3D(t) {
     const pts = [[x + 0.1, y + 0.1], [x + 0.9, y + 0.1], [x + 0.9, y + 0.9], [x + 0.1, y + 0.9]].map(([a1, b1]) => M3D.ecra(a1, b1, 0));
     ctx.globalAlpha = 1 - a; ctx.strokeStyle = '#ffcb00'; ctx.lineWidth = 2.5; ctx.beginPath(); pts.forEach(([px, py], i) => i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)); ctx.closePath(); ctx.stroke(); ctx.globalAlpha = 1;
   }
+  if (deco) desenhaDeco3D();
   const deFora = M3D.modoParedes === 'fora';   // vista de fora: a casa está fechada, nomes e etiquetas ficariam a flutuar por cima do telhado
   if (!deFora) sobreposicoes(t, (x, y, z = 0) => M3D.ecra(x, y, z));
   // dentro de casa: a etiqueta das escadas (↑ 1.º andar / ↓ rés-do-chão), como no desenho de sempre
@@ -2190,6 +2191,43 @@ function desenhar3D(t) {
   vigiar3D();
   if (m3dInfo) { const i = M3D.info; ctx.font = '700 12px monospace'; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(8, CH_ - 150, 330, 22); ctx.fillStyle = '#7CFC00'; ctx.fillText(`3D ${i.fps} fps · ${i.calls} draws · ${Math.round(i.tris / 1000)}k tri · ${i.geo} geo · ${i.tex} tex${i.mb != null ? ` · ${i.mb} MB` : ''}`, 14, CH_ - 134); }
 }
+// Decorar em 3D: mostra a grelha à volta do móvel escolhido e a sua pegada (verde = pode ficar aqui, vermelho = não),
+// como uma caixa com a altura do móvel e uma etiqueta a dizer porquê. (O desenho 2D clássico tinha isto; o 3D não tinha nada.)
+function desenhaDeco3D() {
+  const s = deco.sel; if (!s) return;
+  const [w, d, mv] = dimsSel(s), ok = posicaoValida(s);
+  const P = (x, y, z = 0) => M3D.ecra(x, y, z);
+  const poli = (pts, fill, stroke, lw) => { ctx.beginPath(); pts.forEach(([px, py], i) => i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); } };
+  // grelha: só 3 quadrados à volta, para não encher a casa de linhas
+  ctx.save(); ctx.globalAlpha = 0.35;
+  for (let x = Math.max(0, s.x - 3); x < Math.min(cena.W, s.x + w + 3); x++) for (let y = Math.max(0, s.y - 3); y < Math.min(cena.H, s.y + d + 3); y++) {
+    const ocupado = cena.ocupado?.has(x + ',' + y);
+    poli([P(x + 0.04, y + 0.04), P(x + 0.96, y + 0.04), P(x + 0.96, y + 0.96), P(x + 0.04, y + 0.96)], ocupado ? 'rgba(204,9,47,.35)' : null, '#ffffff', 1);
+  }
+  ctx.restore();
+  const cor = ok ? '76,191,116' : '204,9,47', alt = mv.pisavel ? 0 : ({ cama: 16, mesa: 20, cadeira: 22, sofa: 24, frigorifico: 52, armario: 56, guarda_fato: 60, estante: 56, fogao: 30 }[mv.tipo] || 26);   // altura aproximada da caixa, por tipo de móvel
+  const base = [P(s.x, s.y), P(s.x + w, s.y), P(s.x + w, s.y + d), P(s.x, s.y + d)];
+  poli(base, `rgba(${cor},.45)`, `rgb(${cor})`, 3);
+  if (alt) {
+    const topo = [P(s.x, s.y, alt), P(s.x + w, s.y, alt), P(s.x + w, s.y + d, alt), P(s.x, s.y + d, alt)];
+    ctx.save(); ctx.globalAlpha = 0.9;
+    for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(...base[i]); ctx.lineTo(...topo[i]); ctx.strokeStyle = `rgb(${cor})`; ctx.lineWidth = 2; ctx.stroke(); }
+    poli(topo, `rgba(${cor},.28)`, `rgb(${cor})`, 3); ctx.restore();
+  }
+  const [lx, ly] = P(s.x + w / 2, s.y + d / 2, alt + 14);
+  let motivo = ok ? '' : 'Não cabe aqui';
+  if (!ok) {
+    if (s.x < 0 || s.y < 0 || s.x + w > cena.W || s.y + d > cena.H) motivo = 'Fora da casa';
+    else if (!cena.andar && !mv.pisavel && cena.saida && cena.saida[0] >= s.x && cena.saida[0] < s.x + w && s.y <= 0) motivo = 'A porta tem de ficar livre';
+    else motivo = 'Já está ocupado';
+  }
+  const txt = (ok ? '✔ ' : '✕ ') + (ok ? mv.nome : motivo);
+  ctx.font = '800 12px Inter, system-ui, sans-serif'; ctx.textAlign = 'center';
+  const tw = ctx.measureText(txt).width + 18;
+  ctx.fillStyle = ok ? 'rgba(20,90,50,.9)' : 'rgba(150,10,35,.92)'; rrect(ctx, lx - tw / 2, ly - 13, tw, 20, 10); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.fillText(txt, lx, ly + 1);
+}
+
 // vigia: se o 3D andar lento (menos de 18 imagens por segundo durante 5 s), primeiro fica mais leve (sem sombras, menos pixéis);
 // se mesmo assim ficar abaixo de 10, volta ao desenho clássico neste aparelho (e avisa: pode-se ligar outra vez no Perfil)
 const vigia = { t0: null, lentos: 0, nivel: 0, ult: 0, poup: false };

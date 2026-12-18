@@ -449,8 +449,8 @@
   }
 
   #deco {
-    max-height: 50vh;
-    max-height: 50dvh;
+    max-height: 38vh;
+    max-height: 38dvh;
     overflow-y: auto;
     overscroll-behavior: contain
   }
