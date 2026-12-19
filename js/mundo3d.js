@@ -645,10 +645,15 @@ function corpo(cena, opc = {}) {
       peca(cx - 0.47, 1.05, 0.1, 2.1, mad2);                     // batente esquerdo
       peca(cx + 0.47, 1.05, 0.1, 2.1, mad2);                     // batente direito
       peca(cx, 2.12, 1.04, 0.1, mad2);                           // padieira
-      peca(cx, 1.0, 0.84, 2.0, mad, 0.55, 0.01, 0.06);           // folha
-      peca(cx, 1.5, 0.6, 0.6, mad2, 0.6, 0.045, 0.02);           // almofada de cima
-      peca(cx, 0.65, 0.6, 0.6, mad2, 0.6, 0.045, 0.02);          // almofada de baixo
-      { const mc = new T.Mesh(new T.SphereGeometry(0.045, 10, 8), new T.MeshStandardMaterial({ color: '#d9b45a', roughness: 0.25, metalness: 0.8 })); mc.position.set(cx + 0.3, py + 0.06, 1.0); mc.userData.obj = PORTA; raiz.add(mc); estaticos.push(mc); pickaveis.push(mc); parteD.push(mc); }
+      // folha da porta num grupo com dobradiça no batente esquerdo: abre sozinha quando alguém se aproxima (o mesmo mecanismo das portas interiores, ver _animarPortas)
+      { const fl = new T.Group(), hx = cx - 0.42; fl.position.set(hx, py, 0);
+        const pf = (x, z, bw, bh, cor, rug = 0.6, dy = 0, bd = 0.1) => { const m = new T.Mesh(new T.BoxGeometry(bw, bd, bh), _matDe(cor, rug)); m.position.set(x - hx, dy, z); m.castShadow = true; m.receiveShadow = true; m.userData.obj = PORTA; fl.add(m); pickaveis.push(m); return m; };
+        pf(cx, 1.0, 0.84, 2.0, mad, 0.55, 0.01, 0.06);             // folha
+        pf(cx, 1.5, 0.6, 0.6, mad2, 0.6, 0.045, 0.02);             // almofada de cima
+        pf(cx, 0.65, 0.6, 0.6, mad2, 0.6, 0.045, 0.02);            // almofada de baixo
+        { const mc = new T.Mesh(new T.SphereGeometry(0.045, 10, 8), new T.MeshStandardMaterial({ color: '#d9b45a', roughness: 0.25, metalness: 0.8 })); mc.position.set(cx + 0.3 - hx, 0.06, 1.0); mc.userData.obj = PORTA; fl.add(mc); pickaveis.push(mc); }
+        raiz.add(fl); estaticos.push(fl); parteD.push(fl);
+        portasAnim.push({ folha: fl, fechada: 0, aberta: Math.PI / 2 - 0.2, x: cx, y: 0.6, t: 0 }); }
       peca(cx, 0.015, 1.0, 0.03, '#a89270', 0.7, 0.1, 0.3);      // soleira
       // placa verde "SAÍDA" por cima da porta (texto pintado num canvas)
       { const cv = document.createElement('canvas'); cv.width = 128; cv.height = 40; const g2 = cv.getContext('2d');
