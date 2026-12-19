@@ -1330,6 +1330,14 @@ function trocarAndar(n) {
   if (ehMeuLar(dono.id)) empregadosNaCasa(dono.id, Math.random);
   hud(); toast(n ? '⬆️ Subiste ao 1.º andar.' : '⬇️ Desceste ao rés-do-chão.');
 }
+/* Sair por vontade própria: a personagem ANDA até à porta e atravessa-a (dois passos para fora) antes de a cena mudar.
+   Antes, quem estava já na porta (ao entrar nasce lá) saía de repente, sem animação. Devolve false se não houver caminho. */
+function sairAndando() {
+  if (!cena.saida) { sairDeCasa(); return true; }
+  const [dx, dy] = cena.saida;
+  const atravessar = () => { eu.path = [[dx, dy - 1], [dx, dy - 2]]; eu.aoChegar = () => sairDeCasa(); };
+  return andarPara(eu, dx, dy, atravessar);
+}
 function sairDeCasa() {
   const v = cena.voltar;
   cam.z = zoomBairro();
@@ -2690,7 +2698,7 @@ function tocar(sx, sy) {
     if (deco) return tocarDeco3D(M3D.escolher(sx, sy, []));
     const h = M3D.escolher(sx, sy, alvosDeToque());
     if (h.pessoa) return tocarPessoa(h.pessoa);
-    if (h.obj && h.obj === M3D.PORTA && cena.saida) { const [dx, dy] = cena.saida; return andarPara(eu, dx, dy, () => sairDeCasa()) || sairDeCasa(); }
+    if (h.obj && h.obj === M3D.PORTA && cena.saida) { const [dx, dy] = cena.saida; return sairAndando() || sairDeCasa(); }
     if (h.obj) return tocarObjeto(h.obj);
     if (h.tile && cena.tipo === 'casa') { const fora = veiculoLaFora(h.tile[0], h.tile[1]); if (fora) return garagem(fora); }
     if (h.tile) andarAoQuadrado(h.tile[0], h.tile[1]);
@@ -2714,7 +2722,7 @@ function tocar(sx, sy) {
   if ((cena.tipo === 'casa' || cena.tipo === 'interior') && cena.saida) {
     const [dx, dy] = cena.saida;
     const pol = [iso(dx, 0, 56), iso(dx + 1, 0, 56), iso(dx + 1, 0, 0), iso(dx, 0, 0)];
-    if (dentro([wx, wy], pol) || (tx === dx && ty === dy)) return andarPara(eu, dx, dy, () => sairDeCasa());
+    if (dentro([wx, wy], pol) || (tx === dx && ty === dy)) return sairAndando();
   }
   // 4) chão
   andarAoQuadrado(tx, ty);
@@ -3602,7 +3610,7 @@ $('#bComer').onclick = irComerPerto;
 $('#bMapaProc').onclick = procurarNoMapa;
 $('#bLimpar').onclick = () => { const l = document.body.classList.toggle('hud-limpo'); const b = $('#bLimpar'); b.setAttribute('aria-label', tr(l ? 'Mostrar a interface' : 'Esconder a interface')); b.classList.toggle('on', l); };
 $('#bCasa').onclick = () => {
-  if (cena.tipo === 'casa' || cena.tipo === 'interior') return cena.saida ? andarPara(eu, cena.saida[0], cena.saida[1], sairDeCasa) : sairDeCasa();
+  if (cena.tipo === 'casa' || cena.tipo === 'interior') return sairAndando();
   const lar = meuLar();
   if (!lar) return folhaSemCasa();
   const c = casaDe(lar.casa);
