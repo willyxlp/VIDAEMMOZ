@@ -23,6 +23,7 @@ import { movelGLB } from './glb.js?v=74508e4';
 import { MODELOS, predio, pessoaRig, QUALIDADE, animal3d } from './modelos3d.js';
 import { criarTransito } from './transito3d.js?v=aed73f0';
 import { arredores } from './arredores3d.js?v=88df5ac';
+import { ambienteEdificios } from './edificios3d.js?v=d7b001c';
 
 QUALIDADE.folhas = 0.1; QUALIDADE.seg = 0.35;   // leve para telemóveis
 
@@ -818,6 +819,8 @@ function corpo(cena, opc = {}) {
     } catch (e) { console.warn('[mundo3d] trânsito falhou:', e); transito = null; }
   }
 
+  // lojas, ginásios, igrejas, universidades…: letreiros, largo, alpendre e adereços por zona (distintos do estilo das casas)
+  if (cena.tipo === 'bairro') { try { ambienteEdificios(T, cena, fixosG); } catch (e) { console.warn('[mundo3d] ambiente dos edifícios falhou:', e); } }
   if (fixosG.children.length) { const fz = fundir(fixosG); fz.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); raiz.add(fz); estaticos.push(fz); }
   for (const [, d] of divMapa) { const dz = fundir(d.g); dz.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); raiz.add(dz); estaticos.push(dz); divGrupos.push({ salas: d.salas, mesh: dz, f: 1, fach: d.fach }); }
   instanciarRepetidos();
