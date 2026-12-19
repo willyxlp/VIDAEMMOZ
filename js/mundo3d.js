@@ -23,7 +23,7 @@ import { movelGLB } from './glb.js?v=74508e4';
 import { MODELOS, predio, pessoaRig, QUALIDADE, animal3d } from './modelos3d.js';
 import { criarTransito } from './transito3d.js?v=aed73f0';
 import { arredores } from './arredores3d.js?v=88df5ac';
-import { ambienteEdificios } from './edificios3d.js?v=d7ca666';
+import { ambienteEdificios, ZONAS } from './edificios3d.js?v=d7ca666';
 
 QUALIDADE.folhas = 0.1; QUALIDADE.seg = 0.35;   // leve para telemóveis
 
@@ -800,6 +800,16 @@ function corpo(cena, opc = {}) {
   if (!sup && cena.tipo === 'casa' && cena.ext && cena.ext.y0 < H) {
     try { _arredoresCasa(cena, W, H); cena3.background = new T.Color(_estiloExterior(cena).ceu); } catch (e) { console.warn('[mundo3d] arredores da casa falharam:', e); }
   }
+  // dentro de lojas, ginásios, restaurantes, universidades…: a rua do bairro à volta da sala (em vez de fundo azul vazio), com o estilo da zona
+  if (!sup && cena.tipo === 'interior') {
+    try {
+      const zona = ZONAS[String(cena.id).split(':')[1]];
+      if (zona) {
+        const pc = { id: cena.id, ambiente: { nivel: zona.n, praia: !!zona.praia }, nomeLugar: cena.lugar?.spec?.nome || '' };
+        _arredoresCasa(pc, W, H, true); cena3.background = new T.Color(_estiloExterior(pc).ceu);
+      }
+    } catch (e) { console.warn('[mundo3d] arredores do edifício falharam:', e); }
+  }
   // arredores: a cidade continua para lá do mapa (sem zona azul vazia)
   let corFundo = 0x9db8c4;
   if (!dentroAgora && cena.chao && cena.estradas) {
@@ -1097,7 +1107,45 @@ function _makeAeronave(id) {
 
 /** Arredores das casas com quintal (CEO 2026-12-17: mais natural, a casa de frente para a rua).
  *  A frente (y = 0: porta e portão da garagem) dá para a rua; do lado oeste ficam as pistas e o heliporto de quem tem aeronaves; o resto é jardim e árvores. */
-function _arredoresCasa(cena, W, H) {
+/* o que a rua à frente de um edifício comercial tem e a de uma casa não tem: largo pavimentado, letreiro grande com o nome, carros estacionados, bancos e candeeiros (mais ou menos cuidados conforme a zona) */
+function _extrasComerciais(cena, est, W, H, c) {
+  const { add, plano, cor, tex, rnd, yP0, yR0, yR1 } = c, n = est.n;
+  // largo à frente do edifício (cobre o «jardim da frente» das casas)
+  plano(-4, yP0, W + 4, 0.0, est.passeio ? tex(_texCalcada(), W + 8, 5, 0.9, 1) : tex(_texEstradaTerra(), W + 8, 5, 1, 4), -0.026);
+  const gx = new T.Group(); add(gx);   // postes, bancos e vasos
+  // letreiro grande, em pé no largo, virado para a rua
+  const nome = cena.nomeLugar || '';
+  if (nome) {
+    const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128; const g = cv.getContext('2d');
+    g.translate(512, 0); g.scale(-1, 1);   // a raiz do mundo troca x/y (espelho): desenha-se invertido para ler bem
+    const fundo = n <= 2 ? '#e8d9b0' : n === 3 ? '#f3efe4' : n === 4 ? '#16212b' : '#14110d', tinta = n <= 3 ? '#2a2118' : n === 4 ? '#e8f1f6' : '#d9b45a';
+    g.fillStyle = fundo; g.fillRect(0, 0, 512, 128); g.strokeStyle = tinta; g.lineWidth = 6; g.strokeRect(5, 5, 502, 118);
+    let sz = 60; const fonte = n <= 2 ? 'bold {s}px "Comic Sans MS", cursive' : n === 5 ? '600 {s}px Georgia, serif' : 'bold {s}px Arial, sans-serif';
+    g.font = fonte.replace('{s}', sz); while (g.measureText(nome).width > 440 && sz > 22) { sz -= 3; g.font = fonte.replace('{s}', sz); }
+    g.fillStyle = tinta; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(nome, 256, 66);
+    const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4;
+    const painel = new T.Mesh(new T.PlaneGeometry(5, 1.25), new T.MeshStandardMaterial({ map: t, roughness: 0.6, emissive: n >= 4 ? 0xffffff : 0, emissiveMap: n >= 4 ? t : null, emissiveIntensity: n >= 4 ? 0.5 : 0 }));
+    painel.rotation.order = 'ZXY'; painel.rotation.set(Math.PI / 2, 0, 0); painel.position.set(W / 2, -3.2, 2.1); add(painel);
+    for (const sx of [-2.2, 2.2]) _caixaM(gx, W / 2 + sx, -3.25, 0.8, 0.12, 0.12, 1.6, n >= 4 ? '#2e3a42' : '#6b4f30');
+  }
+  // bancos e vasos no largo
+  for (const sx of [0.18, 0.82]) { _caixaM(gx, W * sx, -1.6, 0.3, 1.6, 0.4, 0.08, '#7a5a3a'); for (const d of [-0.6, 0.6]) _caixaM(gx, W * sx + d, -1.6, 0.13, 0.08, 0.35, 0.26, '#444'); }
+  if (n >= 4) for (const sx of [0.04, 0.5, 0.96]) { _caixaM(gx, W * sx, -3.8, 0.25, 0.5, 0.5, 0.5, '#2d2a26'); _caixaM(gx, W * sx, -3.8, 0.75, 0.7, 0.7, 0.6, '#3f8a45'); }
+  // carros estacionados na rua (mais e mais novos nas zonas ricas)
+  const modelos = n <= 2 ? ['carrinha', 'citadino'] : n === 3 ? ['citadino', 'sedan', 'pickup'] : ['sedan', 'suv_luxo', 'jipe'];
+  const cores = ['#c0392b', '#2c6fb0', '#eeeeee', '#222222', '#7f8c8d', '#f5b81c'];
+  const nc = n <= 1 ? 2 : n <= 3 ? 3 : 4;
+  for (let i = 0; i < nc; i++) {
+    const m = modelos[i % modelos.length], k = 'carro|' + m + '|';
+    if (!MODELOS[m]) continue;
+    const car = proto(k + cores[i % cores.length], () => { const g = MODELOS[m].create ? MODELOS[m].create(T) : MODELOS[m].criar(T); const u = g.userData.carro; if (u?.pintura?.color && m !== 'carrinha') u.pintura.color.set(cores[i % cores.length]); return g; });
+    car.position.set(-2 + (W + 4) * (i + 0.5) / nc + (rnd() - 0.5) * 2, yR0 - 1.2 - (i % 2) * 3.3, 0); car.rotation.z = (i % 2 ? Math.PI : 0) + Math.PI / 2; add(car);
+  }
+  // candeeiros ao longo do passeio
+  for (let x = -2; x < W + 3; x += 9) repetir('candeeiro', () => _makeCandeeiro(), x, yP0 - 0.5, 0);
+}
+
+function _arredoresCasa(cena, W, H, comercial = false) {
   const R = 90, add = (o) => { raiz.add(o); estaticos.push(o); return o; };
   const plano = (x0, y0, x1, y1, mat, z = -0.03) => { const mm = new T.Mesh(new T.PlaneGeometry(x1 - x0, y1 - y0), mat); mm.position.set((x0 + x1) / 2, (y0 + y1) / 2, z); mm.receiveShadow = true; return add(mm); };
   const cor = (c, rug = 1) => new T.MeshStandardMaterial({ color: c, roughness: rug });
@@ -1120,7 +1168,7 @@ function _arredoresCasa(cena, W, H) {
   // entrada de carros (da garagem à estrada) e caminho da porta da rua (W-2, 0) ao passeio
   const calc = (x0, x1) => plano(x0, yP1 + 0.01, x1, 0.0, est.passeio ? tex(_texCalcada(), x1 - x0, -yP1, 0.95, 1) : tex(_texEstradaTerra(), x1 - x0, -yP1, 1, 4), -0.017);
   if (gar) calc(0.2, gar.x1 + 1);
-  calc(W - 3, W - 1);
+  if (!comercial) calc(W - 3, W - 1);
   // pistas de aterragem / heliportos a oeste da casa (só de quem tem aeronaves) — cada aeronave na sua pista, como no 2.5D
   let xLivre = -3;   // as pistas encostam-se umas às outras para oeste, cada uma com a largura da sua aeronave (as asas não se tocam)
   pistas.forEach(p => {
@@ -1155,7 +1203,7 @@ function _arredoresCasa(cena, W, H) {
   // ao longo do passeio: palmeiras e candeeiros do lado da casa
   if (est.palmasPasseio) for (let x = -26; x < W + 26; x += 8) { repetir('palmeira', () => MODELOS.palmeira?.criar(T) || _makeArvore('palmeira'), x + 2, yP0 - 0.4, 0, true); if (x % 16 === 0) repetir('candeeiro', () => _makeCandeeiro(), x + 6, yP0 - 0.9, 0); }
   // caixa do correio à entrada
-  { const cx = W - 0.3, m = new T.Group(); _caixaM(m, 0, 0, 0.5, 0.08, 0.08, 1.0, '#555'); _caixaM(m, 0, 0, 1.1, 0.5, 0.3, 0.3, '#2f5aa8'); m.position.set(cx, -4.6, 0); add(m); }
+  if (!comercial) { const cx = W - 0.3, m = new T.Group(); _caixaM(m, 0, 0, 0.5, 0.08, 0.08, 1.0, '#555'); _caixaM(m, 0, 0, 1.1, 0.5, 0.3, 0.3, '#2f5aa8'); m.position.set(cx, -4.6, 0); add(m); }
   // praia: o mar fica atrás da casa (norte), com uma faixa de espuma; chapéus de sol e espreguiçadeiras na areia
   if (est.praia) {
     plano(-R, H + 34, W + R, H + R, cor('#2fa4c7', 0.25), -0.026);
@@ -1166,6 +1214,7 @@ function _arredoresCasa(cena, W, H) {
       _caixaM(g, 1.1, -0.3, 0.2, 0.7, 1.6, 0.2, '#f5f1e8'); g.position.set(ux, uy, 0); add(g);
     }
   }
+  if (comercial) _extrasComerciais(cena, est, W, H, { add, plano, cor, tex, rnd, yP0, yR0, yR1 });
   // casas dos vizinhos do outro lado da rua (com a porta virada para a rua) e uma fila atrás
   // os vizinhos seguem o bairro: casinhas de blocos com chapa de zinco (humilde), casas de telha (misto) ou vivendas brancas com muro (luxo)
   const paletas = { praia: ['#f4efe2', '#e9e2cf', '#f1e8d2', '#e6dcc2', '#f6f1e4'], zinco: ['#b9ad9a', '#c8b89c', '#a89c88', '#cdbba0', '#b3a48c'], misto: ['#e8d7b5', '#d9b8a0', '#c9d8c0', '#e6c9c9', '#d8d2bd'], vivenda: ['#f4f1ea', '#ece6d8', '#f1ede4', '#e4ddcc', '#f6f3ec'] };
