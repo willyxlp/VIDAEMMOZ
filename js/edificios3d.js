@@ -90,6 +90,8 @@ export function ambienteEdificios(T, cena, grupo) {
     else if (n === 3) { fundo = '#f3efe4'; tinta = '#22313f'; fonte = 'bold {s}px Arial, sans-serif'; borda = corBase; }
     else if (n === 4) { fundo = '#16212b'; tinta = '#e8f1f6'; fonte = '600 {s}px "Segoe UI", Arial, sans-serif'; borda = '#4fb3c8'; }
     else { fundo = '#14110d'; tinta = '#d9b45a'; fonte = '600 {s}px Georgia, "Times New Roman", serif'; borda = '#d9b45a'; }
+    // o mundo 3D do jogo troca os eixos x/y da raiz (espelho): desenha-se o letreiro invertido para que se leia bem no ecrã
+    g.translate(512, 0); g.scale(-1, 1);
     g.fillStyle = fundo; g.fillRect(0, 0, 512, 128);
     if (n <= 2) { const r = rng(hash(nome)); for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(0,0,0,${0.03 + r() * 0.05})`; g.fillRect(r() * 512, r() * 128, 6 + r() * 30, 2 + r() * 3); } }
     if (borda) { g.strokeStyle = borda; g.lineWidth = n <= 2 ? 10 : 6; g.strokeRect(5, 5, 502, 118); }

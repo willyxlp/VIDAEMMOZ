@@ -20,6 +20,7 @@ const cv = document.createElement('canvas'); document.body.appendChild(cv);
 const r = new T.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); r.setClearColor(0x9cc7e0);
 const sc = new T.Scene(); sc.add(new T.HemisphereLight(0xffffff, 0x9a8a70, 1.6)); const sol = new T.DirectionalLight(0xfff2dd, 2.2); sol.position.set(10, -8, 20); sc.add(sol);
 const raiz = new T.Group(); sc.add(raiz);
+raiz.matrixAutoUpdate = false; raiz.matrix.set(0,1,0,0, 1,0,0,0, 0,0,1,0, 0,0,0,1);   // como o jogo: a raiz troca x↔y (espelho)
 const chao = new T.Mesh(new T.PlaneGeometry(400, 400), new T.MeshStandardMaterial({ color: 0x8a8a86 })); chao.position.set(100, 20, -0.01); raiz.add(chao);
 zonas.forEach((zid, zi) => {
   const objetos = cats.map((c, i) => ({ kind: 'edificio', x: i * 8, y: zi * 9, w: c.w, d: c.d, h: c.h, spec: { nome: c.nome, acao: [{ t: c.t }], cor: c.cor }, b: { w: c.w, d: c.d, h: c.h, cor: c.cor, t: c.tel, porta: c.p } }));
@@ -30,6 +31,6 @@ const cam = new T.PerspectiveCamera(+q.get('fov') || 28, innerWidth / innerHeigh
 const alvo = q.get('i') != null ? +q.get('i') : null;   // ?i=2 → só o edifício nº 2 (primeira zona), de perto
 const cx = alvo != null ? alvo * 8 + cats[alvo].w / 2 : cats.length * 4, cy = alvo != null ? cats[alvo].d / 2 : zonas.length * 4.5;
 const dist = +q.get('d') || 38, az = +q.get('az') || 0.9;
-cam.position.set(cx + Math.cos(az) * dist, cy - Math.sin(az) * dist, dist * (+q.get('el') || 0.8)); cam.lookAt(cx, cy, 0);
+cam.position.set(cy - Math.sin(az) * dist, cx + Math.cos(az) * dist, dist * (+q.get('el') || 0.8)); cam.lookAt(cy, cx, 0);
 r.render(sc, cam); window.__pronto = true;
 </script>
