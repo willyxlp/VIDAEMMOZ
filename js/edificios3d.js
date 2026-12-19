@@ -134,8 +134,8 @@ export function ambienteEdificios(T, cena, grupo) {
     }
 
     /* 2) alpendre / toldo por nível (só em edifícios com altura de fachada) */
-    if (!baixo && H > 0.7 && !['obra', 'casas'].includes(cat)) {
-      const aw = Math.min(L - 0.2, 2.6), zt = Math.min(hPorta + 0.28, H - 0.1);
+    if (!baixo && H > 0.35 && !['obra', 'casas'].includes(cat)) {
+      const aw = Math.min(L - 0.2, 2.6), zt = Math.max(0.3, Math.min(hPorta + 0.28, H - 0.1));
       if (n <= 1) {                       // chapas de zinco apoiadas em paus de eucalipto
         const t = caixa(aw, 1.0, 0.04, matZinco(), 0, 0.02, zt); t.rotation.x = -0.18;
         for (const s of [-1, 1]) poste(s * (aw / 2 - 0.05), 0.98, zt - 0.02, mat('#6b4f30', 1), 0.07);
@@ -154,17 +154,17 @@ export function ambienteEdificios(T, cena, grupo) {
       }
     }
 
-    /* 3) letreiro com o nome — por cima da porta, na parede */
-    if (!baixo && H > 0.75) {
-      const sw = Math.min(L - 0.3, n <= 2 ? 2.0 : 2.4), sh = n <= 1 ? 0.34 : 0.3;
-      const zs = Math.min(H - sh - 0.04, Math.max(hPorta + 0.34, 0.86));
+    /* 3) letreiro com o nome: na parede por cima da porta nos edifícios altos; em cima do telhado, num painel sobre dois postes, nos baixos (mercados, barracas) */
+    if (!baixo) {
+      const alto = H >= 1.15, sw = Math.min(L - 0.3, n <= 2 ? 2.0 : 2.4), sh = n <= 1 ? 0.36 : 0.32;
+      const zs = alto ? Math.min(H - sh - 0.04, Math.max(hPorta + 0.34, 0.86)) : H + 0.22;
       const m = matLetreiro(spec.nome || '', cor);
       const placa = new T.Mesh(new T.PlaneGeometry(sw, sh), m);
-      placa.rotation.set(Math.PI / 2, 0, Math.PI);           // vertical, a olhar para fora (v+), texto na vertical certa
-      placa.position.set(0, 0.035, zs + sh / 2); fr.add(placa);
+      placa.rotation.order = 'ZXY'; placa.rotation.set(Math.PI / 2, 0, Math.PI);           // vertical, a olhar para fora (v+), texto na vertical certa
+      placa.position.set(0, alto ? 0.046 : 0.066, zs + sh / 2); fr.add(placa);
       const moldura = n <= 2 ? mat('#4a3a2a', 0.95) : n === 3 ? mat('#6c6a63', 0.7) : n === 4 ? mat('#2e3a42', 0.4, { metalness: 0.6 }) : mat('#b08d3c', 0.35, { metalness: 0.75 });
-      caixa(sw + 0.08, 0.04, sh + 0.08, moldura, 0, 0.0, zs - 0.04);
-      if (n <= 1) { poste(-sw / 2 + 0.05, 0.03, zs, mat('#6b4f30', 1), 0.05); }              // placa pregada a um pau
+      caixa(sw + 0.08, 0.04, sh + 0.08, moldura, 0, alto ? 0.0 : 0.02, zs - 0.04);
+      if (!alto) for (const sgn of [-1, 1]) poste(sgn * (sw / 2 - 0.1), 0.0, zs + 0.02 - H, moldura, 0.05).position.z = H + (zs - H) / 2;   // postes do painel, assentes no telhado
     }
 
     /* 4) adereços do tipo de edifício */

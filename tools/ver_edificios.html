@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><title>Ver edifícios por zona</title>
+<style>body{margin:0;background:#222}canvas{display:block}</style>
+<script type="importmap">{"imports":{}}</script>
+<script type="module">
+// Página de teste: mostra, lado a lado, os edifícios de cada zona (nível 1..5) para conferir a ambientação exterior.
+import * as T from '../js/vendor/three/three.min.js';
+import { predio } from '../js/modelos3d.js';
+import { ambienteEdificios } from '../js/edificios3d.js';
+const q = new URLSearchParams(location.search);
+const zonas = (q.get('z') || 'polana_canico,baixa,sommerschield').split(',');
+const cats = [
+  { nome: 'Mercado Local', t: 'lazer', cor: '#f07c2a', tel: 'zinco', w: 4, d: 3, h: 18, p: 'y' },
+  { nome: 'Igreja Zion', t: 'grupos', cor: '#f2efe8', tel: 'telha', w: 4, d: 4, h: 46, p: 'x' },
+  { nome: 'Ginásio', t: 'treino', cor: '#1f1f1f', tel: 'plano', w: 3, d: 4, h: 36, p: 'y' },
+  { nome: 'ISCAM — Contabilidade', t: 'univ', cor: '#e9dcc4', tel: 'plano', w: 4, d: 4, h: 44, p: 'x' },
+  { nome: 'Centro de Saúde', t: 'saude', cor: '#f2f2f2', tel: 'plano', w: 3, d: 4, h: 30, p: 'y' },
+  { nome: 'Restaurante Típico', t: 'comida', cor: '#c47a2c', tel: 'telha', w: 4, d: 3, h: 26, p: 'x' },
+];
+const cv = document.createElement('canvas'); document.body.appendChild(cv);
+const r = new T.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); r.setClearColor(0x9cc7e0);
+const sc = new T.Scene(); sc.add(new T.HemisphereLight(0xffffff, 0x9a8a70, 1.6)); const sol = new T.DirectionalLight(0xfff2dd, 2.2); sol.position.set(10, -8, 20); sc.add(sol);
+const raiz = new T.Group(); sc.add(raiz);
+const chao = new T.Mesh(new T.PlaneGeometry(400, 400), new T.MeshStandardMaterial({ color: 0x8a8a86 })); chao.position.set(100, 20, -0.01); raiz.add(chao);
+zonas.forEach((zid, zi) => {
+  const objetos = cats.map((c, i) => ({ kind: 'edificio', x: i * 8, y: zi * 9, w: c.w, d: c.d, h: c.h, spec: { nome: c.nome, acao: [{ t: c.t }], cor: c.cor }, b: { w: c.w, d: c.d, h: c.h, cor: c.cor, t: c.tel, porta: c.p } }));
+  for (const o of objetos) { const g = predio(T, { k: '', w: o.w, d: o.d, h: o.h, cor: o.b.cor, t: o.b.t, p: o.b.porta }); g.position.set(o.x, o.y, 0); raiz.add(g); }
+  const g = new T.Group(); raiz.add(g); ambienteEdificios(T, { id: zid, objetos }, g);
+});
+const cam = new T.PerspectiveCamera(+q.get('fov') || 28, innerWidth / innerHeight, 0.1, 500); cam.up.set(0, 0, 1);
+const alvo = q.get('i') != null ? +q.get('i') : null;   // ?i=2 → só o edifício nº 2 (primeira zona), de perto
+const cx = alvo != null ? alvo * 8 + cats[alvo].w / 2 : cats.length * 4, cy = alvo != null ? cats[alvo].d / 2 : zonas.length * 4.5;
+const dist = +q.get('d') || 38, az = +q.get('az') || 0.9;
+cam.position.set(cx + Math.cos(az) * dist, cy - Math.sin(az) * dist, dist * (+q.get('el') || 0.8)); cam.lookAt(cx, cy, 0);
+r.render(sc, cam); window.__pronto = true;
+</script>

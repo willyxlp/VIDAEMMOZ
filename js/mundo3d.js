@@ -23,7 +23,7 @@ import { movelGLB } from './glb.js?v=74508e4';
 import { MODELOS, predio, pessoaRig, QUALIDADE, animal3d } from './modelos3d.js';
 import { criarTransito } from './transito3d.js?v=aed73f0';
 import { arredores } from './arredores3d.js?v=88df5ac';
-import { ambienteEdificios } from './edificios3d.js?v=d7b001c';
+import { ambienteEdificios } from './edificios3d.js?v=840a3ae';
 
 QUALIDADE.folhas = 0.1; QUALIDADE.seg = 0.35;   // leve para telemóveis
 
