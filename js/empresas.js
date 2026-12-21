@@ -328,7 +328,7 @@ async function renderEmpresas(body) {
   ligarDicas(body);
   desenharOutras();
   // 👑 coroa do ranking do tycoon no cartão do teu negócio (no teste, até ao lançamento)
-  if (minhas.length) (typeof tycoonCoroas === 'function' ? tycoonCoroas(uid) : sb.rpc('tycoon_coroas', { p_jogador: uid })).then(({ data }) => { for (const c of data || []) { const el = body.querySelector(`[data-e="${c.empresa}"] .lbl span`); if (el && !el.querySelector('.coroa-emp')) el.insertAdjacentHTML('afterbegin', `<span class="coroa-emp" title="${esc(coroaTexto(c))}">👑</span> `); } }, () => { });
+  if (minhas.length) (typeof tycoonCoroas === 'function' ? tycoonCoroas(uid) : sb.rpc('tycoon_coroas', { p_jogador: uid })).then(({ data }) => { for (const c of Array.isArray(data) ? data : []) { const el = body.querySelector(`[data-e="${c.empresa}"] .lbl span`); if (el && !el.querySelector('.coroa-emp')) el.insertAdjacentHTML('afterbegin', `<span class="coroa-emp" title="${esc(coroaTexto(c))}">👑</span> `); } }, () => { });
   // 0fy: crédito do banco no cartão do negócio (só quem tem negócio pede isto)
   if (minhas.length) sb.from('creditos_empresa').select('*').eq('jogador', uid).is('pago_em', null).then(({ data }) => {
     for (const c of data || []) {
