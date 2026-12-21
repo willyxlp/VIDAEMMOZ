@@ -1890,10 +1890,9 @@ function criarPessoa(ap, crianca, npcId) {
         a.userData.animal = true; g.add(a);
         // modelo real (esqueleto + animações): chega depois; até lá fica o desenho procedural. Falhou → fica o procedural.
         if (temAnimalReal(ap.animal)) animalReal(T, ap.animal).then(r => {
-          const dd = document.getElementById('dbgpet') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'dbgpet', style: 'position:fixed;left:0;top:0;z-index:99999;font-size:9px;color:#fff;background:#060' })); dd.textContent += ' | ' + ap.animal + (g.userData.morto ? ' MORTO' : ' OK') + ' pai=' + (a.parent ? a.parent.type : 'null');
           if (g.userData.morto) return;
           const dono = a.parent || g; dono.remove(a); dono.add(r.obj); g.userData.animalAnim = r;
-        }).catch(e => { console.warn('[animais3d]', e?.message || e); const d = document.createElement('div'); d.id = 'dbgpet'; d.textContent = 'DBGPET ' + ap.animal + ' ' + (e?.stack || e?.message || e); d.style.cssText = 'position:fixed;left:0;top:0;z-index:99999;font-size:9px;color:#fff;background:#900;max-width:90vw'; document.body.appendChild(d); });
+        }).catch(e => console.warn('[animais3d]', e?.message || e));
       } catch { /* animal opcional */ }
     }
     const fim = fundirRig(g);
