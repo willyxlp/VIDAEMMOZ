@@ -80,7 +80,7 @@ html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.app .app-bo
 html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.app .app-body .ui2-acao .ui2-ic .ie, html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.app .app-body .ui2-acao .ui2-ic svg { width: 22px; height: 22px; color: inherit; }
 html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.app .app-body .ui2-acao b { font: 650 17px/1.2 var(--f-font); letter-spacing: -.01em; margin-top: 12px; }
 html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.app .app-body .ui2-acao small { font: 400 12.5px/1.3 var(--f-font); color: var(--muted); }
-html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.app .app-body .ui2-acao small.ui2-ouro { color: var(--tel-acc); font-weight: 600; margin-top: 2px; }
+html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.app .app-body .ui2-acao small.ui2-rubi { color: var(--tel-acc); font-weight: 600; margin-top: 2px; }
 html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.app .app-body .ui2-acao .badge, html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.app .app-body .ui2-acao .ui2-badge { position: absolute; top: 12px; right: 12px; }
 html[data-fone2] #telefone:is([data-fone="4"],[data-fone="5"]) .ecra.app .app-body .ui2-q { font: 600 13px var(--f-font); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 6px 4px 10px; }
 
@@ -155,7 +155,7 @@ html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .chip .ie, html[da
 html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .ui2-seq { background: linear-gradient(150deg, rgba(170, 179, 191, .34), rgba(170, 179, 191, .08)); box-shadow: inset 0 0 0 .5px rgba(223, 228, 234, .55); color: #eef1f5; }
 html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .ui2-seq i u { background: var(--f-ouro); }
 html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .ui2-acao b, html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .ui2-topo h3 { font-family: var(--f-font); font-weight: 500; letter-spacing: .01em; }
-html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .ui2-acao small.ui2-ouro, html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .price { color: #dfe4ea; }
+html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .ui2-acao small.ui2-rubi, html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .price { color: #dfe4ea; }
 html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .ui2-q { color: #b9c0ca; }
 html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body :is(.sec h4, .sub2) { font-family: var(--f-font); font-weight: 500; letter-spacing: .01em; font-size: 21px; color: #dfe4ea; }
 html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body :is(.sec h4, .sub2) .ie, html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body :is(.sec h4, .sub2) svg { color: #dfe4ea; }
@@ -248,7 +248,7 @@ html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .btn.ghost { backg
 html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body :is(.meter, .gv-bar, .ui2-stat i, .ui2-seq i) { height: 4px; background: rgba(223, 228, 234, .12); }
 html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body :is(.meter u, .gv-bar u, .ui2-stat u, .ui2-seq i u) { background: linear-gradient(90deg, #8c95a2, #eef1f5) !important; }
 html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .chip { background: rgba(255, 255, 255, .06) !important; box-shadow: inset 0 0 0 1px rgba(223, 228, 234, .16) !important; color: #dfe4ea; }
-html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body :is(.price, .ui2-acao small.ui2-ouro) { color: #dfe4ea; }
+html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body :is(.price, .ui2-acao small.ui2-rubi) { color: #dfe4ea; }
 html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .ui2-seq { background: linear-gradient(150deg, rgba(223, 228, 234, .16), rgba(223, 228, 234, .03)) !important; }
 html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body :is(.ui2-acao b, .ui2-topo h3) { font-family: var(--f-font); background: none; -webkit-text-fill-color: #eef1f5; color: #eef1f5; }
 html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .abas, html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .seg { background: none; box-shadow: inset 0 -1px 0 rgba(223, 228, 234, .14); border-radius: 0; }
@@ -267,7 +267,7 @@ html[data-fone2] #telefone[data-fone="5"] .ecra.ui2-perfil .ui2-hoje > .row { bo
 /* Imperial: um só tom (platina). Acentos de cor escolhidos pelo jogador e verdes-azulados de origem não se aplicam aqui. */
 html[data-fone2] #telefone[data-fone="5"] { --tel-acc: #dfe4ea !important; --tel-on: #101216 !important; --gold: #5ee59a; }
 html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body :is(.ui2-acao, .ui2-q) { --ac: #dfe4ea !important; --gl: rgba(223, 228, 234, .16) !important; }
-html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body :is(.dest-preco, .ui2-ouro, .ou-tag:not(.vg-sim):not(.vg-nao)) { color: #dfe4ea !important; }
+html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body :is(.dest-preco, .ui2-rubi, .ou-tag:not(.vg-sim):not(.vg-nao)) { color: #dfe4ea !important; }
 html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .ui2-av { border-color: rgba(223, 228, 234, .5) !important; box-shadow: none !important; }
 html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body button.on:not(.btn) { background: var(--f-ouro) !important; color: #101216 !important; border-color: transparent !important; }
 html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .ui2-acao .ui2-ic, html[data-fone2] #telefone[data-fone="5"] .ecra.app .app-body .ui2-acao > i:first-child { background: rgba(255, 255, 255, .08) !important; color: #dfe4ea !important; }

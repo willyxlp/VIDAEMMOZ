@@ -31,7 +31,7 @@ const UI2_SEC_SUB = { moda: 'Roupa, sapatos e joias', veiculo: 'Carros, motas e 
 const lojaOnline = p => Math.ceil(p * 115 / 100) + 36;   // igual ao renderLoja (e ao servidor)
 function ui2Desde(k) {
   const ps = k === 'casa' ? D.moveis.filter(m => m.preco > 0).map(m => lojaOnline(m.preco))
-    : D.itens.filter(i => i.preco_ouro == null && (i.categoria || 'outros') === k).map(i => i.preco);
+    : D.itens.filter(i => i.preco_rubi == null && (i.categoria || 'outros') === k).map(i => i.preco);
   return ps.length ? Math.min(...ps) : 0;
 }
 function ui2CurtoMt(v) { return v >= 1e6 ? (Math.round(v / 1e5) / 10).toLocaleString('pt-PT') + 'M MT' : fmtMt(v); }
@@ -60,7 +60,7 @@ function ui2LojaSecoes(body) {
     if (q.length < 2) { res.innerHTML = ''; return; }
     const bate = n => (n || '').toLowerCase().includes(q) || tr(n || '').toLowerCase().includes(q);
     const ms = D.moveis.filter(m => m.preco > 0 && bate(m.nome)).slice(0, 12);
-    const is = D.itens.filter(i => i.preco_ouro == null && bate(i.nome)).slice(0, 24 - ms.length);
+    const is = D.itens.filter(i => i.preco_rubi == null && bate(i.nome)).slice(0, 24 - ms.length);
     res.innerHTML = ms.length + is.length ? `<div class="list">${ms.map(linhaMovelLoja).join('')}${is.map(i => linhaItem(i, !i.onde)).join('')}</div>` : `<div class="empty">${esc(tr('Nada com esse nome.'))}</div>`;
     ligarBotoes(res, () => renderLoja(body)); ligarVender(res, () => renderLoja(body));
   };
@@ -352,7 +352,7 @@ function ui2Objetivos(body, contar) {
   const cs = obj.conquistas || [], tem = cs.filter(c => c.tem).length;
   const pg = dia ? streakProg(dia) : { pct: 4, faltam: 0 }, pct = pg.pct, faltam = pg.faltam, nv = streakNivel(dia ? dia.dias : 0);
   const maisCheio = ks.map(k => [k, contar(k)]).sort((x, y) => y[1] - x[1])[0];
-  const card = (k, ic, nome, sub, extra) => `<button class="ui2-acao ob-c-${k}${contar(k) ? ' ob-pend' : ''}" data-objk="${k}"${k === 'ambicao' && a && typeof ambCor === 'function' && ambCor(a) ? ` style="--ac:${ambCor(a)}"` : ''}>${ui2Badge(contar(k))}<span class="ui2-ic">${ic}</span><b>${esc(tr(nome))}</b><small>${sub}</small>${extra ? `<small class="ui2-ouro">${extra}</small>` : ''}</button>`;
+  const card = (k, ic, nome, sub, extra) => `<button class="ui2-acao ob-c-${k}${contar(k) ? ' ob-pend' : ''}" data-objk="${k}"${k === 'ambicao' && a && typeof ambCor === 'function' && ambCor(a) ? ` style="--ac:${ambCor(a)}"` : ''}>${ui2Badge(contar(k))}<span class="ui2-ic">${ic}</span><b>${esc(tr(nome))}</b><small>${sub}</small>${extra ? `<small class="ui2-rubi">${extra}</small>` : ''}</button>`;
   body.innerHTML = `${dia ? `<div class="ui2-seq info" style="--fogo:${nv.cor}"><span class="lj-ic ob-chama">${icone('fogo', 30)}</span><div><b>${dia.dias} ${esc(tr(dia.dias === 1 ? 'dia seguido' : 'dias seguidos'))} · ${esc(tr(nv.nome))}</b>
       <i><u style="width:${pct}%;background:${nv.cor}"></u></i><small>${esc(tr('Faltam {0} dias para o próximo prémio').replace('{0}', faltam))} · ${esc(tr('melhor'))}: ${dia.melhor}</small></div></div>` : ''}
     ${tot ? `<button class="jn-calmo ob-rec" data-objk="${maisCheio[0]}"><span class="lj-ic">${icone('presente', 22)}</span><span class="t"><b>${esc(tr(tot === 1 ? 'Tens 1 prémio por recolher' : 'Tens {0} prémios por recolher').replace('{0}', tot))}</b><small>${esc(tr('Toca para recolher'))}</small></span><b class="ui2-val">›</b></button>` : ''}
@@ -381,13 +381,13 @@ function ui2ObjVoltar(body) {
 /* ---------- 🔔 Notícias: o que é novo primeiro, com filtros ---------- */
 let notFiltro = 'tudo', notAntigas = false;
 const NOT_CAT = [
-  ['premios', /conquista|prémio|recolhe|objetivo|coroa|ouro|vip/i, '#ffcb00', '🏆'],
+  ['premios', /conquista|prémio|recolhe|objetivo|coroa|rubi|vip/i, '#ffcb00', '🏆'],
   ['casa', /casa|arrend|móve|armaz|renda|vivenda|apartamento|quarto|penthouse/i, '#ffcb00', '🏠'],
   ['pessoas', /amizade|amig|namor|casou|casar|bebé|filh|mensagem|elogi|presente|festa|seguir|segue/i, '#8fa8ff', '👥'],
   ['dinheiro', /kz|banco|salário|pag|dívida|mola|empréstimo|imposto/i, '#4cc38a', '💰']];
 const notCats = ev => NOT_CAT.filter(([, re]) => re.test(ev.texto)).map(([k]) => k);
 const NT_TIPOS = [   // a primeira que bater é a categoria da notificação
-  ['premios', /conquista|prémio|marco|recolhe|objetivo|coroa|\bouro\b|vip|ambição/i, 'presente', '#a78bfa'],
+  ['premios', /conquista|prémio|marco|recolhe|objetivo|coroa|\brubi\b|vip|ambição/i, 'presente', '#a78bfa'],
   ['dinheiro', /mola-?pay|m-?mola|m-?mola|banco|salário|\bkz\b|\bmt\b|\bpag|dívida|mola|empréstimo|imposto/i, 'carteira', '#4cc38a'],
   ['casa', /casa|arrend|móve|armaz|renda|vivenda|apartamento|quarto|penthouse/i, 'casa', '#ff9a5a'],
   ['pessoas', /amizade|amig|namor|casou|casar|bebé|filh|mensagem|elogi|presente|festa|seguir|segue/i, 'pessoas', '#ff8fb1']];
@@ -744,7 +744,7 @@ function ui2Empresas(body, minhas, nOutras) {
   const T = id => TIPOS_EMP[id] || {};
   const casa = document.createElement('div');
   casa.innerHTML = `${minhas.length ? `<div class="ui2-rot" style="margin-top:0">${esc(tr('Os teus negócios'))} <span class="ou-tag">${tr(minhas.length === 1 ? '1 negócio' : '{0} negócios').replace('{0}', minhas.length)}</span></div><div class="dest-grelha">${minhas.map(e => { const espera = new Date(e.licenca_ate) > new Date();
-      return `<button class="row dest-card ui2-c4" data-emp="${e.id}"><div class="dest-foto"><img src="img/bairros/${esc(e.bairro)}.webp" alt="" loading="lazy" draggable="false">${typeof tycoonTem === 'function' && tycoonTem(e.tipo) ? `<span class="ui2-jogar" role="button" tabindex="0" data-tyemp="${e.id}">${icone('play', 12)} ${esc(tr('Jogar'))}</span>` : ''}<i class="ui2-selo${espera ? ' ouro' : ''}">${esc(espera ? tr('À espera da licença') : (TAM_EMP[e.tamanho] || TAM_EMP.quiosque).replace(/^\S+\s/, ''))}</i></div>
+      return `<button class="row dest-card ui2-c4" data-emp="${e.id}"><div class="dest-foto"><img src="img/bairros/${esc(e.bairro)}.webp" alt="" loading="lazy" draggable="false">${typeof tycoonTem === 'function' && tycoonTem(e.tipo) ? `<span class="ui2-jogar" role="button" tabindex="0" data-tyemp="${e.id}">${icone('play', 12)} ${esc(tr('Jogar'))}</span>` : ''}<i class="ui2-selo${espera ? ' rubi' : ''}">${esc(espera ? tr('À espera da licença') : (TAM_EMP[e.tamanho] || TAM_EMP.quiosque).replace(/^\S+\s/, ''))}</i></div>
         <div class="t"><b>${T(e.tipo).e || ''} ${esc(e.nome)}</b><small>${e.ultimo_dia ? esc(tr('Último fecho: {0}').replace('{0}', fmtMt(e.ultimas_vendas || 0))) : esc(tr('Primeiras vendas às 18:00'))}</small><span class="es-pips" title="${esc(tr('Nível'))}">${[1, 2, 3].map(n => `<i class="${n <= ({ quiosque: 1, loja: 2, plaza: 3 }[e.tamanho] || 1) ? 'on' : ''}"></i>`).join('')}</span></div>
         <span class="dest-preco" style="color:${e.caixa < 0 ? 'var(--red)' : ''}">${esc(tr('Caixa'))} ${ui2CurtoMt(e.caixa)} ›</span></button>`; }).join('')}</div>` : ''}
     <button class="row ui2-fundar" data-emp="abrir"><span class="ui2-ic">＋</span><div class="t"><b>${esc(tr('Abrir um negócio'))}</b><small>${esc(tr('Aqui em {0}').replace('{0}', bairro(J.bairro)?.nome || ''))} · ${esc(tr('{0} tipos').replace('{0}', Object.keys(TIPOS_EMP).length))}</small></div><span class="dest-preco">${esc(tr('desde'))} ${ui2CurtoMt(Math.min(...Object.values(TIPOS_EMP).map(t => t.custo || 1e12)))} ›</span></button>`;
@@ -822,47 +822,47 @@ async function ui2Mola(body, extra, nomes, recentes) {
 }
 
 /* ---------- 💎 Rubi: o saldo, «Comprar Rubi» e quatro portas (o código das compras não muda: é do chat do dinheiro) ---------- */
-let ouroSec = null;
-function ui2Ouro(body) {
-  if (Date.now() - (ui2Ouro.t || 0) > 60000) ouroSec = null;
-  ui2Ouro.t = Date.now();
+let rubiSec = null;
+function ui2Rubi(body) {
+  if (Date.now() - (ui2Rubi.t || 0) > 60000) rubiSec = null;
+  ui2Rubi.t = Date.now();
   // partes do ecrã antigo, pela ordem dos títulos (.sec)
   // cada parte = um título (.sec) e o que vem a seguir; a chave sai do que lá está dentro (não do texto, que pode estar traduzido)
   const filhos = [...body.children], grupos = [[]];
   for (const el of filhos) { if (el.classList.contains('sec')) grupos.push([]); grupos[grupos.length - 1].push(el); }
-  const MARCA = [['[data-comprar-ouro],[data-moeda],[data-comprar-kz],[data-ouro-kz],.pacotes', 'comprar'], ['[data-pagar]', 'pagar'], ['[data-protecao]', 'protecao'], ['[data-vantagem],[data-recarga]', 'vip'], ['[data-acab],[data-ouro]', 'extras']];
+  const MARCA = [['[data-comprar-rubi],[data-moeda],[data-comprar-kz],[data-rubi-kz],.pacotes', 'comprar'], ['[data-pagar]', 'pagar'], ['[data-protecao]', 'protecao'], ['[data-vantagem],[data-recarga]', 'vip'], ['[data-acab],[data-rubi]', 'extras']];
   const partes = {};
   grupos.forEach((g, i) => { const k = i === 0 ? 'topo' : (MARCA.find(([sel]) => g.some(el => el.matches(sel) || el.querySelector(sel))) || [, 'outro'])[1]; (partes[k] = partes[k] || []).push(...g); });
-  const voltar = titulo => { const c = document.createElement('div'); c.innerHTML = ui2Voltar4('Rubi', titulo); c.querySelector('[data-ui2v]').onclick = () => { ouroSec = null; renderOuro(body); }; return c.firstElementChild; };
+  const voltar = titulo => { const c = document.createElement('div'); c.innerHTML = ui2Voltar4('Rubi', titulo); c.querySelector('[data-ui2v]').onclick = () => { rubiSec = null; renderRubi(body); }; return c.firstElementChild; };
   filhos.forEach(el => el.hidden = true);
-  if (ouroSec) {
-    (partes[ouroSec] || []).forEach(el => el.hidden = false);
+  if (rubiSec) {
+    (partes[rubiSec] || []).forEach(el => el.hidden = false);
     const NOMES = { comprar: 'Comprar Rubi', vip: 'Passes', extras: 'Móveis, animais e carros', protecao: 'Proteção contra roubos' };
-    body.prepend(voltar(NOMES[ouroSec] || '')); body.scrollTop = 0; return;
+    body.prepend(voltar(NOMES[rubiSec] || '')); body.scrollTop = 0; return;
   }
   const precoMin = l => l.length ? Math.min(...l) : 0;
   const pVip = precoMin([...(typeof VANTAGENS !== 'undefined' ? VANTAGENS.map(v => +v[1]) : []), ...(typeof PASSES_DIA !== 'undefined' ? PASSES_DIA.map(v => +v[1]) : [])]);
-  const pExt = precoMin([...D.itens.filter(i => i.preco_ouro != null).map(i => i.preco_ouro), ...D.moveis.filter(m => m.preco_ouro != null).map(m => m.preco_ouro)]);
-  const ouroT = (k, ic, cor, nome, sub, preco) => `<button type="button" class="ouro-t" data-os="${k}">${defIc(ic, cor)}<b>${esc(nome)}</b><small>${esc(sub)}</small><em>${preco}</em></button>`;
+  const pExt = precoMin([...D.itens.filter(i => i.preco_rubi != null).map(i => i.preco_rubi), ...D.moveis.filter(m => m.preco_rubi != null).map(m => m.preco_rubi)]);
+  const rubiT = (k, ic, cor, nome, sub, preco) => `<button type="button" class="rubi-t" data-os="${k}">${defIc(ic, cor)}<b>${esc(nome)}</b><small>${esc(sub)}</small><em>${preco}</em></button>`;
   const casa = document.createElement('div');
-  casa.innerHTML = `<div class="ui2-estado ui2-ourocard"><span class="ui2-ic">${icone('gema', 26)}</span><div><b style="font-size:24px;color:#ff5d73">${esc(tr('{0} Rubi').replace('{0}', (J.ouro || 0).toLocaleString('pt-PT')))}</b><small>${esc(tr('É teu para sempre, mesmo se a personagem morrer'))}</small></div></div>
+  casa.innerHTML = `<div class="ui2-estado ui2-rubicard"><span class="ui2-ic">${icone('gema', 26)}</span><div><b style="font-size:24px;color:#ff5d73">${esc(tr('{0} Rubi').replace('{0}', (J.rubi || 0).toLocaleString('pt-PT')))}</b><small>${esc(tr('É teu para sempre, mesmo se a personagem morrer'))}</small></div></div>
     <button class="btn full ui2-grande" data-os="comprar">${esc(tr('Comprar Rubi'))}<span>${esc(tr('Ver pacotes'))} ›</span></button>
     <p class="ui2-q">${esc(tr('O que queres com o teu Rubi?'))}</p>
-    <div class="ouro-grelha">
-      ${ouroT('vip', 'coroa', '#e0a800', tr('Passes'), tr('Proteção, salário +10% e mais'), pVip ? `${esc(tr('desde'))} ${pVip} ›` : '›')}
-      ${ouroT('casas', 'casa', '#3fcf9f', tr('Casas VIP'), tr('Penthouse e Costa do Sol'), `${esc(tr('desde'))} 5.000 ›`)}
-      ${ouroT('extras', 'sofa', '#8a7bff', tr('Móveis, animais e carros'), tr('Piano, trono, papagaio…'), pExt ? `${esc(tr('desde'))} ${pExt} ›` : '›')}
-      ${ouroT('protecao', 'admin', '#e5484d', tr('Proteção'), tr('Contra roubos'), esc(tr('Ver')) + ' ›')}
-      ${ouroT('escudo', 'fogo', '#fb923c', tr('Escudo de streak'), tr('Salva um dia da tua chama'), '2 Rubi')}
+    <div class="rubi-grelha">
+      ${rubiT('vip', 'coroa', '#e0a800', tr('Passes'), tr('Proteção, salário +10% e mais'), pVip ? `${esc(tr('desde'))} ${pVip} ›` : '›')}
+      ${rubiT('casas', 'casa', '#3fcf9f', tr('Casas VIP'), tr('Penthouse e Costa do Sol'), `${esc(tr('desde'))} 5.000 ›`)}
+      ${rubiT('extras', 'sofa', '#8a7bff', tr('Móveis, animais e carros'), tr('Piano, trono, papagaio…'), pExt ? `${esc(tr('desde'))} ${pExt} ›` : '›')}
+      ${rubiT('protecao', 'admin', '#e5484d', tr('Proteção'), tr('Contra roubos'), esc(tr('Ver')) + ' ›')}
+      ${rubiT('escudo', 'fogo', '#fb923c', tr('Escudo de streak'), tr('Salva um dia da tua chama'), '2 Rubi')}
     </div>
-    <div class="ui2-eu" id="ui2PagarOuro" style="cursor:pointer"><span class="t"><b>${esc(tr('Pagar compras com Rubi'))}</b><small>${esc(tr('1 Rubi = 100 MT nas lojas'))}</small></span><span class="def-sw" role="switch" aria-checked="${pagarComOuro()}"><input type="checkbox" tabindex="-1" style="pointer-events:none" ${pagarComOuro() ? 'checked' : ''}><i></i></span></div>`;
+    <div class="ui2-eu" id="ui2PagarRubi" style="cursor:pointer"><span class="t"><b>${esc(tr('Pagar compras com Rubi'))}</b><small>${esc(tr('1 Rubi = 100 MT nas lojas'))}</small></span><span class="def-sw" role="switch" aria-checked="${pagarComRubi()}"><input type="checkbox" tabindex="-1" style="pointer-events:none" ${pagarComRubi() ? 'checked' : ''}><i></i></span></div>`;
   body.prepend(casa);
   casa.querySelectorAll('[data-os]').forEach(b => b.onclick = () => {
-    if (b.dataset.os === 'escudo') { perguntar('Comprar um escudo de streak por 2 Rubi?').then(async ok => { if (ok && await acao('diario_gelo')) { try { await carregarDiario(); } catch { } renderOuro(body); } }); return; }
+    if (b.dataset.os === 'escudo') { perguntar('Comprar um escudo de streak por 2 Rubi?').then(async ok => { if (ok && await acao('diario_gelo')) { try { await carregarDiario(); } catch { } renderRubi(body); } }); return; }
     if (b.dataset.os === 'casas') { const el = sheet(`<h3>${esc(tr('Casas VIP'))}</h3><p class="m">${esc(tr('A Penthouse VIP fica na Marginal, no Bairro Central. A vivenda VIP fica na Costa do Sol. Vai lá e toca no prédio para comprar com Rubi.'))}</p><button class="btn full" data-ir-paragem>${esc(tr('Ir à paragem'))}</button>`); el.querySelector('[data-ir-paragem]').onclick = () => { fecharSheets(); irParaParagem(); }; return; }
-    ouroSec = b.dataset.os; ui2Ouro(body);
+    rubiSec = b.dataset.os; ui2Rubi(body);
   });
-  casa.querySelector('#ui2PagarOuro').onclick = () => { try { localStorage.setItem('vel_pagar', pagarComOuro() ? 'kz' : 'ouro'); } catch { } renderOuro(body); };
+  casa.querySelector('#ui2PagarRubi').onclick = () => { try { localStorage.setItem('vel_pagar', pagarComRubi() ? 'kz' : 'rubi'); } catch { } renderRubi(body); };
   const intro = partes.topo?.[0]?.querySelector('p.m');
   if (intro) { const d = document.createElement('details'); d.className = 'ui2-como'; d.innerHTML = `<summary>${icone('ajuda', 18)}<span>${esc(tr('Como funciona o Rubi'))}</span><b aria-hidden="true">›</b></summary>`; d.appendChild(intro.cloneNode(true)); body.appendChild(d); }
 }
@@ -986,7 +986,7 @@ function ui2Lavras(body, data) {
         ${pronta ? `<button class="btn sm" data-colher="${l.id}">${esc(tr('Colher'))}</button>` : ''}</div>`; }).join('')}</div>`
     : `<div class="ui2-heroi"><img src="img/bairros/maxaquene.webp" alt="" draggable="false"><div><b>${esc(tr('Planta a tua primeira lavra'))}</b><span>${esc(tr('Começa com milho: custa pouco e fica pronto em 2 horas.'))}</span></div></div>`;
   const plantar = cheio ? `<p class="m">${esc(tr('Já tens {0} lavras. Colhe uma para plantar outra.').replace('{0}', LAVRAS_MAX))}</p>`
-    : `<p class="ui2-q">${esc(tr('Plantar aqui em {0}').replace('{0}', bairro(J.bairro).nome))}</p><div class="ui2-grid ui2-plantar">${Object.entries(CULTURAS).map(([k, c]) => `<button class="ui2-peq" data-plantar="${k}"><span>${c.e}</span><b>${esc(tr(c.nome))}<small>${c.horas} h · ${fmtMt(c.ganho)}</small><small class="ui2-ouro">${fmtMt(c.semente)} ›</small></b></button>`).join('')}</div>`;
+    : `<p class="ui2-q">${esc(tr('Plantar aqui em {0}').replace('{0}', bairro(J.bairro).nome))}</p><div class="ui2-grid ui2-plantar">${Object.entries(CULTURAS).map(([k, c]) => `<button class="ui2-peq" data-plantar="${k}"><span>${c.e}</span><b>${esc(tr(c.nome))}<small>${c.horas} h · ${fmtMt(c.ganho)}</small><small class="ui2-rubi">${fmtMt(c.semente)} ›</small></b></button>`).join('')}</div>`;
   body.innerHTML = lista + plantar + `<p class="m">${esc(tr('Pagas a semente, esperas o tempo indicado e colhes. Podes ter até {0} lavras ao mesmo tempo, em qualquer bairro.').replace('{0}', LAVRAS_MAX))}</p>`;
   const depois = () => abrirTelemovel('lavras');
   body.querySelectorAll('[data-plantar]').forEach(b => b.onclick = async () => { if (await acao('lavra_plantar', { p_cultura: b.dataset.plantar })) depois(); });
@@ -1051,7 +1051,7 @@ function ui2Ajuda(body) {
   }
   const agora = ui2AjudaAgora();
   body.innerHTML = `<div class="ui2-rot" style="margin-top:0">${esc(tr('O que fazer agora'))}</div>
-    ${agora.map(([e, t, s], i) => `<button class="ui2-eu${i ? '' : ' ui2-ouro-l'} ui2-agora-${i}" data-ag="${i}" style="margin:0 0 10px"><span class="ui2-pos" style="font-size:22px;width:auto">${ui2AgoraIc(e)}</span><span class="t"><b>${esc(t)}</b><small>${esc(s)}</small></span><b class="ui2-val">${esc(agora[i][4])} ›</b></button>`).join('')}
+    ${agora.map(([e, t, s], i) => `<button class="ui2-eu${i ? '' : ' ui2-rubi-l'} ui2-agora-${i}" data-ag="${i}" style="margin:0 0 10px"><span class="ui2-pos" style="font-size:22px;width:auto">${ui2AgoraIc(e)}</span><span class="t"><b>${esc(t)}</b><small>${esc(s)}</small></span><b class="ui2-val">${esc(agora[i][4])} ›</b></button>`).join('')}
     <label class="ui2-busca" style="margin-top:6px">${icone('procurar', 18)}<input type="search" id="ui2AjBusca" placeholder="${esc(tr('Como faço para… (ex: casar, comprar casa)'))}" aria-label="${esc(tr('Procurar na ajuda'))}" autocomplete="off"></label>
     <div id="ui2AjRes"></div>
     <div id="ui2AjTemas" class="ui2-grid">${Object.entries(AJUDA_TEMAS).map(([k, [e, cor, n, sub]]) => `<button class="ui2-acao" data-tema="${k}"><span class="ui2-ic" style="background:color-mix(in srgb,${cor} 16%,transparent)">${e}</span><b>${esc(tr(n))}</b><small>${esc(tr(sub))}</small></button>`).join('')}</div>
@@ -1086,7 +1086,7 @@ function ui2Lugar(el, o) {
     if ((J.fome ?? 100) < 50) {
       let melhor = null, mv = 0;
       l.querySelectorAll('[data-a="comer"]').forEach(b => { const c = D.comidas.find(x => x.id === b.dataset.v); if (c && c.preco <= J.mola && c.fome > mv) { mv = c.fome; melhor = b.closest('.row'); } });
-      if (melhor && mv >= 20) melhor.insertAdjacentHTML('afterbegin', `<i class="ui2-selo ouro">${esc(tr('Mata a fome'))}</i>`);
+      if (melhor && mv >= 20) melhor.insertAdjacentHTML('afterbegin', `<i class="ui2-selo rubi">${esc(tr('Mata a fome'))}</i>`);
     }
   });
   // partes: cada .sec (filho direto) até à próxima
@@ -1101,7 +1101,7 @@ function ui2Lugar(el, o) {
     const precos = p.flatMap(n => [...n.querySelectorAll('button.btn')].map(b => { const m = b.textContent.replace(/\./g, '').match(/(\d+)\s*MT/); return m ? +m[1] : null; })).filter(x => x > 0);
     const linhas = p.reduce((a, n) => a + n.querySelectorAll('.row').length, 0);
     const sub = p[0].querySelector('span')?.textContent?.trim() || (linhas > 1 ? tr('{0} opções').replace('{0}', linhas) : (p[1]?.querySelector('.row .t small')?.textContent || '').slice(0, 40));
-    return `<button class="ui2-acao" data-lsec="${i}"><span class="ui2-ic" style="--c:${cor}">${ic}</span><b>${esc(t)}</b><small>${esc(sub)}</small><small class="ui2-ouro">${precos.length ? `${esc(tr('desde'))} ${fmtMt(Math.min(...precos))} ›` : '›'}</small></button>`;
+    return `<button class="ui2-acao" data-lsec="${i}"><span class="ui2-ic" style="--c:${cor}">${ic}</span><b>${esc(t)}</b><small>${esc(sub)}</small><small class="ui2-rubi">${precos.length ? `${esc(tr('desde'))} ${fmtMt(Math.min(...precos))} ›` : '›'}</small></button>`;
   };
   const casa = document.createElement('div'); casa.className = 'ui2-lcasa';
   casa.innerHTML = `<p class="ui2-q">${esc(tr('O que queres fazer?'))}</p><div class="ui2-grid">${partes.map(cartao).join('')}</div>`;
@@ -1148,7 +1148,7 @@ document.addEventListener('click', e => { try { if (!navigator.vibrate || matchM
   let pend = false;
   const marcar = () => {
     pend = false;
-    document.querySelectorAll('button.btn:not(.pg-mola):not([data-ouro]):not([data-comprar-ouro])').forEach(b => {
+    document.querySelectorAll('button.btn:not(.pg-mola):not([data-rubi]):not([data-comprar-rubi])').forEach(b => {
       if (b.closest('#hud, #toast')) return;
       const t = (b.textContent || '').trim();
       if (t.length > 60 || !RE.test(t) || SKIP.test(t)) return;

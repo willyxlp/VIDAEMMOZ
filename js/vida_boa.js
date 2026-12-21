@@ -4,7 +4,7 @@
 // fica no app Rubi até acabar. Nunca aparece por cima do carregamento, do guia, de minijogos ou de outra janela.
 let vbEstado = null, vbMostrada = false, vbRelogio = 0;
 const vbFmtTempo = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(n => String(n).padStart(2, '0')).join(':'); };
-const vbPreco = () => (typeof moedaOuro === 'function' && moedaOuro() === 'usd') ? '$9.99' : '9,99 €';
+const vbPreco = () => (typeof moedaRubi === 'function' && moedaRubi() === 'usd') ? '$9.99' : '9,99 €';
 const vbOcupado = () => !J || !cena || document.hidden
   || !document.getElementById('carregar')?.classList.contains('hide')
   || (typeof emJogoAgora === 'function' && emJogoAgora())
@@ -20,11 +20,11 @@ function vbConteudo(ex) {
   return `<div class="vb-caixa" role="dialog" aria-modal="true" aria-labelledby="vbTit">
     <button class="vb-x" data-vb-fechar aria-label="${t('Fechar')}">✕</button>
     <span class="vb-k">🎁 ${t('PACOTE VIDA BOA')}</span>
-    <h3 id="vbTit">${t('1.500 OURO + 2 PRESENTES GRÁTIS!')}</h3>
+    <h3 id="vbTit">${t('1.500 RUBI + 2 PRESENTES GRÁTIS!')}</h3>
     <div class="vb-linha vb-sempre"><span class="vb-ic">💎</span><b>${t('1.500 Rubi — para sempre')}</b></div>
     <div class="vb-linha"><span class="vb-ic">⚡</span><span>${t('Energia sempre cheia — 24 horas')}</span></div>
     <div class="vb-linha"><span class="vb-ic">🍲</span><span>${t('Sem fome — 24 horas')}</span></div>
-    <p class="vb-extra">${t('GANHAS 1.420 OURO EM EXTRAS!')}</p>
+    <p class="vb-extra">${t('GANHAS 1.420 RUBI EM EXTRAS!')}</p>
     <div class="vb-preco">${esc(tr('Tudo por apenas {0}').replace('{0}', vbPreco()))}</div>
     <p class="vb-tempo">⏳ ${esc(tr('A tua oferta termina em {0}')).replace('{0}', `<b data-vb-tempo>${ex ? vbFmtTempo(new Date(ex) - Date.now()) : '24:00:00'}</b>`)}</p>
     <button class="btn full vb-comprar" data-vb-comprar>${t('QUERO A MINHA OFERTA')} 🎁</button>

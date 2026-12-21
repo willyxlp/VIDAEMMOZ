@@ -36,7 +36,7 @@
 
 /* ---------- letras ---------- */
 html, body { font-family: var(--f-corpo), system-ui, sans-serif; }
-h1, h2, h3, .disp, .logo, .cash b, #deco .hd b, .radioNome, .ouroSaldo, .adMarca, .nascTit, .cartaN .t, .jornal .masthead, #telefone .widget .hora, .sheet h3 {
+h1, h2, h3, .disp, .logo, .cash b, #deco .hd b, .radioNome, .rubiSaldo, .adMarca, .nascTit, .cartaN .t, .jornal .masthead, #telefone .widget .hora, .sheet h3 {
   font-family: var(--f-disp), var(--f-corpo), sans-serif;
 }
 [data-tema=b] h1, [data-tema=b] h2, [data-tema=b] h3, [data-tema=b] .sheet h3, [data-tema=b] .logo { letter-spacing: -.02em; }
@@ -121,8 +121,8 @@ img.mini { background: var(--card2); }
 @keyframes tstEntra { from { transform: translateY(-14px) scale(.96); opacity: 0; } }
 [data-tema=b] .tst { background: #fff; color: var(--ink); border: 2px solid var(--ink); box-shadow: var(--sombra-sm); }
 [data-tema=b] .tst.bom { background: #e3f6ea; } [data-tema=b] .tst.mau { background: #ffe3e6; }
-[data-tema=b] .ouroTopo { background: #fff4c7; border: 2px solid var(--ink); box-shadow: var(--sombra-sm); }
-[data-tema=b] .ouroSaldo, [data-tema=b] .pacote .pq { color: var(--ink); }
+[data-tema=b] .rubiTopo { background: #fff4c7; border: 2px solid var(--ink); box-shadow: var(--sombra-sm); }
+[data-tema=b] .rubiSaldo, [data-tema=b] .pacote .pq { color: var(--ink); }
 [data-tema=b] .radioTopo { background: #efe6ff; border: 2px solid var(--ink); }
 [data-tema=b] .aviso { background: #fff4d6; color: #5a4300; border: 2px solid var(--ink); }
 [data-tema=b] .sms-item.nova .bolha { background: #e3f6ea; }
@@ -308,7 +308,7 @@ i.ie[data-cat=amor] { color: var(--c-amor); } i.ie[data-cat=corpo] { color: var(
 .tst { --tst-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v6M12 7.5v.5'/%3E%3C/svg%3E"); }
 .tst.bom { border-left-color: var(--c-corpo); --tst-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8 12.5l3 3 5-6'/%3E%3C/svg%3E"); }
 .tst.mau { border-left-color: var(--c-perigo); --tst-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l10 18H2z'/%3E%3Cpath d='M12 10v5M12 18v.5'/%3E%3C/svg%3E"); animation: tstEntra .28s cubic-bezier(.2,.9,.3,1.2), tstAbana .35s .28s; }
-.tst.ouro { border-left-color: #d6224a; --tst-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M9 9h4.5a2 2 0 0 1 0 4H10a2 2 0 0 0 0 4h5M12 7v2M12 17v1'/%3E%3C/svg%3E"); }
+.tst.rubi { border-left-color: #d6224a; --tst-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M9 9h4.5a2 2 0 0 1 0 4H10a2 2 0 0 0 0 4h5M12 7v2M12 17v1'/%3E%3C/svg%3E"); }
 @keyframes tstAbana { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 @media (prefers-reduced-motion: reduce) { .tst.mau { animation: none; } }
 
@@ -463,13 +463,13 @@ i.ie[data-cat=amor] { color: var(--c-amor); } i.ie[data-cat=corpo] { color: var(
 #tycoon .tyKz { position: absolute; left: 12px; bottom: calc(86px + env(safe-area-inset-bottom)); background: rgba(20,16,18,.78); color: #8df0b1; font: 800 12px Figtree, system-ui, sans-serif; padding: 6px 10px; border-radius: 10px; z-index: 3; pointer-events: none; max-width: 60vw; }
 #tycoon .tyPSub { font-weight: 800; font-size: 14px; padding: 10px 6px 2px; border-top: 2px solid rgba(0,0,0,.08); margin-top: 4px; }
 #tycoon .tyPSub small { color: #6b625c; font-weight: 600; }
-#tycoon .tyPLinha button.ouro { background: #d6224a; }
+#tycoon .tyPLinha button.rubi { background: #d6224a; }
 #tycoon .tyOferta { position: absolute; left: 50%; top: calc(150px + env(safe-area-inset-top)); transform: translate(-50%, -20px); opacity: 0; pointer-events: none; transition: .3s; z-index: 4; display: flex; align-items: center; gap: 8px; background: rgba(20,16,18,.86); color: #fff; padding: 6px 6px 6px 12px; border-radius: 999px; font: 700 13px Figtree, system-ui, sans-serif; white-space: nowrap; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
 /* 7 nov (dono): as notas do tycoon têm um ícone próprio (nota verde), diferente do Ouro */
 #tycoon .tyNota { display: inline-block; width: 1.35em; height: .8em; vertical-align: -0.08em; border-radius: 3px; background: #3fae55 radial-gradient(circle at 50% 50%, #e8ffe9 0 .17em, transparent .19em); box-shadow: inset 0 0 0 .1em #1f7a33; }
 #tycoon .tyBoosts button.acabou, #tycoon [data-b].acabou { animation: tyAcabou 0.8s ease-in-out infinite; box-shadow: 0 0 0 3px #d9ad2b; }
 @keyframes tyAcabou { 50% { transform: scale(1.12); } }
-#tycoon .tyPedirOuro { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; background: rgba(10,8,6,.55); padding: 16px; }
+#tycoon .tyPedirRubi { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; background: rgba(10,8,6,.55); padding: 16px; }
 #tycoon .tyPOCaixa { width: min(340px, 100%); background: #1b1511; color: #fff; border: 1px solid #FFCB0055; border-radius: 18px; padding: 16px; text-align: center; font: 600 14px Inter, system-ui, sans-serif; }
 #tycoon .tyPOTit { display: block; font-size: 20px; font-weight: 900; margin-bottom: 4px; }
 #tycoon .tyPOCaixa p { margin: 0 0 12px; opacity: .85; }
@@ -982,34 +982,34 @@ html[data-tema="b"] #telefone .ap-fone { background: rgba(20, 32, 43, .05); box-
 #telefone .kp-teclas button:active { background: color-mix(in srgb, var(--tel-acc, #2fd6c0) 35%, transparent); }
 html[data-tema="b"] #telefone .kp-teclas button { background: rgba(20, 32, 43, .08); }
 #telefone[data-fone="1"] .kp-teclas button { height: 42px; }
-#telefone .ouro-grelha { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-#telefone .ouro-t { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 13px; text-align: left; color: inherit; font: inherit; border: 0; border-radius: 16px; cursor: pointer; background: rgba(255, 255, 255, .07); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .12); }
-html[data-tema="b"] #telefone .ouro-t { background: rgba(20, 32, 43, .05); box-shadow: inset 0 0 0 .5px rgba(20, 32, 43, .12); }
-#telefone .ouro-t .def-ic { width: 38px; height: 38px; margin-bottom: 8px; }
-#telefone .ouro-t b { font-size: 14.5px; font-weight: 650; line-height: 1.2; }
-#telefone .ouro-t small { font-size: 11.5px; opacity: .65; line-height: 1.3; }
-#telefone .ouro-t em { font-style: normal; font-size: 12px; font-weight: 700; margin-top: 6px; color: var(--tel-acc, #2fd6c0); }
-#telefone .ui2-ourocard .ui2-ic svg { stroke: currentColor; fill: none; }
+#telefone .rubi-grelha { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#telefone .rubi-t { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 13px; text-align: left; color: inherit; font: inherit; border: 0; border-radius: 16px; cursor: pointer; background: rgba(255, 255, 255, .07); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .12); }
+html[data-tema="b"] #telefone .rubi-t { background: rgba(20, 32, 43, .05); box-shadow: inset 0 0 0 .5px rgba(20, 32, 43, .12); }
+#telefone .rubi-t .def-ic { width: 38px; height: 38px; margin-bottom: 8px; }
+#telefone .rubi-t b { font-size: 14.5px; font-weight: 650; line-height: 1.2; }
+#telefone .rubi-t small { font-size: 11.5px; opacity: .65; line-height: 1.3; }
+#telefone .rubi-t em { font-style: normal; font-size: 12px; font-weight: 700; margin-top: 6px; color: var(--tel-acc, #2fd6c0); }
+#telefone .ui2-rubicard .ui2-ic svg { stroke: currentColor; fill: none; }
 #telefone .cw-op .ui2-selo { position: static; display: inline-block; margin: 0; padding: 2px 7px; border-radius: 99px; font-size: 10px; font-weight: 700; font-style: normal; line-height: 1.3; background: rgba(255, 255, 255, .16); color: inherit; }
 #telefone .cw-op .ui2-selo.verde { background: #2fbf71; color: #08170f; }
 #telefone .ui2-troca .ui2-dois .btn { white-space: nowrap; font-size: 14px; padding-left: 8px; padding-right: 8px; }
 #telefone .kp-teclas button { height: 44px; }
 
 /* ===== Ouro: dourado a sério ===== */
-html #telefone .ui2-ourocard { background: linear-gradient(135deg, rgba(255,77,109, .30), rgba(160,20,50, .10)) !important; box-shadow: inset 0 0 0 1px rgba(255,77,109, .55) !important; }
-html #telefone .ui2-ourocard .ui2-ic { background: linear-gradient(145deg, #ff8fa3, #d6224a) !important; color: #3a0612 !important; box-shadow: 0 2px 8px rgba(217, 162, 27, .45); }
-html #telefone .ui2-ourocard .ui2-ic svg { stroke: #3a0612 !important; color: #3a0612 !important; }
-html #telefone .ui2-ourocard b { color: #ff5d73 !important; }
+html #telefone .ui2-rubicard { background: linear-gradient(135deg, rgba(255,77,109, .30), rgba(160,20,50, .10)) !important; box-shadow: inset 0 0 0 1px rgba(255,77,109, .55) !important; }
+html #telefone .ui2-rubicard .ui2-ic { background: linear-gradient(145deg, #ff8fa3, #d6224a) !important; color: #3a0612 !important; box-shadow: 0 2px 8px rgba(217, 162, 27, .45); }
+html #telefone .ui2-rubicard .ui2-ic svg { stroke: #3a0612 !important; color: #3a0612 !important; }
+html #telefone .ui2-rubicard b { color: #ff5d73 !important; }
 html #telefone button[data-os="comprar"] { background: linear-gradient(135deg, #ff8fa3, #d6224a) !important; color: #2b0610 !important; box-shadow: 0 3px 12px rgba(214,34,74, .35); }
 html #telefone button[data-os="comprar"] span { color: #2b0610 !important; opacity: .8; }
-#telefone .ouro-t em { color: #ff5d73; }
-html[data-tema="b"] #telefone .ouro-t em { color: #b3173b; }
+#telefone .rubi-t em { color: #ff5d73; }
+html[data-tema="b"] #telefone .rubi-t em { color: #b3173b; }
 #telefone .kp-teclas button svg { display: block; margin: 0 auto; }
 
 /* ===== Ouro: sub-páginas (preços dourados, etiquetas, ícones, abas) ===== */
-html #telefone :is(button[data-recarga], button[data-vantagem], button[data-protecao], button[data-ouro]) { background: linear-gradient(135deg, #ff8fa3, #d6224a) !important; color: #2b0610 !important; border: 0 !important; font-weight: 800; box-shadow: 0 2px 8px rgba(214,34,74, .3); }
-html #telefone :is(button[data-recarga], button[data-vantagem], button[data-protecao], button[data-ouro]).ghost { background: rgba(255,77,109, .16) !important; color: #ff5d73 !important; box-shadow: inset 0 0 0 1px rgba(255,77,109, .45); }
-html[data-tema="b"] #telefone :is(button[data-recarga], button[data-vantagem], button[data-protecao], button[data-ouro]).ghost { color: #b3173b !important; }
+html #telefone :is(button[data-recarga], button[data-vantagem], button[data-protecao], button[data-rubi]) { background: linear-gradient(135deg, #ff8fa3, #d6224a) !important; color: #2b0610 !important; border: 0 !important; font-weight: 800; box-shadow: 0 2px 8px rgba(214,34,74, .3); }
+html #telefone :is(button[data-recarga], button[data-vantagem], button[data-protecao], button[data-rubi]).ghost { background: rgba(255,77,109, .16) !important; color: #ff5d73 !important; box-shadow: inset 0 0 0 1px rgba(255,77,109, .45); }
+html[data-tema="b"] #telefone :is(button[data-recarga], button[data-vantagem], button[data-protecao], button[data-rubi]).ghost { color: #b3173b !important; }
 #telefone .ou-tag { font-style: normal; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: rgba(255, 255, 255, .14); vertical-align: middle; }
 #telefone .ou-best { background: linear-gradient(135deg, #ffe08a, #e0a800); color: #2b2000; }
 #telefone .ou-ic { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(145deg, rgba(255, 224, 138, .28), rgba(224, 168, 0, .12)); color: #f5c542; box-shadow: inset 0 0 0 1px rgba(245, 197, 66, .35); }
@@ -1677,30 +1677,30 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 #telefone .ecra:is(.ui2-vagas, .ui2-dinheiro, .ui2-universidade) { --ac: #60a5fa; --gl: 16%; }
 #telefone .ecra:is(.ui2-imoveis, .ui2-empregados) { --ac: #e0a96d; --gl: 16%; }
 /* sérias: Carteira e Governo, só um sopro */
-#telefone .ecra:is(.ui2-banco, .ui2-mola, .ui2-dolares, .ui2-ouro) { --ac: #22d3ee; --gl: 7%; }
-#telefone .ecra:is(.ui2-ouro) { --ac: #ff5d73; }
+#telefone .ecra:is(.ui2-banco, .ui2-mola, .ui2-dolares, .ui2-rubi) { --ac: #22d3ee; --gl: 7%; }
+#telefone .ecra:is(.ui2-rubi) { --ac: #ff5d73; }
 #telefone .ecra:is(.ui2-governo, .ui2-justica, .ui2-eleicoes) { --ac: #7fb89a; --gl: 6%; }
-#telefone .ecra:is(.ui2-mensagens, .ui2-grupos, .ui2-canal, .ui2-noticias, .ui2-objetivos, .ui2-jornal, .ui2-saude, .ui2-loja, .ui2-telemoveis, .ui2-conta, .ui2-aparencia, .ui2-sons, .ui2-ajuda, .ui2-vagas, .ui2-dinheiro, .ui2-universidade, .ui2-imoveis, .ui2-empregados, .ui2-banco, .ui2-mola, .ui2-dolares, .ui2-ouro, .ui2-governo, .ui2-justica, .ui2-eleicoes) {
+#telefone .ecra:is(.ui2-mensagens, .ui2-grupos, .ui2-canal, .ui2-noticias, .ui2-objetivos, .ui2-jornal, .ui2-saude, .ui2-loja, .ui2-telemoveis, .ui2-conta, .ui2-aparencia, .ui2-sons, .ui2-ajuda, .ui2-vagas, .ui2-dinheiro, .ui2-universidade, .ui2-imoveis, .ui2-empregados, .ui2-banco, .ui2-mola, .ui2-dolares, .ui2-rubi, .ui2-governo, .ui2-justica, .ui2-eleicoes) {
   background: var(--bg) !important; box-shadow: none !important; border: 0 !important;
 }
 /* títulos de secção com barra colorida */
-#telefone .ecra:is(.ui2-mensagens, .ui2-grupos, .ui2-canal, .ui2-noticias, .ui2-objetivos, .ui2-jornal, .ui2-saude, .ui2-loja, .ui2-telemoveis, .ui2-conta, .ui2-aparencia, .ui2-sons, .ui2-ajuda, .ui2-vagas, .ui2-dinheiro, .ui2-universidade, .ui2-imoveis, .ui2-empregados, .ui2-banco, .ui2-mola, .ui2-dolares, .ui2-ouro, .ui2-governo, .ui2-justica, .ui2-eleicoes) :is(.sub2, .ui2-rot, .sec h4) {
+#telefone .ecra:is(.ui2-mensagens, .ui2-grupos, .ui2-canal, .ui2-noticias, .ui2-objetivos, .ui2-jornal, .ui2-saude, .ui2-loja, .ui2-telemoveis, .ui2-conta, .ui2-aparencia, .ui2-sons, .ui2-ajuda, .ui2-vagas, .ui2-dinheiro, .ui2-universidade, .ui2-imoveis, .ui2-empregados, .ui2-banco, .ui2-mola, .ui2-dolares, .ui2-rubi, .ui2-governo, .ui2-justica, .ui2-eleicoes) :is(.sub2, .ui2-rot, .sec h4) {
   display: flex; align-items: center; gap: 8px;
 }
-#telefone .ecra:is(.ui2-mensagens, .ui2-grupos, .ui2-canal, .ui2-noticias, .ui2-objetivos, .ui2-jornal, .ui2-saude, .ui2-loja, .ui2-telemoveis, .ui2-conta, .ui2-aparencia, .ui2-sons, .ui2-ajuda, .ui2-vagas, .ui2-dinheiro, .ui2-universidade, .ui2-imoveis, .ui2-empregados, .ui2-banco, .ui2-mola, .ui2-dolares, .ui2-ouro, .ui2-governo, .ui2-justica, .ui2-eleicoes) :is(.sub2, .ui2-rot, .sec h4)::before {
+#telefone .ecra:is(.ui2-mensagens, .ui2-grupos, .ui2-canal, .ui2-noticias, .ui2-objetivos, .ui2-jornal, .ui2-saude, .ui2-loja, .ui2-telemoveis, .ui2-conta, .ui2-aparencia, .ui2-sons, .ui2-ajuda, .ui2-vagas, .ui2-dinheiro, .ui2-universidade, .ui2-imoveis, .ui2-empregados, .ui2-banco, .ui2-mola, .ui2-dolares, .ui2-rubi, .ui2-governo, .ui2-justica, .ui2-eleicoes) :is(.sub2, .ui2-rot, .sec h4)::before {
   content: ''; flex: none; width: 4px; height: 15px; border-radius: 3px; background: var(--ac) !important; opacity: .9;
 }
 /* cartões principais com gradiente suave na cor da app */
-#telefone .ecra:is(.ui2-mensagens, .ui2-grupos, .ui2-canal, .ui2-noticias, .ui2-objetivos, .ui2-jornal, .ui2-saude, .ui2-loja, .ui2-telemoveis, .ui2-conta, .ui2-aparencia, .ui2-sons, .ui2-ajuda, .ui2-vagas, .ui2-dinheiro, .ui2-universidade, .ui2-imoveis, .ui2-empregados, .ui2-banco, .ui2-mola, .ui2-dolares, .ui2-ouro, .ui2-governo, .ui2-justica, .ui2-eleicoes) .app-body :is(.ui2-heroi, .ui2-acao, .jn-calmo, .ui2-seq, .ui2-fundar, .ui2-pessoa, .ui2-saldo, .ui2-topo, .dest-card):not(.lock):not(.ui2-ourocard) {
+#telefone .ecra:is(.ui2-mensagens, .ui2-grupos, .ui2-canal, .ui2-noticias, .ui2-objetivos, .ui2-jornal, .ui2-saude, .ui2-loja, .ui2-telemoveis, .ui2-conta, .ui2-aparencia, .ui2-sons, .ui2-ajuda, .ui2-vagas, .ui2-dinheiro, .ui2-universidade, .ui2-imoveis, .ui2-empregados, .ui2-banco, .ui2-mola, .ui2-dolares, .ui2-rubi, .ui2-governo, .ui2-justica, .ui2-eleicoes) .app-body :is(.ui2-heroi, .ui2-acao, .jn-calmo, .ui2-seq, .ui2-fundar, .ui2-pessoa, .ui2-saldo, .ui2-topo, .dest-card):not(.lock):not(.ui2-rubicard) {
   background: linear-gradient(135deg, color-mix(in srgb, var(--ac) var(--gl), var(--k17)), var(--k17) 72%) !important;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ac) calc(var(--gl) * 1.8), rgba(255,255,255,.04)) !important; border: 0 !important;
 }
 /* cartões normais pretos, com fio fino */
-#telefone .ecra:is(.ui2-mensagens, .ui2-grupos, .ui2-canal, .ui2-noticias, .ui2-objetivos, .ui2-jornal, .ui2-saude, .ui2-loja, .ui2-telemoveis, .ui2-conta, .ui2-aparencia, .ui2-sons, .ui2-ajuda, .ui2-vagas, .ui2-dinheiro, .ui2-universidade, .ui2-imoveis, .ui2-empregados, .ui2-banco, .ui2-mola, .ui2-dolares, .ui2-ouro, .ui2-governo, .ui2-justica, .ui2-eleicoes) .app-body :is(.rel, .row, .pacote, .ui2-como):not(.lock):not(.on):not(.ui2-heroi) {
+#telefone .ecra:is(.ui2-mensagens, .ui2-grupos, .ui2-canal, .ui2-noticias, .ui2-objetivos, .ui2-jornal, .ui2-saude, .ui2-loja, .ui2-telemoveis, .ui2-conta, .ui2-aparencia, .ui2-sons, .ui2-ajuda, .ui2-vagas, .ui2-dinheiro, .ui2-universidade, .ui2-imoveis, .ui2-empregados, .ui2-banco, .ui2-mola, .ui2-dolares, .ui2-rubi, .ui2-governo, .ui2-justica, .ui2-eleicoes) .app-body :is(.rel, .row, .pacote, .ui2-como):not(.lock):not(.on):not(.ui2-heroi) {
   background: var(--k17) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07) !important; border: 0 !important;
 }
 /* ícones em quadrados com a cor da app */
-#telefone .ecra:is(.ui2-mensagens, .ui2-grupos, .ui2-canal, .ui2-noticias, .ui2-objetivos, .ui2-jornal, .ui2-saude, .ui2-loja, .ui2-telemoveis, .ui2-conta, .ui2-aparencia, .ui2-sons, .ui2-ajuda, .ui2-vagas, .ui2-dinheiro, .ui2-universidade, .ui2-imoveis, .ui2-empregados, .ui2-banco, .ui2-mola, .ui2-dolares, .ui2-ouro, .ui2-governo, .ui2-justica, .ui2-eleicoes) .app-body :is(.lj-ic, .ui2-ic):not([style*="background"]):not(.ob-chama):not(.ui2-ourocard .ui2-ic) {
+#telefone .ecra:is(.ui2-mensagens, .ui2-grupos, .ui2-canal, .ui2-noticias, .ui2-objetivos, .ui2-jornal, .ui2-saude, .ui2-loja, .ui2-telemoveis, .ui2-conta, .ui2-aparencia, .ui2-sons, .ui2-ajuda, .ui2-vagas, .ui2-dinheiro, .ui2-universidade, .ui2-imoveis, .ui2-empregados, .ui2-banco, .ui2-mola, .ui2-dolares, .ui2-rubi, .ui2-governo, .ui2-justica, .ui2-eleicoes) .app-body :is(.lj-ic, .ui2-ic):not([style*="background"]):not(.ob-chama):not(.ui2-rubicard .ui2-ic) {
   background: color-mix(in srgb, var(--ac) calc(var(--gl) * 1.5), transparent) !important; color: var(--ac); border-radius: 12px; clip-path: none !important;
 }
 
@@ -1751,8 +1751,8 @@ html[data-tema="b"] #telefone .ou-ic { color: #9a7400; }
 #hudDir { position: absolute; right: 12px; top: calc(12px + env(safe-area-inset-top)); display: flex; align-items: center; gap: 8px; pointer-events: auto; }
 #hud .cash { margin: 0 !important; display: flex; align-items: baseline; gap: 8px; padding: 8px 16px !important; border-radius: 99px !important; background: rgba(14,11,16,.74) !important; backdrop-filter: blur(10px); border: 0 !important; box-shadow: inset 0 0 0 1px rgba(245,197,66,.45) !important; cursor: pointer; text-align: left; }
 #hud .cash small { order: 0; font-size: 10px; } #hud .cash b { font-size: 18px; display: inline; }
-#hud .ouro-mini { display: inline-flex; align-items: center; gap: 4px; padding: 8px 12px; border-radius: 99px; background: rgba(14,11,16,.74); backdrop-filter: blur(10px); color: #f5c542; font-weight: 800; font-size: 13px; box-shadow: inset 0 0 0 1px rgba(245,197,66,.3); }
-#hud .ouro-mini.hide { display: none; }
+#hud .rubi-mini { display: inline-flex; align-items: center; gap: 4px; padding: 8px 12px; border-radius: 99px; background: rgba(14,11,16,.74); backdrop-filter: blur(10px); color: #f5c542; font-weight: 800; font-size: 13px; box-shadow: inset 0 0 0 1px rgba(245,197,66,.3); }
+#hud .rubi-mini.hide { display: none; }
 #hud .lado { top: calc(70px + env(safe-area-inset-top)) !important; right: 12px !important; }
 #hud .lado button.on { color: #2dd4bf; }
 /* esconder a interface: fica só o botão */
@@ -1784,7 +1784,7 @@ body.hud-limpo #hud .lado { opacity: .5; }
 @media (max-width: 700px) { #toast { top: calc(76px + env(safe-area-inset-top)) !important; } }
 body.com-tel #toast { bottom: auto !important; }
 .tst { --tc: #4aa8ff; display: flex !important; align-items: center; gap: 10px; background: rgba(23,20,26,.95) !important; color: var(--ink) !important; border-radius: 18px !important; padding: 10px 14px 10px 10px !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.09), 0 12px 32px rgba(0,0,0,.55) !important; backdrop-filter: blur(10px); animation: tstDesce .3s cubic-bezier(.2,.9,.3,1.15) !important; }
-.tst.bom { --tc: #4ade80; } .tst.mau { --tc: #ff6b6b; } .tst.ouro { --tc: #ff5d73; } .tst.info { --tc: #4aa8ff; }
+.tst.bom { --tc: #4ade80; } .tst.mau { --tc: #ff6b6b; } .tst.rubi { --tc: #ff5d73; } .tst.info { --tc: #4aa8ff; }
 .tst .tic { flex: none; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: color-mix(in srgb, var(--tc) 22%, transparent); color: var(--tc); }
 .tst .tx { flex: 1; min-width: 0; font-size: 13.5px; line-height: 1.3; font-weight: 700; }
 .tst .tn { flex: none; font-size: 12px; font-weight: 800; color: var(--tc); }
@@ -1813,16 +1813,16 @@ body.com-tel #toast { bottom: auto !important; }
 /* dinheiro = verde · Ouro = rubi */
 #hud .cash { box-shadow: inset 0 0 0 1px rgba(74,222,128,.45) !important; }
 #hud .cash b { color: #4ade80 !important; }
-#hud .ouro-mini { color: #ff5d73; box-shadow: inset 0 0 0 1px rgba(255,77,109,.45); }
+#hud .rubi-mini { color: #ff5d73; box-shadow: inset 0 0 0 1px rgba(255,77,109,.45); }
 .price { color: #4ade80; }
-#telefone .ecra.ui2-ouro .price, #telefone .ecra.ui2-ouro .ui2-ouro, #telefone .ui2-ouro-l { color: #ff5d73; }
-#telefone .ecra:is(.ui2-ouro) { --ac: #ff4d6d; }
-html #telefone .ui2-ourocard { background: linear-gradient(135deg, rgba(255,77,109,.30), rgba(160,20,50,.10)) !important; box-shadow: inset 0 0 0 1px rgba(255,77,109,.55) !important; }
-html #telefone .ui2-ourocard .ui2-ic { background: linear-gradient(145deg, #ff8fa3, #d6224a) !important; color: #3a0612 !important; box-shadow: 0 2px 8px rgba(214,34,74,.45); }
-html #telefone .ui2-ourocard .ui2-ic svg { stroke: #3a0612 !important; color: #3a0612 !important; }
-html #telefone .ui2-ourocard b { color: #ff5d73 !important; }
-html #telefone :is(button[data-recarga], button[data-vantagem], button[data-protecao], button[data-ouro]) { background: linear-gradient(135deg, #ff8fa3, #d6224a) !important; color: #2b0610 !important; }
-html #telefone :is(button[data-recarga], button[data-vantagem], button[data-protecao], button[data-ouro]).ghost { background: rgba(255,77,109,.16) !important; color: #ff5d73 !important; }
+#telefone .ecra.ui2-rubi .price, #telefone .ecra.ui2-rubi .ui2-rubi, #telefone .ui2-rubi-l { color: #ff5d73; }
+#telefone .ecra:is(.ui2-rubi) { --ac: #ff4d6d; }
+html #telefone .ui2-rubicard { background: linear-gradient(135deg, rgba(255,77,109,.30), rgba(160,20,50,.10)) !important; box-shadow: inset 0 0 0 1px rgba(255,77,109,.55) !important; }
+html #telefone .ui2-rubicard .ui2-ic { background: linear-gradient(145deg, #ff8fa3, #d6224a) !important; color: #3a0612 !important; box-shadow: 0 2px 8px rgba(214,34,74,.45); }
+html #telefone .ui2-rubicard .ui2-ic svg { stroke: #3a0612 !important; color: #3a0612 !important; }
+html #telefone .ui2-rubicard b { color: #ff5d73 !important; }
+html #telefone :is(button[data-recarga], button[data-vantagem], button[data-protecao], button[data-rubi]) { background: linear-gradient(135deg, #ff8fa3, #d6224a) !important; color: #2b0610 !important; }
+html #telefone :is(button[data-recarga], button[data-vantagem], button[data-protecao], button[data-rubi]).ghost { background: rgba(255,77,109,.16) !important; color: #ff5d73 !important; }
 
 /* HUD v2.1: sem moldura no canto, mola + Rubi sempre à esquerda do telemóvel */
 @media (min-width: 760px) { #hud .topo { left: 0 !important; top: 0 !important; width: auto !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; outline: 0 !important; background: none !important; padding: calc(12px + env(safe-area-inset-top)) 0 0 14px !important; } }
@@ -1842,8 +1842,8 @@ html #telefone :is(button[data-recarga], button[data-vantagem], button[data-prot
 #telefone .ou-best { box-shadow: 0 0 0 1.5px rgba(255,77,109,.6); }
 
 /* Compras com dinheiro (Mola): botões verdes por defeito. Rubi continua vermelho. */
-html :is(button[data-comprar], button[data-comprar-kz], button[data-comprar-acab], button[data-pagar], button[data-pag], button.btn:has(.price), .btn.compra, .btn.buy):not([data-ouro]):not([data-comprar-ouro]):not([data-comprar-ouro-casa]):not([data-os]):not([data-recarga]):not([data-vantagem]):not([data-protecao]):not(.ghost):not(:disabled) { background: linear-gradient(135deg, #4ade80, #16a34a) !important; color: #04210f !important; border-color: transparent !important; box-shadow: 0 3px 12px rgba(34,197,94,.3); }
-html :is(button[data-comprar], button[data-comprar-kz], button[data-pagar], button[data-pag]).ghost:not([data-comprar-ouro]):not([data-comprar-ouro-casa]) { color: #4ade80 !important; box-shadow: inset 0 0 0 1px rgba(74,222,128,.5) !important; background: rgba(74,222,128,.1) !important; }
+html :is(button[data-comprar], button[data-comprar-kz], button[data-comprar-acab], button[data-pagar], button[data-pag], button.btn:has(.price), .btn.compra, .btn.buy):not([data-rubi]):not([data-comprar-rubi]):not([data-comprar-rubi-casa]):not([data-os]):not([data-recarga]):not([data-vantagem]):not([data-protecao]):not(.ghost):not(:disabled) { background: linear-gradient(135deg, #4ade80, #16a34a) !important; color: #04210f !important; border-color: transparent !important; box-shadow: 0 3px 12px rgba(34,197,94,.3); }
+html :is(button[data-comprar], button[data-comprar-kz], button[data-pagar], button[data-pag]).ghost:not([data-comprar-rubi]):not([data-comprar-rubi-casa]) { color: #4ade80 !important; box-shadow: inset 0 0 0 1px rgba(74,222,128,.5) !important; background: rgba(74,222,128,.1) !important; }
 html :is(button[data-comprar], button[data-comprar-kz], button[data-pagar], button[data-pag]) .price, html button.btn:has(.price) .price { color: inherit !important; }
 html button.btn.pg-mola:not(.ghost):not(:disabled):not(.lock) { background: linear-gradient(135deg, #4ade80, #16a34a) !important; color: #04210f !important; border-color: transparent !important; box-shadow: 0 3px 12px rgba(34,197,94,.3); }
 html button.btn.pg-mola.ghost { color: #4ade80 !important; background: rgba(74,222,128,.1) !important; box-shadow: inset 0 0 0 1px rgba(74,222,128,.5) !important; }
@@ -1920,7 +1920,7 @@ html button.btn.pg-mola.ghost { color: #4ade80 !important; background: rgba(74,2
 .trilha.zero .tr-no.ini .tr-bola { animation: trPulso 1.8s ease-in-out infinite; box-shadow: inset 0 0 0 3px var(--c), 0 0 22px color-mix(in srgb, var(--c) 50%, transparent); }
 .trilha.zero .tr-txt.ini b { color: var(--c); }
 /* Cartão da chama: especificidade acima da regra genérica dos cartões (que o deixava azul-água) */
-#telefone .ecra.ui2-objetivos .app-body .ui2-seq.info[style*="--fogo"]:not(.lock):not(.ui2-ourocard) { background: linear-gradient(135deg, color-mix(in srgb, var(--fogo) 26%, var(--k17)), var(--k17) 80%) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fogo) 55%, transparent), 0 0 26px color-mix(in srgb, var(--fogo) 14%, transparent) !important; border: 0 !important; }
+#telefone .ecra.ui2-objetivos .app-body .ui2-seq.info[style*="--fogo"]:not(.lock):not(.ui2-rubicard) { background: linear-gradient(135deg, color-mix(in srgb, var(--fogo) 26%, var(--k17)), var(--k17) 80%) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fogo) 55%, transparent), 0 0 26px color-mix(in srgb, var(--fogo) 14%, transparent) !important; border: 0 !important; }
 
 /* ===== Perfil: Estudo/Reputação em cartões e bens por categoria ===== */
 #telefone .pf-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
@@ -1940,14 +1940,14 @@ html button.btn.pg-mola.ghost { color: #4ade80 !important; background: rgba(74,2
 #telefone .pf-bem .t { display: grid; gap: 2px; } #telefone .pf-bem small { color: var(--muted); }
 
 /* ===== Tema Dia: HUD do jogo (perfil, barras, dinheiro, botões) ===== */
-html[data-tema=b] :is(#hudChip, #bars, #hCash, #hOuro, .lado, #chatBtn, #bFalar, #bCasa, #chatBtn) { background: rgba(255, 255, 255, .94) !important; color: var(--ink) !important; border: 2px solid var(--ink) !important; box-shadow: 2px 2px 0 var(--ink) !important; backdrop-filter: none !important; }
+html[data-tema=b] :is(#hudChip, #bars, #hCash, #hRubi, .lado, #chatBtn, #bFalar, #bCasa, #chatBtn) { background: rgba(255, 255, 255, .94) !important; color: var(--ink) !important; border: 2px solid var(--ink) !important; box-shadow: 2px 2px 0 var(--ink) !important; backdrop-filter: none !important; }
 html[data-tema=b] :is(#hudChip, #bars, .lado, #bFalar, #bCasa, #chatBtn) * { text-shadow: none !important; }
 html[data-tema=b] #hudChip :is(small, .m, span, div) { color: var(--muted); }
 html[data-tema=b] #hudChip b, html[data-tema=b] #hudChip strong { color: var(--ink); }
 html[data-tema=b] #hCash { color: #1d7a45 !important; }
 html[data-tema=b] #hCash small, html[data-tema=b] #hCash :is(span, i) { color: var(--muted) !important; }
 html[data-tema=b] #hCash b { color: #1d7a45 !important; text-shadow: none !important; }
-html[data-tema=b] #hOuro, html[data-tema=b] #hOuro * { color: #b3173b !important; }
+html[data-tema=b] #hRubi, html[data-tema=b] #hRubi * { color: #b3173b !important; }
 html[data-tema=b] .lado button { background: #fff !important; color: var(--ink) !important; border: 0 !important; box-shadow: none !important; }
 html[data-tema=b] .lado button svg, html[data-tema=b] #chatBtn svg, html[data-tema=b] :is(#bFalar, #bCasa) svg { color: var(--ink) !important; stroke: currentColor; }
 html[data-tema=b] :is(#bFalar, #bCasa) { color: var(--ink) !important; }
@@ -1976,7 +1976,7 @@ html[data-tema=b] #telefone:not([data-fone="5"]) .ui2-vaga .ui2-paga small, html
 html[data-tema=b] #telefone:not([data-fone="5"]) .ecra.ui2-muxima .mb-abas button.on { color: color-mix(in srgb, var(--ac, #2dd4bf) 40%, #000) !important; background: color-mix(in srgb, var(--ac, #2dd4bf) 22%, #fff) !important; }
 html[data-tema=b] #telefone:not([data-fone="5"]) .ecra.ui2-muxima .mb-abas button.on svg { color: inherit; }
 html[data-tema=b] #telefone:not([data-fone="5"]) .ui2-lotaria b { color: #14703a; }
-html[data-tema=b] #telefone[data-fone="5"] .ecra.ui2-ouro .ouro-t em { color: #ff7d93 !important; }
+html[data-tema=b] #telefone[data-fone="5"] .ecra.ui2-rubi .rubi-t em { color: #ff7d93 !important; }
 
 /* Dia: toasts e folhas fora do telefone */
 html[data-tema=b] #toast .tst { background: rgba(255,255,255,.97) !important; color: var(--ink) !important; border: 2px solid var(--ink) !important; box-shadow: 3px 3px 0 var(--ink) !important; }

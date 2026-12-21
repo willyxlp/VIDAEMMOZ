@@ -49,7 +49,7 @@ async function admInicio(body) {
   const [{ data: d, error }, est] = await Promise.all([sb.rpc('admin_inicio'), sb.rpc('admin_estatisticas')]);
   if (error) return admErro(body.querySelector('#admNum'), error);
   const e = est.data || {}, v = e.voltaram_no_dia_seguinte || {}, dh = d.dinheiro_hoje || {};
-  const din = [...(dh.ouro || []).map(x => admCent(x.centimos, x.moeda)), dh.anuncios_eur_cent ? admCent(dh.anuncios_eur_cent, 'EUR') : '', dh.anuncios_usd_cent ? admCent(dh.anuncios_usd_cent, 'USD') : '', dh.kz_confirmados ? fmtMt(dh.kz_confirmados) : ''].filter(Boolean);
+  const din = [...(dh.rubi || []).map(x => admCent(x.centimos, x.moeda)), dh.anuncios_eur_cent ? admCent(dh.anuncios_eur_cent, 'EUR') : '', dh.anuncios_usd_cent ? admCent(dh.anuncios_usd_cent, 'USD') : '', dh.kz_confirmados ? fmtMt(dh.kz_confirmados) : ''].filter(Boolean);
   body.querySelector('#admOn b').textContent = admN(d.online);
   body.querySelector('#admNum').innerHTML = `<div class="admNums">
       <div class="admNum"><span>${esc(tr('Novos hoje'))}</span><b data-sem-traducao>${admN(d.novos_hoje)}</b><small class="ok" data-sem-traducao>${admN(d.total)} ${esc(tr('no total'))}</small></div>
@@ -59,7 +59,7 @@ async function admInicio(body) {
     ['anuncios', 'rever', 'megafone', p.anuncios, 'anúncios para rever'], ['dinheiro', null, 'banco', p.pagamentos, 'pagamentos em MT por confirmar'],
     ['seguranca', null, 'aviso', p.alertas, 'alertas de abuso'], ['seguranca', null, 'aviso', p.denuncias, 'denúncias (24 h)']];
   const urg = itens.filter(x => x[3] > 0);
-  body.querySelector('#admPrecisa').innerHTML = `<div class="sub2 admOuro">${esc(tr('Precisa de ti'))}</div>` + (urg.length
+  body.querySelector('#admPrecisa').innerHTML = `<div class="sub2 admRubi">${esc(tr('Precisa de ti'))}</div>` + (urg.length
     ? `<div class="admUrgs">${urg.map(([pg, aba, ic, n, t]) => `<button class="admUrg" type="button" data-ir="${pg}" ${aba ? `data-aba="${aba}"` : ''}>${icone(ic, 22)}<b data-sem-traducao>${n}</b><span>${esc(tr(t))}</span><i>›</i></button>`).join('')}</div>`
     : `<div class="empty">✅ ${esc(tr('Nada à tua espera.'))}</div>`);
   const H = d.por_hora || [], max = Math.max(1, ...H.map(x => x.n));
@@ -152,7 +152,7 @@ async function admJogoStats(el) {
       <div class="admNums">
         <div class="admNum"><span>${esc(tr('Jogadores'))}</span><b data-sem-traducao>${admN(j.jogadores)}</b><small data-sem-traducao>${admN(j.corridas)} ${esc(tr('corridas'))}</small></div>
         <div class="admNum"><span>${esc(tr('Uma corrida dura'))}</span><b data-sem-traducao>${seg(j.mediana_s)}</b><small data-sem-traducao>${esc(tr('9 em 10 abaixo de'))} ${seg(j.p90_s)}</small></div>
-        <div class="admNum"><span>${esc(tr('Tempo total'))}</span><b data-sem-traducao>${admN(j.minutos_total)} min</b><small data-sem-traducao>💎 ${admN(j.ouro_continuar)} ${esc(tr('Rubi a continuar'))}</small></div></div></div>`;
+        <div class="admNum"><span>${esc(tr('Tempo total'))}</span><b data-sem-traducao>${admN(j.minutos_total)} min</b><small data-sem-traducao>💎 ${admN(j.rubi_continuar)} ${esc(tr('Rubi a continuar'))}</small></div></div></div>`;
 }
 
 /* ---------- 🖥️ Servidor: manutenção e saúde (saíram do Início para o deixar limpo) ---------- */
@@ -227,7 +227,7 @@ async function admJogador(body) {
   f.innerHTML = `<div class="rel"><div class="lbl"><span data-sem-traducao>${on ? '🟢' : '⚪'} ${esc(j.nome)}</span><span class="price" data-sem-traducao>${fmtMt(j.mola)}</span></div>
       <small style="display:block;color:var(--muted);font-size:12px"><span data-sem-traducao>${esc(bairro(j.bairro)?.nome || j.bairro || '')}</span> · ${tr('visto')} ${j.visto_em ? admT(j.visto_em) : '—'} · ${tr('desde')} ${new Date(j.criado_em).toLocaleDateString('pt-PT')}</small>
       <div class="chips" style="margin-top:8px">${j.banido ? `<span class="chip">⛔ ${tr('Suspensa')}</span>` : ''}${mudo ? `<span class="chip">🔇 ${tr('Silenciado/a até')} ${new Date(j.mudo_ate).toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' })}</span>` : ''}${j.preso_ate && new Date(j.preso_ate) > new Date() ? `<span class="chip">🚔 ${tr('Preso/a')}</span>` : ''}
-        <span class="chip">💎 <span data-sem-traducao>${admN(j.ouro)}</span> ${tr('Rubi')}</span><span class="chip">💵 <span data-sem-traducao>${admN(j.dolares)}</span> USD</span><span class="chip">🏦 <span data-sem-traducao>${fmtMt(j.poupanca)}</span></span>${j.divida > 0 ? `<span class="chip">📉 <span data-sem-traducao>${fmtMt(j.divida)}</span></span>` : ''}</div></div>
+        <span class="chip">💎 <span data-sem-traducao>${admN(j.rubi)}</span> ${tr('Rubi')}</span><span class="chip">💵 <span data-sem-traducao>${admN(j.dolares)}</span> USD</span><span class="chip">🏦 <span data-sem-traducao>${fmtMt(j.poupanca)}</span></span>${j.divida > 0 ? `<span class="chip">📉 <span data-sem-traducao>${fmtMt(j.divida)}</span></span>` : ''}</div></div>
     <div class="grelha" style="margin-top:10px">${Object.entries(ADM_ACOES).filter(([k]) => !(k === 'desmutar' && !mudo) && !(k === 'mutar' && mudo) && !(k === 'banir' && j.banido) && !(k === 'desbanir' && !j.banido))
       .map(([k, [e, t]]) => `<button type="button" data-ac="${k}" class="${k === 'banir' || k === 'tirar_mola' ? 'perigo' : ''}"><span class="e">${e}</span><span>${t}</span></button>`).join('')}</div>
     ${sec('Vida', `<div class="list">${linha('💼', esc(tr(emp)), j.cargo_nivel ? `${tr('Cargo')} ${j.cargo_nivel}` : '')}${linha('⏱️', `${tr('Turnos hoje')}: <span data-sem-traducao>${admN(j.turnos_hoje)}</span>`, `${tr('Ações hoje')}: <span data-sem-traducao>${admN(j.acoes_hoje)}</span>`)}
@@ -356,26 +356,26 @@ async function admReceitas(el) {
   if (error) return admErro(el, error);
   const eur = c => '€' + (Number(c || 0) / 100).toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const eurCurto = c => '€' + Math.round(Number(c || 0) / 100);
-  const dias = r.por_dia || [], max = Math.max(1, ...dias.map(x => x.ouro + x.anuncios));
+  const dias = r.por_dia || [], max = Math.max(1, ...dias.map(x => x.rubi + x.anuncios));
   const loc = lingua === 'en' ? 'en-GB' : lingua === 'fr' ? 'fr-FR' : 'pt-PT';
   const dNome = d => { const x = new Date(d + 'T12:00:00'); return dias.length > 10 ? String(x.getDate()) : x.toLocaleDateString(loc, { weekday: 'short' }).replace('.', '').slice(0, 3) + ' ' + x.getDate(); };
-  const tot = r.total_eur_cent || 0, pOuro = tot ? Math.round(100 * r.ouro_eur_cent / tot) : 0;
+  const tot = r.total_eur_cent || 0, pRubi = tot ? Math.round(100 * r.rubi_eur_cent / tot) : 0;
   const pmax = Math.max(1, ...(r.pacotes || []).map(x => x.eur_cent));
   const PER = [[1, 'Hoje'], [7, '7 dias'], [30, '30 dias'], [0, 'Tudo']];
   el.innerHTML = `<div class="admPer" role="group" aria-label="${esc(tr('Período'))}">${PER.map(([d, t]) => `<button type="button" data-dias="${d}" class="${admRecDias === d ? 'on' : ''}">${esc(tr(t))}</button>`).join('')}</div>
     <div class="admCartao"><small>${esc(tr('Total'))}${(r.por_moeda || []).some(x => x.moeda === 'USD') ? ' ≈' : ''}</small><b class="admGrande" data-sem-traducao>${eur(tot)}</b>
       ${r.melhor_dia ? `<small class="ok">${esc(tr('Melhor dia'))}: ${esc(dNome(r.melhor_dia.dia))} · <span data-sem-traducao>${eur(r.melhor_dia.eur_cent)}</span></small>` : `<small>${esc(tr('Ainda sem vendas neste período.'))}</small>`}</div>
     ${dias.length > 1 ? `<div class="admCartao"><div class="admLinha"><small>${esc(tr('Por dia'))}</small><small><i class="admPonto" style="background:#ffcb00"></i>${esc(tr('Rubi'))} <i class="admPonto" style="background:#5aa7e0"></i>${esc(tr('Anúncios'))}</small></div>
-      <div class="admDias">${dias.map(x => `<div title="${esc(dNome(x.dia))}: ${eur(x.ouro + x.anuncios)}"><span data-sem-traducao>${x.ouro + x.anuncios ? eurCurto(x.ouro + x.anuncios) : ''}</span>
-        <i style="height:${Math.round(100 * x.anuncios / max)}%;background:#5aa7e0"></i><i style="height:${Math.round(100 * x.ouro / max)}%;background:#ffcb00"></i><small>${esc(dNome(x.dia))}</small></div>`).join('')}</div></div>` : ''}
-    <div class="admCartao"><small>${esc(tr('De onde vem'))}</small><div class="admBarra"><i style="width:${pOuro}%;background:#ffcb00"></i><i style="width:${tot ? 100 - pOuro : 0}%;background:#5aa7e0"></i></div>
-      <div class="admTres"><div><span style="color:#ffcb00">${esc(tr('Rubi'))}</span><b data-sem-traducao>${eur(r.ouro_eur_cent)}</b></div><div><span style="color:#5aa7e0">${esc(tr('Anúncios'))}</span><b data-sem-traducao>${eur(r.anuncios_eur_cent)}</b></div>
+      <div class="admDias">${dias.map(x => `<div title="${esc(dNome(x.dia))}: ${eur(x.rubi + x.anuncios)}"><span data-sem-traducao>${x.rubi + x.anuncios ? eurCurto(x.rubi + x.anuncios) : ''}</span>
+        <i style="height:${Math.round(100 * x.anuncios / max)}%;background:#5aa7e0"></i><i style="height:${Math.round(100 * x.rubi / max)}%;background:#ffcb00"></i><small>${esc(dNome(x.dia))}</small></div>`).join('')}</div></div>` : ''}
+    <div class="admCartao"><small>${esc(tr('De onde vem'))}</small><div class="admBarra"><i style="width:${pRubi}%;background:#ffcb00"></i><i style="width:${tot ? 100 - pRubi : 0}%;background:#5aa7e0"></i></div>
+      <div class="admTres"><div><span style="color:#ffcb00">${esc(tr('Rubi'))}</span><b data-sem-traducao>${eur(r.rubi_eur_cent)}</b></div><div><span style="color:#5aa7e0">${esc(tr('Anúncios'))}</span><b data-sem-traducao>${eur(r.anuncios_eur_cent)}</b></div>
         <div><span>${esc(tr('MT (banco)'))}</span><b data-sem-traducao>${r.kz_ligado ? fmtMt(r.kz_total) : esc(tr('desligado'))}</b></div></div>
       ${(r.por_moeda || []).length > 1 ? `<small>${(r.por_moeda || []).map(x => `<span data-sem-traducao>${admCent(x.cent, x.moeda)}</span> (${x.vezes}×)`).join(' + ')} · ${esc(tr('US$ contam a {0} €').replace('{0}', String(r.taxa_usd_eur).replace('.', ',')))}</small>` : ''}</div>
-    ${(r.pacotes || []).length ? `<div class="admCartao"><small>${esc(tr('Pacotes de Rubi · receita'))}</small><div class="admPacotes">${r.pacotes.map(x => `<span data-sem-traducao>${admN(x.ouro)} ${esc(tr('Rubi'))}</span><i style="width:${Math.round(100 * x.eur_cent / pmax)}%"></i><b data-sem-traducao>${eurCurto(x.eur_cent)} · ${x.vezes}×</b>`).join('')}</div></div>` : ''}
+    ${(r.pacotes || []).length ? `<div class="admCartao"><small>${esc(tr('Pacotes de Rubi · receita'))}</small><div class="admPacotes">${r.pacotes.map(x => `<span data-sem-traducao>${admN(x.rubi)} ${esc(tr('Rubi'))}</span><i style="width:${Math.round(100 * x.eur_cent / pmax)}%"></i><b data-sem-traducao>${eurCurto(x.eur_cent)} · ${x.vezes}×</b>`).join('')}</div></div>` : ''}
     <div class="admNums admNums3"><div class="admNum"><span>${esc(tr('Pagaram'))}</span><b data-sem-traducao>${admN(r.pagantes)}</b><small>${esc(tr('jogadores'))}</small></div>
       <div class="admNum"><span>${esc(tr('Conversão'))}</span><b data-sem-traducao>${r.jogadores ? (100 * r.pagantes / r.jogadores).toLocaleString('pt-PT', { maximumFractionDigits: 1 }) + '%' : '—'}</b><small data-sem-traducao>${esc(tr('de'))} ${admN(r.jogadores)}</small></div>
-      <div class="admNum"><span>${esc(tr('Por pagante'))}</span><b data-sem-traducao>${r.pagantes ? eur(r.ouro_eur_cent / r.pagantes) : '—'}</b><small>${esc(tr('em média'))}</small></div></div>`;
+      <div class="admNum"><span>${esc(tr('Por pagante'))}</span><b data-sem-traducao>${r.pagantes ? eur(r.rubi_eur_cent / r.pagantes) : '—'}</b><small>${esc(tr('em média'))}</small></div></div>`;
   el.querySelectorAll('[data-dias]').forEach(b => b.onclick = () => { admRecDias = Number(b.dataset.dias); admReceitas(el); });
 }
 

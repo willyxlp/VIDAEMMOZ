@@ -27,14 +27,14 @@ Cada ficheiro pode usar o que os anteriores declararam. Grupos, de cima para bai
 `clique no botão` → `acao('enviar_mola', {p_nome, p_valor})` (em `jogo.js`) → `sb.rpc('enviar_mola', …)` →
 função SQL `SECURITY DEFINER` no Supabase valida (login, saldo, limites) e escreve → devolve o novo estado →
 `J` é atualizado → `hud()` e o painel aberto voltam a desenhar-se.
-**Regra de ouro:** o cliente nunca decide dinheiro nem regras; o servidor decide.
+**Regra de rubi:** o cliente nunca decide dinheiro nem regras; o servidor decide.
 
 ## Glossário
 | Nome | O que é |
 | --- | --- |
-| `J` | dados do jogador atual (nome, `mola`, `ouro` = Rubi, bairro, casa…) |
+| `J` | dados do jogador atual (nome, `mola`, `rubi` = Rubi, bairro, casa…) |
 | `mola` | dinheiro do jogo, em MT (metical). Mostrado com `fmtMt()` |
-| `ouro` | moeda premium **Rubi** (nome interno antigo `ouro`) |
+| `rubi` | moeda premium **Rubi** (nome interno antigo `rubi`) |
 | `sb` | cliente Supabase |
 | `acao(fn, args)` | chama uma função do servidor e trata erros e avisos |
 | `eu`, `outros`, `npcs`, `cena` | a minha personagem, outros jogadores, NPCs, cena atual desenhada |

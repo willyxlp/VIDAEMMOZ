@@ -44,7 +44,7 @@ function atualizarPillDiario() {
 // quanto falta para a meia-noite de Maputo (o baú e a roda voltam)
 function faltaAmanha() { const t = Date.now() + 3600e3, m = 864e5 - (t % 864e5); const h = Math.floor(m / 36e5), mi = Math.floor(m % 36e5 / 6e4); return `${h}h ${String(mi).padStart(2, '0')}m`; }
 // rótulo curto de cada fatia (o ícone já diz se é dinheiro, energia, humor, barriga ou Rubi)
-const curto = p => p.kz ? (p.kz >= 1000 ? (p.kz / 1000) + 'k' : String(p.kz)) : p.ouro ? '+' + p.ouro + ' Rubi' : (p.energia || p.humor || p.fome || 0) >= 100 ? 'Cheio' : '+' + (p.energia || p.humor || p.fome || 0);
+const curto = p => p.kz ? (p.kz >= 1000 ? (p.kz / 1000) + 'k' : String(p.kz)) : p.rubi ? '+' + p.rubi + ' Rubi' : (p.energia || p.humor || p.fome || 0) >= 100 ? 'Cheio' : '+' + (p.energia || p.humor || p.fome || 0);
 function rodaSVG(premios) {
   const cores = ['#FFCB00', '#cc092f', '#ffe28a', '#141012', '#FFCB00', '#cc092f', '#ffe28a', '#2c6fb0'], tinta = ['#141012', '#fff', '#141012', '#FFCB00', '#141012', '#fff', '#141012', '#fff'];
   const R = 100, n = premios.length, seg = 360 / n;
@@ -60,7 +60,7 @@ const ROLO_L = 84, ROLO_G = 8, ROLO_REP = 9;
 function roloHTML(premios) {
   const cores = ['#4ade80', '#4ade80', '#fbbf24', '#f472b6', '#fb923c', '#4ade80', '#ff5d73', '#4ade80'];   // Mola verde, Rubi vermelho
   const itens = [];
-  for (let r = 0; r < ROLO_REP; r++) premios.forEach((p, i) => itens.push(`<div class="rolo-i" style="--c:${cores[i % 8]}"><span>${icone(p.kz ? 'dinheiro' : p.ouro ? 'ouro' : p.energia ? 'energia' : p.humor ? 'humor' : 'fome', 28)}</span><b>${curto(p)}</b></div>`));
+  for (let r = 0; r < ROLO_REP; r++) premios.forEach((p, i) => itens.push(`<div class="rolo-i" style="--c:${cores[i % 8]}"><span>${icone(p.kz ? 'dinheiro' : p.rubi ? 'rubi' : p.energia ? 'energia' : p.humor ? 'humor' : 'fome', 28)}</span><b>${curto(p)}</b></div>`));
   const n = premios.length;
   return `<div class="rolo"><div class="rolo-faixa" id="roloF" data-n="${n}" style="transform:translateX(${-(n * 2 * (ROLO_L + ROLO_G))}px)">${itens.join('')}</div><i class="rolo-marca"></i><i class="rolo-fade e"></i><i class="rolo-fade d"></i></div>`;
 }
@@ -81,7 +81,7 @@ function diarioHTML() {
     <div class="list" style="margin-top:10px">
       ${tarefas}
       <div class="row"><span class="lj-ic" style="color:#38bdf8">${icone('escudo', 22)}</span><div class="t"><b>${tr('Escudos')}: ${dia.gelos}</b><small>${dia.gelos_gratis} ${tr('grátis')} + ${dia.gelos_extra} ${tr('comprados')}. ${tr('Ganhas 1 grátis ao domingo (daqui a')} ${dia.dias_domingo} ${tr('dias')}). ${tr('Os grátis que sobrarem desaparecem no fim do mês (daqui a')} ${dia.dias_fim_mes} ${tr('dias')}). ${tr('Cada escudo salva um dia falhado.')}</small></div>${dia.gelos_extra < 3 ? `<button class="btn sm ghost" id="bGelo">2 Rubi</button>` : ''}</div>
-      <div class="row ${dia.bau ? 'ob-ativo' : 'mine'}"><span class="lj-ic">${icone('presente', 22)}</span><div class="t"><b>Baú do dia</b><small>${dia.bau ? `${tr('Hoje')}: +${fmtMt(dia.premio.kz)}${dia.premio.ouro ? ` + ${dia.premio.ouro} Rubi` : ''}` : `${tr('Aberto. Volta daqui a')} ${faltaAmanha()}`}</small></div>${dia.bau ? `<button class="btn sm" id="bBau">Abrir</button>` : ''}</div>
+      <div class="row ${dia.bau ? 'ob-ativo' : 'mine'}"><span class="lj-ic">${icone('presente', 22)}</span><div class="t"><b>Baú do dia</b><small>${dia.bau ? `${tr('Hoje')}: +${fmtMt(dia.premio.kz)}${dia.premio.rubi ? ` + ${dia.premio.rubi} Rubi` : ''}` : `${tr('Aberto. Volta daqui a')} ${faltaAmanha()}`}</small></div>${dia.bau ? `<button class="btn sm" id="bBau">Abrir</button>` : ''}</div>
     </div>
     <div class="roda-caixa">${roloHTML(dia.premios_roda)}
       <button class="btn ${dia.roda ? '' : 'ghost'}" id="bRoda" ${dia.roda ? '' : 'disabled'}>${dia.roda ? icone('sorte', 18) + ' Rodar (grátis)' : `${tr('Volta daqui a')} ${faltaAmanha()}`}</button></div>
@@ -93,7 +93,7 @@ function diarioHTML() {
 /* ---------- 🛤️ O caminho: os marcos num trilho que serpenteia; a chama avança por ele ---------- */
 function trilhaHTML(nv, pg) {
   const ms = dia.marcos || [], N = ms.length, passo = 112, H = (N + 1) * passo + 30;
-  const pts = [{ d: 0, x: 50, y: 42, kz: 0, ouro: 0 }, ...ms.map((m, i) => ({ ...m, x: i % 2 === 0 ? 22 : 78, y: 42 + (i + 1) * passo }))];
+  const pts = [{ d: 0, x: 50, y: 42, kz: 0, rubi: 0 }, ...ms.map((m, i) => ({ ...m, x: i % 2 === 0 ? 22 : 78, y: 42 + (i + 1) * passo }))];
   const seg = (A, B) => { const ym = (A.y + B.y) / 2; return `C${A.x} ${ym} ${B.x} ${ym} ${B.x} ${B.y}`; };
   let dpath = `M${pts[0].x} ${pts[0].y}`; for (let i = 0; i < N; i++) dpath += ' ' + seg(pts[i], pts[i + 1]);
   let si = 0; while (si < N && dia.dias >= pts[si + 1].d) si++;
@@ -106,7 +106,7 @@ function trilhaHTML(nv, pg) {
     const cls = i === 0 ? 'ini' : feito ? 'feito' : antes ? 'antes' : prox ? 'prox' : 'lock';
     const lado = p.x < 50 ? 'e' : p.x > 50 ? 'd' : 'c';
     const titulo = i === 0 ? (dia.dias === 0 ? tr('Começa aqui') : tr('Início')) : `${p.d} ${tr('dias')} · ${tr(n.nome)}`;
-    const premio = i === 0 ? (dia.dias === 0 ? tr('Recolhe as 3 tarefas de hoje para acender a chama') : '') : `${fmtMt(p.kz)}${p.ouro ? ` + ${p.ouro} Rubi` : ''}`;
+    const premio = i === 0 ? (dia.dias === 0 ? tr('Recolhe as 3 tarefas de hoje para acender a chama') : '') : `${fmtMt(p.kz)}${p.rubi ? ` + ${p.rubi} Rubi` : ''}`;
     const falta = i === 0 || feito ? '' : ` · ${tr('faltam')} ${Math.max(0, p.d - dia.dias)}`;
     return `<div class="tr-no ${cls}" style="left:${p.x}%;top:${p.y}px;--c:${n.cor}"><span class="tr-bola">${icone(feito && i ? 'ok' : 'fogo', 22)}</span></div>
       <div class="tr-txt ${lado} ${cls}" style="top:${p.y}px;--c:${n.cor};${lado === 'e' ? `left:calc(${p.x}% + 36px);right:3%` : lado === 'd' ? `right:calc(${100 - p.x}% + 36px);left:3%` : `left:calc(50% + 36px);right:3%`}"><b>${titulo}</b><small>${premio}${falta}</small></div>`;
@@ -175,7 +175,7 @@ function celebrarMarco(dd) {
   const nv = streakNivel(dd.dias); try { navigator.vibrate?.([60, 40, 120]); } catch { }
   document.getElementById('marcoOv')?.remove();
   const ov = document.createElement('div'); ov.id = 'marcoOv'; ov.className = 'marco-ov'; ov.style.setProperty('--c', nv.cor);
-  ov.innerHTML = `<div class="marco-card"><div class="marco-fogo">${icone('fogo', 84)}</div><b class="marco-n">${dd.dias}</b><span class="marco-t">${tr('dias seguidos')}</span><i class="marco-nv">${tr(nv.nome)}</i><small>${fmtMt(m.kz)}${m.ouro ? ` + ${m.ouro} Rubi` : ''}</small><button class="btn full" style="background:${nv.cor};color:#1a0d02">${tr('Continuar')}</button></div>`;
+  ov.innerHTML = `<div class="marco-card"><div class="marco-fogo">${icone('fogo', 84)}</div><b class="marco-n">${dd.dias}</b><span class="marco-t">${tr('dias seguidos')}</span><i class="marco-nv">${tr(nv.nome)}</i><small>${fmtMt(m.kz)}${m.rubi ? ` + ${m.rubi} Rubi` : ''}</small><button class="btn full" style="background:${nv.cor};color:#1a0d02">${tr('Continuar')}</button></div>`;
   ov.onclick = e => { if (e.target === ov || e.target.closest('button')) ov.remove(); };
   document.body.appendChild(ov);
   for (let i = 0; i < 26; i++) { const s = document.createElement('span'); s.className = 'estrela'; s.textContent = ['🔥', '✨', '⭐', '🎉'][i % 4]; s.style.left = '50%'; s.style.top = '42%'; s.style.zIndex = 99; s.style.setProperty('--dx', (Math.random() * 320 - 160) + 'px'); s.style.setProperty('--dy', (-80 - Math.random() * 220) + 'px'); document.body.appendChild(s); setTimeout(() => s.remove(), 900); }

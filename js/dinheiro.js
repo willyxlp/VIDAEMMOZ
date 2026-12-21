@@ -4,7 +4,7 @@
    vender, e o ranking pelo património.
    Usa as variáveis globais de jogo.js e vida.js.
    ============================================================ */
-const precoCasa = c => c.preco_ouro ? 0 : c.renda * 60;   // 8 nov: casas VIP (Rubi) não têm preço em MT
+const precoCasa = c => c.preco_rubi ? 0 : c.renda * 60;   // 8 nov: casas VIP (Rubi) não têm preço em MT
 
 /* ---------- 👑 Cartão Imperial (só visual; vira ao tocar) ---------- */
 function cartaoImperial() {
@@ -66,14 +66,14 @@ async function renderImoveis(body) {
   const meus = await lerImoveis(q => q.eq('dono', uid).order('id'));
   if (!meus) { body.innerHTML = '<div class="empty">Esta parte ainda está a ser instalada no servidor. Tenta mais tarde!</div>'; return; }
   if (typeof ui2 === 'function' && ui2() && !meus.length) return ui2ImoveisVazio(body);   // 8 nov: redesenho (teste)
-  const total = meus.reduce((s, p) => s + precoCasa(p.c), 0), nVip = meus.filter(p => p.c.preco_ouro).length;
+  const total = meus.reduce((s, p) => s + precoCasa(p.c), 0), nVip = meus.filter(p => p.c.preco_rubi).length;
   const rendas = meus.filter(p => p.inquilino).reduce((s, p) => s + p.renda, 0), nArr = meus.filter(p => p.inquilino || p.npc).length, nVenda = meus.filter(p => p.a_venda).length;
   const rendaNpc = c => Math.max(Math.floor(c.renda * 0.4), 21);
   const IC = { entrar: ['porta', 'azul'], morar: ['casa', 'turq'], npc: ['pessoas', 'viol'], arrendar: ['documento', 'viol'], retirar: ['mao', 'cinza'], anunciar: ['dinheiro', 'laranja'] };
   const btn = (k, txt, extra = '') => `<button data-x="${k}" class="im-b im-${IC[k][1]}"><span class="lj-ic">${icone(IC[k][0], 18)}</span><span>${txt}</span></button>`;
   body.innerHTML = `<div class="im-resumo"><small>${esc(tr('Os teus imóveis'))}</small><b>${fmtMt(total)}</b><div class="es-tags"><span class="ou-tag">${icone('casa', 12)} ${meus.length} ${esc(tr(meus.length === 1 ? 'imóvel' : 'imóveis'))}${nVip ? ` · ${nVip} VIP` : ''}</span>${rendas ? `<span class="ou-tag" style="color:var(--green)">${icone('dinheiro', 12)} ${esc(tr('Recebes'))} ${fmtMt(rendas)}/${esc(tr('dia'))}</span>` : ''}${nArr ? `<span class="ou-tag" style="color:#c4a8ff">${icone('chave', 12)} ${nArr} ${esc(tr(nArr === 1 ? 'arrendado' : 'arrendados'))}</span>` : ''}${nVenda ? `<span class="ou-tag" style="color:#fb923c">${icone('dinheiro', 12)} ${nVenda} ${esc(tr('à venda'))}</span>` : ''}</div></div>
     ${meus.length ? meus.map(p => {
-      const moro = J.propriedade === p.id, vip = !!p.c.preco_ouro;
+      const moro = J.propriedade === p.id, vip = !!p.c.preco_rubi;
       const [est, estCor, estIc] = moro ? [tr('Moras aqui'), 'turq', 'casa'] : p.npc ? [`${tr('Arrendada a qualquer pessoa')} · ${fmtMt(p.renda)}/${tr('dia')}`, 'verde', 'chave'] : p.inquilino ? [`${tr('Arrendada a')} ${esc(p.inqNome || '?')} · ${fmtMt(p.renda)}/${tr('dia')}`, 'verde', 'chave'] : p.a_venda ? [`${tr('À venda por')} ${fmtMt(p.preco_venda)}`, 'laranja', 'dinheiro'] : p.renda ? [`${tr('Para arrendar a')} ${fmtMt(p.renda)}/${tr('dia')}`, 'viol', 'documento'] : [tr('Vazia'), 'cinza', 'porta'];
       return `<div class="im-card" data-p="${p.id}"><div class="im-foto"><img src="img/bairros/${esc(p.bairro)}.webp" alt="" loading="lazy" draggable="false"><div class="im-nome"><b>${esc(tr(p.c.nome))}</b><span>${icone('pin', 12)} ${esc(bairro(p.bairro)?.nome || '')}</span></div>${vip ? `<span class="im-vip">${icone('coroa', 13)} VIP</span>` : ''}</div>
         <div class="im-corpo"><span class="im-estado im-${estCor}">${icone(estIc, 14)} ${est}</span>
@@ -95,7 +95,7 @@ async function renderImoveis(body) {
     x('entrar')?.addEventListener('click', () => entrarImovel(p));
     x('morar')?.addEventListener('click', async () => { if (await acao('mudar_para', { p_prop: p.id })) { await carregarMinhaMobilia(); depois(); } });
     x('arrendar')?.addEventListener('click', () => {
-      const vip = !!p.c.preco_ouro, lo = vip ? 36 : Math.floor(p.c.renda / 2), hi = vip ? 3600 : p.c.renda * 3, base = vip ? 300 : p.c.renda, cl = v => Math.max(lo, Math.min(hi, Math.round(v / 10) * 10));
+      const vip = !!p.c.preco_rubi, lo = vip ? 36 : Math.floor(p.c.renda / 2), hi = vip ? 3600 : p.c.renda * 3, base = vip ? 300 : p.c.renda, cl = v => Math.max(lo, Math.min(hi, Math.round(v / 10) * 10));
       pedirValor(`Renda por dia · ${esc(tr(p.c.nome))}`, `Entre ${fmtMt(lo)} e ${fmtMt(hi)}.${vip ? '' : ` A imobiliária cobra ${fmtMt(p.c.renda)}.`}`, p.renda || base,
         async v => { if (await acao('anunciar_imovel', { p_prop: p.id, p_renda: v, p_preco: null })) depois(); },
         { chips: [['−20%', cl(base * .8)], [vip ? 'Médio' : 'Preço da imobiliária', cl(base)], ['+50%', cl(base * 1.5)]], nota: v => `Recebes ${fmtMt(v)} por dia, ${fmtMt(v * 7)} por semana.` });
@@ -132,15 +132,15 @@ async function imoveisNoLugar(div, casaId, depois) {
   // #1/#2: as tuas casas aqui onde não moras (vazias ou arrendadas) — podes sempre entrar
   const outras = (minhas || []).filter(p => p.id !== J.propriedade);
   div.innerHTML = (outras.length ? `<div class="sec"><h4>As tuas casas aqui</h4></div><div class="list">${outras.map(p => `<div class="row mine"><span class="e">🔑</span><div class="t"><b>A tua casa · ${esc(c.nome)}</b><small>${p.inquilino ? `Arrendada a ${esc(p.inqNome || '?')} · ${fmtMt(p.renda)}/dia` : 'Não moras aqui'}</small></div><button class="btn sm" data-ent-imovel="${p.id}">Entrar</button>${p.inquilino ? '' : `<button class="btn sm ghost" data-morar-imovel="${p.id}">Morar aqui</button>`}</div>`).join('')}</div>` : '') + `<div class="sec"><h4>Comprar</h4><span>Sem renda para sempre</span></div>
-    ${jaTenho ? `<div class="list"><div class="row mine"><span class="e">🔑</span><div class="t"><b>${(minhas || []).length ? 'Já és dono/a de uma casa aqui' : 'Já arrendas uma casa aqui'}</b><small>${(minhas || []).length ? 'Vê e gere os teus imóveis em 📱 → Imóveis.' : 'Vives aqui de renda. Para seres dono/a, compra uma casa à venda.'}</small></div></div></div>` : c.preco_ouro ? `<div class="list"><div class="row"><span class="e">👑</span><div class="t"><b>${tr('Casa VIP · só com Rubi')}</b><small>${c.largura}×${c.fundo} · ${tr('conforto')} ${'★'.repeat(c.conforto)} · ${tr('2 andares')}</small></div><button class="btn sm" data-comprar-ouro-casa>💎 ${c.preco_ouro.toLocaleString('pt-PT')}</button></div></div>` : `<div class="list"><div class="row"><span class="e">🔑</span><div class="t"><b>Comprar à imobiliária</b><small>${fmtMt(precoK)}${notaK} · ou pede um empréstimo no banco</small></div><button class="btn sm" data-comprar>Comprar</button></div></div>`}
+    ${jaTenho ? `<div class="list"><div class="row mine"><span class="e">🔑</span><div class="t"><b>${(minhas || []).length ? 'Já és dono/a de uma casa aqui' : 'Já arrendas uma casa aqui'}</b><small>${(minhas || []).length ? 'Vê e gere os teus imóveis em 📱 → Imóveis.' : 'Vives aqui de renda. Para seres dono/a, compra uma casa à venda.'}</small></div></div></div>` : c.preco_rubi ? `<div class="list"><div class="row"><span class="e">👑</span><div class="t"><b>${tr('Casa VIP · só com Rubi')}</b><small>${c.largura}×${c.fundo} · ${tr('conforto')} ${'★'.repeat(c.conforto)} · ${tr('2 andares')}</small></div><button class="btn sm" data-comprar-rubi-casa>💎 ${c.preco_rubi.toLocaleString('pt-PT')}</button></div></div>` : `<div class="list"><div class="row"><span class="e">🔑</span><div class="t"><b>Comprar à imobiliária</b><small>${fmtMt(precoK)}${notaK} · ou pede um empréstimo no banco</small></div><button class="btn sm" data-comprar>Comprar</button></div></div>`}
     ${livres.length ? `<div class="sec"><h4>Casas de jogadores</h4></div><div class="list">${livres.map(p => `
       ${p.renda && !p.inquilino ? `<div class="row"><span class="e">🏠</span><div class="t"><b>Arrendar a ${esc(p.donoNome || '?')}</b><small>${fmtMt(p.renda)}/dia (imobiliária: ${fmtMt(c.renda)})</small></div><button class="btn sm" data-arr="${p.id}">Arrendar</button></div>` : ''}
       ${p.a_venda ? `<div class="row"><span class="e">🪧</span><div class="t"><b>À venda por ${esc(p.donoNome || '?')}</b><small>${p.inquilino ? `Com inquilino (${esc(p.inqNome || '?')}) a pagar ${fmtMt(p.renda)}/dia` : 'Vazia'}</small></div><button class="btn sm" data-comp="${p.id}">${fmtMt(p.preco_venda)}</button></div>` : ''}`).join('')}</div>` : ''}`;
-  if (div.querySelector('[data-comprar-ouro-casa]')) div.querySelector('[data-comprar-ouro-casa]').onclick = () => {
-    if ((J.ouro || 0) < c.preco_ouro) return typeof sugerirOuro === 'function' ? sugerirOuro(c.preco_ouro) : toast(tr('Precisas de {0} Rubi. Tens {1}.').replace('{0}', c.preco_ouro).replace('{1}', J.ouro || 0), 'mau');
-    const el = sheet(`<h3>👑 ${esc(tr(c.nome))}</h3><p class="m">${esc(tr(c.descricao))}</p><p class="m">${tr('Custa {0} Rubi. Não pagas renda; podes arrendá-la a outros jogadores. As casas VIP não se vendem.').replace('{0}', c.preco_ouro.toLocaleString('pt-PT'))}</p>
+  if (div.querySelector('[data-comprar-rubi-casa]')) div.querySelector('[data-comprar-rubi-casa]').onclick = () => {
+    if ((J.rubi || 0) < c.preco_rubi) return typeof sugerirRubi === 'function' ? sugerirRubi(c.preco_rubi) : toast(tr('Precisas de {0} Rubi. Tens {1}.').replace('{0}', c.preco_rubi).replace('{1}', J.rubi || 0), 'mau');
+    const el = sheet(`<h3>👑 ${esc(tr(c.nome))}</h3><p class="m">${esc(tr(c.descricao))}</p><p class="m">${tr('Custa {0} Rubi. Não pagas renda; podes arrendá-la a outros jogadores. As casas VIP não se vendem.').replace('{0}', c.preco_rubi.toLocaleString('pt-PT'))}</p>
       <button class="btn full" id="cMorarO">${tr('Comprar e morar lá')}</button><button class="btn full ghost" id="cInvestO" style="margin-top:8px">${tr('Comprar para investir')}</button>`);
-    const vai = async morar => { if (await acao('comprar_casa_ouro', { p_casa: casaId, p_morar: morar })) { fecharSheets(); await carregarMinhaMobilia(); } };
+    const vai = async morar => { if (await acao('comprar_casa_rubi', { p_casa: casaId, p_morar: morar })) { fecharSheets(); await carregarMinhaMobilia(); } };
     el.querySelector('#cMorarO').onclick = () => vai(true); el.querySelector('#cInvestO').onclick = () => vai(false);
   };
   if (div.querySelector('[data-comprar]')) div.querySelector('[data-comprar]').onclick = () => {

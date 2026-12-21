@@ -1,7 +1,7 @@
 /* ============================================================
    Vida em Moz — COMO GANHAR DINHEIRO (FILA 0gj, dono 10 nov 00:46–00:52, «go»)
    «1 should be on the guide site, 2 should be a popup for people whose net worth is low (say they can buy a business with
-   ouro on the number 2 popup), 3 they can get a loan…» — loan: o crédito do banco (0fy) fica como está (25/30/35 %, 1 dia).
+   rubi on the number 2 popup), 3 they can get a loan…» — loan: o crédito do banco (0fy) fica como está (25/30/35 %, 1 dia).
    · App 💰 «Ganhar dinheiro» no telemóvel (sempre a um toque): a escada emprego → estudo → 1.º negócio → crescer,
      com os números verdadeiros do jogo, botões para cada passo e o guia completo no site (partilhável no WhatsApp).
    · Cartão único no início (depois do tutorial) a apontar para o guia.
@@ -27,7 +27,7 @@ function empregosParaMim() {
 }
 const custoModulo = () => 360 * ((J?.estudo || 0) + 1);   // universidade normal (as caras multiplicam)
 const custoCantina = () => (typeof TIPOS_EMP !== 'undefined' && TIPOS_EMP.cantina?.custo || 11000) + 1800;   // + licença
-const ouroParaCantina = () => Math.max(0, Math.ceil((custoCantina() - Math.max(0, J?.mola || 0)) / 100));
+const rubiParaCantina = () => Math.max(0, Math.ceil((custoCantina() - Math.max(0, J?.mola || 0)) / 100));
 const podeCredito = () => J && J.criado_em && Date.now() - Date.parse(J.criado_em) >= 864e5;
 
 /* ---------- 1) a app «Ganhar dinheiro» ---------- */
@@ -76,7 +76,7 @@ function melhoresTres() {
 }
 function mostrarSemDinheiro(forcar) {
   if (!J || document.querySelector('.sem-din')) return;
-  const ouro = ouroParaCantina(), temOuro = (J.ouro || 0) >= ouro;
+  const rubi = rubiParaCantina(), temRubi = (J.rubi || 0) >= rubi;
   const v = document.createElement('div'); v.className = 'novidades sem-din'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true');
   v.innerHTML = `<div class="nov-caixa">
       <button class="nov-x" aria-label="${esc(tr('Fechar'))}">✕</button>
@@ -84,7 +84,7 @@ function mostrarSemDinheiro(forcar) {
         <h2>${esc(tr('Faz isto agora'))}</h2><p>${esc(tr('As 3 coisas que mais te rendem neste momento:'))}</p></div>
       <div class="sd-lista">${melhoresTres().map(([ic, t, v2, a]) => `<button class="sd-acao" data-sd="${a}"><span aria-hidden="true">${ic}</span><b>${esc(t)}</b><em>${esc(v2)}</em></button>`).join('')}</div>
       <div class="sd-neg"><b>${esc(tr('Ou abre já o teu negócio'))}</b><p>${esc(tr('Uma Cantina vende todos os dias, mesmo quando não jogas.'))}</p>
-        <button class="btn full" data-sd="ouro">💎 ${esc((temOuro ? tr('Abrir uma Cantina com {0} Rubi') : tr('Abrir uma Cantina com Rubi ({0} Rubi)')).replace('{0}', milhar(ouro)))}</button>
+        <button class="btn full" data-sd="rubi">💎 ${esc((temRubi ? tr('Abrir uma Cantina com {0} Rubi') : tr('Abrir uma Cantina com Rubi ({0} Rubi)')).replace('{0}', milhar(rubi)))}</button>
         ${podeCredito() ? `<button class="btn ghost full" data-sd="credito">🏦 ${esc(tr('Pedir crédito ao banco'))}</button>` : `<small>${esc(tr('O crédito do banco fica disponível depois do teu 1.º dia de jogo.'))}</small>`}
       </div>
       <div class="nov-botoes"><button class="btn ghost full" data-sd="guia">💰 ${esc(tr('Como ganhar dinheiro'))}</button></div>
@@ -95,14 +95,14 @@ function mostrarSemDinheiro(forcar) {
     const a = b.dataset.sd; fechar();
     if (a === 'pais') { if (await acao('pedir_dinheiro_pais')) abrirTelemovel('eu'); return; }
     if (a === 'mapa') { toast(tr('Procura os edifícios com biscates no mapa, ou aceita a vaga de zungueiro/a em Vagas.'), 'info'); return; }
-    if (a === 'ouro') { if (!temOuro && typeof sugerirOuro === 'function') return sugerirOuro(ouro); empPagarOuro = true; return abrirTelemovel('empresas'); }
+    if (a === 'rubi') { if (!temRubi && typeof sugerirRubi === 'function') return sugerirRubi(rubi); empPagarRubi = true; return abrirTelemovel('empresas'); }
     if (a === 'credito' || a === 'empresas') return abrirTelemovel('empresas');
     if (a === 'guia') return abrirTelemovel('dinheiro');
     abrirTelemovel(a);
   });
   document.body.appendChild(v);
 }
-let empPagarOuro = false;   // veio do «abrir com Rubi»: o formulário das empresas oferece logo o Rubi
+let empPagarRubi = false;   // veio do «abrir com Rubi»: o formulário das empresas oferece logo o Rubi
 
 /* ---------- 3) cartão único no início ---------- */
 function mostrarCartaoGuia() {

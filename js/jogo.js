@@ -20,7 +20,7 @@
      PESSOAS, TELEMÓVEL, PERFIL       lista de pessoas, apps principais, HUD (hud())
 
    VARIÁVEIS GLOBAIS MAIS IMPORTANTES
-     J        jogador atual (objeto vindo do servidor: nome, mola, ouro=Rubi, bairro, casa…)
+     J        jogador atual (objeto vindo do servidor: nome, mola, rubi=Rubi, bairro, casa…)
      uid      id do jogador (auth.uid)
      D        dados estáticos do jogo (bairros, itens…)
      eu       a minha personagem desenhada; outros = Map de jogadores; npcs = lista de NPCs
@@ -123,11 +123,11 @@ function perguntar(texto, sim = 'Sim', nao = 'Cancelar') {
 
 // 0bf (Cinnss, 1 nov): as mensagens ficam no ecrã pelo menos 5 minutos; no máximo 3 de cada vez (sai a mais antiga); tocar fecha.
 const TOAST_MIN = 4000, TOAST_LIM = 6000, TOAST_MAX = 2;   // 4 dez: avisos curtos, no máximo dois ao mesmo tempo
-const TOAST_IC = { bom: 'ok', mau: 'aviso', ouro: 'ouro', info: 'noticias' };
+const TOAST_IC = { bom: 'ok', mau: 'aviso', rubi: 'rubi', info: 'noticias' };
 /**
  * Aviso curto que aparece e desaparece sozinho.
  * @param {string} txt  mensagem
- * @param {'info'|'bom'|'mau'|'ouro'} [tipo]  cor/importância; «info» não aparece em modo Não incomodar
+ * @param {'info'|'bom'|'mau'|'rubi'} [tipo]  cor/importância; «info» não aparece em modo Não incomodar
  * @param {number} [ms]  duração (limitada entre TOAST_MIN e TOAST_LIM)
  */
 function toast(txt, tipo = 'info', ms = 3400) {
@@ -207,25 +207,25 @@ function minhaAparencia() { return ls.get('vel_ap_' + uid) || J.aparencia || {};
 
 /* ---------- servidor ---------- */
 // 0cz-5 / 0dd-2: pagar com Rubi (1 Rubi = 100 MT) — as compras normais podem ser pagas em Rubi, por escolha ou quando falta MT
-const PAGA_OURO = new Set(['comprar', 'encomendar_veiculo', 'comprar_movel', 'comprar_casa', 'arrendar']);
-const pagarComOuro = () => { try { return localStorage.getItem('vel_pagar') === 'ouro'; } catch { return false; } };
+const PAGA_RUBI = new Set(['comprar', 'encomendar_veiculo', 'comprar_movel', 'comprar_casa', 'arrendar']);
+const pagarComRubi = () => { try { return localStorage.getItem('vel_pagar') === 'rubi'; } catch { return false; } };
 // dono 5 nov (bug): quem escolheu «pagar em Rubi» ficava sem forma de pagar em MT — agora a pergunta tem sempre «Pagar em MT»
 /**
- * Quando falta MT, oferece pagar a mesma ação com Rubi (pagar_com_ouro).
+ * Quando falta MT, oferece pagar a mesma ação com Rubi (pagar_com_rubi).
  * @returns {Promise<object|null|'kz'>} resultado, null se cancelou, ou 'kz' se o jogador escolheu pagar em MT
  */
-async function oferecerOuro(fn, args, motivo, podeKz = false) {
-  const { data, error } = await sb.rpc('pagar_com_ouro', { p_acao: fn, p_args: args, p_simular: true });
+async function oferecerRubi(fn, args, motivo, podeKz = false) {
+  const { data, error } = await sb.rpc('pagar_com_rubi', { p_acao: fn, p_args: args, p_simular: true });
   if (error) {
     if (podeKz) return 'kz';
-    if (/Não tens Rubi/i.test(error.message) && typeof sugerirOuro === 'function') { sugerirOuro(null, limparErro(error.message)); return null; }   // 0dp-2: falta Rubi → pacote de 9,99 €
+    if (/Não tens Rubi/i.test(error.message) && typeof sugerirRubi === 'function') { sugerirRubi(null, limparErro(error.message)); return null; }   // 0dp-2: falta Rubi → pacote de 9,99 €
     toast(limparErro(error.message), 'mau'); return null;
   }
-  const ok = await perguntar(`${motivo ? motivo + ' ' : ''}${tr('Pagar com {0} Rubi? (tens {1})').replace('{0}', data.ouro).replace('{1}', J.ouro || 0)}`, '💎 ' + tr('Pagar com Rubi'), podeKz ? tr('Pagar em MT') : tr('Cancelar'));
+  const ok = await perguntar(`${motivo ? motivo + ' ' : ''}${tr('Pagar com {0} Rubi? (tens {1})').replace('{0}', data.rubi).replace('{1}', J.rubi || 0)}`, '💎 ' + tr('Pagar com Rubi'), podeKz ? tr('Pagar em MT') : tr('Cancelar'));
   if (ok === false && podeKz) return 'kz';
   if (!ok) return null;
-  const r = await acao('pagar_com_ouro', { p_acao: fn, p_args: args });
-  if (r?.ouro_gasto) toast(`💎 −${r.ouro_gasto} ${tr('Rubi')}`, 'info', 3000);
+  const r = await acao('pagar_com_rubi', { p_acao: fn, p_args: args });
+  if (r?.rubi_gasto) toast(`💎 −${r.rubi_gasto} ${tr('Rubi')}`, 'info', 3000);
   return r;
 }
 /* Funções que o cliente chama mas que ainda NÃO existem no servidor (apurado a 2026-12-15 comparando js/*.js com a base de dados).
@@ -247,31 +247,31 @@ const ERROS_EM_DATA = new Set(['criar_empresa', 'candidatar_empresa']);   // RPC
 async function acao(fn, args = {}, { silencio = false } = {}) {
   if (ocupado) return null;
   if (EM_BREVE.has(fn)) { if (!silencio) toast(tr('Em breve! Esta parte do jogo ainda está a ser preparada.'), 'info'); return null; }
-  if (PAGA_OURO.has(fn) && pagarComOuro() && (J?.ouro || 0) > 0) { const r = await oferecerOuro(fn, args, '', true); if (r !== 'kz') return r; }
+  if (PAGA_RUBI.has(fn) && pagarComRubi() && (J?.rubi || 0) > 0) { const r = await oferecerRubi(fn, args, '', true); if (r !== 'kz') return r; }
   ocupado = true;
   try {
     const { data, error } = await sb.rpc(fn, args);
     if (error) {
       let m = limparErro(error.message);
       if (/conta foi suspensa/i.test(error.message) && !document.getElementById('suspensao')) { mostrarSuspensao(); return null; }   // suspenso a meio do jogo
-      if (PAGA_OURO.has(fn) && (J?.ouro || 0) > 0 && /mola|custa /i.test(error.message)) { ocupado = false; return oferecerOuro(fn, args, m); }   // falta MT → pagar com Rubi?
+      if (PAGA_RUBI.has(fn) && (J?.rubi || 0) > 0 && /mola|custa /i.test(error.message)) { ocupado = false; return oferecerRubi(fn, args, m); }   // falta MT → pagar com Rubi?
       if (/Could not find the function|does not exist/i.test(m)) { m = 'Esta parte ainda está a ser instalada no servidor. Tenta mais tarde!'; servidorAntigo = true; }
       if (!silencio && typeof avisoDoErro === 'function' && avisoDoErro(m)) return null;   // 0am: erro com solução à mão → aviso com botões
       toast(m, 'mau'); return null;
     }
     // alguns RPCs devolvem {erro:'codigo'} em vez de levantar excepção: sem isto parecia que tinha corrido bem (ex.: abrir empresa sem dinheiro)
     if (data?.erro && !data.jogador && ERROS_EM_DATA.has(fn)) {
-      const e = String(data.erro), msg = ({ sem_dinheiro: 'Não tens Mola suficiente.', sem_ouro_extra: 'Precisas de Rubi para o 4.º negócio.', requisitos_nao_cumpridos: 'Ainda não cumpres os requisitos (estudo ou reputação).', tipo_invalido: 'Esse tipo de negócio não existe.', sem_jogador: 'Conta não encontrada.' })[e] || (e.startsWith('precisa_') ? 'Primeiro precisas de abrir o negócio anterior da cadeia.' : e);
+      const e = String(data.erro), msg = ({ sem_dinheiro: 'Não tens Mola suficiente.', sem_rubi_extra: 'Precisas de Rubi para o 4.º negócio.', requisitos_nao_cumpridos: 'Ainda não cumpres os requisitos (estudo ou reputação).', tipo_invalido: 'Esse tipo de negócio não existe.', sem_jogador: 'Conta não encontrada.' })[e] || (e.startsWith('precisa_') ? 'Primeiro precisas de abrir o negócio anterior da cadeia.' : e);
       if (!silencio) toast(tr(msg), 'mau'); return null;
     }
-    const kAntes = J?.mola, oAntes = J?.ouro;
+    const kAntes = J?.mola, oAntes = J?.rubi;
     if (data?.jogador) setJogador(data.jogador);
     // 8 nov (0fe-4): a confirmação da tua ação já não vem outra vez pelo tempo real — entra aqui na lista de notificações
     if (data?.msg && data?.jogador && Array.isArray(eventos)) { eventos.unshift({ id: 'r' + Date.now(), jogador_id: uid, texto: data.msg, tipo: data.tipo || 'info', criado_em: new Date().toISOString() }); eventos = eventos.slice(0, 20); if (typeof atualizarPontoTel === 'function') atualizarPontoTel(); }
     // 0am: ganhaste mola ou Rubi a sério → cartão de recompensa (as palavras do servidor ficam por baixo)
-    const ganhou = data?.jogador && kAntes != null ? J.mola - kAntes : 0, ganhouOuro = data?.jogador && oAntes != null ? (J.ouro || 0) - oAntes : 0;
-    if (!silencio && typeof janelaRecompensa === 'function' && !emJogoAgora() && (ganhouOuro > 0 || (ganhou >= RECOMPENSA_MIN && data.tipo !== 'mau'))) {
-      janelaRecompensa(ganhouOuro > 0 ? { etiqueta: tr('Rubi'), valor: '+' + ganhouOuro + ' ' + tr('Rubi'), texto: data.msg ? tr(data.msg) : '', ouro: true }
+    const ganhou = data?.jogador && kAntes != null ? J.mola - kAntes : 0, ganhouRubi = data?.jogador && oAntes != null ? (J.rubi || 0) - oAntes : 0;
+    if (!silencio && typeof janelaRecompensa === 'function' && !emJogoAgora() && (ganhouRubi > 0 || (ganhou >= RECOMPENSA_MIN && data.tipo !== 'mau'))) {
+      janelaRecompensa(ganhouRubi > 0 ? { etiqueta: tr('Rubi'), valor: '+' + ganhouRubi + ' ' + tr('Rubi'), texto: data.msg ? tr(data.msg) : '', rubi: true }
         : { etiqueta: tr('Recebeste'), valor: '+' + fmtMt(ganhou), texto: data.msg ? tr(data.msg) : '' });
     } else if (data?.msg && !silencio) toast(data.msg, data.tipo || 'info');
     document.dispatchEvent(new CustomEvent('vb:acao', { detail: { fn } }));   // a Tia Dina ouve as ações para confirmar os passos do Capítulo 1 (js/tia.js)
@@ -783,11 +783,11 @@ async function carregarDados() {
     return [];
   };
   // 8 nov (dono: «takes too long to open»): tudo ao mesmo tempo em vez de 4 pedidos seguidos depois das tabelas
-  const [r, pOuro, pKz, cols, pagaKz] = await Promise.all([Promise.all(t.map(ler)),
-  sb.from('pacotes_ouro').select('*').eq('ativo', true).order('ordem'), sb.from('pacotes_kz').select('*').eq('ativo', true).order('ordem'),
+  const [r, pRubi, pKz, cols, pagaKz] = await Promise.all([Promise.all(t.map(ler)),
+  sb.from('pacotes_rubi').select('*').eq('ativo', true).order('ordem'), sb.from('pacotes_kz').select('*').eq('ativo', true).order('ordem'),
   sb.from('colegios').select('*').order('ordem'), sb.rpc('pagamento_local_ativo')]);
   t.forEach((n, i) => D[n] = r[i]);
-  D.pacotes = pOuro.data || [];
+  D.pacotes = pRubi.data || [];
   D.pacotesMt = pKz.data || [];   // 7 nov 22:33 (dono): «add the buy kz to the live site»   // 6 nov: 1,99 · 9,99 (melhor valor) · 29,99
   D.colegios = (cols.data || []).filter(c => c.propina > 0);   // 27 nov: só colégios de crianças (as universidades têm propina 0 aqui)
   D.pagaKz = !!pagaKz.data;
@@ -851,7 +851,7 @@ const _filaPreco = (() => {
 const _filaSaltarEm = Date.now() + (window.__FILA_SALTAR_MS ?? _filaAtraso * 1000);
 const filaDiag = l => { try { sb.rpc('registar_exposicao', { p_itens: [{ lugar: 'diag:fila_' + l + '_' + _filaAtraso + '_p' + _filaPreco, id: 0, seg: 1 }] }).then(() => { }, () => { }); } catch { } };
 function filaSaltarDesenhar(el) {
-  const eur = typeof moedaOuro !== 'function' || moedaOuro() === 'eur', pt = _filaPreco === 99 ? '0,99' : '1,99', preco = eur ? pt + ' €' : 'US$ ' + pt;
+  const eur = typeof moedaRubi !== 'function' || moedaRubi() === 'eur', pt = _filaPreco === 99 ? '0,99' : '1,99', preco = eur ? pt + ' €' : 'US$ ' + pt;
   if (!filaSaltarDesenhar._visto) { filaSaltarDesenhar._visto = true; filaDiag('ver'); }
   el.innerHTML = `<button type="button" class="fv-saltar" data-fs="abrir"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"></path></svg>${esc(tr('Saltar a fila'))}</button><p class="fv-opc">${esc(tr('Opcional. Se esperares, entras na mesma.'))}</p>`;
   el.querySelector('[data-fs="abrir"]').onclick = () => {
@@ -1014,8 +1014,8 @@ async function entrarNoJogo(session) {
     const pKz = new URLSearchParams(location.search).get('kz');
     if (pKz) { history.replaceState(null, '', location.pathname); toast(pKz === 'ok' ? tr('Pagamento recebido! Os teus MT chegam em segundos.') : tr('Pagamento cancelado.'), pKz === 'ok' ? 'bom' : 'info', 6000); }
     if (/[?&]fila=/.test(location.search)) history.replaceState(null, '', location.pathname);
-    const pOuro = new URLSearchParams(location.search).get('ouro');
-    if (pOuro) { history.replaceState(null, '', location.pathname); toast(pOuro === 'ok' ? 'Pagamento recebido! O teu Rubi chega em segundos.' : 'Pagamento cancelado.', pOuro === 'ok' ? 'bom' : 'info', 6000); if (pOuro === 'ok') setTimeout(async () => { const { data } = await sb.rpc('estado'); if (data) setJogador(data.jogador); }, 5000); }
+    const pRubi = new URLSearchParams(location.search).get('rubi');
+    if (pRubi) { history.replaceState(null, '', location.pathname); toast(pRubi === 'ok' ? 'Pagamento recebido! O teu Rubi chega em segundos.' : 'Pagamento cancelado.', pRubi === 'ok' ? 'bom' : 'info', 6000); if (pRubi === 'ok') setTimeout(async () => { const { data } = await sb.rpc('estado'); if (data) setJogador(data.jogador); }, 5000); }
     const comTutorial = novo && !ls.get('vel_tut_' + uid);
     if (comTutorial) ls.set('vel_tut_' + uid, 1);
     const primeiro = typeof tiaIniciar === 'function' ? tiaIniciar : tutorial;   // Tia Dina (js/tia.js): manda mensagem ao entrar e guia o Capítulo 1; sem ela, o texto antigo
@@ -1713,7 +1713,7 @@ function ligarEventos() {
     if (p.new.tipo === 'mau' || p.new.tipo === 'renda') toast(p.new.texto, p.new.tipo === 'mau' ? 'mau' : 'info', 5000);
     if (p.new.tipo === 'social') { toast(p.new.texto, 'bom', 6000); atualizarPedidos(); }
     if (p.new.tipo === 'dilema') carregarDilemas();
-    if (p.new.tipo === 'objetivo') { toast(p.new.texto, 'ouro', 5000); carregarObjetivos(); }
+    if (p.new.tipo === 'objetivo') { toast(p.new.texto, 'rubi', 5000); carregarObjetivos(); }
     if (p.new.texto.startsWith('🚪') && cena?.tipo === 'casa' && cena.dono && !ehMeuLar(cena.dono.id) && cena.dono.id !== casal?.id) sairDeCasa();   // puseram-te fora de casa
     if (p.new.texto.startsWith('🌹') && typeof verEncontro === 'function') verEncontro();   // 0n: aceitaram o teu encontro → ir lá
     if (p.new.texto.startsWith('🏁') && p.new.texto.includes('aceitou o teu desafio') && typeof verDesafio === 'function') verDesafio();   // 0ck
@@ -2911,7 +2911,7 @@ async function abrirLugar(o) {
       if (J.casa === c.id || (donoLar() && casal?.casa === c.id)) minhas.push(linhaCasa(J.casa === c.id ? 'A tua casa' : 'A vossa casa', 'eu'));
       if (casal?.casa === c.id && casal.id !== donoLar() && !(casal.lar === uid && !casal.casa)) minhas.push(linhaCasa(`Casa de ${esc(casal.nome)}`, 'conjuge'));
       if (minhas.length) h += `<div class="list">${minhas.join('')}</div>`;
-      else if (c.preco_ouro) h += `<p class="m">${esc(tr(c.descricao))}</p>`;   // 8 nov: casa VIP — só se compra com Rubi (em baixo)
+      else if (c.preco_rubi) h += `<p class="m">${esc(tr(c.descricao))}</p>`;   // 8 nov: casa VIP — só se compra com Rubi (em baixo)
       else h += `<p class="m">${esc(c.descricao)}</p><div class="list"><div class="row"><img class="mini" alt="" src="${retratoLugar(o, 120, 96)}"><div class="t"><b>${esc(c.nome)}</b><small>Renda diária, cobrada automaticamente · ${c.largura}×${c.fundo} · ${esc(ESC_CASA[c.escalao] || '')} ${'★'.repeat(c.conforto)}</small></div><button class="btn sm" data-a="arrendar" data-v="${c.id}">${fmtMt(c.renda)}/dia</button></div></div>`;
       h += `<div data-imoveis="${c.id}"></div>`;
     }
@@ -3859,8 +3859,8 @@ async function abrirTelemovel(sub, extra) {
     body.querySelector('#bDemitir')?.addEventListener('click', async () => { if (!await perguntar('Despedir-te deste emprego? Deixas de receber salário.')) return; if (await acao('demitir_me')) abrirTelemovel('vagas'); });
   } else if (telSub === 'loja') {
     renderLoja(body);
-  } else if (telSub === 'ouro') {
-    renderOuro(body);
+  } else if (telSub === 'rubi') {
+    renderRubi(body);
   } else if (telSub === 'radio') {
     renderRadio(body);
   } else if (telSub === 'noticias') {
@@ -3975,7 +3975,7 @@ function hud() {
   const barras = [['energia', J.energia, 'var(--b-energia)', 'Energia'], ['fome', J.fome, 'var(--b-fome)', 'Barriga'], ['humor', J.felicidade, 'var(--b-humor)', 'Humor'], ['vida', J.saude, 'var(--b-saude)', 'Saúde']];
   const htmlBarras = barras.map(([n, v, c, rot]) => { const pc = Math.max(0, Math.min(100, v)), low = v < 25; return `<div class="rg${low ? ' low' : ''}" data-k="${n}" style="--v:${pc.toFixed(0)};--c:${c}" title="${esc(tr(rot))}: ${Math.round(v)}"><span class="rgi">${icone(n, 15)}</span>${low ? `<b>${Math.round(v)}</b>` : ''}</div>`; }).join('');
   if (hud._barras !== lingua + htmlBarras) { $('#bars').innerHTML = htmlBarras; hud._barras = lingua + htmlBarras; }   // só refaz as barras quando os números mudam
-  { const o = $('#hOuro'), v = Number(J.ouro) || 0; if (o) { o.classList.toggle('hide', !v); const t = v >= 10000 ? (Math.round(v / 100) / 10).toLocaleString('pt-PT') + 'k' : v.toLocaleString('pt-PT'); if (o.dataset.v !== t) { o.dataset.v = t; o.innerHTML = icone('gema', 14) + ' ' + t; } } }
+  { const o = $('#hRubi'), v = Number(J.rubi) || 0; if (o) { o.classList.toggle('hide', !v); const t = v >= 10000 ? (Math.round(v / 100) / 10).toLocaleString('pt-PT') + 'k' : v.toLocaleString('pt-PT'); if (o.dataset.v !== t) { o.dataset.v = t; o.innerHTML = icone('gema', 14) + ' ' + t; } } }
   { const bc = $('#bComer'); if (bc) bc.classList.toggle('hide', !(cena?.tipo === 'bairro' && J.fome < 35)); }
   const emCasa = cena?.tipo === 'casa' && podeMexer(cena.dono.id);
   $('#bDeco').classList.toggle('hide', !emCasa);

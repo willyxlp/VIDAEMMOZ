@@ -11,11 +11,11 @@ const emJogoAgora = () => !!document.getElementById('jetski') || !!document.getE
 function fecharJanela(el) { if (!el || el.__fecha) return; el.__fecha = true; el.classList.add('sai'); setTimeout(() => el.remove(), 220); }
 
 // 💎 recompensa
-function janelaRecompensa({ etiqueta, valor, texto, ouro = false }) {
+function janelaRecompensa({ etiqueta, valor, texto, rubi = false }) {
   document.querySelectorAll('.jn-recompensa').forEach(e => e.remove());
   const el = document.createElement('div'); el.className = 'jn-veu jn-recompensa'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', etiqueta);
   el.innerHTML = `<div class="jn-cartao">
-      <div class="jn-moeda">${icone(ouro ? 'ouro' : 'dinheiro', 54)}</div>
+      <div class="jn-moeda">${icone(rubi ? 'rubi' : 'dinheiro', 54)}</div>
       <div class="jn-etq">${esc(etiqueta)}</div>
       <div class="jn-valor">${esc(valor)}</div>
       ${texto ? `<p class="jn-txt">${esc(texto)}</p>` : ''}

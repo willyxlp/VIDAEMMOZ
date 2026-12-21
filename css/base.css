@@ -900,7 +900,7 @@
   }
 
   /* ---------- 💎 Rubi ---------- */
-  .ouroTopo {
+  .rubiTopo {
     background: linear-gradient(150deg, #3a2c0c, #1f170a);
     border: 1px solid #6b5216;
     border-radius: 16px;
@@ -908,14 +908,14 @@
     margin-bottom: 6px
   }
 
-  .ouroSaldo {
+  .rubiSaldo {
     font-size: 28px;
     font-weight: 800;
     color: #ff5d73;
     font-family: "Bricolage Grotesque", Figtree, sans-serif
   }
 
-  .ouroSaldo span {
+  .rubiSaldo span {
     font-size: 15px;
     color: var(--muted);
     font-family: Figtree, sans-serif;
@@ -2468,7 +2468,7 @@
     box-sizing: border-box
   }
 
-  .ui2-acao .ui2-ouro {
+  .ui2-acao .ui2-rubi {
     color: var(--gold) !important;
     font-weight: 700;
     margin-top: auto
@@ -3294,7 +3294,7 @@
     border-radius: 6px
   }
 
-  .ui2-selo.ouro {
+  .ui2-selo.rubi {
     background: var(--gold);
     color: #141216
   }
@@ -3527,12 +3527,12 @@
     margin: 6px 0 10px
   }
 
-  .ui2-ourocard {
+  .ui2-rubicard {
     border-color: var(--gold);
     background: color-mix(in srgb, var(--gold) 10%, var(--card))
   }
 
-  .ui2-ourocard .ui2-ic {
+  .ui2-rubicard .ui2-ic {
     background: var(--gold);
     border-radius: 50%
   }
@@ -3717,7 +3717,7 @@
     color: #141216
   }
 
-  button.ui2-eu.ui2-ouro-l {
+  button.ui2-eu.ui2-rubi-l {
     border-color: var(--gold)
   }
 
@@ -5323,7 +5323,7 @@
     margin-top: 4px
   }
 
-  .tst.ouro {
+  .tst.rubi {
     background: linear-gradient(90deg, #ffe28a, #ffc23d);
     color: #3a2600;
     font-weight: 800
@@ -5454,7 +5454,7 @@
     font-size: 15px
   }
 
-  .admOuro {
+  .admRubi {
     color: var(--gold) !important
   }
 

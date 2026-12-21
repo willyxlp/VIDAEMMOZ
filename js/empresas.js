@@ -21,7 +21,7 @@ function listaPromocao(n, d, precisa, minimo) {
   </div>`;
 }
 // 0g-D (27 out): os negócios rendem menos (pagam-se em ~3 semanas, não numa); req = [estudo, reputação] para trabalhar lá
-const OURO_EMP_EXTRA = 900;   // 8 nov (dono): do 4.º negócio em diante, cada um custa 900 Rubi (igual a _emp_preco_ouro_extra no servidor)
+const RUBI_EMP_EXTRA = 900;   // 8 nov (dono): do 4.º negócio em diante, cada um custa 900 Rubi (igual a _emp_preco_rubi_extra no servidor)
 const TIPOS_EMP = {
   cantina: { nome: 'Cantina', e: '🍲', custo: 11000, receita: 1400, req: [0, 0] },
   salao: { nome: 'Salão de beleza', e: '💇', custo: 14000, receita: 1800, req: [0, 0] },
@@ -253,7 +253,7 @@ async function renderEmpresas(body) {
       tr('🧾 Ao sábado pagas as contas: renda, ajudantes, stock e impostos.'),
       tr('👥 Outros jogadores podem candidatar-se a trabalhar contigo.'),
       tr('⚔️ Outro negócio igual no bairro baixa as tuas vendas.'),
-      tr('💎 Até 3 negócios pagas só em MT. Do 4.º em diante, também {0} Rubi (filiais não contam).').replace('{0}', OURO_EMP_EXTRA),
+      tr('💎 Até 3 negócios pagas só em MT. Do 4.º em diante, também {0} Rubi (filiais não contam).').replace('{0}', RUBI_EMP_EXTRA),
       ...(minhas.length ? [] : [tr('🏦 Sem dinheiro? O banco empresta para o teu 1.º negócio.')]),
     ])}
     ${minhas.map(e => {
@@ -283,7 +283,7 @@ async function renderEmpresas(body) {
           <button data-g="fechar" class="perigo"><span class="e">🔒</span><span>Fechar o negócio</span></button>
         </div></details></div>`;
     }).join('')}
-    ${`<div class="sub2">Abrir um negócio em ${esc(bairro(J.bairro)?.nome || '')}</div>${extra ? `<p class="m">💎 <span>Já tens 3 negócios: este custa também</span> <b data-sem-traducao>${OURO_EMP_EXTRA}</b> <span>Rubi.</span> <span data-sem-traducao>(${J.ouro || 0} 💎)</span></p>` : ''}
+    ${`<div class="sub2">Abrir um negócio em ${esc(bairro(J.bairro)?.nome || '')}</div>${extra ? `<p class="m">💎 <span>Já tens 3 negócios: este custa também</span> <b data-sem-traducao>${RUBI_EMP_EXTRA}</b> <span>Rubi.</span> <span data-sem-traducao>(${J.rubi || 0} 💎)</span></p>` : ''}
     <form id="fEmp"><label>Tipo</label>
       <input type="hidden" id="eTipo" value="${Object.entries(TIPOS_EMP).find(([, t]) => !(t.pede && !minhas.some(m => m.tipo === t.pede && !m.falida)))?.[0] || 'cantina'}">
       <div class="em-tipos">${Object.entries(TIPOS_EMP).map(([k, t], i) => { const falta = t.pede && !minhas.some(m => m.tipo === t.pede && !m.falida), sel = !falta && Object.entries(TIPOS_EMP).findIndex(([, x]) => !(x.pede && !minhas.some(m => m.tipo === x.pede && !m.falida))) === i;
@@ -363,29 +363,29 @@ async function renderEmpresas(body) {
   const resumoEmp = () => {
     const el = body.querySelector('#emResumo'); if (!el) return;
     const t = TIPOS_EMP[body.querySelector('#eTipo').value], gas = body.querySelector('#eGasosa').checked;
-    el.innerHTML = `<span class="ou-tag">${esc(tr(t.nome))} · ${fmtMt(t.custo)}</span><span class="ou-tag">${tr(gas ? 'Gasosa' : 'Licença')} · ${fmtMt(gas ? 3600 : 2100)}</span>${extra ? `<span class="ou-tag" style="color:#ff5d73">+ ${OURO_EMP_EXTRA} Rubi</span>` : ''}<small class="m">${esc(tr('O total aparece no passo seguinte, antes de confirmares.'))}</small>`;
+    el.innerHTML = `<span class="ou-tag">${esc(tr(t.nome))} · ${fmtMt(t.custo)}</span><span class="ou-tag">${tr(gas ? 'Gasosa' : 'Licença')} · ${fmtMt(gas ? 3600 : 2100)}</span>${extra ? `<span class="ou-tag" style="color:#ff5d73">+ ${RUBI_EMP_EXTRA} Rubi</span>` : ''}<small class="m">${esc(tr('O total aparece no passo seguinte, antes de confirmares.'))}</small>`;
   };
   body.querySelectorAll('.em-tipo').forEach(b => b.onclick = () => { body.querySelector('#eTipo').value = b.dataset.tipo; body.querySelectorAll('.em-tipo').forEach(x => x.classList.toggle('sel', x === b)); resumoEmp(); });
   body.querySelector('#eGasosa')?.addEventListener('change', resumoEmp); resumoEmp();
   body.querySelector('#fEmp')?.addEventListener('submit', e => {
     e.preventDefault();
     const tipo = body.querySelector('#eTipo').value, nome = body.querySelector('#eNome').value, gas = body.querySelector('#eGasosa').checked, t = TIPOS_EMP[tipo];
-    if (extra && (J.ouro || 0) < OURO_EMP_EXTRA && typeof sugerirOuro === 'function') return sugerirOuro(OURO_EMP_EXTRA);
+    if (extra && (J.rubi || 0) < RUBI_EMP_EXTRA && typeof sugerirRubi === 'function') return sugerirRubi(RUBI_EMP_EXTRA);
     // 0fy (dono, 9 nov): sem dinheiro para o 1.º negócio → crédito do banco, pago com uma parte do que o negócio faturar
     const total = t.custo + 1800 + (gas ? 2900 : 0)   /* igual ao servidor (criar_empresa) */, falta = total - Math.max(0, J.mola || 0);
     // 0gj (dono, 10 nov): também se pode pagar o que falta com Rubi (1 Rubi = 100 MT), em qualquer negócio
     const podeCred = !minhas.length && t.custo <= 1000000;
     if (falta > 0) {
-      const ouroF = Math.ceil(falta / 100), pct = (t.custo < 200000 ? 25 : t.custo < 400000 ? 30 : 35) + (gas ? 10 : 0);
-      const abrirOuro = () => (J.ouro || 0) < ouroF && typeof sugerirOuro === 'function' ? sugerirOuro(ouroF)
-        : confirmar(tr('Pagar com Rubi?'), tr('Faltam-te {0}. Pagas com {1} Rubi e o negócio é todo teu, sem dívida.').replace('{0}', fmtMt(falta)).replace('{1}', typeof milhar === 'function' ? milhar(ouroF) : ouroF), tr('Pagar com Rubi e abrir'),
-          async () => { if (await acao('criar_empresa_ouro', { p_tipo: tipo, p_nome: nome, p_gasosa: gas })) { empAcabada = { tipo, nome: nome.trim() }; if (typeof empSec !== 'undefined') empSec = null; depois(); } });
-      if (empPagarOuro || !podeCred) { empPagarOuro = false; return abrirOuro(); }
-      return escolherPagamento(falta, ouroF, pct, gas).then(c => c === 'ouro' ? abrirOuro() : c === 'credito' ? confirmar(tr('Pedir crédito ao banco?'), tr('Faltam-te {0}. O banco empresta e pagas {1} no total (mais 15%, sem juros por dia). Até acabar, {2}% de tudo o que o negócio faturar vai para o banco; o resto é teu.')
+      const rubiF = Math.ceil(falta / 100), pct = (t.custo < 200000 ? 25 : t.custo < 400000 ? 30 : 35) + (gas ? 10 : 0);
+      const abrirRubi = () => (J.rubi || 0) < rubiF && typeof sugerirRubi === 'function' ? sugerirRubi(rubiF)
+        : confirmar(tr('Pagar com Rubi?'), tr('Faltam-te {0}. Pagas com {1} Rubi e o negócio é todo teu, sem dívida.').replace('{0}', fmtMt(falta)).replace('{1}', typeof milhar === 'function' ? milhar(rubiF) : rubiF), tr('Pagar com Rubi e abrir'),
+          async () => { if (await acao('criar_empresa_rubi', { p_tipo: tipo, p_nome: nome, p_gasosa: gas })) { empAcabada = { tipo, nome: nome.trim() }; if (typeof empSec !== 'undefined') empSec = null; depois(); } });
+      if (empPagarRubi || !podeCred) { empPagarRubi = false; return abrirRubi(); }
+      return escolherPagamento(falta, rubiF, pct, gas).then(c => c === 'rubi' ? abrirRubi() : c === 'credito' ? confirmar(tr('Pedir crédito ao banco?'), tr('Faltam-te {0}. O banco empresta e pagas {1} no total (mais 15%, sem juros por dia). Até acabar, {2}% de tudo o que o negócio faturar vai para o banco; o resto é teu.')
         .replace('{0}', fmtMt(falta)).replace('{1}', fmtMt(Math.ceil(falta * 1.15))).replace('{2}', pct), tr('Pedir crédito e abrir'),
         async () => { if (await acao('criar_empresa_credito', { p_tipo: tipo, p_nome: nome, p_gasosa: gas })) { empAcabada = { tipo, nome: nome.trim() }; if (typeof empSec !== 'undefined') empSec = null; depois(); } }) : null);
     }
-    confirmar(`Abrir ${esc(nome)}?`, `${t.e} ${t.nome} em ${esc(bairro(J.bairro)?.nome || '')}: ${fmtMt(t.custo + 1800 + (gas ? 2900 : 0))} no total${gas ? ', com gasosa' : ''}${extra ? ` + ${OURO_EMP_EXTRA} Rubi` : ''}.`, 'Abrir',
+    confirmar(`Abrir ${esc(nome)}?`, `${t.e} ${t.nome} em ${esc(bairro(J.bairro)?.nome || '')}: ${fmtMt(t.custo + 1800 + (gas ? 2900 : 0))} no total${gas ? ', com gasosa' : ''}${extra ? ` + ${RUBI_EMP_EXTRA} Rubi` : ''}.`, 'Abrir',
       async () => { if (await acao('criar_empresa', { p_tipo: tipo, p_nome: nome, p_gasosa: gas })) { empAcabada = { tipo, nome: nome.trim() }; if (typeof empSec !== 'undefined') empSec = null; depois(); } });
   });
   if (typeof ui2 === 'function' && ui2()) ui2Empresas(body, minhas, outras.length);   // 8 nov: redesenho (teste)
@@ -433,7 +433,7 @@ async function prontidaoFilial(e, el, depois) {
         : caso[1].map((t, i) => `<button class="btn ghost sm" data-decidir="${i}">${esc(tr(t))}</button>`).join('')}</div>` : ''}
     <div class="fp-acoes">
       <button class="btn sm" data-inspecao ${f.barra >= 100 && f.plaza && !f.inspecao_hoje ? '' : 'disabled'}>🕵🏾 ${esc(tr(f.inspecao_hoje ? 'O inspetor volta amanhã' : 'Pedir a inspeção'))}</button>
-      ${f.licencas > 0 || f.filiais >= 4 ? '' : `<button class="btn ghost sm" data-lic-ouro ${f.plaza ? '' : 'disabled'}>💎 ${esc(tr('Licença já'))} · ${f.preco_ouro} ${esc(tr('Rubi'))}</button>`}
+      ${f.licencas > 0 || f.filiais >= 4 ? '' : `<button class="btn ghost sm" data-lic-rubi ${f.plaza ? '' : 'disabled'}>💎 ${esc(tr('Licença já'))} · ${f.preco_rubi} ${esc(tr('Rubi'))}</button>`}
     </div>
     <small class="fp-nota">${esc(tr('Enche depressa a jogar o tycoon deste negócio (até +25% por dia). Sem jogar: responde à decisão do gerente todos os dias e faz sábados com lucro.'))}</small>
   </div>`;
@@ -451,24 +451,24 @@ async function prontidaoFilial(e, el, depois) {
     else toast(data.passou ? '✅ ' + tr('A inspeção passou! Já podes abrir uma filial noutro bairro.') : '❌ ' + tr('O inspetor encontrou problemas. Volta amanhã (a barra desceu para 85%). Com fama 80 passa sempre.'), data.passou ? 'bom' : 'mau', 6000);
     recarregar();
   });
-  box.querySelector('[data-lic-ouro]')?.addEventListener('click', () => {
-    if ((J?.ouro || 0) < f.preco_ouro && typeof sugerirOuro === 'function') return sugerirOuro(f.preco_ouro);
-    confirmar(tr('Comprar já a licença de filial?'), tr('Custa {0} Rubi. Saltas a barra e a inspeção.').replace('{0}', f.preco_ouro), tr('Comprar'), async () => {
-      const { data, error } = await sb.rpc('filial_licenca_ouro', { p_empresa: e.id });
+  box.querySelector('[data-lic-rubi]')?.addEventListener('click', () => {
+    if ((J?.rubi || 0) < f.preco_rubi && typeof sugerirRubi === 'function') return sugerirRubi(f.preco_rubi);
+    confirmar(tr('Comprar já a licença de filial?'), tr('Custa {0} Rubi. Saltas a barra e a inspeção.').replace('{0}', f.preco_rubi), tr('Comprar'), async () => {
+      const { data, error } = await sb.rpc('filial_licenca_rubi', { p_empresa: e.id });
       if (error) return toast(limparErro(error.message), 'mau');
-      if (J) J.ouro = data.ouro; toast('✅ ' + tr('Licença comprada! Vai a outro bairro para abrir a filial.'), 'bom'); fecharSheets(); depois && depois();
+      if (J) J.rubi = data.rubi; toast('✅ ' + tr('Licença comprada! Vai a outro bairro para abrir a filial.'), 'bom'); fecharSheets(); depois && depois();
     });
   });
 }
 
 // 0gj (dono, 10 nov): sem dinheiro para abrir — crédito do banco ou Rubi
-function escolherPagamento(falta, ouro, pct, gas) {
+function escolherPagamento(falta, rubi, pct, gas) {
   return new Promise(res => {
     const v = document.createElement('div'); v.className = 'pergunta';
     v.innerHTML = `<div class="pergCaixa"><p><b>${esc(tr('Faltam-te {0}. Como queres pagar?').replace('{0}', fmtMt(falta)))}</b></p>
       <div class="pg-opcoes">
         <button class="btn full" data-pg="credito">🏦 ${esc(tr('Crédito do banco'))}<small>${esc(tr('{0}% do que o negócio faturar vai para o banco até pagares {1}').replace('{0}', pct).replace('{1}', fmtMt(Math.ceil(falta * 1.15))))}</small></button>
-        <button class="btn full" data-pg="ouro">💎 ${esc(tr('{0} Rubi').replace('{0}', typeof milhar === 'function' ? milhar(ouro) : ouro))}<small>${esc(tr('sem dívida: o lucro é todo teu'))}</small></button>
+        <button class="btn full" data-pg="rubi">💎 ${esc(tr('{0} Rubi').replace('{0}', typeof milhar === 'function' ? milhar(rubi) : rubi))}<small>${esc(tr('sem dívida: o lucro é todo teu'))}</small></button>
         <button class="btn ghost full" data-pg="nao">${esc(tr('Cancelar'))}</button></div></div>`;
     const fim = r => { v.remove(); res(r); };
     v.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => fim(b.dataset.pg === 'nao' ? null : b.dataset.pg));

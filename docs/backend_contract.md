@@ -77,7 +77,7 @@ Gerado automaticamente a partir de `js/*.js`. Estado: `feito` = existe na migrac
 | `filial_decidir` | p_empresa, p_opcao | pendente |
 | `filial_estado` | p_empresa | pendente |
 | `filial_inspecao` | p_empresa | pendente |
-| `filial_licenca_ouro` | p_empresa | pendente |
+| `filial_licenca_rubi` | p_empresa | pendente |
 | `gostar` | p_post | pendente |
 | `grupos_resumo` | - | pendente |
 | `guia_dia` | - | pendente |
@@ -116,7 +116,7 @@ Gerado automaticamente a partir de `js/*.js`. Estado: `feito` = existe na migrac
 | `objetivos` | - | pendente |
 | `objetivos_tudo` | - | pendente |
 | `pagamento_local_ativo` | - | feito |
-| `pagar_com_ouro` | p_acao, p_args, p_simular | pendente |
+| `pagar_com_rubi` | p_acao, p_args, p_simular | pendente |
 | `pedir_amizade_email` | p_email | pendente |
 | `pedir_pagamento_local` | p_pacote | pendente |
 | `perfil_de` | p_id | pendente |
@@ -143,7 +143,7 @@ Gerado automaticamente a partir de `js/*.js`. Estado: `feito` = existe na migrac
 | `tycoon_coroas` | p_jogador | pendente |
 | `tycoon_guardar` | p_chave, p_estado | pendente |
 | `tycoon_ler` | p_chave | pendente |
-| `tycoon_ouro` | p_chave, p_item | pendente |
+| `tycoon_rubi` | p_chave, p_item | pendente |
 | `tycoon_problemas_de` | p_chave | pendente |
 | `tycoon_ranking` | p_ambito, p_periodo, p_tipo | pendente |
 | `tycoon_receber` | p_empresa, p_notas | pendente |
@@ -190,8 +190,8 @@ Gerado automaticamente a partir de `js/*.js`. Estado: `feito` = existe na migrac
 | `comprar_armazem` | - | pendente |
 | `comprar_bilhete` | p_numero | pendente |
 | `comprar_casa` | p_casa, p_morar | pendente |
-| `comprar_casa_ouro` | p_casa, p_morar | pendente |
-| `comprar_com_ouro` | p_id, p_tipo | pendente |
+| `comprar_casa_rubi` | p_casa, p_morar | pendente |
+| `comprar_com_rubi` | p_id, p_tipo | pendente |
 | `comprar_imovel` | p_prop | pendente |
 | `comprar_item_bebe` | p_item | pendente |
 | `comprar_protecao` | p_dias | pendente |
@@ -206,7 +206,7 @@ Gerado automaticamente a partir de `js/*.js`. Estado: `feito` = existe na migrac
 | `credito_pagar` | p_valor | pendente |
 | `criar_empresa` | p_gasosa, p_nome, p_tipo | pendente |
 | `criar_empresa_credito` | p_gasosa, p_nome, p_tipo | pendente |
-| `criar_empresa_ouro` | p_gasosa, p_nome, p_tipo | pendente |
+| `criar_empresa_rubi` | p_gasosa, p_nome, p_tipo | pendente |
 | `criar_grupo` | p_descricao, p_nome, p_tipo | pendente |
 | `crime` | p_alvo, p_tipo | pendente |
 | `cuidar_bebe` | p_acao, p_id | pendente |
@@ -255,8 +255,8 @@ Gerado automaticamente a partir de `js/*.js`. Estado: `feito` = existe na migrac
 | `mudar_nome` | p_nome | pendente |
 | `mudar_para` | p_prop | pendente |
 | `mudar_relacao` | p_acao, p_alvo | pendente |
-| `ouro_recarga` | p_tipo | pendente |
-| `pagar_com_ouro` | p_acao, p_args | pendente |
+| `rubi_recarga` | p_tipo | pendente |
+| `pagar_com_rubi` | p_acao, p_args | pendente |
 | `participar` | p_grupo | pendente |
 | `pedir` | p_alvo, p_grau, p_tipo | pendente |
 | `pedir_dinheiro_pais` | - | pendente |

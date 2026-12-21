@@ -82,7 +82,7 @@ const AJUDA_DADOS = {
     { id: 'cadeia', k: 'cadeia preso prisao fianca policia', tema: 'risco', q: 'Estou preso, como saio?', a: 'Cumpre a pena ou paga a fiança na secretaria da cadeia. Vê o tempo que falta em Justiça.', app: 'justica' },
 
     // ---------- Rubi e conta ----------
-    { id: 'rubi', k: 'rubi premium gema comprar', tema: 'conta', q: 'O que é o Rubi?', a: 'É a moeda especial do jogo, opcional. Compra-se em Telemóvel › Rubi e serve para extras exclusivos e atalhos. Podes jogar sem gastar Rubi.', app: 'ouro' },
+    { id: 'rubi', k: 'rubi premium gema comprar', tema: 'conta', q: 'O que é o Rubi?', a: 'É a moeda especial do jogo, opcional. Compra-se em Telemóvel › Rubi e serve para extras exclusivos e atalhos. Podes jogar sem gastar Rubi.', app: 'rubi' },
     { id: 'comprei-rubi-nao-chegou', k: 'rubi pagamento comprei nao chegou problema', tema: 'conta', q: 'Comprei Rubi e não apareceu', a: 'Espera um minuto e volta a abrir o jogo. Se continuar sem aparecer, escreve-nos em «Reportar um problema», com a hora da compra.' },
     { id: 'mudar-visual', k: 'visual cabelo roupa aparencia cor', tema: 'conta', q: 'Como mudo o visual?', a: 'Em Perfil › Mudar o visual: cabelo, roupa e cores.', app: 'eu' },
     { id: 'mudar-lingua', k: 'lingua idioma portugues ingles frances', tema: 'conta', q: 'Como mudo a língua?', a: 'Em Perfil › Idioma. Há português, inglês e francês.', app: 'eu' },

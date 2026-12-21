@@ -63,7 +63,7 @@ function pecasDoModo(st) {
       ...(MODA.minhas || []).map(p => ({ ...p, tenho: true }))];
   }
   if (st.modo === 'loja' && (st.tab === 'fatos' || st.tab === 'acess')) {   // catálogo fixo: fatos, vestidos, panos e acessórios
-    const its = MODA.itens || [], base = it => ({ id: it.id, nome: it.nome, emoji: it.emoji, descricao: it.descricao, preco: it.preco, preco_ouro: it.preco_ouro, tenho: !!it.tens || meus.has(it.id) });
+    const its = MODA.itens || [], base = it => ({ id: it.id, nome: it.nome, emoji: it.emoji, descricao: it.descricao, preco: it.preco, preco_rubi: it.preco_rubi, tenho: !!it.tens || meus.has(it.id) });
     if (st.tab === 'fatos') return its.filter(i => GR_BASE_COR[i.id]).map(i => ({ ...base(i), base: GR_BASES.find(b => b[0] === i.id)[1], visual: { roupa: GR_BASES.find(b => b[0] === i.id)[1], camisa: GR_BASE_COR[i.id][0], calca: GR_BASE_COR[i.id][1] } }));
     return its.filter(i => GR_ACESS.includes(i.id)).map(i => ({ ...base(i), acess: i.id }));
   }
@@ -82,7 +82,7 @@ function desenharLojaModa(v, st) {
   const TABS = st.modo === 'casa' ? [['roupa', '👗 ' + tr('Roupa')], ['acess', '💍 ' + tr('Acessórios')]] : [['esta', tr('Esta semana')], ['passada', tr('Semana passada')], ['fatos', '🤵 ' + tr('Fatos')], ['acess', '💍 ' + tr('Acessórios')]];
   const abas = `<div class="lm-abas">${TABS.map(([k, t]) => `<button class="${st.tab === k ? 'on' : ''}" data-aba="${k}">${esc(t)}</button>`).join('')}<span>${pecas.length ? `${Math.floor(st.i / N) + 1}/${Math.ceil(pecas.length / N)}` : ''}</span></div>`;
   const acessOn = a => (st.ap.acess || []).includes(a);
-  const preco = p => p.preco_ouro ? `💎 ${p.preco_ouro} ${tr('Rubi')}` : fmtMt(p.preco);
+  const preco = p => p.preco_rubi ? `💎 ${p.preco_rubi} ${tr('Rubi')}` : fmtMt(p.preco);
   const cartao = p => `<button class="lm-peca ${st.sel === p.id ? 'on' : ''}" data-p="${esc(p.id)}">
       <span class="lm-cores">${p.visual ? `<i style="background:${esc(p.visual.camisa)}"></i><i style="background:${esc(p.visual.calca)}"></i>` : '<i style="background:#888"></i>'}</span>
       <b>${p.acess ? esc(p.emoji + ' ' + tr(p.nome)) : esc(nomePeca(p))}</b>
@@ -125,8 +125,8 @@ function desenharLojaModa(v, st) {
   v.querySelector('[data-ir-loja]')?.addEventListener('click', () => { st.modo = 'loja'; st.tab = 'esta'; st.i = 0; st.sel = null; v.className = 'loja-moda loja'; st.ap = { ...(J.aparencia || {}) }; desenharLojaModa(v, st); });
   v.querySelector('[data-comprar]')?.addEventListener('click', async ev => {
     const bt = ev.currentTarget; bt.disabled = true;
-    if (sel.preco_ouro && (J?.ouro || 0) < sel.preco_ouro && typeof sugerirOuro === 'function') { bt.disabled = false; return sugerirOuro(sel.preco_ouro); }   // 0dp-2
-    const r = sel.preco_ouro ? await acao('comprar_com_ouro', { p_tipo: 'item', p_id: sel.id }) : await acao('comprar', { p_item: sel.id });
+    if (sel.preco_rubi && (J?.rubi || 0) < sel.preco_rubi && typeof sugerirRubi === 'function') { bt.disabled = false; return sugerirRubi(sel.preco_rubi); }   // 0dp-2
+    const r = sel.preco_rubi ? await acao('comprar_com_rubi', { p_tipo: 'item', p_id: sel.id }) : await acao('comprar', { p_item: sel.id });
     if (r) { const { data } = await sb.rpc('moda_loja'); if (data) MODA = data; desenharLojaModa(v, st); } else bt.disabled = false;
   });
   v.querySelector('[data-vestir]')?.addEventListener('click', async ev => {

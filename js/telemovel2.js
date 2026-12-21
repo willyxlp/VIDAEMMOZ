@@ -266,13 +266,13 @@ function renderTelemoveisApp(body, T) {
   ${G.length ? `<div class="sub2">${esc(tr('Guardados'))}</div><div class="list">${G.map(g => `<div class="row${g.tier === 'imperial' ? ' tel-imp' : ''}">${ic(g.tier)}<div class="t"><b>${esc(TIERS[g.tier][0])}</b>${g.tier === 'imperial' ? `<small>${esc(tr('Preto e ouro'))}</small>` : ''}${partido(g.ecra) ? `<small>${partido(g.ecra).slice(3)}</small>` : ''}</div><button class="btn sm" data-tusar="${g.i}">${esc(tr('Usar'))}</button>${g.vendavel === false ? `<span class="lj-bloq">${icone('cadeado', 14)}</span>` : `<button class="btn sm ghost" data-tvender="${g.i}" data-tval="${g.venda}" data-tnome="${esc(TIERS[g.tier][0])}">${fmtMt(g.venda)}</button>`}</div>`).join('')}</div>` : ''}
   <div class="sub2">${esc(tr('Lojas'))}</div>
   <div class="list"><div class="row"><span class="lj-ic">${icone('pin', 20)}</span><div class="t"><b>${esc(tr('Melhorias e preço de loja'))}</b><small>${lojas.map(l => esc(l.nome)).join(' · ')}</small></div>${aqui ? `<i class="ou-tag ou-best">${esc(tr('Estás aqui'))}</i>` : ''}</div></div>
-  ${comprar.length ? `<div class="sub2">${esc(tr('Comprar online'))}</div><div class="list">${comprar.map(t => `<div class="row${t === 'imperial' ? ' tel-imp' : ''}">${ic(t)}<div class="t"><b>${esc(TIERS[t][0])}</b></div><button class="btn sm ghost" data-tprever="${t}" aria-label="${esc(tr('Pré-ver'))}">${icone('olho', 16)}</button><button class="btn sm" data-tonline="${t}">${T.precos_ouro?.[t] ? icone('ouro', 14) + ' ' + T.precos_ouro[t] : fmtMt(lojaOnlineTel(T.precos[t]))}</button></div>`).join('')}</div>
+  ${comprar.length ? `<div class="sub2">${esc(tr('Comprar online'))}</div><div class="list">${comprar.map(t => `<div class="row${t === 'imperial' ? ' tel-imp' : ''}">${ic(t)}<div class="t"><b>${esc(TIERS[t][0])}</b></div><button class="btn sm ghost" data-tprever="${t}" aria-label="${esc(tr('Pré-ver'))}">${icone('olho', 16)}</button><button class="btn sm" data-tonline="${t}">${T.precos_rubi?.[t] ? icone('rubi', 14) + ' ' + T.precos_rubi[t] : fmtMt(lojaOnlineTel(T.precos[t]))}</button></div>`).join('')}</div>
   <p class="lj-nota" style="text-align:left;margin:8px 2px 0">${esc(tr('Online custa mais (+15% e entrega). Nas lojas é mais barato e só lá se instalam SIM, câmara e proteção.'))}</p>` : ''}`;
   const depois = async () => { await telCarregar(true); aplicarCascaTel(); renderTelemoveis(body); };
   body.querySelectorAll('[data-tprever]').forEach(b => b.onclick = () => preverTelemovel(b.dataset.tprever));
   body.querySelectorAll('[data-tonline]').forEach(b => b.onclick = async () => {
-    const t = b.dataset.tonline, po = T.precos_ouro?.[t];
-    if (po && (J.ouro || 0) < po && typeof sugerirOuro === 'function') return sugerirOuro(po);
+    const t = b.dataset.tonline, po = T.precos_rubi?.[t];
+    if (po && (J.rubi || 0) < po && typeof sugerirRubi === 'function') return sugerirRubi(po);
     const pr = po ? `${po} ${tr('Rubi')}` : fmtMt(lojaOnlineTel(T.precos[t]));
     if (!await perguntar(`${tr('Comprar o telemóvel')} ${TIERS[t][0]} (${pr})? ${tr('Passas a usá-lo já.')}${po ? ' ' + tr('Não se pode vender.') : ''}`)) return;
     if (await acao(po ? 'tel_comprar' : 'tel_comprar_online', { p_tier: t })) await depois();
@@ -302,7 +302,7 @@ async function renderTelemoveis(body, T0, volta) {
     corpo = `<p class="m">${esc(tr('Os telemóveis só mudam o aspeto e a personalização: apps e velocidade são iguais. Compra um novo para o usares já; o antigo fica guardado e podes voltar a usá-lo ou vendê-lo.'))}</p>
   <div class="sub2">📱 ${esc(tr('O que estás a usar'))}</div><div class="list"><div class="row mine"><span class="e">${TIERS[T.tier][1]}</span><div class="t"><b>${esc(TIERS[T.tier][0])} · ${esc(tr('o teu'))}</b><small>${esc(tr(info[T.tier]))}${partido(T.ecra)}</small></div>${T.ecra > 0 ? `<button class="btn sm" id="tReparar">🔧 ${fmtMt(T.reparo[T.ecra])}</button>` : ''}</div></div>
   ${G.length ? `<div class="sub2">🎒 ${esc(tr('Guardados'))}</div><div class="list">${G.map(g => `<div class="row"><span class="e">${TIERS[g.tier][1]}</span><div class="t"><b>${esc(TIERS[g.tier][0])}</b><small>${esc(tr(info[g.tier]))}${partido(g.ecra)}</small></div><button class="btn sm" data-tusar="${g.i}">${esc(tr('Usar'))}</button>${g.vendavel === false ? `<small>🔒 ${esc(tr('não se vende'))}</small>` : `<button class="btn sm ghost" data-tvender="${g.i}" data-tval="${g.venda}" data-tnome="${esc(TIERS[g.tier][0])}">${esc(tr('Vender'))} ${fmtMt(g.venda)}</button>`}</div>`).join('')}</div>` : ''}
-  ${comprar.length ? `<div class="sub2">🛒 ${esc(tr('Comprar'))}</div><div class="list">${comprar.map(t => `<div class="row"><span class="e">${TIERS[t][1]}</span><div class="t"><b>${esc(TIERS[t][0])}</b><small>${esc(tr(info[t]))}</small></div><button class="btn sm ghost" data-tprever="${t}">${icone('olho', 14)} ${esc(tr('Pré-ver'))}</button> <button class="btn sm" data-tcomprar="${t}">${T.precos_ouro?.[t] ? '💎 ' + T.precos_ouro[t] + ' ' + esc(tr('Rubi')) : fmtMt(T.precos[t])}</button></div>`).join('')}</div>` : ''}`;
+  ${comprar.length ? `<div class="sub2">🛒 ${esc(tr('Comprar'))}</div><div class="list">${comprar.map(t => `<div class="row"><span class="e">${TIERS[t][1]}</span><div class="t"><b>${esc(TIERS[t][0])}</b><small>${esc(tr(info[t]))}</small></div><button class="btn sm ghost" data-tprever="${t}">${icone('olho', 14)} ${esc(tr('Pré-ver'))}</button> <button class="btn sm" data-tcomprar="${t}">${T.precos_rubi?.[t] ? '💎 ' + T.precos_rubi[t] + ' ' + esc(tr('Rubi')) : fmtMt(T.precos[t])}</button></div>`).join('')}</div>` : ''}`;
   } else {
     const itens = LOJA_GRUPO[cat].map(id => TODAS.find(x => x[0] === id)).filter(Boolean);
     corpo = `<p class="m">${esc(tr(LOJA_NOTA[cat]))} ${esc(tr('Ficam contigo, mesmo que mudes de telemóvel. Compram-se nas lojas de telemóveis do mapa.'))}</p>
@@ -314,8 +314,8 @@ async function renderTelemoveis(body, T0, volta) {
   body.querySelectorAll('[data-lcat]').forEach(b => b.onclick = () => { _lojaTelCat = b.dataset.lcat; renderTelemoveis(body, T, volta); body.scrollTop = 0; });
   body.querySelectorAll('[data-tprever]').forEach(b => b.onclick = () => preverTelemovel(b.dataset.tprever, volta));
   body.querySelectorAll('[data-tcomprar]').forEach(b => b.onclick = async () => {
-    const po = T.precos_ouro?.[b.dataset.tcomprar];
-    if (po && (J.ouro || 0) < po && typeof sugerirOuro === 'function') return sugerirOuro(po);
+    const po = T.precos_rubi?.[b.dataset.tcomprar];
+    if (po && (J.rubi || 0) < po && typeof sugerirRubi === 'function') return sugerirRubi(po);
     if (!await perguntar(`${tr('Comprar o telemóvel')} ${TIERS[b.dataset.tcomprar][0]} (${po ? po + ' ' + tr('Rubi') : fmtMt(T.precos[b.dataset.tcomprar])})? ${tr('Passas a usá-lo já.')}${po ? ' ' + tr('Não se pode vender.') : ''}`)) return;
     if (await acao('tel_comprar', { p_tier: b.dataset.tcomprar })) await depois();
   });

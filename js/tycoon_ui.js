@@ -52,7 +52,7 @@ function abrirTycoon(e) {
   let engolir = 0;
   v.addEventListener('pointerdown', ev => {
     const alvo = ev.target, dentro = el => el && el.contains(alvo);
-    const paineis = [...v.querySelectorAll('.tyPainel:not(.hide)')], janelas = [...v.querySelectorAll('.tyPedirOuro')], oferta = v.querySelector('#tyOferta.on');
+    const paineis = [...v.querySelectorAll('.tyPainel:not(.hide)')], janelas = [...v.querySelectorAll('.tyPedirRubi')], oferta = v.querySelector('#tyOferta.on');
     let fechou = false;
     if (janelas.length) {
       const j = janelas[janelas.length - 1];
@@ -104,41 +104,41 @@ function abrirTycoon(e) {
     } catch { }
   };
   // 7 nov (dono): coisas pagas com Rubi — sem Rubi suficiente, vai logo para a loja do Rubi
-  const chaveOuro = String(e.id);
+  const chaveRubi = String(e.id);
   // 7 nov 16:36 (dono): sem Rubi, NÃO sai do jogo — janela de comprar Rubi aqui dentro; o pagamento abre noutra janela,
   // o jogo fica à espera e, quando o Rubi chega, «Comprar agora» termina a compra que a pessoa queria.
-  const pedirOuro = (preco, depois) => {
-    $t('#tyPedirOuro')?.remove();
-    const c = document.createElement('div'); c.id = 'tyPedirOuro'; c.className = 'tyPedirOuro';
-    const pacs = (typeof D !== 'undefined' && D.pacotes || []).filter(x => typeof precoOuro === 'function' && precoOuro(x));
+  const pedirRubi = (preco, depois) => {
+    $t('#tyPedirRubi')?.remove();
+    const c = document.createElement('div'); c.id = 'tyPedirRubi'; c.className = 'tyPedirRubi';
+    const pacs = (typeof D !== 'undefined' && D.pacotes || []).filter(x => typeof precoRubi === 'function' && precoRubi(x));
     const desenha = () => {
-      const tens = J?.ouro || 0, chega = tens >= preco;
+      const tens = J?.rubi || 0, chega = tens >= preco;
       c.innerHTML = `<div class="tyPOCaixa"><b class="tyPOTit">💎 ${esc(tr(chega ? 'O teu Rubi chegou!' : 'Falta-te Rubi'))}</b>
         <p>${esc(tr('Precisas de {0} Rubi. Tens {1}.').replace('{0}', preco.toLocaleString('pt-PT')).replace('{1}', tens.toLocaleString('pt-PT')))}</p>
-        ${chega ? `<button type="button" class="tyPOSim" data-agora>✅ ${esc(tr('Comprar agora'))} · 💎 ${preco.toLocaleString('pt-PT')}</button>` : `<div class="tyPOPacs">${pacs.map(x => `<button type="button" class="tyPOPac ${x.destaque ? 'dest' : ''}" data-pac="${esc(x.id)}">${x.destaque ? `<em class="tyPOSelo">${esc(tr(x.destaque))}</em>` : ''}<span>💎 ${(x.ouro + x.bonus).toLocaleString('pt-PT')}</span><b>${precoOuro(x)}</b></button>`).join('')}</div>
+        ${chega ? `<button type="button" class="tyPOSim" data-agora>✅ ${esc(tr('Comprar agora'))} · 💎 ${preco.toLocaleString('pt-PT')}</button>` : `<div class="tyPOPacs">${pacs.map(x => `<button type="button" class="tyPOPac ${x.destaque ? 'dest' : ''}" data-pac="${esc(x.id)}">${x.destaque ? `<em class="tyPOSelo">${esc(tr(x.destaque))}</em>` : ''}<span>💎 ${(x.rubi + x.bonus).toLocaleString('pt-PT')}</span><b>${precoRubi(x)}</b></button>`).join('')}</div>
         <small>${esc(tr('O pagamento abre noutra janela. O jogo fica à tua espera — quando o Rubi chegar, a compra termina aqui.'))}</small>`}
         <button type="button" class="tyPONao" data-nao>${esc(tr('Agora não'))}</button></div>`;
       c.querySelectorAll('[data-pac]').forEach(b => b.onclick = async () => {
         b.disabled = true; const ok = await comprarPacoteNovaJanela(b.dataset.pac); b.disabled = false;
-        if (ok && !vigia) { vigia = setInterval(verOuro, 5000); addEventListener('focus', verOuro); }
+        if (ok && !vigia) { vigia = setInterval(verRubi, 5000); addEventListener('focus', verRubi); }
       });
       c.querySelector('[data-agora]')?.addEventListener('click', () => { fechar(); depois(); });
       c.querySelector('[data-nao]').onclick = fechar;
     };
     let vigia = 0;
-    const fechar = () => { clearInterval(vigia); removeEventListener('focus', verOuro); c.remove(); };
-    const verOuro = async () => {
+    const fechar = () => { clearInterval(vigia); removeEventListener('focus', verRubi); c.remove(); };
+    const verRubi = async () => {
       if (!c.isConnected || !tycoonAberto) { fechar(); return; }
-      const antes = J?.ouro || 0; try { await atualizarOuro(); } catch { }
-      if ((J?.ouro || 0) !== antes) desenha();
+      const antes = J?.rubi || 0; try { await atualizarRubi(); } catch { }
+      if ((J?.rubi || 0) !== antes) desenha();
     };
     desenha(); v.appendChild(c);
   };
-  const comprarOuro = async (item, preco) => {
-    if ((J?.ouro || 0) < preco) { pedirOuro(preco, () => comprarOuro(item, preco)); return; }
-    const { data, error } = await sb.rpc('tycoon_ouro', { p_chave: chaveOuro, p_item: item });
+  const comprarRubi = async (item, preco) => {
+    if ((J?.rubi || 0) < preco) { pedirRubi(preco, () => comprarRubi(item, preco)); return; }
+    const { data, error } = await sb.rpc('tycoon_rubi', { p_chave: chaveRubi, p_item: item });
     if (error) { toast(tr(String(error.message || '').replace(/^.*?: /, '')), 'mau'); return; }
-    if (J) J.ouro = data.ouro;
+    if (J) J.rubi = data.rubi;
     tycoonAberto?.jogo?.aplicarCompras(data.compras); som('comprar');
     if (!$t('#tyLojaP').classList.contains('hide')) desenharLoja();
   };
@@ -148,22 +148,22 @@ function abrirTycoon(e) {
     $t('#tyPainel').innerHTML = `<div class="tyPTit">⬆️ ${esc(tr('Melhorias'))}<button type="button" class="tyPFechar">✕</button></div>` + h.melhorias.map(m => `<div class="tyPLinha"><span class="e">${m.icon}</span>
       <div class="t"><b>${esc(tr(m.nome))}</b><small>${esc(tr(m.desc))}${estrelas(m)}</small></div>
       ${m.preco === null ? `<span class="tyMax">${esc(tr('Máximo'))}</span>` : `<button type="button" data-m="${m.id}" ${h.caixa >= m.preco ? '' : 'disabled'}><span class="tyNota" aria-hidden="true"></span> ${m.preco}</button>`}</div>`).join('')
-      + `<div class="tyPSub">💎 ${esc(tr('Com Rubi'))} <small>(${esc(tr('tens'))} ${(J?.ouro || 0).toLocaleString('pt-PT')})</small></div>` + (h.ouro || []).map(m => `<div class="tyPLinha"><span class="e">${m.icon}</span>
+      + `<div class="tyPSub">💎 ${esc(tr('Com Rubi'))} <small>(${esc(tr('tens'))} ${(J?.rubi || 0).toLocaleString('pt-PT')})</small></div>` + (h.rubi || []).map(m => `<div class="tyPLinha"><span class="e">${m.icon}</span>
       <div class="t"><b>${esc(tr(m.nome))}</b><small>${esc(tr(m.desc))}${estrelas(m)}</small></div>
-      ${m.preco === null ? `<span class="tyMax">${esc(tr('Máximo'))}</span>` : `<button type="button" class="ouro" data-o="${m.id}" data-p="${m.preco}">💎 ${m.preco}</button>`}</div>`).join('');
+      ${m.preco === null ? `<span class="tyMax">${esc(tr('Máximo'))}</span>` : `<button type="button" class="rubi" data-o="${m.id}" data-p="${m.preco}">💎 ${m.preco}</button>`}</div>`).join('');
     $t('.tyPFechar').onclick = () => $t('#tyPainel').classList.add('hide');
     $t('#tyPainel').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { tycoonAberto?.jogo?.melhorar(b.dataset.m); desenharPainel(); });
-    $t('#tyPainel').querySelectorAll('[data-o]').forEach(b => b.onclick = async () => { b.disabled = true; await comprarOuro(b.dataset.o, +b.dataset.p); if (tycoonAberto) desenharPainel(); });
+    $t('#tyPainel').querySelectorAll('[data-o]').forEach(b => b.onclick = async () => { b.disabled = true; await comprarRubi(b.dataset.o, +b.dataset.p); if (tycoonAberto) desenharPainel(); });
   };
   // ---------- boosts (o nosso «ver um anúncio»: grátis de tempos a tempos, ou já com Rubi) ----------
   const mmss = n => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
   const usarBoost = async (b) => {
     const jogo = tycoonAberto?.jogo; if (!jogo || b.ativoS) return;
     if (!b.livreS) { jogo.ativarBoost(b.id); return; }
-    if ((J?.ouro || 0) < b.ouro) { pedirOuro(b.ouro, () => usarBoost(b)); return; }
-    const { data, error } = await sb.rpc('tycoon_ouro', { p_chave: chaveOuro, p_item: 'boost_' + b.id });
+    if ((J?.rubi || 0) < b.rubi) { pedirRubi(b.rubi, () => usarBoost(b)); return; }
+    const { data, error } = await sb.rpc('tycoon_rubi', { p_chave: chaveRubi, p_item: 'boost_' + b.id });
     if (error) { toast(tr(String(error.message || '').replace(/^.*?: /, '')), 'mau'); return; }
-    if (J) J.ouro = data.ouro; tycoonAberto?.jogo?.ativarBoost(b.id, true);
+    if (J) J.rubi = data.rubi; tycoonAberto?.jogo?.ativarBoost(b.id, true);
   };
   let boostsAgora = [];
   const desenharBoosts = lista => {
@@ -175,18 +175,18 @@ function abrirTycoon(e) {
     }
     lista.forEach(b => { const el = box.querySelector(`[data-b="${b.id}"]`); if (!el) return;
       el.className = b.ativoS ? 'ativo' : !b.livreS ? 'gratis' : '';
-      el.querySelector('small').textContent = b.ativoS ? mmss(b.ativoS) : !b.livreS ? tr('Grátis') : `💎${b.ouro}`; });
+      el.querySelector('small').textContent = b.ativoS ? mmss(b.ativoS) : !b.livreS ? tr('Grátis') : `💎${b.rubi}`; });
   };
   // ---------- loja (Rubi): oferta de hoje, pacote inicial, Patrão, Passe, animais ----------
   const desenharLoja = () => {
     const jogo = tycoonAberto?.jogo; if (!jogo) return;
     const L = jogo.lojaInfo();
-    $t('#tyLojaP').innerHTML = `<div class="tyPTit">🛍️ ${esc(tr('Loja'))} <small style="margin-left:8px;font-weight:600;color:#6b625c">💎 ${(J?.ouro || 0).toLocaleString('pt-PT')}</small><button type="button" class="tyPFechar">✕</button></div>`
+    $t('#tyLojaP').innerHTML = `<div class="tyPTit">🛍️ ${esc(tr('Loja'))} <small style="margin-left:8px;font-weight:600;color:#6b625c">💎 ${(J?.rubi || 0).toLocaleString('pt-PT')}</small><button type="button" class="tyPFechar">✕</button></div>`
       + L.map(m => `<div class="tyPLinha"><span class="e">${m.icon}</span><div class="t"><b>${esc(tr(m.nome))}</b><small>${esc(tr(m.desc || ''))}</small></div>
-        ${m.feito ? `<span class="tyMax">${esc(tr(m.feitoTxt || 'Já tens'))}</span>` : `<button type="button" class="ouro" data-l="${m.id}" data-p="${m.ouro}">💎 ${m.ouro}</button>`}</div>`).join('')
+        ${m.feito ? `<span class="tyMax">${esc(tr(m.feitoTxt || 'Já tens'))}</span>` : `<button type="button" class="rubi" data-l="${m.id}" data-p="${m.rubi}">💎 ${m.rubi}</button>`}</div>`).join('')
       + `<p class="tyPNota">${esc(tr('O Rubi compra-se na loja do Rubi (📱 → Rubi).'))}</p>`;
     $t('#tyLojaP .tyPFechar').onclick = () => $t('#tyLojaP').classList.add('hide');
-    $t('#tyLojaP').querySelectorAll('[data-l]').forEach(b => b.onclick = async () => { b.disabled = true; await comprarOuro(b.dataset.l, +b.dataset.p); if (tycoonAberto) desenharLoja(); });
+    $t('#tyLojaP').querySelectorAll('[data-l]').forEach(b => b.onclick = async () => { b.disabled = true; await comprarRubi(b.dataset.l, +b.dataset.p); if (tycoonAberto) desenharLoja(); });
   };
   $t('#tyLoja').onclick = () => { $t('#tyPainel').classList.add('hide'); $t('#tyLojaP').classList.toggle('hide'); desenharLoja(); };
   // oferta discreta no topo (não para o jogo)
@@ -196,29 +196,29 @@ function abrirTycoon(e) {
     el.innerHTML = `<span>${of.inicial ? `🚀 ${esc(tr('Pacote inicial: empregado + ténis + 200 notas'))}` : `⏭️ ${esc(tr('Salta para o nível {0}').replace('{0}', of.para))}`}</span><button type="button" data-sim>💎 ${of.preco}</button><button type="button" class="x" data-nao aria-label="${esc(tr('Agora não'))}">✕</button>`;
     el.classList.add('on'); clearTimeout(tOf); tOf = setTimeout(() => el.classList.remove('on'), 12000);
     el.querySelector('[data-nao]').onclick = () => el.classList.remove('on');
-    el.querySelector('[data-sim]').onclick = () => { el.classList.remove('on'); comprarOuro(of.inicial ? 'inicial' : 'nivel', of.preco); };
+    el.querySelector('[data-sim]').onclick = () => { el.classList.remove('on'); comprarRubi(of.inicial ? 'inicial' : 'nivel', of.preco); };
   };
   $t('#tyMelhorar').onclick = () => { $t('#tyLojaP').classList.add('hide'); $t('#tyPainel').classList.toggle('hide'); desenharPainel(); };
   // 7 nov 19:35 (fase 1): o progresso também fica no servidor — abre-se o mais recente (deste aparelho ou do servidor)
   let ultimoEnvio = 0, pendente = null, tSrv = null;
-  const enviarEstado = () => { tSrv = null; if (!pendente) return; const st = pendente; pendente = null; ultimoEnvio = Date.now(); sb.rpc('tycoon_guardar', { p_chave: chaveOuro, p_estado: st }).then(() => { }, () => { }); };
+  const enviarEstado = () => { tSrv = null; if (!pendente) return; const st = pendente; pendente = null; ultimoEnvio = Date.now(); sb.rpc('tycoon_guardar', { p_chave: chaveRubi, p_estado: st }).then(() => { }, () => { }); };
   const guardarServidor = st => { pendente = st; if (tSrv) return; tSrv = setTimeout(enviarEstado, Math.max(2500, 15000 - (Date.now() - ultimoEnvio))); };
   tycoonAberto.enviarEstado = () => { if (!pendente) return; clearTimeout(tSrv); tSrv = null; const falta = 2600 - (Date.now() - ultimoEnvio); falta > 0 ? setTimeout(enviarEstado, falta) : enviarEstado(); };
-  const lerServidor = sb.rpc('tycoon_ler', { p_chave: chaveOuro }).then(r => r.data, () => null);
+  const lerServidor = sb.rpc('tycoon_ler', { p_chave: chaveRubi }).then(r => r.data, () => null);
   // ganhos de quando estavas fora: «Recolher» ou «Recolher ×2» com Rubi
   const recolherFora = (g, min, fn) => {
     $t('#tyRecolher')?.remove();
-    const w = document.createElement('div'); w.id = 'tyRecolher'; w.className = 'tyPedirOuro';
+    const w = document.createElement('div'); w.id = 'tyRecolher'; w.className = 'tyPedirRubi';
     w.innerHTML = `<div class="tyPOCaixa"><div class="tyPOTit">🧺 ${esc(tr('Enquanto estavas fora ({0} min), a equipa ganhou {1} notas!').replace('{0}', min).replace('{1}', g))}</div>
       <button type="button" class="tyPOSim" data-x2><span class="tyNota" aria-hidden="true"></span> ${esc(tr('Recolher a dobrar'))} · 20 ${esc(tr('Rubi'))}</button>
       <button type="button" class="tyPONao" data-x1>${esc(tr('Recolher'))} (${g})</button></div>`;
     v.appendChild(w);
     w.querySelector('[data-x1]').onclick = () => { w.remove(); fn(false); };
     const x2 = async () => {
-      if ((J?.ouro || 0) < 20) { w.remove(); pedirOuro(20, () => { recolherFora(g, min, fn); }); return; }
-      const { data, error } = await sb.rpc('tycoon_ouro', { p_chave: chaveOuro, p_item: 'recolher_x2' });
+      if ((J?.rubi || 0) < 20) { w.remove(); pedirRubi(20, () => { recolherFora(g, min, fn); }); return; }
+      const { data, error } = await sb.rpc('tycoon_rubi', { p_chave: chaveRubi, p_item: 'recolher_x2' });
       if (error) { toast(tr(String(error.message || '').replace(/^.*?: /, '')), 'mau'); return; }
-      if (J) J.ouro = data.ouro; w.remove(); fn(true);
+      if (J) J.rubi = data.rubi; w.remove(); fn(true);
     };
     w.querySelector('[data-x2]').onclick = x2;
   };
@@ -283,7 +283,7 @@ function abrirTycoon(e) {
   $t('#tyObj').onclick = () => { ['#tyPainel', '#tyLojaP', '#tyRankP'].forEach(x => $t(x).classList.add('hide')); const el = $t('#tyObjP'); el.classList.toggle('hide'); if (!el.classList.contains('hide')) desenharObj(); };
   const sequencia = (dias, premio, fn) => {
     $t('#tySeqPop')?.remove();
-    const w = document.createElement('div'); w.id = 'tySeqPop'; w.className = 'tyPedirOuro';
+    const w = document.createElement('div'); w.id = 'tySeqPop'; w.className = 'tyPedirRubi';
     w.innerHTML = `<div class="tyPOCaixa"><div class="tyPOTit">🔥 ${esc(tr('Dia {0} seguido!').replace('{0}', dias))}</div>
       <div class="tySeq">${[1, 2, 3, 4, 5, 6, 7].map(d => `<span class="${d < dias ? 'feito' : d === dias ? 'hoje' : ''}"><b>${d}</b><small>${d === 7 ? '🎁' : ''}</small></span>`).join('')}</div>
       <button type="button" class="tyPOSim" data-sim><span class="tyNota" aria-hidden="true"></span> ${esc(tr('Receber'))} +${premio}</button></div>`;
@@ -291,7 +291,7 @@ function abrirTycoon(e) {
   };
   // 7 nov (fase 5): filiais — ir de uma para outra (escolhes o transporte e vês a viagem com o anúncio), bónus da cadeia, abandono
   const avisoJanela = (tit, linhas) => {
-    const w = document.createElement('div'); w.className = 'tyPedirOuro'; w.id = 'tyAvisoJ';
+    const w = document.createElement('div'); w.className = 'tyPedirRubi'; w.id = 'tyAvisoJ';
     w.innerHTML = `<div class="tyPOCaixa"><div class="tyPOTit">${esc(tit)}</div>${linhas.map(l => `<p class="tyAvL">${esc(l)}</p>`).join('')}<button type="button" class="tyPOSim" data-ok>${esc(tr('Está bem'))}</button></div>`;
     v.appendChild(w); w.querySelector('[data-ok]').onclick = () => w.remove();
   };
@@ -320,13 +320,13 @@ function abrirTycoon(e) {
       if (cadeia.length > 1 && tycoonAberto) $t('#tyFil').classList.remove('hide');
     } catch { }
     sb.rpc('tycoon_bonus', { p_empresa: +e.id }).then(({ data }) => { if (data > 0 && tycoonAberto) { jogo.definirBonus(data); aviso('🏪 ' + tr('Bónus da cadeia: +{0}% em tudo o que os clientes pagam.').replace('{0}', Math.round(data * 100))); } }, () => { });
-    sb.rpc('tycoon_problemas_de', { p_chave: chaveOuro }).then(({ data }) => { const t = tycoonAberto ? jogo.aplicarProblemas(data) : []; if (t.length) avisoJanela('🏚️ ' + tr('Enquanto estiveste fora:'), t); }, () => { });
+    sb.rpc('tycoon_problemas_de', { p_chave: chaveRubi }).then(({ data }) => { const t = tycoonAberto ? jogo.aplicarProblemas(data) : []; if (t.length) avisoJanela('🏚️ ' + tr('Enquanto estiveste fora:'), t); }, () => { });
   };
   const completo = () => {
     if (!real || !tycoonAberto) return;
     setTimeout(async () => {
       if (!tycoonAberto) return;
-      await sb.rpc('tycoon_guardar', { p_chave: chaveOuro, p_estado: tycoonAberto.jogo.estado() }).then(() => { }, () => { });   // o servidor confirma pelo que está guardado
+      await sb.rpc('tycoon_guardar', { p_chave: chaveRubi, p_estado: tycoonAberto.jogo.estado() }).then(() => { }, () => { });   // o servidor confirma pelo que está guardado
       const { data, error } = await sb.rpc('tycoon_completar', { p_empresa: +e.id });
       if (error) { aviso('🏪 ' + tr(String(error.message || '').replace(/^.*?: /, ''))); return; }
       tycoonAberto.jogo.marcarCompleto(); if (data?.bonus) tycoonAberto.jogo.definirBonus(data.bonus);
@@ -360,7 +360,7 @@ function abrirTycoon(e) {
         const el = $t('#tyOferta');
         const txt = b.id === 'ajudante' ? tr('A ajuda grátis de hoje acabou.') : `${tr(b.nome)}: ${tr('a vez grátis de hoje acabou.')}`;
         const bot = b.id === 'ajudante' ? tr('Contratar ajudante') : tr('Ativar outra vez');
-        el.innerHTML = `<span>${b.icon} ${esc(txt)}</span><button type="button" data-sim>${esc(bot)} · ${b.ouro} ${esc(tr('Rubi'))}</button><button type="button" class="x" data-nao aria-label="${esc(tr('Fechar'))}">✕</button>`;
+        el.innerHTML = `<span>${b.icon} ${esc(txt)}</span><button type="button" data-sim>${esc(bot)} · ${b.rubi} ${esc(tr('Rubi'))}</button><button type="button" class="x" data-nao aria-label="${esc(tr('Fechar'))}">✕</button>`;
         el.classList.add('on', 'contratar'); clearTimeout(tOf); tOf = setTimeout(() => el.classList.remove('on', 'contratar'), 25000);
         el.querySelector('[data-nao]').onclick = () => el.classList.remove('on', 'contratar');
         el.querySelector('[data-sim]').onclick = () => { el.classList.remove('on', 'contratar'); const info = boostsAgora.find(x => x.id === b.id); if (info) usarBoost(info); };
@@ -380,7 +380,7 @@ function abrirTycoon(e) {
       },
     });
     fase5(tycoonAberto.jogo);
-    sb.rpc('tycoon_compras_de', { p_chave: chaveOuro }).then(({ data }) => { if (data && tycoonAberto?.jogo) tycoonAberto.jogo.aplicarCompras(data); }, () => { });
+    sb.rpc('tycoon_compras_de', { p_chave: chaveRubi }).then(({ data }) => { if (data && tycoonAberto?.jogo) tycoonAberto.jogo.aplicarCompras(data); }, () => { });
   }).catch(err => { console.warn('tycoon ' + (err && err.stack || err)); fecharTycoon(); toast(tr('O jogo não abriu neste aparelho.'), 'mau'); });
   $t('.tyFechar').onclick = fecharTycoon;
 }

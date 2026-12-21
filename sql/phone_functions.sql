@@ -40,7 +40,7 @@ create table if not exists jogadores (
   nasceu_em     date,
   preso_ate     timestamptz,
   detencao      boolean default false,
-  ouro          int not null default 0,
+  rubi          int not null default 0,
   dolares       int not null default 0,
   online_em     timestamptz,
   criado_em     timestamptz default now()

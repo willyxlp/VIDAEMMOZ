@@ -38,7 +38,7 @@ const GUIAS = [
   { t: 'Assaltar alguém', k: 'assaltar roubar crime ladrao rob steal crime voler', c: 'Toca num jogador → Assaltar (só em certos bairros; os novatos estão protegidos 3 dias). É arriscado: podes ir preso/a e ficar com cadastro.' },
   { t: 'Sair da cadeia', k: 'cadeia preso fianca policia advogado jail prison bail police prison', c: 'Cumpre a pena ou paga a fiança na Secretaria da cadeia. Vê em 📱 Justiça.', app: 'justica' },
   { t: 'Anunciar num outdoor', k: 'anunciar outdoor publicidade anuncio marca advertise billboard ad publicite', c: 'Toca num outdoor na rua para ver como anunciar.' },
-  { t: 'Ganhar Rubi', k: 'ouro moedas premium gold coins or', c: 'Abre 📱 Rubi para ver os pacotes e os extras exclusivos.', app: 'ouro' },
+  { t: 'Ganhar Rubi', k: 'rubi moedas premium gold coins or', c: 'Abre 📱 Rubi para ver os pacotes e os extras exclusivos.', app: 'rubi' },
   { t: 'Andar de jet ski', k: 'jet ski jetski mota de agua baia ilha mar corrida jogo tubarao recorde water race game sea requin course', c: 'O Jet Ski na Costa do Sol ainda está a ser preparado. Em breve!' },
   { t: 'Ouvir música', k: 'musica radio ouvir cancao music radio song musique', c: 'Abre 📱 Rádio.', app: 'radio' },
   { t: 'Ajuda: como se joga', k: 'ajuda ajudar comecar como jogar tutorial help how play aide', c: 'Abre 📱 Ajuda para um resumo de tudo o que se pode fazer.', app: 'ajuda' },

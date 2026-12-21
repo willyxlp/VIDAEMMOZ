@@ -23,7 +23,7 @@ const ICONES = {
   mola: 'M4 12h14M13 6l6 6-6 6',
   imoveis: 'M8 15a4 4 0 1 1 0-8a4 4 0 0 1 0 8zM11 11h10M18 11v3M21 11v3',
   loja: 'M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0',
-  ouro: 'M6 4h12l3 5-9 11L3 9zM3 9h18M9 4l3 16 3-16',
+  rubi: 'M6 4h12l3 5-9 11L3 9zM3 9h18M9 4l3 16 3-16',
   radio: 'M4 9h16v11H4zM7 9l9-5M8 14.5a2 2 0 1 0 4 0a2 2 0 1 0-4 0M15 13h2M15 16h2',
   lavras: 'M12 21V11M12 11c0-4 3-6 7-6 0 4-3 6-7 6zM12 14c0-3-2.5-5-6-5 0 3 2.5 5 6 5zM6 21h12',
   sorte: 'M4 4h16v16H4zM8.5 8.5h.01M15.5 15.5h.01M12 12h.01M15.5 8.5h.01M8.5 15.5h.01',
@@ -142,7 +142,7 @@ const ICONES = {
 };
 
 // emoji → ícone (o emoji sem o seletor de variação)
-const EMOJI_IC = (() => { const m = new Map(), g = {"casa": "🏠🏡🏘️🏚️🛖🧹", "empresas": "🏢🏬🏙️🏰🏗️🏭", "fabrica": "🛢️", "telefone": "📱📲📞", "pin": "📍🗺️🧭", "bebe": "👶🍼🤰", "crianca": "🧒🧸🧑‍🎓", "governo": "🏛️🗳️🎗️", "estrela": "⭐🌟✨🕶️", "bola": "⚽🏀", "martelo": "🔨🧱⛏️🔧", "carro": "🛣️🚗🚕🚚🚘🏎️🏎", "autocarro": "🚐🚌🚏", "comboio": "🚂", "mota": "🛵🏍️", "admin": "🛡️👮🚔🚨💂", "palmeira": "⛰️🏖️🌴🏝️🌊🌅🌄🏞️🏜️", "festa": "🎉🎂🎈🎊", "presente": "🎁", "dinheiro": "💳💰💵💸🪙👛🐷🏧🧾💴💶", "ouro": "", "saude": "🏥🩺🚑💊🤒🤢🤧🦟", "vida": "❤️💛🤍💞💕💌🌹😍💔🥀💖💘", "forca": "🏃💪🏋️", "anel": "💍", "fome": "👨‍🍳🍲🍗🍖🥣🍳🥪🥐🍽️🥬🫘🥔🍺🍹☕🍔🍕🍚🥘", "lavras": "🌺🌱🌿🌳🌽🌾", "banco": "🏦", "mao": "🤝👋🙏✋🙋👍👆", "loja": "🛍️🏪🏬", "carrinho": "🛒", "aviao": "✈️🚀🛩️", "falar": "🛎️💬🗨️", "megafone": "📢📣🎤", "ok": "✅☑️", "mascara": "🤫🔪🦹", "gema": "💎", "musica": "🎧💃🎶🎵🎚️📻🕺", "som": "🔊🔔📡", "mudo": "🔇", "fogo": "🔥", "igreja": "⛪✝️🕊️", "cadeado": "⛓️🔒🔐🔓", "chave": "🔑", "sorte": "🎲🎰🎡", "gelo": "🧊❄️", "bilhete": "🎟️🎫", "livro": "📚📖📝🏫", "capelo": "🎓🎒", "documento": "📜📄📂📁📋📰🪧", "caixa": "📦", "vagas": "💼👔💈", "grafico": "📈📉📊", "sofa": "🛋️", "porta": "🚪", "sol": "☀️", "tempo": "⛅🌤️🌫️", "chuva": "🌧️⛈️", "agua": "🏊💧🚰🚱🚿", "mundo": "🌍🌎🌏🇬🇧", "justica": "⚖️", "luz": "🕯️💡🔌⚡⛽", "aviso": "⚠️❗🚩⛔🚫🔞❓", "arte": "💄🎨", "barco": "⚓🛥️🚢🚤⛵🛟🎣", "ranking": "🏆", "coroa": "👑", "social": "👨‍👩‍👧👫🧑‍🤝‍🧑👥🤝", "eu": "👤🧑🧔🧕💇🤳", "roupa": "💅👗👕", "humor": "😂😤🙂😄😌😎😊😫😞😠😇😱😕😴😰", "relogio": "⏳⏸⏭⌛", "tv": "📺🎬", "pata": "🐶🐕🐈🐔🥚", "olho": "👀📹", "muxima": "📸", "mais": "🟢", "menos": "🔴", "fechar": "🗑️", "peixe": "🐟🦞", "mensagens": "⌨️✉️📨", "noticias": "", "cama": "🛏️🏨", "dolares": "", "esquadro": "📐", "play": "🎮▶️", "etiqueta": "🏷️", "seringa": "💉", "engrenagem": "⚙️", "laptop": "🖥️", "estetoscopio": "👨‍⚕️"};
+const EMOJI_IC = (() => { const m = new Map(), g = {"casa": "🏠🏡🏘️🏚️🛖🧹", "empresas": "🏢🏬🏙️🏰🏗️🏭", "fabrica": "🛢️", "telefone": "📱📲📞", "pin": "📍🗺️🧭", "bebe": "👶🍼🤰", "crianca": "🧒🧸🧑‍🎓", "governo": "🏛️🗳️🎗️", "estrela": "⭐🌟✨🕶️", "bola": "⚽🏀", "martelo": "🔨🧱⛏️🔧", "carro": "🛣️🚗🚕🚚🚘🏎️🏎", "autocarro": "🚐🚌🚏", "comboio": "🚂", "mota": "🛵🏍️", "admin": "🛡️👮🚔🚨💂", "palmeira": "⛰️🏖️🌴🏝️🌊🌅🌄🏞️🏜️", "festa": "🎉🎂🎈🎊", "presente": "🎁", "dinheiro": "💳💰💵💸🪙👛🐷🏧🧾💴💶", "rubi": "", "saude": "🏥🩺🚑💊🤒🤢🤧🦟", "vida": "❤️💛🤍💞💕💌🌹😍💔🥀💖💘", "forca": "🏃💪🏋️", "anel": "💍", "fome": "👨‍🍳🍲🍗🍖🥣🍳🥪🥐🍽️🥬🫘🥔🍺🍹☕🍔🍕🍚🥘", "lavras": "🌺🌱🌿🌳🌽🌾", "banco": "🏦", "mao": "🤝👋🙏✋🙋👍👆", "loja": "🛍️🏪🏬", "carrinho": "🛒", "aviao": "✈️🚀🛩️", "falar": "🛎️💬🗨️", "megafone": "📢📣🎤", "ok": "✅☑️", "mascara": "🤫🔪🦹", "gema": "💎", "musica": "🎧💃🎶🎵🎚️📻🕺", "som": "🔊🔔📡", "mudo": "🔇", "fogo": "🔥", "igreja": "⛪✝️🕊️", "cadeado": "⛓️🔒🔐🔓", "chave": "🔑", "sorte": "🎲🎰🎡", "gelo": "🧊❄️", "bilhete": "🎟️🎫", "livro": "📚📖📝🏫", "capelo": "🎓🎒", "documento": "📜📄📂📁📋📰🪧", "caixa": "📦", "vagas": "💼👔💈", "grafico": "📈📉📊", "sofa": "🛋️", "porta": "🚪", "sol": "☀️", "tempo": "⛅🌤️🌫️", "chuva": "🌧️⛈️", "agua": "🏊💧🚰🚱🚿", "mundo": "🌍🌎🌏🇬🇧", "justica": "⚖️", "luz": "🕯️💡🔌⚡⛽", "aviso": "⚠️❗🚩⛔🚫🔞❓", "arte": "💄🎨", "barco": "⚓🛥️🚢🚤⛵🛟🎣", "ranking": "🏆", "coroa": "👑", "social": "👨‍👩‍👧👫🧑‍🤝‍🧑👥🤝", "eu": "👤🧑🧔🧕💇🤳", "roupa": "💅👗👕", "humor": "😂😤🙂😄😌😎😊😫😞😠😇😱😕😴😰", "relogio": "⏳⏸⏭⌛", "tv": "📺🎬", "pata": "🐶🐕🐈🐔🥚", "olho": "👀📹", "muxima": "📸", "mais": "🟢", "menos": "🔴", "fechar": "🗑️", "peixe": "🐟🦞", "mensagens": "⌨️✉️📨", "noticias": "", "cama": "🛏️🏨", "dolares": "", "esquadro": "📐", "play": "🎮▶️", "etiqueta": "🏷️", "seringa": "💉", "engrenagem": "⚙️", "laptop": "🖥️", "estetoscopio": "👨‍⚕️"};
   // 8 nov (auditoria): browsers antigos sem Intl.Segmenter paravam o ficheiro todo → parte os emojis à mão
   const partes = typeof Intl !== 'undefined' && Intl.Segmenter ? (s => [...new Intl.Segmenter('pt', { granularity: 'grapheme' }).segment(s)].map(x => x.segment))
     : (s => s.match(/\p{Extended_Pictographic}\uFE0F?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*|./gu) || []);
@@ -150,7 +150,7 @@ const EMOJI_IC = (() => { const m = new Map(), g = {"casa": "🏠🏡🏘️🏚
   return m; })();
 // 0am (dono, 30–31 out): cada tipo de coisa tem a sua cor e forma (as palavras ficam) — ver docs/design/linguagem-visual.md
 const CAT_ICONE = (() => { const m = {}, g = {
-  dinheiro: 'dinheiro ouro banco loja carrinho gema dolares presente ranking coroa',
+  dinheiro: 'dinheiro rubi banco loja carrinho gema dolares presente ranking coroa',
   perigo: 'aviso admin fogo mascara saude cadeado justica',
   viagem: 'carro autocarro comboio mota aviao barco pin mundo',
   amor: 'vida anel bebe crianca festa',
