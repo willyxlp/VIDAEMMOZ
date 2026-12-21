@@ -21,6 +21,7 @@ import * as T from './vendor/three/three.min.js';
 import './fachada3d.js';
 import { movelGLB } from './glb.js?v=c0343f0';
 import { animalReal, temAnimalReal } from './animais3d.js?v=ce57045';
+import { npcReal } from './personagens3d.js?v=1a34e3a';
 import { MODELOS, predio, pessoaRig, QUALIDADE, animal3d } from './modelos3d.js';
 import { criarTransito } from './transito3d.js?v=aed73f0';
 import { arredores } from './arredores3d.js?v=88df5ac';
@@ -1864,7 +1865,7 @@ function fundirRig(g) {
 }
 
 let _tPet = 0;
-function criarPessoa(ap, crianca) {
+function criarPessoa(ap, crianca, npcId) {
   try {
     const g = pessoaRig(T, {
       peca: ap.peca,
@@ -1894,7 +1895,14 @@ function criarPessoa(ap, crianca) {
         }).catch(e => console.warn('[animais3d]', e?.message || e));
       } catch { /* animal opcional */ }
     }
-    return fundirRig(g);
+    const fim = fundirRig(g);
+    // NPC adulto: personagem real (esqueleto + animações) por cima do boneco procedural, que fica como reserva (poses sentado/deitado) e se o GLB falhar
+    if (npcId && !crianca) npcReal(T, npcId, { pele: corDe('pele', ap), cabelo: (ap.cabelo ?? 1) === 0 ? null : corDe('cabelo', ap), camisa: corDe('cima', ap), calca: corDe('baixo', ap) }).then(r => {
+      if (fim.userData.morto) return;
+      fim.userData.procFilhos = fim.children.filter(c => !c.userData.animal);
+      fim.add(r.obj); fim.userData.npcAnim = r; fim.userData.npcObj = r.obj;
+    }).catch(e => console.warn('[personagens3d]', e?.message || e));
+    return fim;
   } catch (e) {
     console.warn('[mundo3d] pessoaRig falhou:', e);
     // fallback: boneco simples
@@ -1925,7 +1933,7 @@ function sincronizarPessoas(lista, eu) {
       e.g.userData.morto = true; raiz.remove(e.g); deitarFora(e.g); e = null;
     }
     if (!e) {
-      const g = criarPessoa(ap, crianca);
+      const g = criarPessoa(ap, crianca, p.npc ? (p.id || 'npc') : null);
       e = { g, chave, rz: 0, x: p.x, y: p.y, passo: 0 };
       raiz.add(e.g);
       pessoas.set(p, e);
@@ -1949,7 +1957,13 @@ function sincronizarPessoas(lista, eu) {
     e.g.visible = !(primeira && p.eu && !eu?.seguirAvatar) && (vista == null || vista === andarAtivo);   // a ver outro piso: as pessoas do teu piso somem
 
     const f = p.andando ? e.passo : ((p.t || 0) * 0.24) % 1;
-    if (e.g.visible && typeof e.g.userData.pose === 'function')
+    const real = e.g.userData.npcAnim, usaReal = !!real && (tipo === 'parado' || tipo === 'andar' || tipo === 'correr');
+    if (real) {   // personagem real nas poses que ela sabe fazer; nas outras (sentado, deitado…) volta o boneco procedural
+      e.g.userData.npcObj.visible = usaReal;
+      for (const c of e.g.userData.procFilhos) c.visible = !usaReal;
+      if (usaReal && e.g.visible) real.atualizar(dtPet, tipo);
+    }
+    if (e.g.visible && !usaReal && typeof e.g.userData.pose === 'function')
       e.g.userData.pose(tipo, f, 1);
     if (e.g.userData.animalAnim && e.g.visible) e.g.userData.animalAnim.atualizar(dtPet, !!p.andando);   // animal de estimação real: anda quando o dono anda
   }

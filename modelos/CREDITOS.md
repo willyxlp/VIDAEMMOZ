@@ -9,3 +9,6 @@
   geometria fundida, atlas de textura partilhado em `modelos/atlas/`, animais com cavalo branco recolorido no atlas). Não é exigido crédito; fica aqui por cortesia.
   Usado em: 24 móveis (frigorífico, sanita, lavatório, banheira, camas, sofás, poltronas, armário, mesas, plantas, quadro…) e nos animais de estimação (cão, gato, galinha, cavalo).
   Conversão: `tools/modelos/ithappy_moveis.py` e `tools/modelos/ithappy_animais.mjs`. Os ZIP originais NÃO estão no repositório.
+
+## Personagens dos NPCs (ithappy – Chess Pack Free)
+`modelos/personagens/npc_a.glb` e `npc_b.glb` derivam dos modelos `Chess_Player_01/02` do pack gratuito da ithappy (Free Asset Usage Policy). Foram convertidos (malha simplificada, cores do atlas cozidas em vértices, só as animações Idle/Walk/Run). Os ficheiros originais não são distribuídos aqui.
