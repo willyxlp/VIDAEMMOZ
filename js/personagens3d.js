@@ -41,6 +41,7 @@ export async function npcReal(T, id, cores) {
   const caixa = new T.Box3().setFromObject(corpo), alt = caixa.max.y - caixa.min.y || 1.8;
   const dentro = new T.Group(); dentro.rotation.x = Math.PI / 2; dentro.add(corpo);
   const obj = new T.Group(); obj.scale.setScalar(ALTURA / alt); obj.add(dentro);
+  obj.rotation.z = Math.PI; // o modelo olha para +Z (glTF); após Y→Z-up olharia para -Y, e a pessoa do jogo olha para +Y
   const mixer = new T.AnimationMixer(corpo), clip = re => gltf.animations.find(a => re.test(a.name));
   const acao = { parado: clip(/^idle$/i), andar: clip(/walk/i), correr: clip(/run/i) };
   for (const k in acao) acao[k] = acao[k] ? mixer.clipAction(acao[k]) : null;
