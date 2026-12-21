@@ -673,8 +673,12 @@ function miniatura(tipo, id, W = 120, H = 96) {
       } else if (it.categoria === 'telemovel') {
         desenhaTelemovel(ctx, id, W / 2, H / 2 + 2, 1.15);
       } else if (it.categoria === 'animal') {
+        if (id === 'papagaio') { ctx.translate(W / 2, H / 2); ctx.scale(4, 4); ctx.translate(-7.5, 39.5); desenhaAnimal(ctx, 0, 0, id, 0, false); }
+        else if (id === 'cavalo_branco') { ctx.translate(W / 2 - 8, H / 2 + 42); ctx.scale(2.2, 2.2); desenhaAnimal(ctx, 0, 0, id, 0, false); }
+        else {
         ctx.translate(W / 2 - (id === 'galinhas' ? 10 : 2), H / 2 + 22); ctx.scale(3.2, 3.2); desenhaAnimal(ctx, 0, 0, id, 0, false);
         if (id === 'galinhas') { ctx.translate(9, 2); desenhaAnimal(ctx, 0, 0, id, 0.7, false); }
+        }
       } else if (id === 'gerador') {
         enquadrar(ctx, 1, 1, 30, W, H, 1.8); desenhaGerador(ctx, 0, 0);
       } else {
