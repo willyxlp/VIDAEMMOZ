@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><base href="/">
+<body style="margin:0;background:#111"><div id="app" style="width:1200px;height:700px;position:relative"></div>
+<script type="module">
+// Teste do mundo 3D real (js/mundo3d.js) com uma cena mínima e uma pessoa por animal: mostra se os animais aparecem e andam.
+import '/js/mundo3d.js';
+const tipos = ['cao', 'gato', 'galinhas', 'cavalo_branco', 'papagaio', null];
+const lista = tipos.map((a, i) => ({ x: 3 + i * 2.2, y: 6, ap: { pele: 3, cabelo: 2, corCabelo: 0, camisa: '#2d7dd2', calca: '#233', roupa: 'calca', ...(a ? { animal: a } : {}) }, andando: new URLSearchParams(location.search).get('anda') === '1' }));
+const W = 18, H = 12, chao = Array.from({ length: H }, () => Array.from({ length: W }, () => 0));
+const cena = { tipo: 'bairro', id: 'teste', W, H, chao, objetos: [], bloq: chao.map(r => r.map(() => 0)) };
+const eu = { x: 9, y: 8, ap: {} };
+let n = 0, t0 = performance.now();
+function f() {
+  const t = (performance.now() - t0) / 1000;
+  if (new URLSearchParams(location.search).get('anda') === '1') lista.forEach((p, i) => { p.x = 3 + i * 2.2 + Math.sin(t) * 1.5; p.y = 6 + Math.cos(t) * 1.5; });
+  try { window.M3D.quadro({ cena, eu, lista, cam: { z: 1.4, seguir: true }, t, noite: 0, luzCasa: 0 }); } catch (e) { console.error('ERRO quadro', e.message, e.stack); window.erro = true; return; }
+  if (++n === 150) window.pronto = true;
+  requestAnimationFrame(f);
+}
+window.addEventListener('m3d-pronto', () => f());
+if (window.M3D) f();
+</script>

@@ -5,9 +5,9 @@ import { atlasTextura, MODELOS_V } from './glb.js?v=c0343f0';
 
 // tipo no jogo → [ficheiro, escala, giro em Y (para a frente do modelo apontar para +Y da cena), x ao lado da personagem, atlas]
 const ANIMAIS = {
-  cao:           ['cao', 0.5, Math.PI, -0.45, 'modelos/atlas/ithappy_animais.webp'],
-  gato:          ['gato', 0.75, Math.PI, -0.4, 'modelos/atlas/ithappy_animais.webp'],
-  galinhas:      ['galinha', 0.8, Math.PI, -0.4, 'modelos/atlas/ithappy_animais.webp'],
+  cao:           ['cao', 0.68, Math.PI, -0.45, 'modelos/atlas/ithappy_animais.webp'],
+  gato:          ['gato', 1.0, Math.PI, -0.4, 'modelos/atlas/ithappy_animais.webp'],
+  galinhas:      ['galinha', 1.05, Math.PI, -0.4, 'modelos/atlas/ithappy_animais.webp'],
   cavalo_branco: ['cavalo', 0.62, Math.PI, -0.85, 'modelos/atlas/ithappy_animais_branco.webp'],
 };
 const CACHE = new Map();
