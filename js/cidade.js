@@ -135,6 +135,7 @@ const BAIRROS_MAPA = {
       { s: 5, nome: 'Centro de Saúde', emoji: '🏥', w: 3, d: 4, h: 30, cor: '#f2f2f2', telhado: 'plano', toldo: '#2f8f5b', acao: [{ t: 'saude', txt: 'Centro de saúde básico.' }, { t: 'emprego', id: 'enfermeiro' }] },
       { s: 6, nome: 'Mercado Local', emoji: '🧺', w: 4, d: 3, h: 18, cor: '#f07c2a', telhado: 'zinco', toldo: '#2f8f5b', acao: [{ t: 'comida', ids: CANTINA }, { t: 'lazer', id: 'mercado' }] },
       { s: 8, nome: 'Obra', emoji: '🧱', w: 3, d: 3, h: 16, cor: '#a9a39a', telhado: 'plano', acao: [{ t: 'biscato' }] },
+      { s: 3, nome: 'Feira dos Animais', emoji: '🐐', w: 5, d: 4, h: 12, cor: '#b98a4e', telhado: 'zinco', toldo: '#c0392b', acao: [{ t: 'info', txt: 'Galinhas, gatos, cães, papagaios e até um cavalo branco. Aqui regateia-se e leva-se para casa.' }, { t: 'itens', cats: ['animal'] }] },
     ]
   },
   alto_mae: {

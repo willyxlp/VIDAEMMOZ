@@ -3115,9 +3115,18 @@ function ligarBotoes(el, depois) {
         }
         if (deco) renderDeco();
       }
+      if (a === 'comprar' && ANIMAIS.includes(v)) await equiparAnimalSeLivre(v);
       depois && depois();
     }
   });
+}
+// o primeiro animal que compras já vem contigo (podes trocar em «O teu visual»)
+async function equiparAnimalSeLivre(id) {
+  const ap = { ...minhaAparencia() }; if (ap.animal) return;
+  ap.animal = id;
+  const { data, error } = await sb.rpc('mudar_aparencia', { p_aparencia: ap });
+  if (error) ls.set('vel_ap_' + uid, ap); else { localStorage.removeItem('vel_ap_' + uid); setJogador(data.jogador); }
+  eu.ap = minhaAparencia(); presencaAgora(true);
 }
 
 /* ---------- viagens ---------- */
@@ -3910,7 +3919,7 @@ async function abrirTelemovel(sub, extra) {
       <div data-tr-html class="ev mau">🔪 Só <b>outros jogadores</b> te podem roubar: assaltos na rua e <b>SMS de burla</b> (📱 → Mensagens) — nunca pagues "taxas" de prémios. Faz queixa em 📱 → Justiça.</div>
       <div data-tr-html class="ev bom">😌 <b>Enquanto estás fora, os azares quase param</b> e a fome não desce abaixo de 35; o senhorio espera 4 dias pela renda. Nos primeiros <b>3 dias</b> tens proteção de novato 🛡️. Sem casa, dormes em casa da família.</div>
       <div data-tr-html class="ev">🏠 As casas maiores têm <b>divisões</b> (quarto, sala, cozinha…) e as de luxo (Sommerschield e Costa do Sol) têm <b>escada para o 1.º andar</b>: toca na escada para subir ou descer.</div>
-      <div data-tr-html class="ev renda">💎 <b>Posses:</b> carros no Stand Automóvel (Sommerschield) — a carrinha dá para fazer corridas de chapa e o jipe 4x4 cansa menos nas viagens longas; telemóveis (melhor câmara = mais alcance no Mbilu); moda e acessórios na Boutique (Baixa); animais na Feira da Zimpeto (o cão afasta ladrões, as galinhas põem ovos). Tudo se pode vender por metade do preço.</div>
+      <div data-tr-html class="ev renda">💎 <b>Posses:</b> carros no Stand Automóvel (Sommerschield) — a carrinha dá para fazer corridas de chapa e o jipe 4x4 cansa menos nas viagens longas; telemóveis (melhor câmara = mais alcance no Mbilu); moda e acessórios na Boutique (Baixa); animais na Feira dos Animais (Magoanine) (o cão afasta ladrões, as galinhas põem ovos). Tudo se pode vender por metade do preço.</div>
       <div data-tr-html class="ev bom">💛 No <b>Mbilu</b> (📱) publicas posts com "foto", ganhas gostos, comentários, seguidores e fãs — às vezes um post fica <b>viral</b> 🔥. Com 14 fãs ganhas uma receita diária; com 71, as marcas pagam-te posts patrocinados. O <b>📰 Jornal</b> conta tudo o que acontece em Moçambique.</div>
       <div data-tr-html class="ev">❗ De vez em quando a vida põe-te uma <b>escolha</b>: foi-se a luz, não há água, estás febril, a chuva entrou em casa, a gasolina subiu… Decide no ecrã — algumas escolhas até dão dinheiro (alugar o gerador, vender água, guardar lugar na fila da bomba).</div>
       <div data-tr-html class="ev renda">🏛️ Cada município tem um <b>administrador</b> (📱 → Governo). Todos os domingos às 20h há <b>eleições</b>: candidata-te (cadastro limpo, reputação 10+, casa no município), faz comícios e pede votos. Quem ganha gere o orçamento: investe na luz, água, estradas e segurança, fixa a taxa municipal… ou desvia fundos e arrisca uma auditoria.</div>
