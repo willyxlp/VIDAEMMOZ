@@ -1,7 +1,7 @@
 /* Animais de estimação com modelo real (pack «Animals Free» da ithappy studios, convertido: modelos/animais/<id>.glb + atlas partilhado em modelos/atlas/).
    Têm esqueleto e animações idle/walk/run, por isso usam o GLTFLoader (vendor/three/addons) em vez do carregador simples de glb.js.
    animalReal(T, tipo) → Promise<{ obj, atualizar(dt, andando) }> ou rejeita (o jogo fica com o desenho procedural de modelos3d.js → animal3d). */
-import { atlasTextura, MODELOS_V } from './glb.js?v=c0343f0';
+import { atlasTextura, MODELOS_V } from './glb.js?v=579000e';
 
 // tipo no jogo → [ficheiro, escala, giro em Y (para a frente do modelo apontar para +Y da cena), x ao lado da personagem, atlas]
 const ANIMAIS = {

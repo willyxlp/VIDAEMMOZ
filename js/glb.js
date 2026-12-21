@@ -1,7 +1,7 @@
 /* Carregador mínimo de .glb (glTF binário) para os modelos do jogo — fachadas dos escalões de casas (modelos/escalao_N.glb).
    carregarGLB(T, url) → Promise<T.Group> (Y para cima, frente da casa virada para +Z, 1 unidade = 1 m). Com cache. */
 /** Versão dos modelos/atlas (o service worker guarda .glb e .webp a vida inteira): mudar quando os ficheiros de modelos/ mudarem sem mudar de nome. */
-export const MODELOS_V = 'it1';
+export const MODELOS_V = 'it2';
 const CACHE = new Map();
 const ATLAS = new Map();   // um atlas de textura por ficheiro, partilhado por todos os modelos que o usam (packs da ithappy: modelos/atlas/*.webp)
 function atlas(T, url) {

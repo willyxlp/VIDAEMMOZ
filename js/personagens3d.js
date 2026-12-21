@@ -1,7 +1,7 @@
 /* Personagens reais dos NPCs: modelos com esqueleto e animações (ithappy studios, ver modelos/CREDITOS.md).
    Cada NPC escolhe uma das duas personagens; a pele e o cabelo são tingidos com o tom do NPC (cores nos vértices, sem textura).
    Tudo opcional: se o GLB não carregar, o NPC fica com o boneco procedural de sempre. */
-import { MODELOS_V } from './glb.js?v=c0343f0';
+import { MODELOS_V } from './glb.js?v=579000e';
 
 const FICHEIROS = ['npc_a', 'npc_b'];
 const ALTURA = 1.34;   // altura do boneco procedural, em casas do mapa (as personagens do pack têm ~1,8 m)

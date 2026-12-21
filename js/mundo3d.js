@@ -19,9 +19,9 @@
 
 import * as T from './vendor/three/three.min.js';
 import './fachada3d.js';
-import { movelGLB } from './glb.js?v=c0343f0';
-import { animalReal, temAnimalReal } from './animais3d.js?v=ce57045';
-import { npcReal } from './personagens3d.js?v=4334555';
+import { movelGLB } from './glb.js?v=579000e';
+import { animalReal, temAnimalReal } from './animais3d.js?v=3fd7481';
+import { npcReal } from './personagens3d.js?v=fa621e0';
 import { MODELOS, predio, pessoaRig, QUALIDADE, animal3d } from './modelos3d.js';
 import { criarTransito } from './transito3d.js?v=aed73f0';
 import { arredores } from './arredores3d.js?v=88df5ac';
@@ -1892,7 +1892,7 @@ function criarPessoa(ap, crianca, npcId) {
         if (temAnimalReal(ap.animal)) animalReal(T, ap.animal).then(r => {
           if (g.userData.morto) return;
           const dono = a.parent || g; dono.remove(a); dono.add(r.obj); g.userData.animalAnim = r;
-        }).catch(e => { console.warn('[animais3d]', e?.message || e); document.title = 'DBGPET ' + ap.animal + ' ' + (e?.message || e); });
+        }).catch(e => console.warn('[animais3d]', e?.message || e));
       } catch { /* animal opcional */ }
     }
     const fim = fundirRig(g);
