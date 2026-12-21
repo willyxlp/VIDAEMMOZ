@@ -6,7 +6,7 @@
    ============================================================ */
 
 const PASSO = 11, LARG = 2, MARGEM = 0;
-const MODELOS_TRANSITO = ['citadino', 'sedan', 'carro', 'pickup', 'jipe', 'carrinha', 'suv_luxo', 'carrinha'];   // a carrinha (chapa) aparece duas vezes: é o transporte de todos
+const MODELOS_TRANSITO = ['citadino', 'sedan', 'carro', 'pickup', 'jipe', 'carrinha', 'suv_luxo', 'carrinha', 'cc_carro_06', 'cc_carro_13', 'cc_carro_16', 'cc_carro_19'];   // a carrinha (chapa) aparece duas vezes: é o transporte de todos
 const CICLO = 16;                                                  // s: h verde 0–6,5 · tudo vermelho · v verde 8–14,5 · tudo vermelho
 const verde = (eixo, t) => { const f = t % CICLO; return eixo === 'h' ? f < 6.5 : (f >= 8 && f < 14.5); };
 

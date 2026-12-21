@@ -23,9 +23,14 @@ import { movelGLB } from './glb.js?v=579000e';
 import { animalReal, temAnimalReal } from './animais3d.js?v=3fd7481';
 import { npcReal } from './personagens3d.js?v=fa621e0';
 import { MODELOS, predio, pessoaRig, QUALIDADE, animal3d } from './modelos3d.js';
-import { criarTransito } from './transito3d.js?v=aed73f0';
+import { criarTransito } from './transito3d.js?v=06cf765';
 import { arredores } from './arredores3d.js?v=88df5ac';
 import { ambienteEdificios, ZONAS } from './edificios3d.js?v=d7ca666';
+import { precarregarCidade, instalarCidade, cidadeProp, temCidadeProp } from './cidade3d.js';
+
+// adereços reais da cidade (palmeira, carros, candeeiro, arbustos, caixotes, abrigo): carregados antes de montar a primeira cena (no máximo 4 s; se falhar fica o desenho procedural)
+await Promise.race([precarregarCidade(T), new Promise(r => setTimeout(r, 4000))]);
+instalarCidade(T, MODELOS);
 
 QUALIDADE.folhas = 0.1; QUALIDADE.seg = 0.35;   // leve para telemóveis
 
@@ -862,6 +867,14 @@ function _makeArvore(tipo) {
   return g;
 }
 function _makeCandeeiro() {
+  const real = cidadeProp(T, 'cc_candeeiro');
+  if (real) {   // poste real + um painel que acende à noite (o modelo do pack não tem luz própria)
+    const g = new T.Group(); g.add(real);
+    const caixa = new T.Box3().setFromObject(real);
+    const luz = new T.MeshStandardMaterial({ color: 0xfff3c4, emissive: 0xffc864, emissiveIntensity: 0 }); luz.userData.lampada = true;
+    const b = new T.Mesh(new T.BoxGeometry(0.2, 0.12, 0.03), luz); b.position.set(caixa.max.x - 0.2, (caixa.min.y + caixa.max.y) / 2, caixa.max.z - 0.1); g.add(b);
+    return g;
+  }
   const g = new T.Group();
   const ferro = new T.MeshStandardMaterial({ color: 0x2b2e33, metalness: 0.6, roughness: 0.4 });
   const poste = new T.Mesh(new T.CylinderGeometry(0.035, 0.05, 1.9, 8), ferro);
@@ -875,9 +888,12 @@ function _makeCandeeiro() {
   b.position.set(0.4, 0, 1.865); g.add(b);
   return g;
 }
+// caixote do lixo real (dois modelos alternados) ao lado de um candeeiro; se o pack não carregou, não põe nada
+function _caixote(x, y, n) { const id = Math.abs(Math.round(n)) % 2 ? 'cc_caixote_06' : 'cc_caixote_08'; if (temCidadeProp(id)) repetir(id, () => cidadeProp(T, id), x, y, 0); }
 function _makeAbrigo(o, cor) {
   const g = new T.Group();
   const w = o.w || 2, d = o.d || 1;
+  if (o.kind === 'paragem') { const real = cidadeProp(T, 'cc_abrigo'); if (real) { real.scale.setScalar(Math.max(1, w / 2)); real.position.set(w / 2, d / 2, 0); g.add(real); return g; } }
   const mat = new T.MeshStandardMaterial({ color: cor, roughness: 0.74 });
   // postes de suporte
   const matPoste = new T.MeshStandardMaterial({ color: '#888888', metalness: 0.4, roughness: 0.5 });
@@ -893,7 +909,7 @@ function _makeAbrigo(o, cor) {
 }
 
 // carro parado com os modelos detalhados (citadino, sedan, pickup, jipe, carrinha…), na cor do objeto
-const CARROS_PARADOS = ['citadino', 'sedan', 'carro', 'pickup', 'jipe', 'carrinha', 'suv_luxo'];
+const CARROS_PARADOS = ['citadino', 'sedan', 'carro', 'pickup', 'jipe', 'carrinha', 'suv_luxo', 'cc_carro_06', 'cc_carro_13', 'cc_carro_16', 'cc_carro_19'];
 function _carroModelo(o) {
   const id = o.modelo && MODELOS[o.modelo] ? o.modelo : o.tipo === 'candongueiro' ? 'carrinha' : CARROS_PARADOS[Math.abs(o.x * 5 + o.y * 11) % CARROS_PARADOS.length];
   if (!MODELOS[id]) return null;
@@ -1149,7 +1165,7 @@ function _extrasComerciais(cena, est, W, H, c) {
     car.position.set(-2 + (W + 4) * (i + 0.5) / nc + (rnd() - 0.5) * 2, yR0 - 1.2 - (i % 2) * 3.3, 0); car.rotation.z = (i % 2 ? Math.PI : 0) + Math.PI / 2; add(car);
   }
   // candeeiros ao longo do passeio
-  for (let x = -2; x < W + 3; x += 9) repetir('candeeiro', () => _makeCandeeiro(), x, yP0 - 0.5, 0);
+  for (let x = -2; x < W + 3; x += 9) { repetir('candeeiro', () => _makeCandeeiro(), x, yP0 - 0.5, 0); _caixote(x + 1.6, yP0 - 0.4, x); }
 }
 
 function _arredoresCasa(cena, W, H, comercial = false) {
@@ -1205,10 +1221,11 @@ function _arredoresCasa(cena, W, H, comercial = false) {
   for (let i = 0, n = 0; n < est.arbustos && i < 300; i++) {   // arbustos baixos
     const x = -22 + rnd() * (W + 44), y = -4.5 + rnd() * (H + 24);
     if (!livre(x, y)) continue; n++;
+    if (est.n >= 3 && temCidadeProp('cc_arbusto_06')) { const id = rnd() < 0.5 ? 'cc_arbusto_06' : 'cc_arbusto_07'; repetir(id, () => cidadeProp(T, id), x, y, rnd() * 6.28, true); continue; }
     const b = new T.Mesh(new T.SphereGeometry(0.5 + rnd() * 0.45, 8, 6), cor(est.arbustoCores[n % 3])); b.scale.z = 0.7; b.position.set(x, y, 0.3); b.castShadow = true; add(b);
   }
   // ao longo do passeio: palmeiras e candeeiros do lado da casa
-  if (est.palmasPasseio) for (let x = -26; x < W + 26; x += 8) { repetir('palmeira', () => MODELOS.palmeira?.criar(T) || _makeArvore('palmeira'), x + 2, yP0 - 0.4, 0, true); if (x % 16 === 0) repetir('candeeiro', () => _makeCandeeiro(), x + 6, yP0 - 0.9, 0); }
+  if (est.palmasPasseio) for (let x = -26; x < W + 26; x += 8) { repetir('palmeira', () => MODELOS.palmeira?.criar(T) || _makeArvore('palmeira'), x + 2, yP0 - 0.4, 0, true); if (x % 16 === 0) { repetir('candeeiro', () => _makeCandeeiro(), x + 6, yP0 - 0.9, 0); _caixote(x + 7.4, yP0 - 0.7, x); } }
   // caixa do correio à entrada
   if (!comercial) { const cx = W - 0.3, m = new T.Group(); _caixaM(m, 0, 0, 0.5, 0.08, 0.08, 1.0, '#555'); _caixaM(m, 0, 0, 1.1, 0.5, 0.3, 0.3, '#2f5aa8'); m.position.set(cx, -4.6, 0); add(m); }
   // praia: o mar fica atrás da casa (norte), com uma faixa de espuma; chapéus de sol e espreguiçadeiras na areia

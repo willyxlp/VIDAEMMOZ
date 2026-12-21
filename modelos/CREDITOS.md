@@ -12,3 +12,8 @@
 
 ## Personagens dos NPCs (ithappy – Chess Pack Free)
 `modelos/personagens/npc_a.glb` e `npc_b.glb` derivam dos modelos `Chess_Player_01/02` do pack gratuito da ithappy (Free Asset Usage Policy). Foram convertidos (malha simplificada, cores do atlas cozidas em vértices, só as animações Idle/Walk/Run). Os ficheiros originais não são distribuídos aqui.
+
+## Adereços da cidade (ithappy – Cartoon City Free)
+`modelos/cidade/*.glb` (palmeira, 4 carros, carrinha, candeeiro, 2 arbustos, sebe, 3 caixotes do lixo, abrigo de paragem) derivam do pack gratuito «Cartoon City Free» da ithappy studios (Free Asset Usage Policy, como acima).
+Foram convertidos (reescalados à pegada do jogo, materiais fundidos num só, atlas partilhado `modelos/atlas/ithappy_cidade.webp`; vidros e luzes ficam opacos). Conversão: `tools/modelos/ithappy_cidade.py`. O ZIP e os GLB originais NÃO estão no repositório.
+Usado em: palmeiras, candeeiros com caixote, arbustos dos bairros ricos, paragens, carros parados e trânsito. Semáforos, outdoors e fonte do pack ficam por usar.

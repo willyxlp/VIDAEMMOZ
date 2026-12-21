@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><base href="/">
+<body style="margin:0;background:#111"><div id="app" style="width:1200px;height:700px;position:relative"></div>
+<script type="module">
+// Teste do mundo 3D real com os adereços do pack Cartoon City: palmeiras, candeeiros com caixote, carros parados e trânsito, paragem. ?z= zoom
+import '/js/mundo3d.js';
+const W = 34, H = 26, chao = Array.from({ length: H }, () => Array.from({ length: W }, () => 0));
+const o = [];
+for (let i = 0; i < 6; i++) { o.push({ kind: 'palmeira', tipo: 'palmeira', x: 2 + i * 5, y: 3, w: 1, d: 1, h: 20 }); o.push({ kind: 'candeeiro', x: 4 + i * 5, y: 5, w: 1, d: 1, h: 20 }); }
+['cc_carro_06', 'cc_carro_13', 'cc_carro_16', 'cc_carro_19', 'cc_carrinha'].forEach((m, i) => o.push({ kind: 'carro', modelo: m, x: 3 + i * 5, y: 9, w: 1, d: 2, h: 20, cor: '#2c6fb0' }));
+['citadino', 'sedan', 'pickup', 'jipe'].forEach((m, i) => o.push({ kind: 'carro', modelo: m, x: 3 + i * 5, y: 15, w: 1, d: 2, h: 20, cor: '#c0392b' }));
+o.push({ kind: 'paragem', x: 26, y: 5, w: 3, d: 1, h: 20 });
+const cena = { tipo: 'bairro', id: 'teste', W, H, chao, objetos: o, bloq: chao.map(r => r.map(() => 0)), estradas: [{ eixo: 'h', p: 20 }, { eixo: 'v', p: 30 }] };
+const _q = new URLSearchParams(location.search); const eu = { x: +(_q.get('x') || 15), y: +(_q.get('y') || 12), ap: {} };
+let n = 0, t0 = performance.now();
+function f() {
+  const t = (performance.now() - t0) / 1000;
+  try { window.M3D.quadro({ cena, eu, lista: [], cam: { z: +(new URLSearchParams(location.search).get('z') || 1.0), seguir: true }, t, noite: 0, luzCasa: 0 }); } catch (e) { console.error('ERRO quadro', e.message, e.stack); window.erro = true; return; }
+  if (++n === 150) window.pronto = true;
+  requestAnimationFrame(f);
+}
+window.addEventListener('m3d-pronto', () => f());
+if (window.M3D) f();
+</script>
