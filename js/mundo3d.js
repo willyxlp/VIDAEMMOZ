@@ -1892,7 +1892,7 @@ function criarPessoa(ap, crianca, npcId) {
         if (temAnimalReal(ap.animal)) animalReal(T, ap.animal).then(r => {
           if (g.userData.morto) return;
           const dono = a.parent || g; dono.remove(a); dono.add(r.obj); g.userData.animalAnim = r;
-        }).catch(e => console.warn('[animais3d]', e?.message || e));
+        }).catch(e => { console.warn('[animais3d]', e?.message || e); document.title = 'DBGPET ' + ap.animal + ' ' + (e?.message || e); });
       } catch { /* animal opcional */ }
     }
     const fim = fundirRig(g);
