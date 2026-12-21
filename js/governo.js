@@ -44,7 +44,7 @@ function barraServico(k, v) {
 
 /* ---------- 🏛️ app Governo ---------- */
 async function renderGoverno(body) {
-  const [, hp] = await Promise.all([carregarGoverno(), provHTML().catch(() => '')]);   // FILA 0di: governadores primeiro
+  const [, hp] = await Promise.all([carregarGoverno(), (escondido('prov_votar') ? Promise.resolve('') : provHTML().catch(() => ''))]);   // FILA 0di: governadores primeiro
   const soProv = msg => { body.innerHTML = hp + `<div class="empty">${msg}</div>`; ligarProv(body, () => renderGoverno(body)); };
   if (!municipios.length) return soProv('Esta parte ainda está a ser instalada no servidor. Tenta mais tarde!');
   const res = residencia(), m = munDe(res);

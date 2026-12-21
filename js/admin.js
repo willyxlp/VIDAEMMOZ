@@ -388,7 +388,7 @@ async function admSeguranca(body) {
     <div class="sub2">Denúncias recentes</div><div id="denList"><div class="empty">A carregar…</div></div>
     <div class="sub2">O que os admins fizeram</div><div id="regList"><div class="empty">A carregar…</div></div>`;
   // 6 nov (dono: «make sure the appeal actually works»): recursos de contas suspensas e da CFB, um toque para decidir
-  Promise.all([sb.rpc('admin_recursos_suspensao'), sb.rpc('admin_cfb_casos', { p_so_recursos: true })]).then(([rs, rc]) => {
+  Promise.all([sb.rpc('admin_recursos_suspensao'), Promise.resolve({ data: [] })   /* CFB: sobra do jogo original, sem função no servidor */]).then(([rs, rc]) => {
     const caixa = (id, r, linha, ligar) => { const el = body.querySelector(id); if (!el) return; if (r.error) return admErro(el, r.error);
       el.innerHTML = (r.data || []).length ? `<div class="list">${r.data.map(linha).join('')}</div>` : '<div class="empty">Nenhum por decidir 🎉</div>'; ligar(el); };
     caixa('#recSusp', rs, x => `<div class="row"><div class="t"><b>${esc(x.nome)}</b><small>${x.motivo ? 'Motivo: ' + esc(x.motivo) + ' · ' : ''}${new Date(x.criado_em).toLocaleString()}</small><small style="display:block;margin-top:4px;white-space:pre-wrap" data-sem-traducao>«${esc(x.texto)}»</small></div><div style="display:flex;flex-direction:column;gap:4px"><button class="btn sm" data-sus="${x.id}:1">Reativar</button><button class="btn sm ghost" data-sus="${x.id}:0">Manter</button></div></div>`,

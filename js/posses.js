@@ -141,7 +141,7 @@ function ligarPosses(el, depois) {
   });
 }
 function corridaHTML() {
-  if (!tem('carrinha')) return '';
+  if (!tem('carrinha') || escondido('corrida')) return '';
   return `<div class="sec"><h4>🚐 A tua carrinha</h4></div><div class="list"><div class="row"><span class="e">🚐</span><div class="t"><b>Fazer uma corrida de chapa</b><small>360–640 MT (mais quando a gasolina sobe) · −20 energia · de 30 em 30 min</small></div><button class="btn sm" data-corrida>Fazer</button></div></div>`;
 }
 

@@ -231,8 +231,11 @@ async function oferecerRubi(fn, args, motivo, podeKz = false) {
 /* Funções que o cliente chama mas que ainda NÃO existem no servidor (apurado a 2026-12-15 comparando js/*.js com a base de dados).
    Em vez do erro técnico, o jogador vê «Em breve». Quando uma função for criada no servidor, tira o nome daqui.
    (penaltis e moda_desafio já foram criadas: supabase/migrations/20261215_minijogos_penaltis_moda.sql) */
+/* 21 dez: estas ações NÃO existem no servidor. Os botões que as chamam ficam ESCONDIDOS na v1 (o código fica, não se apaga) — lista em «Possible Ideas».
+   Para ligar uma: cria a função no servidor, tira o nome daqui e ela volta a aparecer. */
+const escondido = fn => EM_BREVE.has(fn);
 const EM_BREVE = new Set(['acabar_sugar', 'aceitar_entrega', 'arranjar_sugar', 'boleia_responder', 'cemiterio_fantasmas', 'cemiterio_flores',
-  'cfb_recorrer', 'corrida', 'cozinhar2', 'decidir', 'encontro_transporte', 'jetski_acabar', 'jetski_comecar',
+  'cfb_recorrer', 'corrida', 'decidir', 'encontro_transporte', 'jetski_acabar', 'jetski_comecar',
   'jetski_continuar', 'kart_acabar', 'kart_comecar', 'prov_candidatar', 'prov_desviar', 'prov_medida', 'prov_nomear', 'prov_votar', 'roubar_movel']);
 /**
  * ÚNICA porta para o servidor nas ações do jogo: chama a função (RPC) `fn`, atualiza `J`,
@@ -1009,7 +1012,7 @@ async function entrarNoJogo(session) {
     setTimeout(() => diaDasPosses(), 8000);
     iniciarDMs();
     vigiarSessao();
-    setTimeout(() => diaDoSugar(), 8000);
+    if (!escondido('arranjar_sugar')) setTimeout(() => diaDoSugar(), 8000);
     setTimeout(() => typeof perguntarCasamentos === 'function' && perguntarCasamentos(), 6000);   // 7 nov: anunciar o casamento só se os dois quiserem
     const pKz = new URLSearchParams(location.search).get('kz');
     if (pKz) { history.replaceState(null, '', location.pathname); toast(pKz === 'ok' ? tr('Pagamento recebido! Os teus MT chegam em segundos.') : tr('Pagamento cancelado.'), pKz === 'ok' ? 'bom' : 'info', 6000); }
@@ -2753,8 +2756,8 @@ function tocarObjeto(o) {
     const usar = () => {
       if (!podeMexer(cena.dono.id)) {
         const el = sheet(`<h3>${o.mv.emoji} ${esc(o.mv.nome)}</h3><p class="m">É de ${esc(cena.dono.nome)}. Bonito!</p>
-          <button class="btn full red" id="bRoubar">🤫 Roubar (arriscado)</button><button class="btn full ghost" style="margin-top:8px" data-fechar>Deixar estar</button>`);
-        el.querySelector('#bRoubar').onclick = async () => { if (!await perguntar('Roubar isto? Se fores apanhado/a, vais preso/a e ficas com cadastro.')) return; fecharSheets(); if (await acao('roubar_movel', { p_id: o.mb.id })) recarregarCasa(); };
+          ${escondido('roubar_movel') ? '' : '<button class="btn full red" id="bRoubar">🤫 Roubar (arriscado)</button>'}<button class="btn full ghost" style="margin-top:8px" data-fechar>Deixar estar</button>`);
+        if (el.querySelector('#bRoubar')) el.querySelector('#bRoubar').onclick = async () => { if (!await perguntar('Roubar isto? Se fores apanhado/a, vais preso/a e ficas com cadastro.')) return; fecharSheets(); if (await acao('roubar_movel', { p_id: o.mb.id })) recarregarCasa(); };
         return;
       }
       usarMovel(o);
@@ -2785,16 +2788,17 @@ function adjacenteLivre(o) {
   return melhor;
 }
 // 🍳 cozinhar em casa (FILA 0c): no fogão escolhes um prato de casa; pagas só os ingredientes (~55% do preço do restaurante)
-const custoCozinhar = f => Math.max(100, Math.round(f.preco * 0.55 / 50) * 50);
+const CUSTO_RAPIDO = 7;   // igual ao servidor (cozinhar2): prato rápido 7 MT; os outros 55% do restaurante (mín. 1 MT)
+const custoCozinhar = f => Math.max(1, Math.round(f.preco * 0.55));
 function abrirCozinha(o) {
   const pratos = (D.comidas || []).filter(f => f.caseira).sort((a, b) => a.preco - b.preco);
   const el = sheet(`<h3>🍳 ${tr('Cozinhar em casa')}</h3><p class="m">${tr('Com os ingredientes do mercado, fazes tu a comida: sai mais barato do que no restaurante e sabe a casa.')}</p>
-    <div class="list"><div class="row">${arteListaHTML('comida', 'funge_bombo', '🍲')}<div class="t"><b>${tr('Prato rápido (xima com peixe)')}</b><small>Barriga +35</small></div><button class="btn sm" data-cz="">${fmtMt(600)}</button></div>
+    <div class="list"><div class="row">${arteListaHTML('comida', 'funge_bombo', '🍲')}<div class="t"><b>${tr('Prato rápido (xima com peixe)')}</b><small>Barriga +30</small></div><button class="btn sm" data-cz="">${fmtMt(CUSTO_RAPIDO)}</button></div>
     ${pratos.map(f => `<div class="row">${arteListaHTML('comida', f.id, f.emoji)}<div class="t"><b>${esc(f.nome)}</b><small>Barriga +${f.fome}${' · Humor +' + (f.felicidade + 2)}${f.energia ? ' · ⚡ +' + f.energia : ''}</small></div><button class="btn sm" data-cz="${f.id}">${fmtMt(custoCozinhar(f))}</button></div>`).join('')}</div>`);
   el.querySelectorAll('[data-cz]').forEach(b => b.addEventListener('click', async () => {
     let est = null;
     if (b.dataset.cz) { est = await jogoCozinha(pratos.find(f => f.id === b.dataset.cz)); if (est === undefined) return; }   // LL13
-    const r = b.dataset.cz ? await acao('cozinhar2', { p_movel: o.mb.id, p_comida: b.dataset.cz, p_estrelas: est }) : await acao('usar_movel', { p_id: o.mb.id });
+    const r = await acao('cozinhar2', { p_movel: o.mb.id, p_comida: b.dataset.cz || null, p_estrelas: est });
     if (r) { fecharSheets(); if (av3dAtivo()) comecarPose(eu, 'trabalhar', o, 4000); eu.fala = { txt: '🍳', ate: performance.now() + 2500 }; }
   }));
 }
@@ -2929,10 +2933,10 @@ async function abrirLugar(o) {
     if (a.t === 'barco') h += barcoHTML();
     if (a.t === 'moda_loja') h +=   /* 9 nov: lojas de roupa no jogo a sério */ `<div class="sec"><h4>👗 ${esc(tr('Loja de moda'))}</h4><span>${esc(tr('coleção da semana'))}</span></div><div class="list"><div class="row"><span class="e">🛍️</span><div class="t"><b>${esc(tr('Ver a coleção e experimentar'))}</b><small>${esc(tr('Peças em MT e edições limitadas em Rubi.'))}</small></div><button class="btn sm" data-loja-moda>${esc(tr('Entrar'))}</button></div>
       <div class="row"><span class="lj-ic">${icone('roupa', 20)}</span><div class="t"><b>${esc(tr('O meu guarda-roupa'))}</b><small>${esc(tr('Experimenta e veste o que já compraste.'))}</small></div><button class="btn sm ghost" data-guarda-roupa>${esc(tr('Abrir'))}</button></div></div>`;
-    if (a.t === 'cemiterio') h += `<div class="sec"><h4>🪦 ${esc(tr('Campas'))}</h4><span>💐 ${fmtMt(140)}</span></div><div class="list" id="campas"><div class="empty">…</div></div>
-      <div class="sec"><h4>👻 ${esc(tr('Histórias de fantasmas'))}</h4><span>${esc(tr('só à noite'))}</span></div><div class="list"><div class="row"><span class="e">👻</span><div class="t"><b>${esc(tr('Ouvir histórias à volta da fogueira'))}</b><small>${esc(tr('Das 20h às 5h. Diversão garantida… e às vezes um susto.'))}</small></div><button class="btn sm" data-fantasmas>${esc(tr('Ouvir'))}</button></div></div>`;
-    if (a.t === 'jetski' && typeof jetskiHTML === 'function') h += jetskiHTML();
-    if (a.t === 'kart' && typeof kartHTML === 'function') h += kartHTML();
+    if (a.t === 'cemiterio') h += `<div class="sec"><h4>🪦 ${esc(tr('Campas'))}</h4><span>💐 ${fmtMt(140)}</span></div><div class="list" id="campas"><div class="empty">…</div></div>${escondido('cemiterio_fantasmas') ? '' : `
+      <div class="sec"><h4>👻 ${esc(tr('Histórias de fantasmas'))}</h4><span>${esc(tr('só à noite'))}</span></div><div class="list"><div class="row"><span class="e">👻</span><div class="t"><b>${esc(tr('Ouvir histórias à volta da fogueira'))}</b><small>${esc(tr('Das 20h às 5h. Diversão garantida… e às vezes um susto.'))}</small></div><button class="btn sm" data-fantasmas>${esc(tr('Ouvir'))}</button></div></div>`}`;
+    if (a.t === 'jetski' && !escondido('jetski_comecar') && typeof jetskiHTML === 'function') h += jetskiHTML();
+    if (a.t === 'kart' && !escondido('kart_comecar') && typeof kartHTML === 'function') h += kartHTML();
     if (a.t === 'saude') h += `<div class="sec"><h4>Saúde</h4></div><p class="m">${esc(a.txt || '')}</p><div class="list"><div class="row">${arteListaHTML('acao', 'saude')}<div class="t"><b>Tratar-me aqui</b><small>${J.doenca ? 'Estás doente!' : 'Consulta, farmácia, seguro'}</small></div><button class="btn sm" data-abrir-saude>Abrir</button></div></div>`;
     if (a.t === 'lavras') h += `<div class="sec"><h4>Lavras</h4></div><div class="list"><div class="row">${arteListaHTML('acao', 'lavras')}<div class="t"><b>Plantar, regar e colher</b><small>Milho, feijão, mandioca e batata</small></div><button class="btn sm" data-abrir-lavras>Abrir</button></div></div>`;
     if (a.t === 'banco') h += `<div class="sec"><h4>Balcão</h4></div><div class="list"><div class="row">${arteListaHTML('acao', 'banco')}<div class="t"><b>Poupança e empréstimos</b><small>Os empréstimos só se pedem aqui, ao balcão</small></div><button class="btn sm" data-abrir-banco>Abrir</button></div></div>`;
@@ -3175,7 +3179,7 @@ function linhaDestino(b, meios, nota) {
 async function campasCemiterio(div) {
   const { data, error } = await sb.rpc('cemiterio_campas');
   if (error || !data) { div.innerHTML = `<div class="empty">${esc(tr('Tenta outra vez daqui a pouco.'))}</div>`; return; }
-  const campa = (c, sub) => `<div class="row"><span class="e">🪦</span><div class="t"><b>${esc(c.nome)}</b><small>${esc(sub)}${c.flores ? ` · 💐 ${c.flores}` : ''}</small></div><button class="btn sm ghost" data-flores="${esc(c.id)}">💐 ${esc(tr('Flores'))}</button></div>`;
+  const campa = (c, sub) => `<div class="row"><span class="e">🪦</span><div class="t"><b>${esc(c.nome)}</b><small>${esc(sub)}${c.flores ? ` · 💐 ${c.flores}` : ''}</small></div>${escondido('cemiterio_flores') ? '' : `<button class="btn sm ghost" data-flores="${esc(c.id)}">💐 ${esc(tr('Flores'))}</button>`}</div>`;
   div.innerHTML = [...(data.jogadores || []).map(c => campa(c, tr('{0} anos · família de {1}').replace('{0}', c.idade ?? '?').replace('{1}', c.familia))),
   ...(data.bairro || []).map(c => campa(c, c.anos + ' · ' + tr(c.frase)))].join('') || `<div class="empty">${esc(tr('Ainda não há campas.'))}</div>`;
   div.querySelectorAll('[data-flores]').forEach(bt => bt.onclick = async () => { bt.disabled = true; if (await acao('cemiterio_flores', { p_campa: bt.dataset.flores })) campasCemiterio(div); else bt.disabled = false; });
@@ -3292,7 +3296,7 @@ async function garagem(meio) {
     ? `<div class="row entrega"><span class="e">📦</span><div class="t"><b>${tr('Embrulho para')} ${esc(bairro(ent.destino)?.nome || '')}</b><small>${tr('Paga quando chegares lá de carro ou mota. Vale 2 horas.')}</small></div><span class="price">+${fmtMt(ent.pago)}</span></div>`
     : `<button class="row entrega" id="bEntrega" ${ent.hoje >= ent.max ? 'disabled' : ''}><span class="e">📦</span><div class="t"><b>${tr('Fazer uma entrega pelo caminho')}</b><small>110–290 MT · ${ent.hoje}/${ent.max} ${tr('hoje')}</small></div><span class="price">›</span></button>`;
   // 0k-B: levar contigo quem está em tua casa (convite; cada um aceita no seu telemóvel)
-  const naCasa = cena?.tipo === 'casa' && meio !== 'mota' ? [...outros.entries()].filter(([id]) => !bloqueados.has(id)) : [];
+  const naCasa = cena?.tipo === 'casa' && meio !== 'mota' && !escondido('boleia_responder') ? [...outros.entries()].filter(([id]) => !bloqueados.has(id)) : [];
   const maxi = meio === 'privado' ? 8 : 4, levar = new Set();
   const levarHTML = naCasa.length ? `<div class="sec"><h4>👥 ${tr('Levar contigo')}</h4><span>${tr('máx.')} ${maxi}</span></div><div class="levar">${naCasa.map(([id, o]) => `<button class="chip-levar" data-levar="${esc(id)}">${esc(o.nome || '?')}</button>`).join('')}</div><p class="m" style="margin:4px 0 10px">${tr('Escolhe quem vai contigo e depois o destino. Cada pessoa recebe o convite e aceita.')}</p>` : '';
   // Gold Exclusive C: personalizar os carros a partir da garagem

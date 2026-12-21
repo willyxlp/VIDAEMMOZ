@@ -931,6 +931,7 @@ async function abrirGrupo(gid) {
 /* ---------- 💸 sugar daddy / mummy (personagens do jogo) ---------- */
 async function diaDoSugar() { const pd = pre('dia_sugar'); const { data } = pd ? { data: pd.v } : await sb.rpc('dia_do_sugar'); if (data?.msg) { if (data.jogador) setJogador(data.jogador); toast(data.msg, data.tipo || 'info', 6000); } }
 async function blocoSugar(body) {
+  if (escondido('arranjar_sugar')) return;
   if (J.maior === false) return;
   const { data: s, error } = await sb.from('sugar').select('*').maybeSingle(); if (error) return;
   const el = document.createElement('div'); el.dataset.ui2 = 'p';
