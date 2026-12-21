@@ -1389,13 +1389,13 @@ function moverNpc(n, dt) {
   n.espera -= dt; if (n.espera > 0) return;
   n.espera = 2 + Math.random() * 6;
   // empregados: motorista lá fora (linha reta na entrada da garagem); cozinheiro/segurança só na sua zona
-  if (n.fora) { const p = n.fora[Math.floor(Math.random() * n.fora.length)]; n.path = rotaFora(n, p); n.vel = 1.4; return; }
+  if (n.fora) { const p = n.fora[Math.floor(Math.random() * n.fora.length)]; n.path = rotaFora(n, p); n.vel = 1.05; return; }
   if (n.zona) {
     for (let k = 0; k < 8; k++) {
       const [tx, ty] = n.zona[Math.floor(Math.random() * n.zona.length)];
       if (cena.bloq[ty * cena.W + tx]) continue;
       const p = caminho(cena.bloq, cena.W, cena.H, Math.floor(n.x), Math.floor(n.y), tx, ty);
-      if (p && p.length > 1 && p.every(([x, y]) => n.zona.some(z => z[0] === x && z[1] === y))) { n.path = p.slice(1); n.vel = 1.4; return; }
+      if (p && p.length > 1 && p.every(([x, y]) => n.zona.some(z => z[0] === x && z[1] === y))) { n.path = p.slice(1); n.vel = 1.05; return; }
     }
     return;
   }
@@ -1406,7 +1406,7 @@ function moverNpc(n, dt) {
     else { tx = Math.floor(n.x + (Math.random() - 0.5) * 14); ty = Math.floor(n.y + (Math.random() - 0.5) * 14); }
     if (!mp.livre(tx, ty) || (tx === Math.floor(n.x) && ty === Math.floor(n.y))) continue;
     const p = caminho(cena.bloq, cena.W, cena.H, Math.floor(n.x), Math.floor(n.y), tx, ty, mp.custo);
-    if (p && p.length > 1) { n.path = p.slice(1); n.vel = 1.6 + Math.random() * 0.8; return; }
+    if (p && p.length > 1) { n.path = p.slice(1); n.vel = 1.2 + Math.random() * 0.6; return; }
   }
 }
 
