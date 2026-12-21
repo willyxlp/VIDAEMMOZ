@@ -1,6 +1,17 @@
 /* Carregador mínimo de .glb (glTF binário) para os modelos do jogo — fachadas dos escalões de casas (modelos/escalao_N.glb).
    carregarGLB(T, url) → Promise<T.Group> (Y para cima, frente da casa virada para +Z, 1 unidade = 1 m). Com cache. */
+/** Versão dos modelos/atlas (o service worker guarda .glb e .webp a vida inteira): mudar quando os ficheiros de modelos/ mudarem sem mudar de nome. */
+export const MODELOS_V = 'it1';
 const CACHE = new Map();
+const ATLAS = new Map();   // um atlas de textura por ficheiro, partilhado por todos os modelos que o usam (packs da ithappy: modelos/atlas/*.webp)
+function atlas(T, url) {
+  if (!ATLAS.has(url)) {
+    const t = new T.TextureLoader().load(url + '?v=' + MODELOS_V); t.flipY = false; t.colorSpace = T.SRGBColorSpace;   // glTF: origem das UV no canto de cima
+    t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; ATLAS.set(url, t);   // alguns modelos têm UV fora de 0..1
+  }
+  return ATLAS.get(url);
+}
+export const atlasTextura = atlas;
 const TAM = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
 function ler(json, bin, idx) {
   const a = json.accessors[idx], bv = json.bufferViews[a.bufferView], n = a.count * TAM[a.type];
@@ -21,6 +32,7 @@ function parse(T, buf) {
   const mats = (json.materials || []).map(m => {
     const pb = m.pbrMetallicRoughness || {}, c = pb.baseColorFactor || [1, 1, 1, 1];
     const mm = new T.MeshStandardMaterial({ color: new T.Color(c[0], c[1], c[2]), roughness: pb.roughnessFactor ?? 0.85, metalness: pb.metallicFactor ?? 0 });
+    if (m.extras?.atlas) mm.map = atlas(T, m.extras.atlas);   // material com textura partilhada (UV obrigatórias)
     mm.name = m.name || '';   // o jogo usa o nome «cor» para pintar a mobília com a cor escolhida pelo jogador
     if (c[3] < 1) { mm.transparent = true; mm.opacity = c[3]; }
     return mm;
@@ -39,6 +51,7 @@ function parse(T, buf) {
       const geo = new T.BufferGeometry();
       geo.setAttribute('position', new T.BufferAttribute(ler(json, bin, pr.attributes.POSITION), 3));
       if (pr.attributes.NORMAL != null) geo.setAttribute('normal', new T.BufferAttribute(ler(json, bin, pr.attributes.NORMAL), 3)); else geo.computeVertexNormals();
+      if (pr.attributes.TEXCOORD_0 != null) geo.setAttribute('uv', new T.BufferAttribute(ler(json, bin, pr.attributes.TEXCOORD_0), 2));
       if (pr.indices != null) geo.setIndex(new T.BufferAttribute(ler(json, bin, pr.indices), 1));
       const m = new T.Mesh(geo, mats[pr.material] || sem);
       m.castShadow = true; m.receiveShadow = true; g.add(m);
@@ -57,4 +70,4 @@ export function carregarGLB(T, url) {
 export const fachadaEscalao = (T, escalao) => carregarGLB(T, 'modelos/escalao_' + Math.min(5, Math.max(1, escalao || 1)) + '.glb');
 
 /** Móveis feitos em Blender (tools/blender/moveis.py): modelos/moveis/<id>.glb */
-export const movelGLB = (T, id) => carregarGLB(T, 'modelos/moveis/' + id + '.glb');
+export const movelGLB = (T, id) => carregarGLB(T, 'modelos/moveis/' + id + '.glb?v=' + MODELOS_V);

@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><body style="margin:0;background:#cfd8dc">
+<!doctype html><meta charset="utf-8"><base href="/"><body style="margin:0;background:#cfd8dc">
 <canvas id="c" width="1500" height="900"></canvas>
 <script type="module">
 /* Pré-visualização dos móveis .glb na vista do jogo: ?dir=modelos/moveis&ids=sofa,cama_simples  (linha de cima: dir, em baixo: dir2 se existir) */
@@ -19,5 +19,5 @@ await Promise.all(dirs.flatMap((dir, r) => ids.map(async (id, i) => {
   m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } });
   caixa.position.set(i * 3.2 - (n - 1) * 1.6, r * 3.4 - (dirs.length - 1) * 1.7, 0); raiz.add(caixa);
 })));
-cam.lookAt(0, 0, 0); R.render(sc, cam); window.pronto = true;
+cam.lookAt(0, 0, 0); R.render(sc, cam); setTimeout(() => { R.render(sc, cam); window.pronto = true; }, 1200);   // as texturas partilhadas chegam depois do modelo
 </script>

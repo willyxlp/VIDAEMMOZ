@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8"><base href="/"><body style="margin:0;background:#cfd8dc">
+<canvas id="c" width="1500" height="700"></canvas>
+<script type="module">
+/* Pré-visualização dos animais reais ao lado duma personagem, na vista do jogo: ?anda=1 mostra-os a andar */
+import * as T from '/js/vendor/three/three.min.js';
+import { pessoaRig, animal3d } from '/js/modelos3d.js';
+import { animalReal } from '/js/animais3d.js';
+const q = new URLSearchParams(location.search), anda = q.get('anda') === '1', tipos = ['cao', 'gato', 'galinhas', 'cavalo_branco'];
+const cv = document.getElementById('c'), R = new T.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true });
+R.setSize(1500, 700, false); R.setClearColor('#cfd8dc'); R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.ACESFilmicToneMapping; R.shadowMap.enabled = true;
+const sc = new T.Scene(), ESC = 120;
+const cam = new T.OrthographicCamera(-750 / ESC, 750 / ESC, 350 / ESC, -350 / ESC, -80, 80);
+const e = Math.PI / 6, dd = 20; cam.position.set(dd * Math.cos(e) / Math.SQRT2, dd * Math.cos(e) / Math.SQRT2, dd * Math.sin(e)); cam.up.set(0, 0, 1);
+const raiz = new T.Group(); raiz.matrixAutoUpdate = false; raiz.matrix.set(0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1); sc.add(raiz);
+const sol = new T.DirectionalLight(0xfff1dc, 2.4); sol.position.set(-9, 6, 24); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); Object.assign(sol.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 80 });
+sc.add(sol, sol.target, new T.HemisphereLight(0xdfe8ff, 0x5a4a36, 1.1));
+const chao = new T.Mesh(new T.PlaneGeometry(200, 200), new T.MeshStandardMaterial({ color: '#d9cdb5' })); chao.receiveShadow = true; sc.add(chao);
+const anim = [];
+for (let i = 0; i < tipos.length; i++) {
+  const p = pessoaRig(T, { roupa: 0, cabelo: 1 }); p.position.set(0, i * 2.6 - 3.9, 0);
+  p.traverse(m => { if (m.isMesh) { m.castShadow = true; const c = { pele: '#8a5a3c', cabelo: '#1a1410', cima: '#2c6fb0', baixo: '#333' }[m.material.userData.camada]; if (c) m.material.color.set(c); } });
+  raiz.add(p);
+  if (q.get('proc') === '1') { const a = animal3d(T, tipos[i]); a.position.set(i === 3 ? -0.85 : -0.4, 0.06, 0); p.add(a); continue; }
+  try { const r = await animalReal(T, tipos[i]); p.add(r.obj); anim.push(r); } catch (err) { console.log('ERRO', tipos[i], err.message); }
+}
+cam.lookAt(0, 0, 0);
+for (let k = 0; k < 40; k++) anim.forEach(a => a.atualizar(0.05, anda));
+R.render(sc, cam); setTimeout(() => { R.render(sc, cam); window.pronto = true; }, 1500);
+</script>

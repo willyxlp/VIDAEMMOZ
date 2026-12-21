@@ -4,3 +4,8 @@
   Usado em: chuveiro, banheira, lavatório, candeeiro, planta e nos móveis novos do catálogo (beliche, sofá de canto, mesa redonda, …).
   Conversão: `tools/modelos/kenney_moveis.py` (escala à pegada do jogo, orientação, material «cor» pintável).
 - Restante mobília e fachadas: feitas à mão no Blender (`tools/blender/moveis.py`).
+- **Cute Furniture Free** e **Animals Free** por ithappy studios (https://ithappystudios.com), «Free Asset Usage Policy» (https://ithappystudios.com/free-asset-usage-policy/):
+  uso comercial permitido em «Final Products», sem distribuir os ficheiros originais tal como estão (por isso só aqui entram versões convertidas: reescaladas à pegada do jogo,
+  geometria fundida, atlas de textura partilhado em `modelos/atlas/`, animais com cavalo branco recolorido no atlas). Não é exigido crédito; fica aqui por cortesia.
+  Usado em: 24 móveis (frigorífico, sanita, lavatório, banheira, camas, sofás, poltronas, armário, mesas, plantas, quadro…) e nos animais de estimação (cão, gato, galinha, cavalo).
+  Conversão: `tools/modelos/ithappy_moveis.py` e `tools/modelos/ithappy_animais.mjs`. Os ZIP originais NÃO estão no repositório.

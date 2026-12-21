@@ -19,7 +19,8 @@
 
 import * as T from './vendor/three/three.min.js';
 import './fachada3d.js';
-import { movelGLB } from './glb.js?v=74508e4';
+import { movelGLB } from './glb.js?v=c0343f0';
+import { animalReal, temAnimalReal } from './animais3d.js?v=e82e53f';
 import { MODELOS, predio, pessoaRig, QUALIDADE, animal3d } from './modelos3d.js';
 import { criarTransito } from './transito3d.js?v=aed73f0';
 import { arredores } from './arredores3d.js?v=88df5ac';
@@ -133,8 +134,8 @@ function iniciar() {
 function deitarFora(obj) {
   obj.traverse(m => {
     if (m.isMesh || m.isInstancedMesh) {
-      m.geometry?.dispose();
-      [].concat(m.material).forEach(x => { x?.map?.dispose(); x?.dispose?.(); });
+      if (!m.geometry?.userData.compartilhado) m.geometry?.dispose();   // animais reais: geometria e atlas são partilhados entre clones
+      [].concat(m.material).forEach(x => { if (x?.map && !x.map.userData.compartilhada) x.map.dispose(); x?.dispose?.(); });
     }
   });
 }
@@ -1862,6 +1863,7 @@ function fundirRig(g) {
   return g;
 }
 
+let _tPet = 0;
 function criarPessoa(ap, crianca) {
   try {
     const g = pessoaRig(T, {
@@ -1885,6 +1887,11 @@ function criarPessoa(ap, crianca) {
         if (ap.animal === 'papagaio') { a.position.set(0.13, -0.01, 1.05); a.scale.setScalar(1.5); }
         else a.position.set(-0.32, 0.06, 0);
         a.userData.animal = true; g.add(a);
+        // modelo real (esqueleto + animações): chega depois; até lá fica o desenho procedural. Falhou → fica o procedural.
+        if (temAnimalReal(ap.animal)) animalReal(T, ap.animal).then(r => {
+          if (g.userData.morto) return;
+          const dono = a.parent || g; dono.remove(a); dono.add(r.obj); g.userData.animalAnim = r;
+        }).catch(e => console.warn('[animais3d]', e?.message || e));
       } catch { /* animal opcional */ }
     }
     return fundirRig(g);
@@ -1903,7 +1910,7 @@ function criarPessoa(ap, crianca) {
 
 function sincronizarPessoas(lista, eu) {
   const vistos = new Set();
-  const agora = performance.now();
+  const agora = performance.now(), dtPet = Math.min(0.1, _tPet ? (agora - _tPet) / 1000 : 0); _tPet = agora;
 
   for (const p of lista) {
     if (!p) continue;
@@ -1915,7 +1922,7 @@ function sincronizarPessoas(lista, eu) {
     let e = pessoas.get(p);
 
     if (e && e.chave !== chave) {
-      raiz.remove(e.g); deitarFora(e.g); e = null;
+      e.g.userData.morto = true; raiz.remove(e.g); deitarFora(e.g); e = null;
     }
     if (!e) {
       const g = criarPessoa(ap, crianca);
@@ -1944,10 +1951,11 @@ function sincronizarPessoas(lista, eu) {
     const f = p.andando ? e.passo : ((p.t || 0) * 0.24) % 1;
     if (e.g.visible && typeof e.g.userData.pose === 'function')
       e.g.userData.pose(tipo, f, 1);
+    if (e.g.userData.animalAnim && e.g.visible) e.g.userData.animalAnim.atualizar(dtPet, !!p.andando);   // animal de estimação real: anda quando o dono anda
   }
 
   for (const [p, e] of pessoas) {
-    if (!vistos.has(p)) { raiz.remove(e.g); deitarFora(e.g); pessoas.delete(p); }
+    if (!vistos.has(p)) { e.g.userData.morto = true; raiz.remove(e.g); deitarFora(e.g); pessoas.delete(p); }
   }
 }
 
