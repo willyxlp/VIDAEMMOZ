@@ -36,7 +36,7 @@ function ui2Desde(k) {
 }
 function ui2CurtoMt(v) { return v >= 1e6 ? (Math.round(v / 1e5) / 10).toLocaleString('pt-PT') + 'M MT' : fmtMt(v); }
 function linhaMovelLoja(m) {
-  return `<div class="row">${miniaturaHTML('movel', m.id)}<div class="t"><b>${esc(m.nome)}${m.preco >= 90000 ? ` <i class="ou-tag">${icone('gema', 11)} ${esc(tr('Estilo'))}</i>` : ''}</b><small>${esc(m.efeito)} · ${esc(tr('na loja'))} ${fmtMt(m.preco)} + ${esc(tr('entrega'))}</small></div><button class="btn sm" data-a="comprar_online" data-v="${m.id}">${esc(tr('Comprar'))} · ${fmtMt(lojaOnline(m.preco))}</button></div>`;
+  return `<div class="row">${miniaturaHTML('movel', m.id)}<div class="t"><b>${esc(m.nome)}${m.preco >= 90000 ? ` <i class="ou-tag">${icone('gema', 11)} ${esc(tr('Estilo'))}</i>` : ''}</b><small>${esc(m.efeito)} · ${esc(tr('Loja física'))} ${fmtMt(m.preco)} · ${esc(tr('online: entrega incluída'))}</small></div><button class="btn sm" data-a="comprar_online" data-v="${m.id}">${esc(tr('Comprar'))} · ${fmtMt(lojaOnline(m.preco))}</button></div>`;
 }
 function ui2LojaSecoes(body) {
   const guardados = minhaMobilia.filter(m => m.x == null).length, lim = 60 + (J.armazem_extra || 0);
